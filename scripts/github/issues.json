@@ -17,7 +17,7 @@
   },
   {
     "id": "1.2",
-    "title": "Hai dự án Supabase (dev, demo), migration bằng CLI, seed.sql",
+    "title": "Supabase (một dự án cloud), migration bằng CLI, seed.sql",
     "owner": "khoa",
     "codes": ["W2", "N10"],
     "priority": "P0",
@@ -26,7 +26,7 @@
     "deps": ["1.1"],
     "acceptance": [
       "Có thư mục `supabase/` (migrations, seed.sql) tạo bằng `supabase init`",
-      "Hai dự án Supabase tách biệt: dev và demo",
+      "Một dự án Supabase cloud dùng chung, CLI đã `supabase link`",
       "`supabase db reset` dựng lại cơ sở dữ liệu kèm dữ liệu mẫu",
       "README hướng dẫn nạp dữ liệu; người khác làm theo được trong dưới 10 phút"
     ]

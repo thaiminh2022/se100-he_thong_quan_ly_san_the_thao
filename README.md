@@ -32,18 +32,49 @@ domain/         Lớp miền: quy tắc nghiệp vụ thuần TypeScript + unit 
 e2e/            Test end-to-end Playwright (ca T1–T16)
 docs/           Đặc tả, kế hoạch, báo cáo
 scripts/github/ Script tạo nhãn, milestone, issue trên GitHub
-supabase/       Migration và seed (tạo ở issue 1.2)
+lib/supabase/   Client Supabase cho trình duyệt, máy chủ và proxy (làm mới phiên)
+supabase/       Cấu hình CLI, migration, seed.sql
+proxy.ts        Proxy Next.js 16 (thay middleware): làm mới phiên đăng nhập
 ```
 
 ## Chạy trên máy
 
-Yêu cầu: Node.js 22 trở lên, npm.
+Yêu cầu: Node.js 22 trở lên, npm. Supabase có hai cách chạy:
+
+**Cách A – Supabase local (cần Docker Desktop đang chạy):**
 
 ```bash
 npm install
-cp .env.example .env.local   # rồi điền khóa Supabase (sau issue 1.2)
+npm run db:start             # in ra API URL và anon key
+cp .env.example .env.local   # dán API URL vào NEXT_PUBLIC_SUPABASE_URL, anon key vào NEXT_PUBLIC_SUPABASE_ANON_KEY
+npm run db:reset             # chạy migration + seed.sql
 npm run dev                  # http://localhost:3000
 ```
+
+**Cách B – dự án Supabase cloud của nhóm (không cần Docker):** xin trưởng nhóm file `.env` (hoặc chạy
+`npx vercel env pull .env` nếu đã được mời vào dự án Vercel), rồi `npm run dev`.
+
+## Supabase
+
+| Lệnh                           | Việc                                                |
+| ------------------------------ | --------------------------------------------------- |
+| `npm run db:start` / `db:stop` | Bật/tắt Supabase local (Docker)                     |
+| `npm run db:migration <ten>`   | Tạo file migration mới trong `supabase/migrations/` |
+| `npm run db:reset`             | Dựng lại DB local từ migration + `seed.sql`         |
+| `npm run db:push`              | Đẩy migration lên dự án cloud đã `supabase link`    |
+| `npm run db:types`             | Sinh kiểu TypeScript từ schema local                |
+
+Nhóm dùng **một** dự án Supabase cloud (`hxgziijehasqraxsvjww`) cho cả lúc code lẫn demo; Vercel đã nối sẵn
+và cấp biến môi trường. Liên kết CLI một lần: `npx supabase login` rồi
+`npx supabase link --project-ref hxgziijehasqraxsvjww`.
+
+Vì chỉ có một cơ sở dữ liệu:
+
+- Chỉ đẩy migration (`npm run db:push`) sau khi PR chứa nó đã merge vào `dev`, và chỉ một người đẩy (trưởng nhóm).
+- Thử nghiệm phá dữ liệu (xóa hàng loạt, sửa schema tay) làm trên Supabase local, không làm trên cloud.
+- Trước ngày demo, nạp lại dữ liệu sạch: `npx supabase db reset --linked` (xóa toàn bộ dữ liệu cloud rồi
+  chạy lại migration + `seed.sql`).
+  Không sửa migration đã merge; sửa sai bằng migration mới.
 
 | Lệnh             | Việc                                                         |
 | ---------------- | ------------------------------------------------------------ |
