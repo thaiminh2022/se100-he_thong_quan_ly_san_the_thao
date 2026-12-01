@@ -1,0 +1,36 @@
+name: Tính năng
+description: Một yêu cầu trong docs/dac-ta.md
+labels: ["feature"]
+body:
+  - type: input
+    id: ma
+    attributes:
+      label: Mã yêu cầu
+      placeholder: "vd: C4"
+    validations:
+      required: true
+  - type: textarea
+    id: mo-ta
+    attributes:
+      label: Mô tả
+    validations:
+      required: true
+  - type: textarea
+    id: nghiem-thu
+    attributes:
+      label: Tiêu chí nghiệm thu
+      description: Chép từ cột "Nghiệm thu khi" trong docs/dac-ta.md
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: input
+    id: kiem-thu
+    attributes:
+      label: Ca kiểm thử liên quan
+      placeholder: "vd: T13"
+  - type: input
+    id: phu-thuoc
+    attributes:
+      label: Phụ thuộc
+      placeholder: "Depends on #12"

@@ -1,0 +1,29 @@
+name: Lỗi
+description: Báo lỗi
+labels: ["bug"]
+body:
+  - type: textarea
+    id: hien-tuong
+    attributes:
+      label: Hiện tượng
+      description: Đã làm gì, thấy gì, mong đợi gì
+    validations:
+      required: true
+  - type: textarea
+    id: tai-hien
+    attributes:
+      label: Các bước tái hiện
+      value: |
+        1.
+    validations:
+      required: true
+  - type: input
+    id: noi
+    attributes:
+      label: Ở đâu
+      placeholder: "URL demo / Preview của PR #… / máy cá nhân"
+  - type: input
+    id: ma
+    attributes:
+      label: Mã yêu cầu hoặc ca kiểm thử liên quan
+      placeholder: "vd: D3, T8"

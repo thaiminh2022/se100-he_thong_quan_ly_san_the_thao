@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Hệ thống Quản lý Sân Thể thao
 
-## Getting Started
+Website quản lý một trung tâm thể thao đa sân, đa môn (cầu lông, pickleball, …) của một doanh nghiệp:
+đặt sân online và tại quầy, thanh toán, F&B, cho thuê dụng cụ, sự cố, chốt ca và báo cáo.
 
-First, run the development server:
+Đồ án môn SE100.R11 – Phương pháp phát triển phần mềm hướng đối tượng, Nhóm 8, UIT.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Thành viên: Huỳnh Đăng Khoa (trưởng nhóm), Nguyễn Văn Sỹ, Hồ Quốc Thái, Nguyễn Phúc Thịnh, Huỳnh Đăng Hiệp.
+
+## Tài liệu
+
+| Tài liệu                             | Nội dung                                                                                |
+| ------------------------------------ | --------------------------------------------------------------------------------------- |
+| [docs/dac-ta.md](docs/dac-ta.md)     | Đặc tả: phạm vi, yêu cầu P0/P1/P2, quy tắc nghiệp vụ, ca kiểm thử, điều kiện hoàn thành |
+| [docs/ke-hoach.md](docs/ke-hoach.md) | Kế hoạch 3 tuần, phân công, danh sách issue                                             |
+| [docs/bao-cao/](docs/bao-cao/)       | Báo cáo lần 1 (bản gốc)                                                                 |
+| [CONTRIBUTING.md](CONTRIBUTING.md)   | Quy trình issue → nhánh → PR → merge                                                    |
+| [AGENTS.md](AGENTS.md)               | Quy tắc cho AI (Claude, Copilot, Codex…) khi viết mã trong repo                         |
+
+Bản đặc tả và kế hoạch gốc (luôn mới nhất) nằm trên Claude; file trong `docs/` là bản sao.
+
+## Công nghệ
+
+Next.js 16 (App Router, TypeScript) · Supabase (Postgres, Auth, Realtime, pg_cron) · Tailwind CSS 4 ·
+Vitest · Playwright · GitHub Actions · Vercel.
+
+## Cấu trúc thư mục
+
+```
+app/            Giao diện và route (Next.js App Router)
+domain/         Lớp miền: quy tắc nghiệp vụ thuần TypeScript + unit test
+e2e/            Test end-to-end Playwright (ca T1–T16)
+docs/           Đặc tả, kế hoạch, báo cáo
+scripts/github/ Script tạo nhãn, milestone, issue trên GitHub
+supabase/       Migration và seed (tạo ở issue 1.2)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Chạy trên máy
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Yêu cầu: Node.js 22 trở lên, npm.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+cp .env.example .env.local   # rồi điền khóa Supabase (sau issue 1.2)
+npm run dev                  # http://localhost:3000
+```
 
-## Learn More
+| Lệnh             | Việc                                                         |
+| ---------------- | ------------------------------------------------------------ |
+| `npm run dev`    | Chạy máy chủ phát triển                                      |
+| `npm run check`  | Lint + typecheck + unit test (chạy trước khi mở PR)          |
+| `npm test`       | Unit test Vitest cho `domain/`                               |
+| `npm run e2e`    | Test Playwright (lần đầu: `npx playwright install chromium`) |
+| `npm run format` | Định dạng mã bằng Prettier                                   |
+| `npm run build`  | Build production                                             |
 
-To learn more about Next.js, take a look at the following resources:
+## Thiết lập GitHub (làm một lần)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Xem [scripts/github/README.md](scripts/github/README.md): một lệnh tạo repo, nhãn, 4 milestone và toàn bộ
+issue trong kế hoạch.

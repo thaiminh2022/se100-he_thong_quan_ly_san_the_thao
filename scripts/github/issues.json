@@ -1,0 +1,788 @@
+[
+  {
+    "id": "1.1",
+    "title": "Khởi tạo repo Next.js + TypeScript, ESLint, Prettier, Vitest, Playwright, CI",
+    "owner": "khoa",
+    "codes": [],
+    "priority": "P0",
+    "milestone": "Tuần 1",
+    "type": "feature",
+    "deps": [],
+    "acceptance": [
+      "`npm run check` chạy được (lint, typecheck, Vitest)",
+      "GitHub Actions chạy lint, format, typecheck, test, build trên mỗi PR",
+      "Nhánh `main` được bảo vệ: bắt buộc PR, 1 người duyệt, CI xanh"
+    ],
+    "note": "Phần lớn đã có trong commit thiết lập repo; còn bật bảo vệ nhánh trên GitHub."
+  },
+  {
+    "id": "1.2",
+    "title": "Hai dự án Supabase (dev, demo), migration bằng CLI, seed.sql",
+    "owner": "khoa",
+    "codes": ["W2", "N10"],
+    "priority": "P0",
+    "milestone": "Tuần 1",
+    "type": "feature",
+    "deps": ["1.1"],
+    "acceptance": [
+      "Có thư mục `supabase/` (migrations, seed.sql) tạo bằng `supabase init`",
+      "Hai dự án Supabase tách biệt: dev và demo",
+      "`supabase db reset` dựng lại cơ sở dữ liệu kèm dữ liệu mẫu",
+      "README hướng dẫn nạp dữ liệu; người khác làm theo được trong dưới 10 phút"
+    ]
+  },
+  {
+    "id": "1.3",
+    "title": "Schema lõi: sân, bảng giá, giờ mở cửa, khách, nhân viên, lượt đặt + chống trùng lịch",
+    "owner": "khoa",
+    "codes": ["N4", "N6"],
+    "priority": "P0",
+    "milestone": "Tuần 1",
+    "type": "feature",
+    "deps": ["1.2"],
+    "acceptance": [
+      "Đủ trường theo đặc tả mục 7 cho sân, bảng giá, khách hàng, nhân viên, lượt đặt",
+      "Exclusion constraint (tstzrange + btree_gist) chặn hai lượt đặt còn hiệu lực trùng giờ trên cùng sân",
+      "Tiền kiểu số nguyên VNĐ; thời gian `timestamptz`",
+      "Trạng thái lượt đặt và trạng thái thanh toán là hai cột riêng (mục 6.4)"
+    ],
+    "tests": ["T3"]
+  },
+  {
+    "id": "1.4",
+    "title": "Đăng ký/đăng nhập, vai trò, row-level security, chặn route theo vai trò",
+    "owner": "khoa",
+    "codes": ["A1", "A2", "A3"],
+    "priority": "P0",
+    "milestone": "Tuần 1",
+    "type": "feature",
+    "deps": ["1.3"],
+    "acceptance": [
+      "A1: khách đăng ký, đăng nhập bằng email; mật khẩu không lưu bản rõ",
+      "A2: 5 vai trò nhân viên (Chủ, Lễ tân, Kế toán, Quản lý vật tư, Vệ sinh); mỗi vai trò chỉ thấy menu đúng quyền",
+      "A3: Chủ cấp, đổi, thu hồi quyền; nhân viên bị thu hồi không đăng nhập được",
+      "N1: gọi trực tiếp route/RPC trái quyền bị từ chối ở máy chủ (RLS)"
+    ],
+    "tests": ["T12"]
+  },
+  {
+    "id": "1.5",
+    "title": "Triển khai Vercel, biến môi trường, khóa bí mật chỉ ở máy chủ",
+    "owner": "khoa",
+    "codes": ["W1", "W5"],
+    "priority": "P0",
+    "milestone": "Tuần 1",
+    "type": "feature",
+    "deps": ["1.1"],
+    "acceptance": [
+      "W1: website mở được qua HTTPS ở URL công khai",
+      "Mỗi PR có Vercel Preview",
+      "W5: khóa service role và khóa webhook chỉ nằm trong biến môi trường phía máy chủ, không có trong bundle trình duyệt"
+    ]
+  },
+  {
+    "id": "1.6",
+    "title": "Màn hình Chủ: quản lý sân, bảng giá, giờ mở cửa",
+    "owner": "khoa",
+    "codes": ["B1", "B2", "B3"],
+    "priority": "P0",
+    "milestone": "Tuần 1",
+    "type": "feature",
+    "deps": ["1.4"],
+    "acceptance": [
+      "B1: thêm, sửa, đổi trạng thái sân; sân bảo trì không nhận đặt mới",
+      "B2: bảng giá theo khung giờ và loại ngày (thường, cuối tuần, lễ), có ngày hiệu lực; đổi bảng giá không đổi giá lượt đã xác nhận",
+      "B3: đặt ngoài giờ mở cửa bị từ chối"
+    ],
+    "tests": ["T4", "T14"]
+  },
+  {
+    "id": "1.7",
+    "title": "Lớp miền BangGia (tính giá) và LuotDat (máy trạng thái) + unit test",
+    "owner": "thai",
+    "codes": ["B2"],
+    "priority": "P0",
+    "milestone": "Tuần 1",
+    "type": "feature",
+    "deps": [],
+    "acceptance": [
+      "`domain/bang-gia.ts`: tính tiền sân theo khung giờ và loại ngày, bước 30 phút",
+      "`domain/luot-dat.ts`: 7 trạng thái (Chờ cọc, Đã xác nhận, Đang sử dụng, Hoàn thành, Đã hủy, Hết hạn, Vắng mặt), chỉ cho 6 chuyển hợp lệ (đặc tả mục 5, sơ đồ)",
+      "Chuyển trạng thái không hợp lệ ném lỗi",
+      "Unit test phủ mọi chuyển hợp lệ và ít nhất 3 chuyển không hợp lệ"
+    ]
+  },
+  {
+    "id": "1.8",
+    "title": "Lưới lịch trống theo sân/ngày + Realtime",
+    "owner": "thai",
+    "codes": ["C1"],
+    "priority": "P0",
+    "milestone": "Tuần 1",
+    "type": "feature",
+    "deps": ["1.3"],
+    "acceptance": [
+      "Lưới hiển thị theo sân × khung 30 phút trong ngày",
+      "Slot đã xác nhận, đang giữ chỗ hoặc bảo trì hiện là không trống",
+      "Lượt đặt mới hiện trên lưới của người khác mà không cần tải lại (Realtime)"
+    ]
+  },
+  {
+    "id": "1.9",
+    "title": "Đặt online và đặt tại quầy qua một hàm RPC, giữ chỗ 10 phút",
+    "owner": "thai",
+    "codes": ["C2", "C3", "C5"],
+    "priority": "P0",
+    "milestone": "Tuần 1",
+    "type": "feature",
+    "deps": ["1.4", "1.7"],
+    "acceptance": [
+      "C2: khách có tài khoản tự đặt, nhận mã đặt và trạng thái Chờ cọc",
+      "C3: lễ tân đặt hộ (kể cả khách vãng lai) qua cùng hàm kiểm tra; slot đã có người bị chặn",
+      "Hiển thị giá, tiền cọc (30%) và chính sách hủy trước khi xác nhận; lưu chính sách cùng lượt đặt",
+      "C5: lượt giữ chỗ có hạn 10 phút"
+    ],
+    "tests": ["T1", "T3"]
+  },
+  {
+    "id": "1.10",
+    "title": "Lớp miền HoaDon (công thức mục 6.3) và ChinhSachHuy + unit test",
+    "owner": "sy",
+    "codes": ["D3", "C4"],
+    "priority": "P0",
+    "milestone": "Tuần 1",
+    "type": "feature",
+    "deps": [],
+    "acceptance": [
+      "Tổng phải trả = tiền sân + dịch vụ + phí phát sinh − giảm giá",
+      "Còn phải thu = tổng phải trả − (thu thành công − hoàn thành công); âm thì là tiền cần hoàn",
+      "Cọc dụng cụ tách riêng, không tính vào doanh thu thuê",
+      "ChinhSachHuy: hủy trước ≥ 24 giờ hoàn toàn bộ cọc; hủy muộn/vắng mặt mất cọc",
+      "Unit test có ca T6 và T8"
+    ],
+    "tests": ["T6", "T8"]
+  },
+  {
+    "id": "1.11",
+    "title": "Cổng thanh toán giả + webhook chỉ ghi một lần",
+    "owner": "sy",
+    "codes": ["D1", "N3"],
+    "priority": "P0",
+    "milestone": "Tuần 1",
+    "type": "feature",
+    "deps": ["1.3"],
+    "acceptance": [
+      "Trang thanh toán giả có nút Thành công / Thất bại / Treo và nhãn \"Thanh toán thử nghiệm\"",
+      "Gửi webhook có chữ ký về Route Handler kèm mã giao dịch, mã đặt, số tiền",
+      "Thành công thì lượt đặt sang Đã xác nhận",
+      "Webhook gửi lặp chỉ ghi tiền một lần (unique mã giao dịch)"
+    ],
+    "tests": ["T1", "T7"]
+  },
+  {
+    "id": "1.12",
+    "title": "Lớp miền Kho (phiếu nhập/xuất, tồn không âm) + unit test",
+    "owner": "thinh",
+    "codes": ["E3"],
+    "priority": "P0",
+    "milestone": "Tuần 1",
+    "type": "feature",
+    "deps": [],
+    "acceptance": [
+      "Nhập, xuất, giữ (cho thuê), trả đều qua phiếu biến động",
+      "Tồn khả dụng không bao giờ âm; xuất quá tồn ném lỗi",
+      "Unit test cho các trường hợp trên"
+    ]
+  },
+  {
+    "id": "1.13",
+    "title": "Schema hàng hóa, dụng cụ, phiếu kho",
+    "owner": "thinh",
+    "codes": ["E1", "E2", "E3"],
+    "priority": "P0",
+    "milestone": "Tuần 1",
+    "type": "feature",
+    "deps": ["1.3"],
+    "acceptance": [
+      "Đủ trường theo đặc tả mục 7 (dụng cụ/hàng hóa)",
+      "Phân biệt hàng bán đứt và dụng cụ cho thuê",
+      "Ràng buộc CHECK tồn ≥ 0"
+    ]
+  },
+  {
+    "id": "1.14",
+    "title": "Trang công khai: giới thiệu, bảng giá, quy định, chính sách bảo mật, điều khoản",
+    "owner": "hiep",
+    "codes": ["A4", "W4"],
+    "priority": "P0",
+    "milestone": "Tuần 1",
+    "type": "feature",
+    "deps": ["1.1"],
+    "acceptance": [
+      "Khách vãng lai xem được địa chỉ, bảng giá, quy định, danh sách sân mà không đăng nhập",
+      "Có trang chính sách bảo mật và điều khoản (N9)",
+      "Dùng tốt trên điện thoại"
+    ]
+  },
+  {
+    "id": "1.15",
+    "title": "Nhật ký thao tác bằng trigger; bảng thanh toán và nhật ký chỉ thêm",
+    "owner": "hiep",
+    "codes": ["G4", "N5"],
+    "priority": "P0",
+    "milestone": "Tuần 1",
+    "type": "feature",
+    "deps": ["1.3"],
+    "acceptance": [
+      "Mọi thay đổi về tiền, lịch, quyền ghi nhật ký: ai, lúc nào, trước/sau",
+      "Không UPDATE/DELETE được bảng thanh toán và bảng nhật ký (kể cả qua API)",
+      "Tra được ai đã sửa một lượt đặt"
+    ]
+  },
+  {
+    "id": "1.16",
+    "title": "Dữ liệu mẫu: 20 sân, 3 môn, 30 khách, 100 lượt đặt",
+    "owner": "hiep",
+    "codes": ["N10"],
+    "priority": "P0",
+    "milestone": "Tuần 1",
+    "type": "feature",
+    "deps": ["1.3"],
+    "acceptance": [
+      "20 sân thuộc 3 môn (cầu lông, pickleball, tennis), 30 khách, 100 lượt đặt trải đủ trạng thái",
+      "Nạp được bằng `supabase db reset`",
+      "Số liệu doanh thu mẫu đã tính tay để đối chiếu báo cáo (T16)"
+    ],
+    "tests": ["T16"]
+  },
+  {
+    "id": "2.1",
+    "title": "Dời, đổi sân, gia hạn, hủy trong một giao dịch RPC",
+    "owner": "thai",
+    "codes": ["C4"],
+    "priority": "P0",
+    "milestone": "Tuần 2",
+    "type": "feature",
+    "deps": ["1.9"],
+    "acceptance": [
+      "Dời lịch giữ lịch mới và thả lịch cũ trong cùng một giao dịch; lỗi giữa chừng thì lịch cũ còn nguyên",
+      "Gia hạn chỉ khi khoảng thêm còn trống",
+      "Hủy áp dụng chính sách đã lưu cùng lượt đặt"
+    ],
+    "tests": ["T6", "T13"]
+  },
+  {
+    "id": "2.2",
+    "title": "pg_cron: hết hạn giữ chỗ, tự chuyển vắng mặt, điểm phạt, khóa đặt không cọc",
+    "owner": "thai",
+    "codes": ["C5", "C6", "F3"],
+    "priority": "P0",
+    "milestone": "Tuần 2",
+    "type": "feature",
+    "deps": ["1.9"],
+    "acceptance": [
+      "Quá 10 phút chưa thanh toán: Hết hạn, slot trống lại",
+      "Quá 15 phút không check-in: Vắng mặt, slot giải phóng, +1 điểm phạt",
+      "Khách trên 3 điểm phạt bị bắt buộc đặt cọc"
+    ],
+    "tests": ["T2", "T5"]
+  },
+  {
+    "id": "2.3",
+    "title": "Danh sách lịch hôm nay, check-in, check-out",
+    "owner": "thai",
+    "codes": ["C6"],
+    "priority": "P0",
+    "milestone": "Tuần 2",
+    "type": "feature",
+    "deps": ["1.9"],
+    "acceptance": [
+      "Lễ tân thấy danh sách lượt trong ngày theo giờ",
+      "Check-in chuyển Đang sử dụng; check-out chuyển Hoàn thành và mở hóa đơn để chốt"
+    ]
+  },
+  {
+    "id": "2.4",
+    "title": "Thu tại quầy: tiền mặt, POS giả, QR giả + mã tham chiếu",
+    "owner": "sy",
+    "codes": ["D2"],
+    "priority": "P0",
+    "milestone": "Tuần 2",
+    "type": "feature",
+    "deps": ["1.11"],
+    "acceptance": [
+      "Tiền mặt ghi số nhận và tiền trả lại",
+      "POS/QR giả: lễ tân nhập mã tham chiếu và bấm xác nhận",
+      "Mỗi khoản thu lưu phương thức, mã tham chiếu, người thu, ca làm"
+    ]
+  },
+  {
+    "id": "2.5",
+    "title": "Hóa đơn gộp + phiếu thanh toán nội bộ",
+    "owner": "sy",
+    "codes": ["D3", "D7"],
+    "priority": "P0",
+    "milestone": "Tuần 2",
+    "type": "feature",
+    "deps": ["1.10", "2.4"],
+    "acceptance": [
+      "Gộp tiền sân + F&B + phí thuê, áp giảm giá, trừ cọc, hiện số còn phải thu (dùng lớp HoaDon)",
+      "Phiếu in/hiển thị có nhãn \"Thanh toán thử nghiệm\" và ghi chú không phải hóa đơn điện tử (D7)"
+    ],
+    "tests": ["T8"]
+  },
+  {
+    "id": "2.6",
+    "title": "Mở ca, chốt ca, đối soát chênh lệch",
+    "owner": "sy",
+    "codes": ["G1", "D5"],
+    "priority": "P0",
+    "milestone": "Tuần 2",
+    "type": "feature",
+    "deps": ["2.4"],
+    "acceptance": [
+      "G1: không thu được tiền khi chưa mở ca",
+      "D5: chốt ca tổng hợp theo phương thức; chênh lệch bắt buộc nhập lý do và người phụ trách"
+    ],
+    "tests": ["T11"]
+  },
+  {
+    "id": "2.7",
+    "title": "Hoàn tiền có người duyệt",
+    "owner": "sy",
+    "codes": ["D4"],
+    "priority": "P0",
+    "milestone": "Tuần 2",
+    "type": "feature",
+    "deps": ["2.5"],
+    "acceptance": [
+      "Yêu cầu hoàn có số tiền, lý do, người duyệt (Chủ)",
+      "Tổng hoàn không vượt khoản đã thu",
+      "Chỉ ghi Đã hoàn khi có chứng từ xác nhận"
+    ],
+    "tests": ["T6"]
+  },
+  {
+    "id": "2.8",
+    "title": "Bán F&B và phụ kiện, gắn vào hóa đơn",
+    "owner": "thinh",
+    "codes": ["E1"],
+    "priority": "P0",
+    "milestone": "Tuần 2",
+    "type": "feature",
+    "deps": ["1.13", "2.5"],
+    "acceptance": [
+      "Món bán xuất hiện trên hóa đơn gộp với số lượng, đơn giá, thành tiền",
+      "Bán trừ tồn kho qua phiếu xuất"
+    ],
+    "tests": ["T8"]
+  },
+  {
+    "id": "2.9",
+    "title": "Cho thuê và nhận trả dụng cụ",
+    "owner": "thinh",
+    "codes": ["E2"],
+    "priority": "P0",
+    "milestone": "Tuần 2",
+    "type": "feature",
+    "deps": ["1.13"],
+    "acceptance": [
+      "Trạng thái Sẵn sàng, Đang thuê, Hư hỏng/Mất",
+      "Thuê thì tồn khả dụng giảm, trả thì tăng; hết thì không cho thuê",
+      "Phí thuê gắn vào hóa đơn gộp"
+    ]
+  },
+  {
+    "id": "2.10",
+    "title": "Nhập, xuất kho có phiếu",
+    "owner": "thinh",
+    "codes": ["E3"],
+    "priority": "P0",
+    "milestone": "Tuần 2",
+    "type": "feature",
+    "deps": ["1.12", "1.13"],
+    "acceptance": [
+      "Quản lý vật tư lập phiếu nhập/xuất",
+      "Mỗi thay đổi tồn truy ngược được về một phiếu; tồn không âm"
+    ]
+  },
+  {
+    "id": "2.11",
+    "title": "Lịch sử đặt sân và trạng thái thanh toán của khách",
+    "owner": "thinh",
+    "codes": ["F1"],
+    "priority": "P0",
+    "milestone": "Tuần 2",
+    "type": "feature",
+    "deps": ["1.9"],
+    "acceptance": [
+      "Khách thấy các lượt của chính mình kèm trạng thái lượt và trạng thái thanh toán",
+      "Không thấy lượt của người khác (RLS)"
+    ]
+  },
+  {
+    "id": "2.12",
+    "title": "Ticket sự cố, tự chuyển sân sang bảo trì",
+    "owner": "hiep",
+    "codes": ["G2"],
+    "priority": "P0",
+    "milestone": "Tuần 2",
+    "type": "feature",
+    "deps": ["1.3"],
+    "acceptance": [
+      "Nhân viên hoặc khách tạo ticket có vị trí sân và mức độ",
+      "Sân có ticket mở chuyển Bảo trì và không nhận đặt mới đến khi ticket Đã khắc phục"
+    ],
+    "tests": ["T10"]
+  },
+  {
+    "id": "2.13",
+    "title": "Sân đóng: liệt kê và xử lý các lượt bị ảnh hưởng",
+    "owner": "hiep",
+    "codes": ["G3"],
+    "priority": "P0",
+    "milestone": "Tuần 2",
+    "type": "feature",
+    "deps": ["2.1", "2.12"],
+    "acceptance": [
+      "Đóng một sân thì liệt kê mọi lượt tương lai tại sân đó",
+      "Báo khách (email), cho chọn đổi sân/giờ, hủy hoàn tiền hoặc cộng ví điểm"
+    ],
+    "tests": ["T10"]
+  },
+  {
+    "id": "2.14",
+    "title": "Báo cáo doanh thu, tỷ lệ lấp đầy, đối soát ca",
+    "owner": "hiep",
+    "codes": ["I1", "I2", "I3"],
+    "priority": "P0",
+    "milestone": "Tuần 2",
+    "type": "feature",
+    "deps": ["2.6"],
+    "acceptance": [
+      "I1: doanh thu theo ngày/tuần/tháng, theo sân, môn, khung giờ",
+      "I2: tỷ lệ lấp đầy = giờ đã bán / giờ mở cửa; giờ cao điểm/thấp điểm",
+      "I3: đối soát thu chi theo ca, theo nhân viên",
+      "Số khớp dữ liệu mẫu đã tính tay"
+    ],
+    "tests": ["T16"]
+  },
+  {
+    "id": "2.15",
+    "title": "Email thật: xác minh tài khoản, đặt lại mật khẩu, xác nhận đặt sân",
+    "owner": "khoa",
+    "codes": ["W3"],
+    "priority": "P0",
+    "milestone": "Tuần 2",
+    "type": "feature",
+    "deps": ["1.4"],
+    "acceptance": [
+      "SMTP thật cấu hình trong Supabase Auth",
+      "Email xác minh, đặt lại mật khẩu, xác nhận đặt sân đến hộp thư thật"
+    ]
+  },
+  {
+    "id": "2.16",
+    "title": "Luồng khách dùng tốt trên điện thoại",
+    "owner": "khoa",
+    "codes": ["W6", "N7"],
+    "priority": "P0",
+    "milestone": "Tuần 2",
+    "type": "feature",
+    "deps": ["1.9"],
+    "acceptance": [
+      "Xem lịch trống, đặt sân, trả cọc, xem lịch sử trên màn hình 390px không vỡ bố cục",
+      "Playwright project `mobile` qua"
+    ]
+  },
+  {
+    "id": "2.17",
+    "title": "Phân quyền theo bảng mục 4 của đặc tả; test truy cập trái quyền",
+    "owner": "khoa",
+    "codes": ["A2"],
+    "priority": "P0",
+    "milestone": "Tuần 2",
+    "type": "test",
+    "deps": ["1.4"],
+    "acceptance": [
+      "Mỗi vai trò làm được đúng cột \"Phải làm được\" và bị chặn ở cột \"Không được làm\" (đặc tả mục 4)",
+      "Test Playwright: lễ tân mở trang báo cáo doanh thu bị từ chối"
+    ],
+    "tests": ["T12"]
+  },
+  {
+    "id": "3.1",
+    "title": "Lịch lặp lại cho khách cố định (tháng/quý)",
+    "owner": "thai",
+    "codes": ["C7"],
+    "priority": "P1",
+    "milestone": "Tuần 3",
+    "type": "feature",
+    "deps": ["1.9"],
+    "acceptance": [
+      "Tạo chuỗi lượt đặt hằng tuần (vd 8 tuần) dùng chung kiểm tra xung đột",
+      "Tuần nào trùng thì báo rõ tuần đó"
+    ]
+  },
+  {
+    "id": "3.2",
+    "title": "Nhắc lịch trước 60 phút qua email",
+    "owner": "thai",
+    "codes": ["C8"],
+    "priority": "P1",
+    "milestone": "Tuần 3",
+    "type": "feature",
+    "deps": ["2.15"],
+    "acceptance": [
+      "pg_cron gửi email nhắc 60 phút trước giờ chơi cho khách đã đồng ý",
+      "Có nhật ký thông báo đã gửi"
+    ]
+  },
+  {
+    "id": "3.3",
+    "title": "Đồng bộ giao dịch treo; cổng lỗi thì chuyển sang trả tiền mặt",
+    "owner": "sy",
+    "codes": ["D6"],
+    "priority": "P1",
+    "milestone": "Tuần 3",
+    "type": "feature",
+    "deps": ["1.11"],
+    "acceptance": [
+      "Nút \"Đồng bộ giao dịch\" cho lễ tân với giao dịch Treo",
+      "Cổng giả bật chế độ lỗi thì ẩn thanh toán online, giữ chỗ và cho trả tiền mặt tại quầy"
+    ],
+    "tests": ["T15"]
+  },
+  {
+    "id": "3.4",
+    "title": "Công nợ khách cố định",
+    "owner": "sy",
+    "codes": ["F6"],
+    "priority": "P1",
+    "milestone": "Tuần 3",
+    "type": "feature",
+    "deps": ["2.5", "3.1"],
+    "acceptance": ["Kế toán xem số còn nợ của từng khách cố định và các lượt chưa thu đủ"]
+  },
+  {
+    "id": "3.5",
+    "title": "Hội viên, tích điểm, voucher do Chủ duyệt",
+    "owner": "thinh",
+    "codes": ["F2"],
+    "priority": "P1",
+    "milestone": "Tuần 3",
+    "type": "feature",
+    "deps": ["2.5"],
+    "acceptance": [
+      "Hạng Đồng/Bạc/Vàng, điểm tích lũy theo chi tiêu",
+      "Voucher hợp lệ trừ đúng vào hóa đơn; hết hạn thì không dùng được"
+    ]
+  },
+  {
+    "id": "3.6",
+    "title": "Cảnh báo tồn tối thiểu, yêu cầu bổ sung",
+    "owner": "thinh",
+    "codes": ["E4"],
+    "priority": "P1",
+    "milestone": "Tuần 3",
+    "type": "feature",
+    "deps": ["2.10"],
+    "acceptance": [
+      "Hàng xuống dưới ngưỡng thì Quản lý vật tư thấy cảnh báo",
+      "Lập được yêu cầu bổ sung",
+      "(P2, nếu còn thời gian) hạn sử dụng hàng hóa"
+    ]
+  },
+  {
+    "id": "3.7",
+    "title": "Dụng cụ hư/mất: đề xuất mức đền, nhân viên xác nhận, phiếu báo hỏng",
+    "owner": "thinh",
+    "codes": ["E5"],
+    "priority": "P1",
+    "milestone": "Tuần 3",
+    "type": "feature",
+    "deps": ["2.9"],
+    "acceptance": [
+      "Hệ thống đề xuất mức đền theo bảng khấu hao; nhân viên xác nhận rồi mới cộng vào hóa đơn",
+      "Tự tạo phiếu báo hỏng cho Quản lý vật tư"
+    ],
+    "tests": ["T9"]
+  },
+  {
+    "id": "3.8",
+    "title": "Thông báo nội bộ cho lễ tân; màn hình nhân viên vệ sinh",
+    "owner": "hiep",
+    "codes": ["G5"],
+    "priority": "P1",
+    "milestone": "Tuần 3",
+    "type": "feature",
+    "deps": ["2.12"],
+    "acceptance": [
+      "Ticket mới hiện thông báo ngay trên màn hình lễ tân (Realtime)",
+      "Nhân viên vệ sinh xem lịch sân và nhận chỉ thị"
+    ]
+  },
+  {
+    "id": "3.9",
+    "title": "Lịch bảo trì định kỳ chặn đặt sân",
+    "owner": "hiep",
+    "codes": ["G6"],
+    "priority": "P1",
+    "milestone": "Tuần 3",
+    "type": "feature",
+    "deps": ["2.12"],
+    "acceptance": ["Lịch bảo trì dùng chung kiểm tra xung đột và chặn đặt sân trong khoảng đó"]
+  },
+  {
+    "id": "3.10",
+    "title": "Báo cáo hủy/vắng mặt, tồn kho, chi phí, sự cố và khiếu nại",
+    "owner": "hiep",
+    "codes": ["I4", "I5", "I6", "I7"],
+    "priority": "P1",
+    "milestone": "Tuần 3",
+    "type": "feature",
+    "deps": ["2.14"],
+    "acceptance": [
+      "I4: tỷ lệ hủy và vắng mặt",
+      "I5: mặt hàng dưới ngưỡng, dụng cụ hư/mất",
+      "I6: nhập chi phí bảo trì, điện nước; biên lợi nhuận theo kỳ",
+      "I7 (phần P1): báo cáo sự cố và khiếu nại"
+    ]
+  },
+  {
+    "id": "3.11",
+    "title": "Đệm vệ sinh theo sân",
+    "owner": "khoa",
+    "codes": ["B4"],
+    "priority": "P1",
+    "milestone": "Tuần 3",
+    "type": "feature",
+    "deps": ["1.6"],
+    "acceptance": ["Đệm cấu hình theo sân (mặc định 0); đặt liền kề khi đệm = 15 phút bị từ chối"]
+  },
+  {
+    "id": "3.12",
+    "title": "Đánh giá 1–5 sao; đồng ý/từ chối nhận quảng bá, xóa dữ liệu",
+    "owner": "khoa",
+    "codes": ["F4", "F5"],
+    "priority": "P1",
+    "milestone": "Tuần 3",
+    "type": "feature",
+    "deps": ["2.11"],
+    "acceptance": [
+      "F4: chỉ khách đã chơi mới đánh giá được lượt đó; quản lý trả lời được",
+      "F5: khách từ chối quảng bá thì không nhận tin khuyến mãi nhưng vẫn nhận nhắc lịch; yêu cầu xóa dữ liệu được ghi nhận"
+    ]
+  },
+  {
+    "id": "3.13",
+    "title": "Giải đấu: tạo giải, đăng ký, thu phí, chiếm sân như lượt đặt",
+    "owner": "thai",
+    "codes": ["H2"],
+    "priority": "P2",
+    "milestone": "Tuần 3",
+    "type": "feature",
+    "deps": ["2.1"],
+    "acceptance": [
+      "Tạo giải, đội/người chơi đăng ký, thu phí qua cổng giả",
+      "Lịch thi đấu chiếm sân qua cùng kiểm tra xung đột"
+    ]
+  },
+  {
+    "id": "3.14",
+    "title": "Phân tích khách quen, khách mới, hiệu quả khuyến mãi",
+    "owner": "thinh",
+    "codes": ["I7"],
+    "priority": "P2",
+    "milestone": "Tuần 3",
+    "type": "feature",
+    "deps": ["3.5"],
+    "acceptance": ["Báo cáo khách quen/khách mới và số lượt dùng voucher theo chiến dịch"]
+  },
+  {
+    "id": "4.1",
+    "title": "Playwright chạy T1–T16 trên URL demo, báo cáo kiểm thử",
+    "owner": "hiep",
+    "codes": [],
+    "priority": "P0",
+    "milestone": "Bàn giao",
+    "type": "test",
+    "deps": [],
+    "acceptance": [
+      "Mỗi ca T1–T16 (đặc tả mục 10) có một test trong `e2e/`",
+      "Chạy `PLAYWRIGHT_BASE_URL=<URL demo> npm run e2e`; 100% ca P0 qua, ≥ 80% ca P1 qua",
+      "Báo cáo kiểm thử ghi kết quả từng ca và lỗi còn tồn"
+    ]
+  },
+  {
+    "id": "4.2",
+    "title": "Báo cáo phân tích thiết kế: use case, biểu đồ lớp, trình tự, sơ đồ dữ liệu",
+    "owner": "khoa",
+    "codes": [],
+    "priority": "P0",
+    "milestone": "Bàn giao",
+    "type": "docs",
+    "deps": [],
+    "acceptance": [
+      "Biểu đồ lớp khớp `domain/`",
+      "Biểu đồ trình tự cho luồng đặt sân và thanh toán",
+      "Sơ đồ dữ liệu khớp migration"
+    ],
+    "note": "Khoa + Thái"
+  },
+  {
+    "id": "4.3",
+    "title": "Hướng dẫn sử dụng, mỗi vai trò một trang",
+    "owner": "khoa",
+    "codes": [],
+    "priority": "P0",
+    "milestone": "Bàn giao",
+    "type": "docs",
+    "deps": [],
+    "acceptance": ["Mỗi vai trò một trang hướng dẫn các việc chính, có ảnh chụp màn hình"],
+    "note": "Mỗi người viết cho mảng của mình"
+  },
+  {
+    "id": "4.4",
+    "title": "README: cài đặt, nạp dữ liệu mẫu dưới 10 phút",
+    "owner": "khoa",
+    "codes": ["N10"],
+    "priority": "P0",
+    "milestone": "Bàn giao",
+    "type": "docs",
+    "deps": [],
+    "acceptance": [
+      "Một thành viên khác làm theo README trên máy sạch và chạy được trong dưới 10 phút"
+    ]
+  },
+  {
+    "id": "4.5",
+    "title": "Slide và kịch bản demo 20 phút theo 6 luồng",
+    "owner": "sy",
+    "codes": [],
+    "priority": "P0",
+    "milestone": "Bàn giao",
+    "type": "docs",
+    "deps": [],
+    "acceptance": [
+      "Kịch bản demo chạy đủ 6 luồng (đặc tả mục 5) trong ≤ 20 phút",
+      "Slide: vấn đề, giải pháp, demo, kết quả, hạn chế"
+    ],
+    "note": "Sỹ + Thịnh"
+  },
+  {
+    "id": "4.6",
+    "title": "Tổng duyệt demo trên URL thật",
+    "owner": "khoa",
+    "codes": [],
+    "priority": "P0",
+    "milestone": "Bàn giao",
+    "type": "test",
+    "deps": ["4.1", "4.5"],
+    "acceptance": [
+      "Nạp lại dữ liệu mẫu sạch, chạy toàn bộ kịch bản demo trên URL demo, cả nhóm xem",
+      "Có video demo dự phòng"
+    ],
+    "note": "Cả nhóm"
+  }
+]
