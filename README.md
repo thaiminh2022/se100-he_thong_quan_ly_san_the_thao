@@ -72,7 +72,7 @@ Vì chỉ có một cơ sở dữ liệu:
 
 - Chỉ đẩy migration (`npm run db:push`) sau khi PR chứa nó đã merge vào `dev`, và chỉ một người đẩy (trưởng nhóm).
 - Thử nghiệm phá dữ liệu (xóa hàng loạt, sửa schema tay) làm trên Supabase local, không làm trên cloud.
-- Trước ngày demo, nạp lại dữ liệu sạch: `npx supabase db reset --linked` (xóa toàn bộ dữ liệu cloud rồi
+- Trước ngày demo, nạp lại dữ liệu sạch: `npx supabase db reset --remote` (xóa toàn bộ dữ liệu cloud rồi
   chạy lại migration + `seed.sql`).
   Không sửa migration đã merge; sửa sai bằng migration mới.
 
