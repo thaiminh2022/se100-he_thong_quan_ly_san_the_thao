@@ -1,6 +1,14 @@
 # Quy trình làm việc
 
-Mọi thay đổi đi theo: **issue → nhánh → PR → review → squash merge vào `main`**. Không đẩy thẳng lên `main`.
+Mọi thay đổi đi theo: **issue → nhánh từ `dev` → PR vào `dev` → review → squash merge**.
+
+| Nhánh    | Vai trò                                                                 |
+| -------- | ----------------------------------------------------------------------- |
+| `main`   | Bản ổn định, triển khai lên URL demo. Chỉ nhận PR từ `dev` (có ruleset) |
+| `dev`    | Nhánh tích hợp hằng ngày. Mọi PR tính năng/sửa lỗi nhắm vào đây         |
+| `feat/…` | Một issue một nhánh, tách từ `dev`                                      |
+
+Trưởng nhóm mở PR `dev → main` ở mỗi cổng milestone (07/12, 14/12, 18/12) hoặc khi cần cập nhật bản demo.
 
 ## 1. Nhận issue
 
@@ -10,7 +18,7 @@ Mọi thay đổi đi theo: **issue → nhánh → PR → review → squash merg
 ## 2. Tạo nhánh
 
 ```bash
-git switch main && git pull
+git switch dev && git pull
 git switch -c feat/C4-doi-lich      # tính năng
 git switch -c fix/D3-sai-so-du      # sửa lỗi
 ```
@@ -25,10 +33,12 @@ git switch -c fix/D3-sai-so-du      # sửa lỗi
 
 ```bash
 git push -u origin feat/C4-doi-lich
-gh pr create --fill    # hoặc mở trên GitHub
+gh pr create --base dev --fill    # hoặc mở trên GitHub, chọn base là dev
 ```
 
 - Tiêu đề: `C4: Dời lịch`. Điền mẫu PR (tự hiện). Thân có `Closes #12`.
+- GitHub chỉ tự đóng issue khi PR merge vào `main`. Sau khi PR vào `dev` được merge, tự đóng issue
+  (hoặc kéo sang Done); `Closes #12` vẫn giúp liên kết PR với issue.
 - Chờ CI xanh và Vercel Preview. Tự thử trên Preview trước khi nhờ duyệt.
 - Kéo issue sang cột Review.
 
@@ -43,8 +53,9 @@ Người duyệt kiểm tra:
 
 ## 6. Merge
 
-- Squash merge, xóa nhánh. Issue tự đóng nhờ `Closes #…`.
-- PR có migration: rebase lên `main` mới nhất ngay trước khi merge.
+- Squash merge vào `dev`, xóa nhánh, đóng issue.
+- PR có migration: rebase lên `dev` mới nhất ngay trước khi merge.
+- PR `dev → main` dùng merge commit (không squash) để giữ lịch sử từng tính năng.
 
 ## Mốc
 

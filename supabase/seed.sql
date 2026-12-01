@@ -1,0 +1,3 @@
+-- Dữ liệu mẫu, nạp sau migration khi chạy `npm run db:reset`.
+-- Issue 1.16 sẽ thêm: 20 sân, 3 môn (cầu lông, pickleball, tennis), 30 khách, 100 lượt đặt.
+-- Chỉ dùng cho môi trường local và dự án demo; không nạp vào dữ liệu thật.

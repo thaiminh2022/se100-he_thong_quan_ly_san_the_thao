@@ -32,18 +32,41 @@ domain/         Lớp miền: quy tắc nghiệp vụ thuần TypeScript + unit 
 e2e/            Test end-to-end Playwright (ca T1–T16)
 docs/           Đặc tả, kế hoạch, báo cáo
 scripts/github/ Script tạo nhãn, milestone, issue trên GitHub
-supabase/       Migration và seed (tạo ở issue 1.2)
+lib/supabase/   Client Supabase cho trình duyệt, máy chủ và proxy (làm mới phiên)
+supabase/       Cấu hình CLI, migration, seed.sql
+proxy.ts        Proxy Next.js 16 (thay middleware): làm mới phiên đăng nhập
 ```
 
 ## Chạy trên máy
 
-Yêu cầu: Node.js 22 trở lên, npm.
+Yêu cầu: Node.js 22 trở lên, npm. Supabase có hai cách chạy:
+
+**Cách A – Supabase local (cần Docker Desktop đang chạy):**
 
 ```bash
 npm install
-cp .env.example .env.local   # rồi điền khóa Supabase (sau issue 1.2)
+npm run db:start             # in ra API URL và anon key
+cp .env.example .env.local   # dán API URL vào NEXT_PUBLIC_SUPABASE_URL, anon key vào NEXT_PUBLIC_SUPABASE_ANON_KEY
+npm run db:reset             # chạy migration + seed.sql
 npm run dev                  # http://localhost:3000
 ```
+
+**Cách B – dự án Supabase dev trên cloud (không cần Docker):** xin trưởng nhóm URL và anon key của dự án
+`dev`, điền vào `.env.local`, rồi `npm run dev`.
+
+## Supabase
+
+| Lệnh                           | Việc                                                |
+| ------------------------------ | --------------------------------------------------- |
+| `npm run db:start` / `db:stop` | Bật/tắt Supabase local (Docker)                     |
+| `npm run db:migration <ten>`   | Tạo file migration mới trong `supabase/migrations/` |
+| `npm run db:reset`             | Dựng lại DB local từ migration + `seed.sql`         |
+| `npm run db:push`              | Đẩy migration lên dự án cloud đã `supabase link`    |
+| `npm run db:types`             | Sinh kiểu TypeScript từ schema local                |
+
+Hai dự án cloud: `dev` (cả nhóm dùng khi code) và `demo` (URL thật, chỉ nhận migration từ `main`).
+Liên kết một lần: `npx supabase login` rồi `npx supabase link --project-ref <ref>`.
+Không sửa migration đã merge; sửa sai bằng migration mới.
 
 | Lệnh             | Việc                                                         |
 | ---------------- | ------------------------------------------------------------ |
