@@ -335,7 +335,7 @@ Giảng viên yêu cầu sản phẩm là một **website thật**: chạy trên
 "Website thật" thêm các yêu cầu **P0** sau:
 
 - **W1:** Có URL công khai qua HTTPS, mở được từ máy bất kỳ mà không cần chạy trên máy của thành viên nào.
-- **W2:** Hai môi trường tách biệt (phát triển và demo), mỗi bên một dự án Supabase; dữ liệu mẫu chỉ nạp vào bản demo khi cố ý.
+- **W2:** Một dự án Supabase cloud dùng chung cho phát triển và demo (quyết định của nhóm 01/12); thử nghiệm phá dữ liệu làm trên Supabase local; trước ngày demo nạp lại dữ liệu mẫu sạch.
 - **W3:** Email gửi thật: xác minh tài khoản, đặt lại mật khẩu, xác nhận đặt sân.
 - **W4:** Có trang công khai: giới thiệu, bảng giá, quy định, chính sách bảo mật và điều khoản (N9).
 - **W5:** Khóa bí mật (service role của Supabase, khóa cổng thanh toán) chỉ nằm trong biến môi trường phía máy chủ, không có trong mã trình duyệt hay trong repo.

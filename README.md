@@ -51,8 +51,8 @@ npm run db:reset             # chạy migration + seed.sql
 npm run dev                  # http://localhost:3000
 ```
 
-**Cách B – dự án Supabase dev trên cloud (không cần Docker):** xin trưởng nhóm URL và anon key của dự án
-`dev`, điền vào `.env.local`, rồi `npm run dev`.
+**Cách B – dự án Supabase cloud của nhóm (không cần Docker):** xin trưởng nhóm file `.env` (hoặc chạy
+`npx vercel env pull .env` nếu đã được mời vào dự án Vercel), rồi `npm run dev`.
 
 ## Supabase
 
@@ -64,9 +64,17 @@ npm run dev                  # http://localhost:3000
 | `npm run db:push`              | Đẩy migration lên dự án cloud đã `supabase link`    |
 | `npm run db:types`             | Sinh kiểu TypeScript từ schema local                |
 
-Hai dự án cloud: `dev` (cả nhóm dùng khi code) và `demo` (URL thật, chỉ nhận migration từ `main`).
-Liên kết một lần: `npx supabase login` rồi `npx supabase link --project-ref <ref>`.
-Không sửa migration đã merge; sửa sai bằng migration mới.
+Nhóm dùng **một** dự án Supabase cloud (`hxgziijehasqraxsvjww`) cho cả lúc code lẫn demo; Vercel đã nối sẵn
+và cấp biến môi trường. Liên kết CLI một lần: `npx supabase login` rồi
+`npx supabase link --project-ref hxgziijehasqraxsvjww`.
+
+Vì chỉ có một cơ sở dữ liệu:
+
+- Chỉ đẩy migration (`npm run db:push`) sau khi PR chứa nó đã merge vào `dev`, và chỉ một người đẩy (trưởng nhóm).
+- Thử nghiệm phá dữ liệu (xóa hàng loạt, sửa schema tay) làm trên Supabase local, không làm trên cloud.
+- Trước ngày demo, nạp lại dữ liệu sạch: `npx supabase db reset --linked` (xóa toàn bộ dữ liệu cloud rồi
+  chạy lại migration + `seed.sql`).
+  Không sửa migration đã merge; sửa sai bằng migration mới.
 
 | Lệnh             | Việc                                                         |
 | ---------------- | ------------------------------------------------------------ |
