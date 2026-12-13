@@ -11,12 +11,15 @@ import {
   NHAN_MON,
   NHAN_TRANG_THAI_LUOT_DAT,
   NHAN_TRANG_THAI_THANH_TOAN,
+  type SanItem,
   type TrangThaiLuotDat,
   type TrangThaiThanhToan,
   dinhDangNgayGioVN,
   dinhDangPhut,
   dinhDangTienVnd,
 } from "@/lib/dat-san/types";
+import { createPublicClient } from "@/lib/supabase/public";
+import { BookingActionsPanel } from "./booking-actions-panel";
 import { HoldCountdown } from "./hold-countdown";
 
 export const metadata: Metadata = {
@@ -86,6 +89,14 @@ async function ChiTietDatSanNoiDung({
 
   const chiTiet = await layChiTietLuotDat(decodedMaDat);
   const initialNowIso = new Date().toISOString();
+  const publicClient = createPublicClient();
+  const { data: sanHoatDong } = await publicClient
+    .from("san")
+    .select(
+      "id, ma_san, ten_san, loai_mon, suc_chua, vi_tri, trang_thai, dem_ve_sinh_phut, ghi_chu",
+    )
+    .neq("trang_thai", "bao_tri")
+    .order("ma_san", { ascending: true });
 
   if (!chiTiet) {
     return (
@@ -191,15 +202,44 @@ async function ChiTietDatSanNoiDung({
           </Link>
 
           {laNhanVienQuay ? (
+            <>
+              <Link
+                href={`/le-tan/hoa-don/${encodeURIComponent(chiTiet.ma_dat)}`}
+                className="inline-flex items-center justify-center rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-900 hover:bg-amber-100"
+              >
+                Hóa đơn gộp &amp; Thu tiền
+              </Link>
+              <Link
+                href="/le-tan/hom-nay"
+                className="inline-flex items-center justify-center rounded-xl border border-sky-300 bg-sky-50 px-4 py-2.5 text-sm font-semibold text-sky-800 hover:bg-sky-100"
+              >
+                Lịch hôm nay
+              </Link>
+            </>
+          ) : (
             <Link
-              href="/le-tan/dat-ho"
-              className="inline-flex items-center justify-center rounded-xl border border-sky-300 bg-sky-50 px-4 py-2.5 text-sm font-semibold text-sky-800 hover:bg-sky-100"
+              href="/lich-su-dat-san"
+              className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
             >
-              Quay lại Đặt tại quầy
+              Lịch sử đặt sân của tôi
             </Link>
-          ) : null}
+          )}
         </div>
       </section>
+
+      {chiTiet.san ? (
+        <BookingActionsPanel
+          luotDatId={chiTiet.id}
+          maDat={chiTiet.ma_dat}
+          sanHienTaiId={chiTiet.san.id}
+          batDauIso={chiTiet.bat_dau}
+          ketThucIso={chiTiet.ket_thuc}
+          trangThai={chiTiet.trang_thai}
+          gioHuyMienPhi={gioHuyMienPhi}
+          tienCocYeuCau={chiTiet.tien_coc_yeu_cau}
+          danhSachSan={(sanHoatDong ?? []) as readonly SanItem[]}
+        />
+      ) : null}
 
       {/* Chi tiết sân, thời gian & tiền */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">

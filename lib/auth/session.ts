@@ -207,6 +207,26 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
       moTa: "Đặt hộ khách trực tiếp và khách vãng lai",
     },
     {
+      href: "/le-tan/hom-nay",
+      nhan: "Lịch hôm nay & Check-in",
+      moTa: "Danh sách lượt đặt trong ngày, check-in và check-out",
+    },
+    {
+      href: "/le-tan/ca-lam",
+      nhan: "Ca làm & Chốt ca",
+      moTa: "Mở ca, chốt ca và đối soát chênh lệch thu chi",
+    },
+    {
+      href: "/quan-ly/hoan-tien",
+      nhan: "Duyệt hoàn tiền",
+      moTa: "Phê duyệt và xác nhận chứng từ hoàn tiền",
+    },
+    {
+      href: "/su-co",
+      nhan: "Sự cố & Đóng sân",
+      moTa: "Quản lý ticket sự cố và xử lý lượt bị ảnh hưởng",
+    },
+    {
       href: "/ke-toan",
       nhan: "Kế toán & doanh thu",
       moTa: "Theo dõi giao dịch thu và nhật ký kiểm toán",
@@ -234,6 +254,26 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
       moTa: "Đặt hộ khách có tài khoản hoặc khách vãng lai",
     },
     {
+      href: "/le-tan/hom-nay",
+      nhan: "Lịch hôm nay & Check-in",
+      moTa: "Danh sách lượt đặt trong ngày, check-in và check-out",
+    },
+    {
+      href: "/le-tan/ca-lam",
+      nhan: "Ca làm & Chốt ca",
+      moTa: "Mở ca trước khi thu tiền và chốt ca cuối ngày",
+    },
+    {
+      href: "/quan-ly/hoan-tien",
+      nhan: "Yêu cầu hoàn tiền",
+      moTa: "Tạo và theo dõi yêu cầu hoàn tiền cho khách",
+    },
+    {
+      href: "/su-co",
+      nhan: "Sự cố & Đóng sân",
+      moTa: "Báo cáo sự cố và xử lý lượt đặt bị ảnh hưởng",
+    },
+    {
       href: "/lich-trong",
       nhan: "Lịch trống trực quan",
       moTa: "Xem trạng thái các sân theo ngày và khung giờ",
@@ -250,6 +290,16 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
       nhan: "Kế toán & doanh thu",
       moTa: "Báo cáo giao dịch thanh toán và nhật ký thao tác",
     },
+    {
+      href: "/le-tan/ca-lam",
+      nhan: "Đối soát ca làm",
+      moTa: "Kiểm tra chốt ca và xử lý chênh lệch thu chi",
+    },
+    {
+      href: "/quan-ly/hoan-tien",
+      nhan: "Theo dõi hoàn tiền",
+      moTa: "Kiểm tra các yêu cầu hoàn tiền và chứng từ",
+    },
   ],
   quan_ly_vat_tu: [
     {
@@ -262,6 +312,11 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
       nhan: "Kho & vật tư",
       moTa: "Danh mục hàng hóa, dụng cụ và cảnh báo tồn tối thiểu",
     },
+    {
+      href: "/su-co",
+      nhan: "Báo sự cố sân",
+      moTa: "Ghi nhận và theo dõi ticket sự cố cơ sở vật chất",
+    },
   ],
   nhan_vien_ve_sinh: [
     {
@@ -273,6 +328,11 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
       href: "/ve-sinh",
       nhan: "Lịch vệ sinh sân",
       moTa: "Xem lịch giữ chỗ không chứa thông tin khách hàng",
+    },
+    {
+      href: "/su-co",
+      nhan: "Báo sự cố sân",
+      moTa: "Báo cáo hư hỏng mặt sân, lưới, đèn cần khắc phục",
     },
   ],
 };

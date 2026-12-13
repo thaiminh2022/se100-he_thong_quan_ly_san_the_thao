@@ -1,0 +1,120 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PortalShell } from "@/components/portal-shell";
+import { yeuCauVaiTro } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
+import { CaLamPanel, type CaLamRow, type NhanVienOption } from "./ca-lam-panel";
+
+export const metadata: Metadata = {
+  title: "Ca làm & Đối soát | Quản lý Sân Thể thao",
+};
+
+async function CaLamNoiDung() {
+  const nguoiDung = await yeuCauVaiTro(["chu_trung_tam", "le_tan", "ke_toan"]);
+  const supabase = await createClient();
+
+  const [caMoRes, lichSuRes, nvRes] = await Promise.all([
+    supabase
+      .from("ca_lam")
+      .select(
+        "id, ma_ca, nhan_vien_id, thoi_diem_mo, thoi_diem_chot, tien_mat_dau_ca, trang_thai, du_kien_tien_mat, du_kien_pos, du_kien_qr, thuc_te_tien_mat, thuc_te_pos, thuc_te_qr, chenh_lech_tien_mat, chenh_lech_pos, chenh_lech_qr, ly_do_chenh_lech, trang_thai_xu_ly",
+      )
+      .eq("nhan_vien_id", nguoiDung.nhanVienId)
+      .eq("trang_thai", "dang_mo")
+      .maybeSingle(),
+    supabase
+      .from("ca_lam")
+      .select(
+        `
+        id, ma_ca, nhan_vien_id, thoi_diem_mo, thoi_diem_chot, tien_mat_dau_ca, trang_thai,
+        du_kien_tien_mat, du_kien_pos, du_kien_qr, thuc_te_tien_mat, thuc_te_pos, thuc_te_qr,
+        chenh_lech_tien_mat, chenh_lech_pos, chenh_lech_qr, ly_do_chenh_lech, trang_thai_xu_ly,
+        nhan_vien:nhan_vien_id ( ho_ten, ma_nhan_vien ),
+        nguoi_phu_trach:nguoi_phu_trach_id ( ho_ten, ma_nhan_vien )
+      `,
+      )
+      .order("thoi_diem_mo", { ascending: false })
+      .limit(30),
+    supabase
+      .from("nhan_vien")
+      .select("id, ma_nhan_vien, ho_ten, vai_tro")
+      .eq("trang_thai", "hoat_dong")
+      .order("ma_nhan_vien", { ascending: true }),
+  ]);
+
+  const caDangMo = (caMoRes.data as CaLamRow | null) ?? null;
+
+  const duKienCaMo = { tienMat: 0, pos: 0, qr: 0, hoan: 0 };
+  if (caDangMo) {
+    const { data: gdCa } = await supabase
+      .from("thanh_toan")
+      .select("loai, phuong_thuc, so_tien, trang_thai")
+      .eq("ca_lam_id", caDangMo.id)
+      .eq("trang_thai", "thanh_cong");
+
+    for (const gd of gdCa ?? []) {
+      if (gd.loai === "hoan") {
+        duKienCaMo.hoan += gd.so_tien;
+      } else if (gd.loai === "thu") {
+        if (gd.phuong_thuc === "tien_mat") duKienCaMo.tienMat += gd.so_tien;
+        if (gd.phuong_thuc === "pos_gia_lap") duKienCaMo.pos += gd.so_tien;
+        if (gd.phuong_thuc === "qr_tinh_gia_lap") duKienCaMo.qr += gd.so_tien;
+      }
+    }
+  }
+
+  const lichSuCa = ((lichSuRes.data ?? []) as unknown as CaLamRow[]).map((row) => ({
+    ...row,
+    nhan_vien: Array.isArray(row.nhan_vien) ? (row.nhan_vien[0] ?? null) : row.nhan_vien,
+    nguoi_phu_trach: Array.isArray(row.nguoi_phu_trach)
+      ? (row.nguoi_phu_trach[0] ?? null)
+      : row.nguoi_phu_trach,
+  }));
+
+  return (
+    <PortalShell
+      nguoiDung={{
+        hoTen: nguoiDung.hoTen,
+        email: nguoiDung.email,
+        vaiTro: nguoiDung.vaiTro,
+      }}
+      tieuDe="Ca làm & Đối soát"
+      duongDanHienTai="/le-tan/ca-lam"
+    >
+      <div className="space-y-6">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+          <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">
+            Vận hành ca làm &amp; Đối soát · G1, D5
+          </p>
+          <h1 className="mt-1 text-2xl font-bold text-slate-900">Mở ca, Chốt ca &amp; Đối soát</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Mọi khoản thu tại quầy đều gắn với ca làm đang mở. Khi chốt ca có chênh lệch, hệ thống
+            bắt buộc ghi nhận lý do và người phụ trách.
+          </p>
+        </div>
+
+        <CaLamPanel
+          vaiTro={nguoiDung.vaiTro}
+          caDangMo={caDangMo}
+          duKienCaMo={duKienCaMo}
+          lichSuCa={lichSuCa}
+          danhSachNhanVien={(nvRes.data ?? []) as readonly NhanVienOption[]}
+        />
+      </div>
+    </PortalShell>
+  );
+}
+
+export default function CaLamPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-sm text-slate-500">
+          Đang tải thông tin ca làm...
+        </div>
+      }
+    >
+      <CaLamNoiDung />
+    </Suspense>
+  );
+}
