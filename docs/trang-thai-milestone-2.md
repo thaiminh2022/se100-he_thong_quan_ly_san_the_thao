@@ -2,9 +2,10 @@
 
 Tài liệu này là báo cáo nghiệm thu và điểm kiểm soát (checkpoint) cho **Milestone 2** của đồ án **Hệ thống Quản lý Sân Thể thao (SE100.R11)**.
 
-- **Nhánh tích hợp hiện tại:** `feat/milestone-2-integration` (tách từ `dev`)
-- **Trạng thái hiện tại:** Hoàn tất **100% mã nguồn Wave 1, Wave 2 và Wave 3** cho các issue `#17`–`#33`.
+- **Nhánh tích hợp hiện tại:** `dev` (tích hợp từ `feat/milestone-2-integration`)
+- **Trạng thái hiện tại:** Hoàn tất **100% mã nguồn, kiểm thử local và đẩy 6 migration Milestone 2 lên Supabase Cloud (`hxgziijehasqraxsvjww`)** cho các issue `#17`–`#33`.
 - **Kiểm chứng đã chạy và ĐẠT sau chỉnh sửa cuối:**
+  - `npx supabase db push --remote --yes` — Đạt (đẩy thành công 6 migration M2 lên Supabase Cloud `hxgziijehasqraxsvjww`, đồng bộ 13/13 migration)
   - `npm run db:reset` — Đạt (áp dụng sạch toàn bộ 7 migration M1 + 6 migration M2 + `supabase/seed.sql` trên Supabase local)
   - `npm run db:types` — Đạt (sinh lại `lib/supabase/database.types.ts` trực tiếp từ Postgres local)
   - `supabase/tests/verify_m1_invariants.sql` — Đạt (`PHAN 1 DAT`, `PHAN 2 DAT`, khớp 100% số liệu `T16`)
@@ -14,9 +15,8 @@ Tài liệu này là báo cáo nghiệm thu và điểm kiểm soát (checkpoint
   - `npm run check` (`eslint` + `next typegen && tsc --noEmit` + `vitest`) — Đạt (`12` file test, `106` test case đạt)
   - `npm run build` — Đạt (`35/35` route biên dịch & prerender thành công với `cacheComponents: true`)
   - Quét `.next/static/` — Không rò rỉ `SUPABASE_SERVICE_ROLE_KEY`, `PAYMENT_WEBHOOK_SECRET`, `RESEND_API_KEY`.
-- **Thao tác chỉ thực hiện trên Cloud (chờ phê duyệt & khóa bí mật của trưởng nhóm):**
-  - Cấu hình `RESEND_API_KEY` / SMTP thật và kiểm chứng gửi email tới hộp thư thật (`#31` `W3`).
-  - Đẩy migration lên Supabase Cloud (`npm run db:push` từ nhánh `dev`) và triển khai Vercel production.
+- **Thao tác cấu hình bên ngoài còn lại (cần khóa bí mật trên Dashboard):**
+  - Cấu hình `RESEND_API_KEY` / Custom SMTP trên Vercel & Supabase Auth Dashboard để gửi email tới hộp thư thật (`#31` `W3`).
 
 ---
 
