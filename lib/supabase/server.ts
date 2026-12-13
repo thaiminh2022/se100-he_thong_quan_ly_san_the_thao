@@ -6,8 +6,8 @@ import { getSupabaseEnv } from "./env";
 // Dùng trong Server Component, Server Action, Route Handler. Truy vấn chạy với quyền của
 // người dùng đang đăng nhập, nên row-level security luôn được áp dụng (N1).
 export async function createClient() {
-  const { url, anonKey } = getSupabaseEnv();
   const cookieStore = await cookies();
+  const { url, anonKey } = getSupabaseEnv();
 
   return createServerClient(url, anonKey, {
     cookies: {
