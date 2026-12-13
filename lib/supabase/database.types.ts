@@ -66,6 +66,181 @@ export type Database = {
         };
         Relationships: [];
       };
+      ca_lam: {
+        Row: {
+          chenh_lech_pos: number;
+          chenh_lech_qr: number;
+          chenh_lech_tien_mat: number;
+          created_at: string;
+          du_kien_hoan_tien: number;
+          du_kien_online: number;
+          du_kien_pos: number;
+          du_kien_qr: number;
+          du_kien_tien_mat: number;
+          ghi_chu: string | null;
+          id: string;
+          ly_do_chenh_lech: string | null;
+          ma_ca: string;
+          nguoi_phu_trach_id: string | null;
+          nhan_vien_id: string;
+          thoi_diem_chot: string | null;
+          thoi_diem_mo: string;
+          thuc_te_pos: number | null;
+          thuc_te_qr: number | null;
+          thuc_te_tien_mat: number | null;
+          tien_mat_dau_ca: number;
+          trang_thai: Database["public"]["Enums"]["trang_thai_ca_lam"];
+          trang_thai_xu_ly: Database["public"]["Enums"]["trang_thai_xu_ly_chenh_lech"];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chenh_lech_pos?: number;
+          chenh_lech_qr?: number;
+          chenh_lech_tien_mat?: number;
+          created_at?: string;
+          du_kien_hoan_tien?: number;
+          du_kien_online?: number;
+          du_kien_pos?: number;
+          du_kien_qr?: number;
+          du_kien_tien_mat?: number;
+          ghi_chu?: string | null;
+          id?: string;
+          ly_do_chenh_lech?: string | null;
+          ma_ca: string;
+          nguoi_phu_trach_id?: string | null;
+          nhan_vien_id: string;
+          thoi_diem_chot?: string | null;
+          thoi_diem_mo?: string;
+          thuc_te_pos?: number | null;
+          thuc_te_qr?: number | null;
+          thuc_te_tien_mat?: number | null;
+          tien_mat_dau_ca?: number;
+          trang_thai?: Database["public"]["Enums"]["trang_thai_ca_lam"];
+          trang_thai_xu_ly?: Database["public"]["Enums"]["trang_thai_xu_ly_chenh_lech"];
+          updated_at?: string;
+        };
+        Update: {
+          chenh_lech_pos?: number;
+          chenh_lech_qr?: number;
+          chenh_lech_tien_mat?: number;
+          created_at?: string;
+          du_kien_hoan_tien?: number;
+          du_kien_online?: number;
+          du_kien_pos?: number;
+          du_kien_qr?: number;
+          du_kien_tien_mat?: number;
+          ghi_chu?: string | null;
+          id?: string;
+          ly_do_chenh_lech?: string | null;
+          ma_ca?: string;
+          nguoi_phu_trach_id?: string | null;
+          nhan_vien_id?: string;
+          thoi_diem_chot?: string | null;
+          thoi_diem_mo?: string;
+          thuc_te_pos?: number | null;
+          thuc_te_qr?: number | null;
+          thuc_te_tien_mat?: number | null;
+          tien_mat_dau_ca?: number;
+          trang_thai?: Database["public"]["Enums"]["trang_thai_ca_lam"];
+          trang_thai_xu_ly?: Database["public"]["Enums"]["trang_thai_xu_ly_chenh_lech"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ca_lam_nguoi_phu_trach_id_fkey";
+            columns: ["nguoi_phu_trach_id"];
+            isOneToOne: false;
+            referencedRelation: "nhan_vien";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ca_lam_nhan_vien_id_fkey";
+            columns: ["nhan_vien_id"];
+            isOneToOne: false;
+            referencedRelation: "nhan_vien";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      chi_tiet_hoa_don: {
+        Row: {
+          created_at: string;
+          don_gia: number;
+          ghi_chu: string | null;
+          hang_hoa_id: string | null;
+          id: string;
+          loai: Database["public"]["Enums"]["loai_dong_hoa_don"];
+          luot_dat_id: string;
+          ma_giam_gia: string | null;
+          nhan_vien_id: string | null;
+          phieu_kho_id: string | null;
+          so_luong: number;
+          ten_muc: string;
+          thanh_tien: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          don_gia: number;
+          ghi_chu?: string | null;
+          hang_hoa_id?: string | null;
+          id?: string;
+          loai: Database["public"]["Enums"]["loai_dong_hoa_don"];
+          luot_dat_id: string;
+          ma_giam_gia?: string | null;
+          nhan_vien_id?: string | null;
+          phieu_kho_id?: string | null;
+          so_luong?: number;
+          ten_muc: string;
+          thanh_tien?: never;
+        };
+        Update: {
+          created_at?: string;
+          don_gia?: number;
+          ghi_chu?: string | null;
+          hang_hoa_id?: string | null;
+          id?: string;
+          loai?: Database["public"]["Enums"]["loai_dong_hoa_don"];
+          luot_dat_id?: string;
+          ma_giam_gia?: string | null;
+          nhan_vien_id?: string | null;
+          phieu_kho_id?: string | null;
+          so_luong?: number;
+          ten_muc?: string;
+          thanh_tien?: never;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chi_tiet_hoa_don_hang_hoa_id_fkey";
+            columns: ["hang_hoa_id"];
+            isOneToOne: false;
+            referencedRelation: "hang_hoa_dung_cu";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "chi_tiet_hoa_don_luot_dat_id_fkey";
+            columns: ["luot_dat_id"];
+            isOneToOne: false;
+            referencedRelation: "luot_dat";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "chi_tiet_hoa_don_nhan_vien_id_fkey";
+            columns: ["nhan_vien_id"];
+            isOneToOne: false;
+            referencedRelation: "nhan_vien";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "chi_tiet_hoa_don_phieu_kho_id_fkey";
+            columns: ["phieu_kho_id"];
+            isOneToOne: false;
+            referencedRelation: "phieu_kho";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       chi_tiet_phieu_kho: {
         Row: {
           created_at: string;
@@ -292,6 +467,7 @@ export type Database = {
           ban_chup_chinh_sach: NonNullable<Json>;
           bat_dau: string;
           created_at: string;
+          da_ghi_diem_phat_no_show: boolean;
           ghi_chu: string | null;
           het_han_giu_cho: string | null;
           id: string;
@@ -299,10 +475,14 @@ export type Database = {
           ket_thuc: string;
           khach_hang_id: string;
           khung_gio: unknown;
+          ly_do_huy: string | null;
           ma_dat: string;
           nhan_vien_tao_id: string | null;
+          phi_huy: number;
           phien_ban_dieu_khoan: string;
           san_id: string;
+          thoi_diem_check_in: string | null;
+          thoi_diem_check_out: string | null;
           thoi_diem_xac_nhan_dieu_khoan: string;
           tien_coc_yeu_cau: number;
           tien_san: number;
@@ -317,6 +497,7 @@ export type Database = {
           ban_chup_chinh_sach?: NonNullable<Json>;
           bat_dau: string;
           created_at?: string;
+          da_ghi_diem_phat_no_show?: boolean;
           ghi_chu?: string | null;
           het_han_giu_cho?: string | null;
           id?: string;
@@ -324,10 +505,14 @@ export type Database = {
           ket_thuc: string;
           khach_hang_id: string;
           khung_gio?: never;
+          ly_do_huy?: string | null;
           ma_dat: string;
           nhan_vien_tao_id?: string | null;
+          phi_huy?: number;
           phien_ban_dieu_khoan: string;
           san_id: string;
+          thoi_diem_check_in?: string | null;
+          thoi_diem_check_out?: string | null;
           thoi_diem_xac_nhan_dieu_khoan?: string;
           tien_coc_yeu_cau: number;
           tien_san: number;
@@ -341,6 +526,7 @@ export type Database = {
           ban_chup_chinh_sach?: NonNullable<Json>;
           bat_dau?: string;
           created_at?: string;
+          da_ghi_diem_phat_no_show?: boolean;
           ghi_chu?: string | null;
           het_han_giu_cho?: string | null;
           id?: string;
@@ -348,10 +534,14 @@ export type Database = {
           ket_thuc?: string;
           khach_hang_id?: string;
           khung_gio?: never;
+          ly_do_huy?: string | null;
           ma_dat?: string;
           nhan_vien_tao_id?: string | null;
+          phi_huy?: number;
           phien_ban_dieu_khoan?: string;
           san_id?: string;
+          thoi_diem_check_in?: string | null;
+          thoi_diem_check_out?: string | null;
           thoi_diem_xac_nhan_dieu_khoan?: string;
           tien_coc_yeu_cau?: number;
           tien_san?: number;
@@ -486,6 +676,76 @@ export type Database = {
         };
         Relationships: [];
       };
+      nhat_ky_thong_bao: {
+        Row: {
+          created_at: string;
+          id: string;
+          kenh: string;
+          loai: string;
+          loi: string | null;
+          luot_dat_id: string | null;
+          ma_chong_trung: string | null;
+          ma_phan_hoi: string | null;
+          nguoi_nhan_email: string;
+          nha_cung_cap: string | null;
+          noi_dung_tom_tat: string | null;
+          su_co_id: string | null;
+          thoi_diem_gui: string | null;
+          tieu_de: string;
+          trang_thai: Database["public"]["Enums"]["trang_thai_thong_bao"];
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          kenh?: string;
+          loai: string;
+          loi?: string | null;
+          luot_dat_id?: string | null;
+          ma_chong_trung?: string | null;
+          ma_phan_hoi?: string | null;
+          nguoi_nhan_email: string;
+          nha_cung_cap?: string | null;
+          noi_dung_tom_tat?: string | null;
+          su_co_id?: string | null;
+          thoi_diem_gui?: string | null;
+          tieu_de: string;
+          trang_thai?: Database["public"]["Enums"]["trang_thai_thong_bao"];
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          kenh?: string;
+          loai?: string;
+          loi?: string | null;
+          luot_dat_id?: string | null;
+          ma_chong_trung?: string | null;
+          ma_phan_hoi?: string | null;
+          nguoi_nhan_email?: string;
+          nha_cung_cap?: string | null;
+          noi_dung_tom_tat?: string | null;
+          su_co_id?: string | null;
+          thoi_diem_gui?: string | null;
+          tieu_de?: string;
+          trang_thai?: Database["public"]["Enums"]["trang_thai_thong_bao"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "nhat_ky_thong_bao_luot_dat_id_fkey";
+            columns: ["luot_dat_id"];
+            isOneToOne: false;
+            referencedRelation: "luot_dat";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "nhat_ky_thong_bao_su_co_id_fkey";
+            columns: ["su_co_id"];
+            isOneToOne: false;
+            referencedRelation: "su_co";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       phieu_kho: {
         Row: {
           created_at: string;
@@ -528,6 +788,123 @@ export type Database = {
             columns: ["nhan_vien_id"];
             isOneToOne: false;
             referencedRelation: "nhan_vien";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      phieu_thue_dung_cu: {
+        Row: {
+          chi_tiet_hoa_don_id: string | null;
+          created_at: string;
+          da_hoan_coc_dung_cu: boolean;
+          don_gia_thue: number;
+          ghi_chu: string | null;
+          hang_hoa_id: string;
+          id: string;
+          luot_dat_id: string;
+          ma_phieu_thue: string;
+          nhan_vien_cho_thue_id: string;
+          nhan_vien_nhan_tra_id: string | null;
+          phieu_kho_thue_id: string | null;
+          phieu_kho_tra_id: string | null;
+          so_luong: number;
+          thoi_diem_thue: string;
+          thoi_diem_tra: string | null;
+          tien_coc_dung_cu: number;
+          trang_thai: Database["public"]["Enums"]["trang_thai_thue_dung_cu"];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chi_tiet_hoa_don_id?: string | null;
+          created_at?: string;
+          da_hoan_coc_dung_cu?: boolean;
+          don_gia_thue: number;
+          ghi_chu?: string | null;
+          hang_hoa_id: string;
+          id?: string;
+          luot_dat_id: string;
+          ma_phieu_thue: string;
+          nhan_vien_cho_thue_id: string;
+          nhan_vien_nhan_tra_id?: string | null;
+          phieu_kho_thue_id?: string | null;
+          phieu_kho_tra_id?: string | null;
+          so_luong: number;
+          thoi_diem_thue?: string;
+          thoi_diem_tra?: string | null;
+          tien_coc_dung_cu?: number;
+          trang_thai?: Database["public"]["Enums"]["trang_thai_thue_dung_cu"];
+          updated_at?: string;
+        };
+        Update: {
+          chi_tiet_hoa_don_id?: string | null;
+          created_at?: string;
+          da_hoan_coc_dung_cu?: boolean;
+          don_gia_thue?: number;
+          ghi_chu?: string | null;
+          hang_hoa_id?: string;
+          id?: string;
+          luot_dat_id?: string;
+          ma_phieu_thue?: string;
+          nhan_vien_cho_thue_id?: string;
+          nhan_vien_nhan_tra_id?: string | null;
+          phieu_kho_thue_id?: string | null;
+          phieu_kho_tra_id?: string | null;
+          so_luong?: number;
+          thoi_diem_thue?: string;
+          thoi_diem_tra?: string | null;
+          tien_coc_dung_cu?: number;
+          trang_thai?: Database["public"]["Enums"]["trang_thai_thue_dung_cu"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "phieu_thue_dung_cu_chi_tiet_hoa_don_id_fkey";
+            columns: ["chi_tiet_hoa_don_id"];
+            isOneToOne: false;
+            referencedRelation: "chi_tiet_hoa_don";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "phieu_thue_dung_cu_hang_hoa_id_fkey";
+            columns: ["hang_hoa_id"];
+            isOneToOne: false;
+            referencedRelation: "hang_hoa_dung_cu";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "phieu_thue_dung_cu_luot_dat_id_fkey";
+            columns: ["luot_dat_id"];
+            isOneToOne: false;
+            referencedRelation: "luot_dat";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "phieu_thue_dung_cu_nhan_vien_cho_thue_id_fkey";
+            columns: ["nhan_vien_cho_thue_id"];
+            isOneToOne: false;
+            referencedRelation: "nhan_vien";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "phieu_thue_dung_cu_nhan_vien_nhan_tra_id_fkey";
+            columns: ["nhan_vien_nhan_tra_id"];
+            isOneToOne: false;
+            referencedRelation: "nhan_vien";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "phieu_thue_dung_cu_phieu_kho_thue_id_fkey";
+            columns: ["phieu_kho_thue_id"];
+            isOneToOne: false;
+            referencedRelation: "phieu_kho";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "phieu_thue_dung_cu_phieu_kho_tra_id_fkey";
+            columns: ["phieu_kho_tra_id"];
+            isOneToOne: false;
+            referencedRelation: "phieu_kho";
             referencedColumns: ["id"];
           },
         ];
@@ -578,6 +955,82 @@ export type Database = {
         };
         Relationships: [];
       };
+      su_co: {
+        Row: {
+          chan_dat_san: boolean;
+          chi_phi: number;
+          created_at: string;
+          id: string;
+          ket_qua_xu_ly: string | null;
+          ma_ticket: string;
+          mo_ta: string;
+          muc_do: Database["public"]["Enums"]["muc_do_su_co"];
+          nguoi_bao_ten: string;
+          nguoi_bao_uid: string | null;
+          nguoi_bao_vai_tro: string;
+          nguoi_xu_ly_id: string | null;
+          san_id: string;
+          thoi_diem_khac_phuc: string | null;
+          trang_thai: Database["public"]["Enums"]["trang_thai_su_co"];
+          updated_at: string;
+          vi_tri_chi_tiet: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chan_dat_san?: boolean;
+          chi_phi?: number;
+          created_at?: string;
+          id?: string;
+          ket_qua_xu_ly?: string | null;
+          ma_ticket: string;
+          mo_ta: string;
+          muc_do?: Database["public"]["Enums"]["muc_do_su_co"];
+          nguoi_bao_ten: string;
+          nguoi_bao_uid?: string | null;
+          nguoi_bao_vai_tro: string;
+          nguoi_xu_ly_id?: string | null;
+          san_id: string;
+          thoi_diem_khac_phuc?: string | null;
+          trang_thai?: Database["public"]["Enums"]["trang_thai_su_co"];
+          updated_at?: string;
+          vi_tri_chi_tiet: string;
+        };
+        Update: {
+          chan_dat_san?: boolean;
+          chi_phi?: number;
+          created_at?: string;
+          id?: string;
+          ket_qua_xu_ly?: string | null;
+          ma_ticket?: string;
+          mo_ta?: string;
+          muc_do?: Database["public"]["Enums"]["muc_do_su_co"];
+          nguoi_bao_ten?: string;
+          nguoi_bao_uid?: string | null;
+          nguoi_bao_vai_tro?: string;
+          nguoi_xu_ly_id?: string | null;
+          san_id?: string;
+          thoi_diem_khac_phuc?: string | null;
+          trang_thai?: Database["public"]["Enums"]["trang_thai_su_co"];
+          updated_at?: string;
+          vi_tri_chi_tiet?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "su_co_nguoi_xu_ly_id_fkey";
+            columns: ["nguoi_xu_ly_id"];
+            isOneToOne: false;
+            referencedRelation: "nhan_vien";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "su_co_san_id_fkey";
+            columns: ["san_id"];
+            isOneToOne: false;
+            referencedRelation: "san";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       tham_so_he_thong: {
         Row: {
           gia_tri: string;
@@ -608,6 +1061,7 @@ export type Database = {
       };
       thanh_toan: {
         Row: {
+          ca_lam_id: string | null;
           created_at: string;
           du_lieu_webhook: Json | null;
           ghi_chu: string | null;
@@ -619,10 +1073,13 @@ export type Database = {
           phuong_thuc: Database["public"]["Enums"]["phuong_thuc_thanh_toan"];
           so_tien: number;
           thu_ngan_id: string | null;
+          tien_khach_dua: number | null;
+          tien_tra_lai: number | null;
           trang_thai: Database["public"]["Enums"]["trang_thai_giao_dich"];
         };
         ComputedFields: never;
         Insert: {
+          ca_lam_id?: string | null;
           created_at?: string;
           du_lieu_webhook?: Json | null;
           ghi_chu?: string | null;
@@ -634,9 +1091,12 @@ export type Database = {
           phuong_thuc: Database["public"]["Enums"]["phuong_thuc_thanh_toan"];
           so_tien: number;
           thu_ngan_id?: string | null;
+          tien_khach_dua?: number | null;
+          tien_tra_lai?: number | null;
           trang_thai: Database["public"]["Enums"]["trang_thai_giao_dich"];
         };
         Update: {
+          ca_lam_id?: string | null;
           created_at?: string;
           du_lieu_webhook?: Json | null;
           ghi_chu?: string | null;
@@ -648,9 +1108,18 @@ export type Database = {
           phuong_thuc?: Database["public"]["Enums"]["phuong_thuc_thanh_toan"];
           so_tien?: number;
           thu_ngan_id?: string | null;
+          tien_khach_dua?: number | null;
+          tien_tra_lai?: number | null;
           trang_thai?: Database["public"]["Enums"]["trang_thai_giao_dich"];
         };
         Relationships: [
+          {
+            foreignKeyName: "thanh_toan_ca_lam_id_fkey";
+            columns: ["ca_lam_id"];
+            isOneToOne: false;
+            referencedRelation: "ca_lam";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "thanh_toan_luot_dat_id_fkey";
             columns: ["luot_dat_id"];
@@ -667,11 +1136,244 @@ export type Database = {
           },
         ];
       };
+      xu_ly_luot_anh_huong: {
+        Row: {
+          created_at: string;
+          diem_bu: number;
+          ghi_chu: string | null;
+          id: string;
+          luot_dat_id: string;
+          nhan_vien_id: string;
+          phuong_an: Database["public"]["Enums"]["phuong_an_xu_ly_anh_huong"];
+          san_id: string;
+          su_co_id: string | null;
+          yeu_cau_hoan_tien_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          diem_bu?: number;
+          ghi_chu?: string | null;
+          id?: string;
+          luot_dat_id: string;
+          nhan_vien_id: string;
+          phuong_an: Database["public"]["Enums"]["phuong_an_xu_ly_anh_huong"];
+          san_id: string;
+          su_co_id?: string | null;
+          yeu_cau_hoan_tien_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          diem_bu?: number;
+          ghi_chu?: string | null;
+          id?: string;
+          luot_dat_id?: string;
+          nhan_vien_id?: string;
+          phuong_an?: Database["public"]["Enums"]["phuong_an_xu_ly_anh_huong"];
+          san_id?: string;
+          su_co_id?: string | null;
+          yeu_cau_hoan_tien_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "xu_ly_luot_anh_huong_luot_dat_id_fkey";
+            columns: ["luot_dat_id"];
+            isOneToOne: false;
+            referencedRelation: "luot_dat";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "xu_ly_luot_anh_huong_nhan_vien_id_fkey";
+            columns: ["nhan_vien_id"];
+            isOneToOne: false;
+            referencedRelation: "nhan_vien";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "xu_ly_luot_anh_huong_san_id_fkey";
+            columns: ["san_id"];
+            isOneToOne: false;
+            referencedRelation: "san";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "xu_ly_luot_anh_huong_su_co_id_fkey";
+            columns: ["su_co_id"];
+            isOneToOne: false;
+            referencedRelation: "su_co";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "xu_ly_luot_anh_huong_yeu_cau_hoan_tien_id_fkey";
+            columns: ["yeu_cau_hoan_tien_id"];
+            isOneToOne: false;
+            referencedRelation: "yeu_cau_hoan_tien";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      yeu_cau_hoan_tien: {
+        Row: {
+          chung_tu_xac_nhan: string | null;
+          created_at: string;
+          id: string;
+          luot_dat_id: string;
+          ly_do: string;
+          ly_do_tu_choi: string | null;
+          ma_yeu_cau: string;
+          nguoi_duyet_id: string | null;
+          nguoi_yeu_cau_id: string | null;
+          nguoi_yeu_cau_uid: string | null;
+          nguon_goc: string;
+          phuong_thuc_hoan: Database["public"]["Enums"]["phuong_thuc_thanh_toan"] | null;
+          so_tien: number;
+          thanh_toan_id: string | null;
+          thoi_diem_duyet: string | null;
+          thoi_diem_hoan: string | null;
+          trang_thai: Database["public"]["Enums"]["trang_thai_hoan_tien"];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chung_tu_xac_nhan?: string | null;
+          created_at?: string;
+          id?: string;
+          luot_dat_id: string;
+          ly_do: string;
+          ly_do_tu_choi?: string | null;
+          ma_yeu_cau: string;
+          nguoi_duyet_id?: string | null;
+          nguoi_yeu_cau_id?: string | null;
+          nguoi_yeu_cau_uid?: string | null;
+          nguon_goc?: string;
+          phuong_thuc_hoan?: Database["public"]["Enums"]["phuong_thuc_thanh_toan"] | null;
+          so_tien: number;
+          thanh_toan_id?: string | null;
+          thoi_diem_duyet?: string | null;
+          thoi_diem_hoan?: string | null;
+          trang_thai?: Database["public"]["Enums"]["trang_thai_hoan_tien"];
+          updated_at?: string;
+        };
+        Update: {
+          chung_tu_xac_nhan?: string | null;
+          created_at?: string;
+          id?: string;
+          luot_dat_id?: string;
+          ly_do?: string;
+          ly_do_tu_choi?: string | null;
+          ma_yeu_cau?: string;
+          nguoi_duyet_id?: string | null;
+          nguoi_yeu_cau_id?: string | null;
+          nguoi_yeu_cau_uid?: string | null;
+          nguon_goc?: string;
+          phuong_thuc_hoan?: Database["public"]["Enums"]["phuong_thuc_thanh_toan"] | null;
+          so_tien?: number;
+          thanh_toan_id?: string | null;
+          thoi_diem_duyet?: string | null;
+          thoi_diem_hoan?: string | null;
+          trang_thai?: Database["public"]["Enums"]["trang_thai_hoan_tien"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "yeu_cau_hoan_tien_luot_dat_id_fkey";
+            columns: ["luot_dat_id"];
+            isOneToOne: false;
+            referencedRelation: "luot_dat";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "yeu_cau_hoan_tien_nguoi_duyet_id_fkey";
+            columns: ["nguoi_duyet_id"];
+            isOneToOne: false;
+            referencedRelation: "nhan_vien";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "yeu_cau_hoan_tien_nguoi_yeu_cau_id_fkey";
+            columns: ["nguoi_yeu_cau_id"];
+            isOneToOne: false;
+            referencedRelation: "nhan_vien";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "yeu_cau_hoan_tien_thanh_toan_id_fkey";
+            columns: ["thanh_toan_id"];
+            isOneToOne: true;
+            referencedRelation: "thanh_toan";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      ap_dung_giam_gia_hoa_don: {
+        Args: {
+          p_ghi_chu?: string;
+          p_luot_dat_id: string;
+          p_ma_giam_gia?: string;
+          p_so_tien: number;
+          p_ten_muc: string;
+        };
+        Returns: Json;
+      };
+      ban_hang_gan_luot_dat: {
+        Args: {
+          p_ghi_chu?: string;
+          p_hang_hoa_id: string;
+          p_luot_dat_id: string;
+          p_so_luong: number;
+        };
+        Returns: Json;
+      };
+      bao_cao_tong_hop: {
+        Args: { p_den_ngay: string; p_loai_ky?: string; p_tu_ngay: string };
+        Returns: Json;
+      };
+      cap_nhat_ticket_su_co: {
+        Args: {
+          p_chi_phi?: number;
+          p_ket_qua_xu_ly?: string;
+          p_su_co_id: string;
+          p_trang_thai: Database["public"]["Enums"]["trang_thai_su_co"];
+        };
+        Returns: Json;
+      };
+      cap_nhat_xu_ly_chenh_lech_ca: {
+        Args: {
+          p_ca_lam_id: string;
+          p_ghi_chu?: string;
+          p_trang_thai_xu_ly: Database["public"]["Enums"]["trang_thai_xu_ly_chenh_lech"];
+        };
+        Returns: Json;
+      };
+      check_in_luot_dat: { Args: { p_luot_dat_id: string }; Returns: Json };
+      check_out_luot_dat: { Args: { p_luot_dat_id: string }; Returns: Json };
+      cho_thue_dung_cu: {
+        Args: {
+          p_ghi_chu?: string;
+          p_hang_hoa_id: string;
+          p_luot_dat_id: string;
+          p_so_luong: number;
+          p_tien_coc_dung_cu?: number;
+        };
+        Returns: Json;
+      };
+      chot_ca_lam: {
+        Args: {
+          p_ca_lam_id: string;
+          p_ghi_chu?: string;
+          p_ly_do_chenh_lech?: string;
+          p_nguoi_phu_trach_id?: string;
+          p_thuc_te_pos: number;
+          p_thuc_te_qr: number;
+          p_thuc_te_tien_mat: number;
+        };
+        Returns: Json;
+      };
       dat_san: {
         Args: {
           p_bat_dau: string;
@@ -685,7 +1387,78 @@ export type Database = {
         };
         Returns: Json;
       };
+      doi_lich_dat_san: {
+        Args: {
+          p_bat_dau_moi: string;
+          p_ghi_chu?: string;
+          p_ket_thuc_moi: string;
+          p_luot_dat_id: string;
+          p_san_moi_id: string;
+        };
+        Returns: Json;
+      };
+      duyet_yeu_cau_hoan_tien: {
+        Args: { p_chap_thuan: boolean; p_ly_do_tu_choi?: string; p_yeu_cau_id: string };
+        Returns: Json;
+      };
+      gia_han_luot_dat: {
+        Args: { p_ghi_chu?: string; p_ket_thuc_moi: string; p_luot_dat_id: string };
+        Returns: Json;
+      };
+      huy_luot_dat: { Args: { p_luot_dat_id: string; p_ly_do?: string }; Returns: Json };
+      lap_phieu_kho: {
+        Args: {
+          p_cac_dong: Json;
+          p_ghi_chu?: string;
+          p_loai_phieu: Database["public"]["Enums"]["loai_phieu_kho"];
+        };
+        Returns: Json;
+      };
+      mo_ca_lam: { Args: { p_ghi_chu?: string; p_tien_mat_dau_ca?: number }; Returns: Json };
+      nhan_tra_dung_cu: {
+        Args: {
+          p_ghi_chu?: string;
+          p_hoan_coc?: boolean;
+          p_phieu_thue_id: string;
+          p_tinh_trang_tra?: Database["public"]["Enums"]["trang_thai_thue_dung_cu"];
+        };
+        Returns: Json;
+      };
+      tao_ticket_su_co: {
+        Args: {
+          p_chan_dat_san?: boolean;
+          p_mo_ta: string;
+          p_muc_do: Database["public"]["Enums"]["muc_do_su_co"];
+          p_san_id: string;
+          p_vi_tri_chi_tiet: string;
+        };
+        Returns: Json;
+      };
+      tao_yeu_cau_hoan_tien: {
+        Args: { p_luot_dat_id: string; p_ly_do: string; p_nguon_goc?: string; p_so_tien: number };
+        Returns: Json;
+      };
       thu_hoi_phien_nhan_vien: { Args: { p_user_id: string }; Returns: undefined };
+      thu_tien_tai_quay: {
+        Args: {
+          p_ghi_chu?: string;
+          p_idempotency_key?: string;
+          p_luot_dat_id: string;
+          p_ma_tham_chieu?: string;
+          p_phuong_thuc: Database["public"]["Enums"]["phuong_thuc_thanh_toan"];
+          p_so_tien: number;
+          p_tien_khach_dua?: number;
+        };
+        Returns: Json;
+      };
+      xac_nhan_da_hoan_tien: {
+        Args: {
+          p_chung_tu_xac_nhan: string;
+          p_phuong_thuc?: Database["public"]["Enums"]["phuong_thuc_thanh_toan"];
+          p_yeu_cau_id: string;
+        };
+        Returns: Json;
+      };
       xac_nhan_thanh_toan_webhook: {
         Args: {
           p_du_lieu_webhook?: Json;
@@ -696,19 +1469,40 @@ export type Database = {
         };
         Returns: Json;
       };
+      xu_ly_het_han_giu_cho: { Args: Record<PropertyKey, never>; Returns: Json };
+      xu_ly_luot_bi_anh_huong: {
+        Args: {
+          p_bat_dau_moi?: string;
+          p_diem_bu?: number;
+          p_ghi_chu?: string;
+          p_ket_thuc_moi?: string;
+          p_luot_dat_id: string;
+          p_phuong_an: Database["public"]["Enums"]["phuong_an_xu_ly_anh_huong"];
+          p_san_id: string;
+          p_san_moi_id?: string;
+          p_su_co_id: string;
+        };
+        Returns: Json;
+      };
+      xu_ly_vang_mat_tu_dong: { Args: Record<PropertyKey, never>; Returns: Json };
     };
     Enums: {
       hang_hoi_vien: "thuong" | "dong" | "bac" | "vang";
       kenh_dat: "online" | "tai_quay";
+      loai_dong_hoa_don: "fb" | "thue_dung_cu" | "phi_phat_sinh" | "giam_gia";
       loai_giao_dich: "thu" | "hoan" | "dieu_chinh";
       loai_hang_hoa: "ban_dut" | "cho_thue";
       loai_mon_the_thao: "cau_long" | "pickleball" | "tennis";
       loai_ngay: "thuong" | "cuoi_tuan" | "le";
       loai_phieu_kho: "nhap" | "xuat" | "cho_thue" | "tra" | "bao_hong";
+      muc_do_su_co: "thap" | "trung_binh" | "nghiem_trong";
+      phuong_an_xu_ly_anh_huong: "doi_san_gio" | "huy_hoan_tien" | "cong_vi_diem";
       phuong_thuc_thanh_toan:
         "cong_online_gia_lap" | "tien_mat" | "pos_gia_lap" | "qr_tinh_gia_lap";
       tinh_trang_dung_cu: "san_sang" | "dang_thue" | "hu_hong_mat";
+      trang_thai_ca_lam: "dang_mo" | "da_chot";
       trang_thai_giao_dich: "thanh_cong" | "cho_xu_ly" | "that_bai";
+      trang_thai_hoan_tien: "cho_duyet" | "da_duyet" | "da_hoan" | "tu_choi";
       trang_thai_khach_hang: "hoat_dong" | "bi_khoa";
       trang_thai_luot_dat:
         | "cho_coc"
@@ -720,7 +1514,11 @@ export type Database = {
         | "vang_mat";
       trang_thai_nhan_vien: "hoat_dong" | "nghi_viec" | "thu_hoi";
       trang_thai_san: "trong" | "dang_dung" | "bao_tri";
+      trang_thai_su_co: "moi" | "dang_xu_ly" | "da_khac_phuc";
       trang_thai_thanh_toan: "chua_thu" | "thu_mot_phan" | "da_thu_du" | "cho_hoan" | "da_hoan";
+      trang_thai_thong_bao: "cho_gui" | "da_gui" | "that_bai";
+      trang_thai_thue_dung_cu: "dang_thue" | "da_tra" | "hu_hong" | "mat";
+      trang_thai_xu_ly_chenh_lech: "khong_chenh_lech" | "cho_xu_ly" | "da_xu_ly";
       vai_tro_nhan_vien:
         "chu_trung_tam" | "le_tan" | "ke_toan" | "quan_ly_vat_tu" | "nhan_vien_ve_sinh";
     };
@@ -839,14 +1637,19 @@ export const Constants = {
     Enums: {
       hang_hoi_vien: ["thuong", "dong", "bac", "vang"],
       kenh_dat: ["online", "tai_quay"],
+      loai_dong_hoa_don: ["fb", "thue_dung_cu", "phi_phat_sinh", "giam_gia"],
       loai_giao_dich: ["thu", "hoan", "dieu_chinh"],
       loai_hang_hoa: ["ban_dut", "cho_thue"],
       loai_mon_the_thao: ["cau_long", "pickleball", "tennis"],
       loai_ngay: ["thuong", "cuoi_tuan", "le"],
       loai_phieu_kho: ["nhap", "xuat", "cho_thue", "tra", "bao_hong"],
+      muc_do_su_co: ["thap", "trung_binh", "nghiem_trong"],
+      phuong_an_xu_ly_anh_huong: ["doi_san_gio", "huy_hoan_tien", "cong_vi_diem"],
       phuong_thuc_thanh_toan: ["cong_online_gia_lap", "tien_mat", "pos_gia_lap", "qr_tinh_gia_lap"],
       tinh_trang_dung_cu: ["san_sang", "dang_thue", "hu_hong_mat"],
+      trang_thai_ca_lam: ["dang_mo", "da_chot"],
       trang_thai_giao_dich: ["thanh_cong", "cho_xu_ly", "that_bai"],
+      trang_thai_hoan_tien: ["cho_duyet", "da_duyet", "da_hoan", "tu_choi"],
       trang_thai_khach_hang: ["hoat_dong", "bi_khoa"],
       trang_thai_luot_dat: [
         "cho_coc",
@@ -859,7 +1662,11 @@ export const Constants = {
       ],
       trang_thai_nhan_vien: ["hoat_dong", "nghi_viec", "thu_hoi"],
       trang_thai_san: ["trong", "dang_dung", "bao_tri"],
+      trang_thai_su_co: ["moi", "dang_xu_ly", "da_khac_phuc"],
       trang_thai_thanh_toan: ["chua_thu", "thu_mot_phan", "da_thu_du", "cho_hoan", "da_hoan"],
+      trang_thai_thong_bao: ["cho_gui", "da_gui", "that_bai"],
+      trang_thai_thue_dung_cu: ["dang_thue", "da_tra", "hu_hong", "mat"],
+      trang_thai_xu_ly_chenh_lech: ["khong_chenh_lech", "cho_xu_ly", "da_xu_ly"],
       vai_tro_nhan_vien: [
         "chu_trung_tam",
         "le_tan",

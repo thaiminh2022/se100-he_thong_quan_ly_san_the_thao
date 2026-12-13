@@ -3,34 +3,89 @@ import { Suspense } from "react";
 import { PortalShell } from "@/components/portal-shell";
 import { yeuCauVaiTro } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import {
+  type HangHoaKhoRow,
+  type PhieuKhoLichSuRow,
+  type PhieuThueDangMoRow,
+  VatTuManager,
+} from "./vat-tu-manager";
 
 export const metadata: Metadata = {
   title: "Kho & Vật tư | Quản lý Sân Thể thao",
-};
-
-const DINH_DANG_TIEN = new Intl.NumberFormat("vi-VN");
-
-const NHAN_LOAI_HANG: Record<string, string> = {
-  ban_dut: "Bán đứt",
-  cho_thue: "Cho thuê",
-};
-
-const NHAN_TINH_TRANG: Record<string, string> = {
-  san_sang: "Sẵn sàng",
-  dang_thue: "Đang thuê",
-  hu_hong_mat: "Hư hỏng / Mất",
 };
 
 async function VatTuNoiDung() {
   const nguoiDung = await yeuCauVaiTro(["chu_trung_tam", "quan_ly_vat_tu"]);
   const supabase = await createClient();
 
-  const { data: matHang, error } = await supabase
-    .from("hang_hoa_dung_cu")
-    .select(
-      "id, ma_hang, ten_hang, loai, don_vi, ton_kho, so_luong_kha_dung, muc_canh_bao, gia_ban, gia_thue, tien_coc_mac_dinh, tinh_trang",
-    )
-    .order("ma_hang", { ascending: true });
+  const [hhRes, ptRes, pkRes] = await Promise.all([
+    supabase
+      .from("hang_hoa_dung_cu")
+      .select(
+        "id, ma_hang, ten_hang, loai, don_vi, ton_kho, so_luong_kha_dung, muc_canh_bao, gia_ban, gia_thue, tien_coc_mac_dinh, tinh_trang",
+      )
+      .order("ma_hang", { ascending: true }),
+    supabase
+      .from("phieu_thue_dung_cu")
+      .select(
+        `
+        id, ma_phieu_thue, so_luong, tien_coc_dung_cu, thoi_diem_thue,
+        luot_dat:luot_dat_id ( ma_dat ),
+        hang_hoa:hang_hoa_id ( ten_hang )
+      `,
+      )
+      .eq("trang_thai", "dang_thue")
+      .order("thoi_diem_thue", { ascending: false }),
+    supabase
+      .from("phieu_kho")
+      .select(
+        `
+        id, ma_phieu, loai_phieu, ghi_chu, created_at,
+        nhan_vien:nhan_vien_id ( ho_ten ),
+        chi_tiet:chi_tiet_phieu_kho (
+          so_luong, don_gia,
+          hang_hoa:hang_hoa_id ( ten_hang )
+        )
+      `,
+      )
+      .order("created_at", { ascending: false })
+      .limit(20),
+  ]);
+
+  const dangThue: PhieuThueDangMoRow[] = (ptRes.data ?? []).map((p) => {
+    const ld = Array.isArray(p.luot_dat) ? p.luot_dat[0] : p.luot_dat;
+    const hh = Array.isArray(p.hang_hoa) ? p.hang_hoa[0] : p.hang_hoa;
+    return {
+      id: p.id,
+      ma_phieu_thue: p.ma_phieu_thue,
+      so_luong: p.so_luong,
+      tien_coc_dung_cu: p.tien_coc_dung_cu,
+      thoi_diem_thue: p.thoi_diem_thue,
+      ma_dat: (ld as { ma_dat?: string } | null)?.ma_dat ?? "—",
+      ten_hang: (hh as { ten_hang?: string } | null)?.ten_hang ?? "Dụng cụ",
+    };
+  });
+
+  const lichSuPhieu: PhieuKhoLichSuRow[] = (pkRes.data ?? []).map((pk) => {
+    const nv = Array.isArray(pk.nhan_vien) ? pk.nhan_vien[0] : pk.nhan_vien;
+    const ctRaw = Array.isArray(pk.chi_tiet) ? pk.chi_tiet : [];
+    return {
+      id: pk.id,
+      ma_phieu: pk.ma_phieu,
+      loai_phieu: pk.loai_phieu,
+      ghi_chu: pk.ghi_chu,
+      created_at: pk.created_at,
+      nhan_vien_ten: (nv as { ho_ten?: string } | null)?.ho_ten ?? "—",
+      chi_tiet: ctRaw.map((c) => {
+        const hh = Array.isArray(c.hang_hoa) ? c.hang_hoa[0] : c.hang_hoa;
+        return {
+          ten_hang: (hh as { ten_hang?: string } | null)?.ten_hang ?? "Hàng hóa",
+          so_luong: c.so_luong,
+          don_gia: c.don_gia,
+        };
+      }),
+    };
+  });
 
   return (
     <PortalShell
@@ -45,86 +100,26 @@ async function VatTuNoiDung() {
       <div className="space-y-6">
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
           <p className="text-xs font-semibold uppercase tracking-wider text-violet-700">
-            Khu vực giới hạn · Chủ trung tâm & Quản lý vật tư
+            Quản lý kho &amp; dụng cụ · E2, E3
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">Danh mục hàng hóa & dụng cụ</h1>
+          <h1 className="mt-1 text-2xl font-bold text-slate-900">
+            Nhập, xuất kho &amp; Theo dõi dụng cụ cho thuê
+          </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Chế độ xem chỉ đọc tồn kho hiện tại. Màn hình nhập/xuất phiếu kho và bán hàng sẽ được mở
-            rộng ở giai đoạn tiếp theo.
+            Mọi biến động tồn kho đều ghi qua phiếu truy vết và không cho phép tồn kho âm.
           </p>
         </div>
 
-        {error ? (
-          <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-            Không thể tải danh mục vật tư: {error.message}
+        {hhRes.error ? (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+            Không thể tải danh mục vật tư: {hhRes.error.message}
           </div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  <tr>
-                    <th className="px-4 py-3">Mã hàng</th>
-                    <th className="px-4 py-3">Tên hàng hóa / dụng cụ</th>
-                    <th className="px-4 py-3">Loại</th>
-                    <th className="px-4 py-3 text-right">Tồn kho</th>
-                    <th className="px-4 py-3 text-right">Khả dụng</th>
-                    <th className="px-4 py-3 text-right">Đơn giá</th>
-                    <th className="px-4 py-3">Tình trạng</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 bg-white">
-                  {(matHang ?? []).map((item) => {
-                    const sapHet = item.so_luong_kha_dung <= item.muc_canh_bao;
-                    const donGia = item.loai === "ban_dut" ? item.gia_ban : item.gia_thue;
-
-                    return (
-                      <tr key={item.id}>
-                        <td className="px-4 py-3 font-mono text-xs text-slate-800">
-                          {item.ma_hang}
-                        </td>
-                        <td className="px-4 py-3 font-medium text-slate-900">
-                          {item.ten_hang}
-                          <span className="ml-1.5 text-xs font-normal text-slate-500">
-                            ({item.don_vi})
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-slate-700">
-                          {NHAN_LOAI_HANG[item.loai] ?? item.loai}
-                        </td>
-                        <td className="px-4 py-3 text-right text-slate-900">{item.ton_kho}</td>
-                        <td className="px-4 py-3 text-right">
-                          <span
-                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                              sapHet
-                                ? "bg-amber-100 text-amber-800"
-                                : "bg-emerald-100 text-emerald-800"
-                            }`}
-                          >
-                            {item.so_luong_kha_dung}
-                            {sapHet ? " (Thấp)" : ""}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-right text-slate-900">
-                          {DINH_DANG_TIEN.format(donGia)} đ
-                        </td>
-                        <td className="px-4 py-3 text-slate-700">
-                          {NHAN_TINH_TRANG[item.tinh_trang] ?? item.tinh_trang}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                  {!matHang || matHang.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="px-4 py-6 text-center text-slate-500">
-                        Chưa có dữ liệu hàng hóa, dụng cụ.
-                      </td>
-                    </tr>
-                  ) : null}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <VatTuManager
+            matHang={(hhRes.data ?? []) as readonly HangHoaKhoRow[]}
+            dangThue={dangThue}
+            lichSuPhieu={lichSuPhieu}
+          />
         )}
       </div>
     </PortalShell>

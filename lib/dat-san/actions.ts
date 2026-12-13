@@ -226,3 +226,143 @@ export async function datSanTaiQuayAction(input: DauVaoDatSanTaiQuay): Promise<K
   }
   return ketQua;
 }
+
+export type KetQuaThaoTacLuotDat =
+  | {
+      readonly ok: true;
+      readonly duLieu: Record<string, unknown>;
+    }
+  | {
+      readonly ok: false;
+      readonly maLoi: string;
+      readonly thongBao: string;
+    };
+
+function phanTichKetQuaChung(data: unknown, fallbackError: string): KetQuaThaoTacLuotDat {
+  if (!laObjectThuan(data)) {
+    return {
+      ok: false,
+      maLoi: "PHAN_HOI_KHONG_HOP_LE",
+      thongBao: "Phản hồi từ hệ thống không đúng định dạng.",
+    };
+  }
+  if (data["ok"] === true) {
+    return { ok: true, duLieu: data };
+  }
+  return {
+    ok: false,
+    maLoi: docChuoi(data, "ma_loi", "LOI_THAO_TAC"),
+    thongBao: docChuoi(data, "thong_bao", fallbackError),
+  };
+}
+
+export async function doiLichDatSanAction(input: {
+  readonly luotDatId: string;
+  readonly maDat: string;
+  readonly sanMoiId: string;
+  readonly batDauMoiIso: string;
+  readonly ketThucMoiIso: string;
+  readonly ghiChu?: string;
+}): Promise<KetQuaThaoTacLuotDat> {
+  const nguoiDung = await layNguoiDungHienTai();
+  if (!nguoiDung) {
+    return {
+      ok: false,
+      maLoi: "CHUA_DANG_NHAP",
+      thongBao: "Vui lòng đăng nhập trước khi dời lịch.",
+    };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doi_lich_dat_san", {
+    p_luot_dat_id: input.luotDatId,
+    p_san_moi_id: input.sanMoiId,
+    p_bat_dau_moi: input.batDauMoiIso,
+    p_ket_thuc_moi: input.ketThucMoiIso,
+    p_ghi_chu: input.ghiChu?.trim() || null,
+  });
+
+  if (error) {
+    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+  }
+
+  const kq = phanTichKetQuaChung(data, "Không thể dời lịch lượt đặt.");
+  if (kq.ok) {
+    revalidatePath(`/dat-san/${encodeURIComponent(input.maDat)}`);
+    revalidatePath("/lich-trong");
+    revalidatePath("/le-tan/hom-nay");
+    revalidatePath("/lich-su-dat-san");
+  }
+  return kq;
+}
+
+export async function giaHanLuotDatAction(input: {
+  readonly luotDatId: string;
+  readonly maDat: string;
+  readonly ketThucMoiIso: string;
+  readonly ghiChu?: string;
+}): Promise<KetQuaThaoTacLuotDat> {
+  const nguoiDung = await layNguoiDungHienTai();
+  if (!nguoiDung) {
+    return {
+      ok: false,
+      maLoi: "CHUA_DANG_NHAP",
+      thongBao: "Vui lòng đăng nhập trước khi gia hạn.",
+    };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("gia_han_luot_dat", {
+    p_luot_dat_id: input.luotDatId,
+    p_ket_thuc_moi: input.ketThucMoiIso,
+    p_ghi_chu: input.ghiChu?.trim() || null,
+  });
+
+  if (error) {
+    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+  }
+
+  const kq = phanTichKetQuaChung(data, "Không thể gia hạn lượt đặt.");
+  if (kq.ok) {
+    revalidatePath(`/dat-san/${encodeURIComponent(input.maDat)}`);
+    revalidatePath("/lich-trong");
+    revalidatePath("/le-tan/hom-nay");
+    revalidatePath("/lich-su-dat-san");
+  }
+  return kq;
+}
+
+export async function huyLuotDatAction(input: {
+  readonly luotDatId: string;
+  readonly maDat: string;
+  readonly lyDo?: string;
+}): Promise<KetQuaThaoTacLuotDat> {
+  const nguoiDung = await layNguoiDungHienTai();
+  if (!nguoiDung) {
+    return {
+      ok: false,
+      maLoi: "CHUA_DANG_NHAP",
+      thongBao: "Vui lòng đăng nhập trước khi hủy lượt đặt.",
+    };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("huy_luot_dat", {
+    p_luot_dat_id: input.luotDatId,
+    p_ly_do: input.lyDo?.trim() || null,
+  });
+
+  if (error) {
+    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+  }
+
+  const kq = phanTichKetQuaChung(data, "Không thể hủy lượt đặt.");
+  if (kq.ok) {
+    revalidatePath(`/dat-san/${encodeURIComponent(input.maDat)}`);
+    revalidatePath("/lich-trong");
+    revalidatePath("/le-tan/hom-nay");
+    revalidatePath("/lich-su-dat-san");
+    revalidatePath("/quan-ly/hoan-tien");
+  }
+  return kq;
+}
