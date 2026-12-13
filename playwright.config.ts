@@ -1,4 +1,11 @@
+import fs from "node:fs";
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
+
+const envLocalPath = path.resolve(process.cwd(), ".env.local");
+if (fs.existsSync(envLocalPath) && typeof process.loadEnvFile === "function") {
+  process.loadEnvFile(envLocalPath);
+}
 
 // Chạy trên máy: `npm run e2e` (tự bật `npm run dev`).
 // Chạy trên URL demo: PLAYWRIGHT_BASE_URL=https://... npm run e2e

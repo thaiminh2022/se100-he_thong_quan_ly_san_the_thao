@@ -87,7 +87,7 @@ BEGIN
     )
     VALUES (
       NEW.id,
-      'KH-' || upper(substr(replace(NEW.id::text, '-', ''), 1, 8)),
+      'KH-' || upper(substr(replace(NEW.id::text, '-', ''), 1, 4) || right(replace(NEW.id::text, '-', ''), 8)),
       COALESCE(
         NULLIF(trim(NEW.raw_user_meta_data ->> 'ho_ten'), ''),
         split_part(COALESCE(NEW.email, 'Khach'), '@', 1)

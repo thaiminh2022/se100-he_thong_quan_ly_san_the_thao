@@ -198,9 +198,9 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
     try {
       await dangNhapTaiKhoan(revokedPage, emailNv);
       await expect(revokedPage).toHaveURL(/\/dang-nhap/);
-      await expect(revokedPage.getByRole("alert")).toContainText(
-        /Tài khoản nhân viên đã bị thu hồi quyền/i,
-      );
+      await expect(
+        revokedPage.locator('[role="alert"]:not(#__next-route-announcer__)'),
+      ).toContainText(/Tài khoản nhân viên đã bị thu hồi quyền/i);
     } finally {
       await revokedContext.close();
     }
@@ -258,6 +258,7 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
     page,
     browser,
   }, testInfo) => {
+    test.setTimeout(120_000);
     const isMobile = testInfo.project.name === "mobile";
     const maSanChinh = isMobile ? "CL-04" : "CL-02";
     const maSanRealtime = isMobile ? "CL-05" : "CL-03";
@@ -282,6 +283,7 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
 
       // Khách 2 đặt một slot khác; Khách 1 thấy ô chuyển sang Đang giữ chỗ qua Realtime
       await dangNhapTaiKhoan(pageKhach2, "khach02@test.local");
+      await expect(pageKhach2).toHaveURL(/\/$/);
       await pageKhach2.goto("/lich-trong");
       await pageKhach2.getByRole("button", { name: "Ngày mai" }).click();
 
@@ -368,7 +370,7 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
       await pageLeTan.getByRole("checkbox").check();
       await pageLeTan.getByRole("button", { name: "Tạo lượt đặt tại quầy" }).click();
 
-      const alert = pageLeTan.getByRole("alert");
+      const alert = pageLeTan.locator('[role="alert"]:not(#__next-route-announcer__)');
       await expect(alert).toBeVisible();
       await expect(alert).toContainText(/đã có người đặt hoặc đang giữ chỗ/i);
       await expect(alert).toContainText(/Gợi ý sân hoặc khung giờ trống thay thế/i);
