@@ -10,5 +10,8 @@ describe("mailer", () => {
     expect(taoMaChongTrungEmail(" thong_bao_dong_san ", " ld-1:doi_san_gio ")).toBe(
       "thong_bao_dong_san:ld-1:doi_san_gio",
     );
+    expect(taoMaChongTrungEmail("nhac_lich_60p", "ld-1:1765000000")).toBe(
+      "nhac_lich_60p:ld-1:1765000000",
+    );
   });
 });

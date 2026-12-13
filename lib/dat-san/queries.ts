@@ -134,7 +134,9 @@ export async function layDuLieuLichTrong(ngayParam?: string): Promise<DuLieuLich
 
     const lichRes = await supabase
       .from("lich_giu_cho")
-      .select("id, san_id, bat_dau, ket_thuc, trang_thai, het_han_giu_cho")
+      .select(
+        "id, san_id, bat_dau, ket_thuc, trang_thai, het_han_giu_cho, loai_nguon, dem_ve_sinh_phut",
+      )
       .lt("bat_dau", ketThucNgayIso)
       .gt("ket_thuc", batDauNgayIso)
       .order("bat_dau", { ascending: true });

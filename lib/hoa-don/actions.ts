@@ -204,3 +204,83 @@ export async function nhanTraDungCuAction(input: {
   }
   return kq;
 }
+
+export async function dongBoGiaoDichAction(input: {
+  readonly maGiaoDich: string;
+  readonly maDat: string;
+}): Promise<KetQuaHoaDon> {
+  const auth = await kiemTraVaiTroAction(["chu_trung_tam", "le_tan"]);
+  if (!auth.ok) {
+    return { ok: false, maLoi: "KHONG_CO_QUYEN", thongBao: auth.thongBao };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("dong_bo_giao_dich_treo", {
+    p_ma_giao_dich: input.maGiaoDich.trim(),
+  });
+
+  if (error) {
+    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+  }
+
+  const kq = phanTichRpc(data, "Không thể đồng bộ giao dịch treo.");
+  if (kq.ok) {
+    revalidatePath(`/le-tan/hoa-don/${encodeURIComponent(input.maDat)}`);
+    revalidatePath(`/dat-san/${encodeURIComponent(input.maDat)}`);
+    revalidatePath("/le-tan/hom-nay");
+  }
+  return kq;
+}
+
+export async function apDungVoucherAction(input: {
+  readonly luotDatId: string;
+  readonly maDat: string;
+  readonly maVoucher: string;
+}): Promise<KetQuaHoaDon> {
+  const auth = await kiemTraVaiTroAction(["chu_trung_tam", "le_tan"]);
+  if (!auth.ok) {
+    return { ok: false, maLoi: "KHONG_CO_QUYEN", thongBao: auth.thongBao };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("ap_dung_voucher_hoa_don", {
+    p_luot_dat_id: input.luotDatId,
+    p_ma_voucher: input.maVoucher.trim(),
+  });
+
+  if (error) {
+    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+  }
+
+  const kq = phanTichRpc(data, "Không thể áp dụng voucher.");
+  if (kq.ok) {
+    revalidatePath(`/le-tan/hoa-don/${encodeURIComponent(input.maDat)}`);
+  }
+  return kq;
+}
+
+export async function tichDiemLuotDatAction(input: {
+  readonly luotDatId: string;
+  readonly maDat: string;
+}): Promise<KetQuaHoaDon> {
+  const auth = await kiemTraVaiTroAction(["chu_trung_tam", "le_tan"]);
+  if (!auth.ok) {
+    return { ok: false, maLoi: "KHONG_CO_QUYEN", thongBao: auth.thongBao };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("tich_diem_tu_luot_dat", {
+    p_luot_dat_id: input.luotDatId,
+  });
+
+  if (error) {
+    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+  }
+
+  const kq = phanTichRpc(data, "Không thể tích điểm hội viên.");
+  if (kq.ok) {
+    revalidatePath(`/le-tan/hoa-don/${encodeURIComponent(input.maDat)}`);
+    revalidatePath("/tai-khoan");
+  }
+  return kq;
+}

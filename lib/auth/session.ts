@@ -207,6 +207,16 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
       moTa: "Đặt hộ khách trực tiếp và khách vãng lai",
     },
     {
+      href: "/le-tan/lich-lap-lai",
+      nhan: "Lịch lặp lại",
+      moTa: "Tạo chuỗi đặt sân hằng tuần cho khách cố định",
+    },
+    {
+      href: "/quan-ly/bao-tri",
+      nhan: "Lịch bảo trì",
+      moTa: "Lên lịch bảo trì định kỳ và chặn đặt sân",
+    },
+    {
       href: "/le-tan/hom-nay",
       nhan: "Lịch hôm nay & Check-in",
       moTa: "Danh sách lượt đặt trong ngày, check-in và check-out",
@@ -220,6 +230,21 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
       href: "/quan-ly/hoan-tien",
       nhan: "Duyệt hoàn tiền",
       moTa: "Phê duyệt và xác nhận chứng từ hoàn tiền",
+    },
+    {
+      href: "/quan-ly/khuyen-mai",
+      nhan: "Hội viên & Voucher",
+      moTa: "Tạo và phê duyệt voucher khuyến mãi",
+    },
+    {
+      href: "/quan-ly/giai-dau",
+      nhan: "Giải đấu (P2)",
+      moTa: "Tổ chức giải đấu và gán lịch chiếm sân",
+    },
+    {
+      href: "/quan-ly/danh-gia",
+      nhan: "Đánh giá & Riêng tư",
+      moTa: "Phản hồi đánh giá 1-5 sao và xử lý yêu cầu dữ liệu",
     },
     {
       href: "/su-co",
@@ -254,6 +279,16 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
       moTa: "Đặt hộ khách có tài khoản hoặc khách vãng lai",
     },
     {
+      href: "/le-tan/lich-lap-lai",
+      nhan: "Lịch lặp lại",
+      moTa: "Tạo chuỗi đặt sân hằng tuần cho khách cố định",
+    },
+    {
+      href: "/quan-ly/bao-tri",
+      nhan: "Lịch bảo trì",
+      moTa: "Lên lịch bảo trì định kỳ và chặn đặt sân",
+    },
+    {
       href: "/le-tan/hom-nay",
       nhan: "Lịch hôm nay & Check-in",
       moTa: "Danh sách lượt đặt trong ngày, check-in và check-out",
@@ -267,6 +302,16 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
       href: "/quan-ly/hoan-tien",
       nhan: "Yêu cầu hoàn tiền",
       moTa: "Tạo và theo dõi yêu cầu hoàn tiền cho khách",
+    },
+    {
+      href: "/quan-ly/khuyen-mai",
+      nhan: "Voucher & Khuyến mãi",
+      moTa: "Xem và đề xuất voucher khuyến mãi",
+    },
+    {
+      href: "/quan-ly/danh-gia",
+      nhan: "Đánh giá khách hàng",
+      moTa: "Theo dõi và phản hồi đánh giá từ khách",
     },
     {
       href: "/su-co",

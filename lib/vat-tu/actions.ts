@@ -68,3 +68,109 @@ export async function lapPhieuKhoAction(input: {
     maPhieu: typeof obj["ma_phieu"] === "string" ? obj["ma_phieu"] : "",
   };
 }
+
+export async function taoYeuCauBoSungKhoAction(input: {
+  readonly hangHoaId: string;
+  readonly soLuongDeXuat: number;
+  readonly ghiChu?: string;
+}): Promise<{ ok: boolean; thongBao: string }> {
+  const auth = await kiemTraVaiTroAction(["chu_trung_tam", "quan_ly_vat_tu"]);
+  if (!auth.ok) {
+    return { ok: false, thongBao: auth.thongBao };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("tao_yeu_cau_bo_sung_kho", {
+    p_hang_hoa_id: input.hangHoaId,
+    p_so_luong_de_xuat: input.soLuongDeXuat,
+    p_ghi_chu: input.ghiChu?.trim() || undefined,
+  });
+
+  if (error) {
+    return { ok: false, thongBao: error.message };
+  }
+
+  const res = data as { ok?: boolean; thong_bao?: string; ma_yeu_cau?: string } | null;
+  if (!res || res.ok !== true) {
+    return { ok: false, thongBao: res?.thong_bao ?? "Không thể lập yêu cầu bổ sung kho." };
+  }
+
+  revalidatePath("/vat-tu");
+  return { ok: true, thongBao: `Đã lập yêu cầu bổ sung ${res.ma_yeu_cau ?? ""}.` };
+}
+
+export async function capNhatYeuCauBoSungAction(input: {
+  readonly yeuCauId: string;
+  readonly trangThai: "da_duyet" | "da_nhap_kho" | "tu_choi";
+}): Promise<{ ok: boolean; thongBao: string }> {
+  const auth = await kiemTraVaiTroAction(["chu_trung_tam", "quan_ly_vat_tu"]);
+  if (!auth.ok) {
+    return { ok: false, thongBao: auth.thongBao };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("cap_nhat_yeu_cau_bo_sung_kho", {
+    p_yeu_cau_id: input.yeuCauId,
+    p_trang_thai: input.trangThai,
+  });
+
+  if (error) {
+    return { ok: false, thongBao: error.message };
+  }
+
+  const res = data as { ok?: boolean; thong_bao?: string } | null;
+  if (!res || res.ok !== true) {
+    return { ok: false, thongBao: res?.thong_bao ?? "Không thể cập nhật yêu cầu bổ sung." };
+  }
+
+  revalidatePath("/vat-tu");
+  return { ok: true, thongBao: "Đã cập nhật trạng thái yêu cầu bổ sung." };
+}
+
+export async function xuLyHuHongDungCuAction(input: {
+  readonly phieuThueId: string;
+  readonly tinhTrang: "hu_hong" | "mat";
+  readonly mucDoHuHong: "nhe" | "nang" | "mat";
+  readonly mucDenXacNhan: number;
+  readonly xacNhanDenBu: boolean;
+  readonly lyDo: string;
+  readonly bangChung?: string;
+}): Promise<{ ok: boolean; thongBao: string }> {
+  const auth = await kiemTraVaiTroAction(["chu_trung_tam", "le_tan", "quan_ly_vat_tu"]);
+  if (!auth.ok) {
+    return { ok: false, thongBao: auth.thongBao };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("xu_ly_hu_hong_dung_cu", {
+    p_phieu_thue_id: input.phieuThueId,
+    p_tinh_trang: input.tinhTrang,
+    p_muc_do_hu_hong: input.mucDoHuHong,
+    p_muc_den_xac_nhan: input.mucDenXacNhan,
+    p_xac_nhan_den_bu: input.xacNhanDenBu,
+    p_ly_do: input.lyDo,
+    p_bang_chung: input.bangChung?.trim() || undefined,
+  });
+
+  if (error) {
+    return { ok: false, thongBao: error.message };
+  }
+
+  const res = data as {
+    ok?: boolean;
+    thong_bao?: string;
+    ma_phieu_bao_hong?: string;
+    muc_den_xac_nhan?: number;
+  } | null;
+
+  if (!res || res.ok !== true) {
+    return { ok: false, thongBao: res?.thong_bao ?? "Không thể xử lý dụng cụ hư hỏng/mất." };
+  }
+
+  revalidatePath("/vat-tu");
+  revalidatePath("/le-tan/hom-nay");
+  return {
+    ok: true,
+    thongBao: `Đã lập phiếu báo hỏng ${res.ma_phieu_bao_hong ?? ""} và cộng ${res.muc_den_xac_nhan?.toLocaleString("vi-VN") ?? 0} đ vào hóa đơn.`,
+  };
+}

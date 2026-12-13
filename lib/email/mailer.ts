@@ -8,8 +8,86 @@ export interface KetQuaGuiEmail {
   readonly thongBao: string;
 }
 
+export interface KetQuaXuLyHangDoiNhacLich {
+  readonly ok: boolean;
+  readonly soHangDoiMoi: number;
+  readonly soDaGui: number;
+  readonly soThatBai: number;
+  readonly soChoCauHinh: number;
+}
+
 export function taoMaChongTrungEmail(loai: string, thamChieuId: string): string {
   return `${loai.trim()}:${thamChieuId.trim()}`;
+}
+
+async function goiResendApi(input: {
+  readonly maChongTrung: string;
+  readonly email: string;
+  readonly tieuDe: string;
+  readonly noiDungHtml: string;
+}): Promise<{
+  readonly trangThai: "cho_gui" | "da_gui" | "that_bai";
+  readonly nhaCungCap: string | null;
+  readonly maPhanHoi: string | null;
+  readonly loi: string | null;
+  readonly thoiDiemGui: string | null;
+}> {
+  const resendApiKey = process.env.RESEND_API_KEY?.trim();
+  const emailFrom = process.env.EMAIL_FROM?.trim() || "San The Thao SE100 <onboarding@resend.dev>";
+
+  if (!resendApiKey) {
+    return {
+      trangThai: "cho_gui",
+      nhaCungCap: null,
+      maPhanHoi: null,
+      loi: "Chưa cấu hình RESEND_API_KEY / SMTP trên môi trường máy chủ.",
+      thoiDiemGui: null,
+    };
+  }
+
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resendApiKey}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": input.maChongTrung,
+      },
+      body: JSON.stringify({
+        from: emailFrom,
+        to: [input.email],
+        subject: input.tieuDe,
+        html: input.noiDungHtml,
+      }),
+    });
+
+    const body = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
+    if (res.ok) {
+      return {
+        trangThai: "da_gui",
+        nhaCungCap: "resend",
+        maPhanHoi: body.id ?? null,
+        loi: null,
+        thoiDiemGui: new Date().toISOString(),
+      };
+    }
+
+    return {
+      trangThai: "that_bai",
+      nhaCungCap: "resend",
+      maPhanHoi: null,
+      loi: body.message ?? `HTTP ${res.status}`,
+      thoiDiemGui: null,
+    };
+  } catch (err) {
+    return {
+      trangThai: "that_bai",
+      nhaCungCap: "resend",
+      maPhanHoi: null,
+      loi: err instanceof Error ? err.message : "Lỗi kết nối dịch vụ email.",
+      thoiDiemGui: null,
+    };
+  }
 }
 
 export async function guiEmailCoLog(input: {
@@ -33,98 +111,208 @@ export async function guiEmailCoLog(input: {
   }
 
   const admin = createAdminClient();
+  const nowIso = new Date().toISOString();
 
-  const { data: daTonTai } = await admin
+  // 1. Atomic outbox claim: chèn bản ghi 'cho_gui' trước khi gọi nhà cung cấp email
+  const { data: insertedRows, error: insertError } = await admin
     .from("nhat_ky_thong_bao")
-    .select("id, trang_thai")
-    .eq("ma_chong_trung", input.maChongTrung)
-    .maybeSingle();
+    .upsert(
+      {
+        ma_chong_trung: input.maChongTrung,
+        loai: input.loai,
+        kenh: "email",
+        nguoi_nhan_email: email,
+        tieu_de: input.tieuDe,
+        noi_dung_tom_tat: input.noiDungTomTat,
+        noi_dung_html: input.noiDungHtml,
+        luot_dat_id: input.luotDatId ?? null,
+        su_co_id: input.suCoId ?? null,
+        trang_thai: "cho_gui",
+        so_lan_thu: 1,
+        lan_thu_cuoi: nowIso,
+      },
+      { onConflict: "ma_chong_trung", ignoreDuplicates: true },
+    )
+    .select("id");
 
-  if (daTonTai) {
+  if (insertError) {
     return {
-      ok: true,
-      daGuiThucTe: daTonTai.trang_thai === "da_gui",
-      trungLap: true,
-      thongBao: "Email đã được ghi nhận trước đó (chống gửi trùng).",
+      ok: false,
+      daGuiThucTe: false,
+      trungLap: false,
+      thongBao: `Không thể ghi nhận hàng chờ email: ${insertError.message}`,
     };
   }
 
-  const resendApiKey = process.env.RESEND_API_KEY?.trim();
-  const emailFrom = process.env.EMAIL_FROM?.trim() || "San The Thao SE100 <onboarding@resend.dev>";
+  let logId = insertedRows?.[0]?.id ?? null;
 
-  let trangThai: "cho_gui" | "da_gui" | "that_bai" = "cho_gui";
-  let nhaCungCap: string | null = null;
-  let maPhanHoi: string | null = null;
-  let loi: string | null = null;
-  let thoiDiemGui: string | null = null;
+  if (!logId) {
+    const { data: existing } = await admin
+      .from("nhat_ky_thong_bao")
+      .select("id, trang_thai, so_lan_thu")
+      .eq("ma_chong_trung", input.maChongTrung)
+      .maybeSingle();
 
-  if (!resendApiKey) {
-    loi = "Chưa cấu hình RESEND_API_KEY / SMTP trên môi trường máy chủ.";
-  } else {
-    nhaCungCap = "resend";
-    try {
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${resendApiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: emailFrom,
-          to: [email],
-          subject: input.tieuDe,
-          html: input.noiDungHtml,
-        }),
-      });
+    if (!existing) {
+      return {
+        ok: true,
+        daGuiThucTe: false,
+        trungLap: true,
+        thongBao: "Email đã được xử lý đồng thời (chống gửi trùng).",
+      };
+    }
 
-      const body = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
-      if (res.ok) {
-        trangThai = "da_gui";
-        maPhanHoi = body.id ?? null;
-        thoiDiemGui = new Date().toISOString();
-      } else {
-        trangThai = "that_bai";
-        loi = body.message ?? `HTTP ${res.status}`;
-      }
-    } catch (err) {
-      trangThai = "that_bai";
-      loi = err instanceof Error ? err.message : "Lỗi kết nối dịch vụ email.";
+    if (existing.trang_thai === "da_gui") {
+      return {
+        ok: true,
+        daGuiThucTe: false,
+        trungLap: true,
+        thongBao: "Email đã được gửi thành công trước đó (chống gửi trùng).",
+      };
+    }
+
+    if (existing.trang_thai === "cho_gui") {
+      return {
+        ok: true,
+        daGuiThucTe: false,
+        trungLap: true,
+        thongBao: "Email đã nằm trong hàng chờ hoặc đang được gửi.",
+      };
+    }
+
+    // Cho phép thử lại một cách nguyên vẹn nếu lần trước thất bại
+    const { data: retried } = await admin
+      .from("nhat_ky_thong_bao")
+      .update({
+        trang_thai: "cho_gui",
+        so_lan_thu: (existing.so_lan_thu ?? 0) + 1,
+        lan_thu_cuoi: nowIso,
+        loi: null,
+      })
+      .eq("id", existing.id)
+      .eq("trang_thai", "that_bai")
+      .select("id")
+      .maybeSingle();
+
+    if (!retried) {
+      return {
+        ok: true,
+        daGuiThucTe: false,
+        trungLap: true,
+        thongBao: "Email đang được tiến trình khác thử gửi lại.",
+      };
+    }
+
+    logId = retried.id;
+  }
+
+  // 2. Gọi Resend (với Idempotency-Key) và cập nhật trạng thái trung thực
+  const ketQuaGui = await goiResendApi({
+    maChongTrung: input.maChongTrung,
+    email,
+    tieuDe: input.tieuDe,
+    noiDungHtml: input.noiDungHtml,
+  });
+
+  await admin
+    .from("nhat_ky_thong_bao")
+    .update({
+      trang_thai: ketQuaGui.trangThai,
+      nha_cung_cap: ketQuaGui.nhaCungCap,
+      ma_phan_hoi: ketQuaGui.maPhanHoi,
+      loi: ketQuaGui.loi,
+      thoi_diem_gui: ketQuaGui.thoiDiemGui,
+    })
+    .eq("id", logId);
+
+  return {
+    ok: ketQuaGui.trangThai !== "that_bai",
+    daGuiThucTe: ketQuaGui.trangThai === "da_gui",
+    trungLap: false,
+    thongBao:
+      ketQuaGui.trangThai === "da_gui"
+        ? "Đã gửi email thành công."
+        : (ketQuaGui.loi ?? "Đã ghi nhận thông báo email ở hàng chờ."),
+  };
+}
+
+export async function xuLyHangDoiNhacLich(gioiHan = 50): Promise<KetQuaXuLyHangDoiNhacLich> {
+  const admin = createAdminClient();
+  const { data: queueData } = await admin.rpc("tao_hang_doi_nhac_lich_60_phut");
+  const soHangDoiMoi =
+    typeof queueData === "object" &&
+    queueData !== null &&
+    "so_hang_doi_moi" in queueData &&
+    typeof queueData.so_hang_doi_moi === "number"
+      ? queueData.so_hang_doi_moi
+      : 0;
+
+  const { data: pendingRows } = await admin
+    .from("nhat_ky_thong_bao")
+    .select(
+      "id, ma_chong_trung, nguoi_nhan_email, tieu_de, noi_dung_html, noi_dung_tom_tat, so_lan_thu, trang_thai",
+    )
+    .eq("loai", "nhac_lich_60_phut")
+    .in("trang_thai", ["cho_gui", "that_bai"])
+    .lt("so_lan_thu", 3)
+    .order("created_at", { ascending: true })
+    .limit(gioiHan);
+
+  let soDaGui = 0;
+  let soThatBai = 0;
+  let soChoCauHinh = 0;
+
+  for (const row of pendingRows ?? []) {
+    const nowIso = new Date().toISOString();
+    const { data: claimed } = await admin
+      .from("nhat_ky_thong_bao")
+      .update({
+        trang_thai: "cho_gui",
+        so_lan_thu: (row.so_lan_thu ?? 0) + 1,
+        lan_thu_cuoi: nowIso,
+      })
+      .eq("id", row.id)
+      .in("trang_thai", ["cho_gui", "that_bai"])
+      .select("id")
+      .maybeSingle();
+
+    if (!claimed) {
+      continue;
+    }
+
+    const res = await goiResendApi({
+      maChongTrung: row.ma_chong_trung ?? `nhac_lich:${row.id}`,
+      email: row.nguoi_nhan_email,
+      tieuDe: row.tieu_de,
+      noiDungHtml: row.noi_dung_html ?? `<p>${row.noi_dung_tom_tat ?? row.tieu_de}</p>`,
+    });
+
+    await admin
+      .from("nhat_ky_thong_bao")
+      .update({
+        trang_thai: res.trangThai,
+        nha_cung_cap: res.nhaCungCap,
+        ma_phan_hoi: res.maPhanHoi,
+        loi: res.loi,
+        thoi_diem_gui: res.thoiDiemGui,
+      })
+      .eq("id", row.id);
+
+    if (res.trangThai === "da_gui") {
+      soDaGui += 1;
+    } else if (res.trangThai === "that_bai") {
+      soThatBai += 1;
+    } else {
+      soChoCauHinh += 1;
     }
   }
 
-  const { error: insertError } = await admin.from("nhat_ky_thong_bao").insert({
-    ma_chong_trung: input.maChongTrung,
-    loai: input.loai,
-    kenh: "email",
-    nguoi_nhan_email: email,
-    tieu_de: input.tieuDe,
-    noi_dung_tom_tat: input.noiDungTomTat,
-    luot_dat_id: input.luotDatId ?? null,
-    su_co_id: input.suCoId ?? null,
-    trang_thai: trangThai,
-    nha_cung_cap: nhaCungCap,
-    ma_phan_hoi: maPhanHoi,
-    loi,
-    thoi_diem_gui: thoiDiemGui,
-  });
-
-  if (insertError && /duplicate key|unique/i.test(insertError.message)) {
-    return {
-      ok: true,
-      daGuiThucTe: false,
-      trungLap: true,
-      thongBao: "Email đã được xử lý đồng thời (chống gửi trùng).",
-    };
-  }
-
   return {
-    ok: trangThai !== "that_bai",
-    daGuiThucTe: trangThai === "da_gui",
-    trungLap: false,
-    thongBao:
-      trangThai === "da_gui"
-        ? "Đã gửi email thành công."
-        : (loi ?? "Đã ghi nhận thông báo email ở hàng chờ."),
+    ok: true,
+    soHangDoiMoi,
+    soDaGui,
+    soThatBai,
+    soChoCauHinh,
   };
 }
 

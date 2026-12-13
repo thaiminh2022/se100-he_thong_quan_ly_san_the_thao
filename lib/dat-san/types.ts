@@ -49,6 +49,8 @@ export interface LichGiuChoItem {
   readonly ket_thuc: string;
   readonly trang_thai: "cho_coc" | "da_xac_nhan" | "dang_su_dung";
   readonly het_han_giu_cho: string | null;
+  readonly loai_nguon?: string;
+  readonly dem_ve_sinh_phut?: number;
 }
 
 export interface ThamSoDatSan {
