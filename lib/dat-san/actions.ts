@@ -1,0 +1,228 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { kiemTraVaiTroAction, layNguoiDungHienTai } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
+import {
+  type GoiYDatSan,
+  type KetQuaDatSan,
+  type TrangThaiLuotDat,
+  type TrangThaiThanhToan,
+} from "./types";
+
+export interface DauVaoDatSanOnline {
+  readonly sanId: string;
+  readonly batDauIso: string;
+  readonly ketThucIso: string;
+  readonly xacNhanDieuKhoan: boolean;
+  readonly ghiChu?: string;
+}
+
+export interface DauVaoDatSanTaiQuay {
+  readonly sanId: string;
+  readonly batDauIso: string;
+  readonly ketThucIso: string;
+  readonly xacNhanDieuKhoan: boolean;
+  readonly loaiKhach: "tai_khoan" | "vang_lai";
+  readonly khachHangId?: string;
+  readonly khachVangLaiHoTen?: string;
+  readonly khachVangLaiSoDienThoai?: string;
+  readonly ghiChu?: string;
+}
+
+function laObjectThuan(val: unknown): val is Record<string, unknown> {
+  return typeof val === "object" && val !== null && !Array.isArray(val);
+}
+
+function docChuoi(obj: Record<string, unknown>, key: string, fallback = ""): string {
+  const val = obj[key];
+  return typeof val === "string" ? val : fallback;
+}
+
+function docSo(obj: Record<string, unknown>, key: string, fallback = 0): number {
+  const val = obj[key];
+  return typeof val === "number" && Number.isFinite(val) ? val : fallback;
+}
+
+function phanTichGoiY(raw: unknown): GoiYDatSan[] {
+  if (!Array.isArray(raw)) return [];
+  const ketQua: GoiYDatSan[] = [];
+  for (const item of raw) {
+    if (!laObjectThuan(item)) continue;
+    const loaiRaw = item["loai"];
+    const loai = loaiRaw === "san_khac" || loaiRaw === "gio_khac" ? loaiRaw : null;
+    if (!loai) continue;
+    const sanId = docChuoi(item, "san_id");
+    const maSan = docChuoi(item, "ma_san");
+    const tenSan = docChuoi(item, "ten_san");
+    const batDau = docChuoi(item, "bat_dau");
+    const ketThuc = docChuoi(item, "ket_thuc");
+    if (!sanId || !batDau || !ketThuc) continue;
+    ketQua.push({ loai, sanId, maSan, tenSan, batDau, ketThuc });
+  }
+  return ketQua;
+}
+
+function phanTichKetQuaRpc(data: unknown): KetQuaDatSan {
+  if (!laObjectThuan(data)) {
+    return {
+      ok: false,
+      maLoi: "PHAN_HOI_KHONG_HOP_LE",
+      thongBao: "Phản hồi từ hệ thống đặt sân không đúng định dạng.",
+    };
+  }
+
+  if (data["ok"] === true) {
+    return {
+      ok: true,
+      luotDatId: docChuoi(data, "luot_dat_id"),
+      maDat: docChuoi(data, "ma_dat"),
+      trangThai: docChuoi(data, "trang_thai", "cho_coc") as TrangThaiLuotDat,
+      trangThaiThanhToan: docChuoi(data, "trang_thai_thanh_toan", "chua_thu") as TrangThaiThanhToan,
+      tienSan: docSo(data, "tien_san"),
+      tienCocYeuCau: docSo(data, "tien_coc_yeu_cau"),
+      tongDuKien: docSo(data, "tong_du_kien"),
+      hetHanGiuCho: typeof data["het_han_giu_cho"] === "string" ? data["het_han_giu_cho"] : null,
+      phienBanDieuKhoan: docChuoi(data, "phien_ban_dieu_khoan", "v1.0-2026-12-01"),
+    };
+  }
+
+  const goiY = phanTichGoiY(data["goi_y"]);
+  return {
+    ok: false,
+    maLoi: docChuoi(data, "ma_loi", "LOI_DAT_SAN"),
+    thongBao: docChuoi(data, "thong_bao", "Không thể tạo lượt đặt sân."),
+    ...(goiY.length > 0 ? { goiY } : {}),
+  };
+}
+
+export async function datSanOnlineAction(input: DauVaoDatSanOnline): Promise<KetQuaDatSan> {
+  const nguoiDung = await layNguoiDungHienTai();
+  if (!nguoiDung) {
+    return {
+      ok: false,
+      maLoi: "CHUA_DANG_NHAP",
+      thongBao: "Vui lòng đăng nhập tài khoản khách hàng trước khi đặt sân.",
+    };
+  }
+
+  if (nguoiDung.loai !== "khach_hang") {
+    return {
+      ok: false,
+      maLoi: "TAI_KHOAN_NHAN_VIEN",
+      thongBao:
+        "Tài khoản nhân viên không tự đặt trực tuyến tại đây. Lễ tân/Chủ trung tâm vui lòng dùng trang Đặt sân tại quầy.",
+    };
+  }
+
+  if (!input.xacNhanDieuKhoan) {
+    return {
+      ok: false,
+      maLoi: "CHUA_XAC_NHAN_DIEU_KHOAN",
+      thongBao: "Vui lòng xác nhận đồng ý điều khoản và chính sách hủy trước khi đặt sân.",
+    };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("dat_san", {
+    p_san_id: input.sanId,
+    p_bat_dau: input.batDauIso,
+    p_ket_thuc: input.ketThucIso,
+    p_khach_hang_id: null,
+    p_khach_vang_lai: null,
+    p_kenh_dat: "online",
+    p_xac_nhan_dieu_khoan: input.xacNhanDieuKhoan,
+    p_ghi_chu: input.ghiChu?.trim() || null,
+  });
+
+  if (error) {
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: `Không thể đặt sân: ${error.message}`,
+    };
+  }
+
+  const ketQua = phanTichKetQuaRpc(data);
+  if (ketQua.ok) {
+    revalidatePath("/lich-trong");
+    revalidatePath("/san");
+  }
+  return ketQua;
+}
+
+export async function datSanTaiQuayAction(input: DauVaoDatSanTaiQuay): Promise<KetQuaDatSan> {
+  const auth = await kiemTraVaiTroAction(["chu_trung_tam", "le_tan"]);
+  if (!auth.ok) {
+    return {
+      ok: false,
+      maLoi: "KHONG_CO_QUYEN",
+      thongBao: auth.thongBao,
+    };
+  }
+
+  if (!input.xacNhanDieuKhoan) {
+    return {
+      ok: false,
+      maLoi: "CHUA_XAC_NHAN_DIEU_KHOAN",
+      thongBao: "Vui lòng xác nhận đã thông báo giá, cọc và chính sách hủy cho khách.",
+    };
+  }
+
+  let pKhachHangId: string | null = null;
+  let pKhachVangLai: { ho_ten: string; so_dien_thoai: string | null } | null = null;
+
+  if (input.loaiKhach === "tai_khoan") {
+    const id = input.khachHangId?.trim() ?? "";
+    if (!id) {
+      return {
+        ok: false,
+        maLoi: "KHONG_HOP_LE",
+        thongBao: "Vui lòng chọn khách hàng có tài khoản.",
+      };
+    }
+    pKhachHangId = id;
+  } else {
+    const hoTen = input.khachVangLaiHoTen?.trim() ?? "";
+    if (!hoTen) {
+      return {
+        ok: false,
+        maLoi: "KHONG_HOP_LE",
+        thongBao: "Vui lòng nhập họ tên khách vãng lai.",
+      };
+    }
+    const sdt = input.khachVangLaiSoDienThoai?.trim() || null;
+    pKhachVangLai = {
+      ho_ten: hoTen,
+      so_dien_thoai: sdt,
+    };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("dat_san", {
+    p_san_id: input.sanId,
+    p_bat_dau: input.batDauIso,
+    p_ket_thuc: input.ketThucIso,
+    p_khach_hang_id: pKhachHangId,
+    p_khach_vang_lai: pKhachVangLai,
+    p_kenh_dat: "tai_quay",
+    p_xac_nhan_dieu_khoan: input.xacNhanDieuKhoan,
+    p_ghi_chu: input.ghiChu?.trim() || null,
+  });
+
+  if (error) {
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: `Không thể đặt sân tại quầy: ${error.message}`,
+    };
+  }
+
+  const ketQua = phanTichKetQuaRpc(data);
+  if (ketQua.ok) {
+    revalidatePath("/lich-trong");
+    revalidatePath("/le-tan/dat-ho");
+    revalidatePath("/san");
+  }
+  return ketQua;
+}

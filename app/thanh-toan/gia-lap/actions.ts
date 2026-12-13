@@ -1,0 +1,132 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { layNguoiDungHienTai } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
+import {
+  kyVaXuLyThanhToanGiaLap,
+  type KetQuaGiaoDichWebhook,
+} from "@/lib/thanh-toan/webhook-processor";
+
+export interface KetQuaThanhToanGiaLap {
+  readonly ok: boolean;
+  readonly idempotentDuplicate?: boolean;
+  readonly maGiaoDich?: string;
+  readonly ketQuaGiaoDich?: KetQuaGiaoDichWebhook;
+  readonly soTien?: number;
+  readonly trangThai?: string;
+  readonly trangThaiThanhToan?: string;
+  readonly thongBao: string;
+}
+
+const KET_QUA_HOP_LE = new Set<KetQuaGiaoDichWebhook>(["thanh_cong", "cho_xu_ly", "that_bai"]);
+
+export async function moPhongThanhToanAction(input: {
+  maDat: string;
+  maGiaoDich: string;
+  ketQua: KetQuaGiaoDichWebhook;
+  mucThanhToan: "coc" | "toan_bo";
+}): Promise<KetQuaThanhToanGiaLap> {
+  const nguoiDung = await layNguoiDungHienTai();
+  if (!nguoiDung) {
+    return {
+      ok: false,
+      thongBao: "Phiên đăng nhập đã hết hiệu lực. Vui lòng đăng nhập lại.",
+    };
+  }
+
+  const maDat = input.maDat.trim();
+  const maGiaoDich = input.maGiaoDich.trim();
+
+  if (!maDat) {
+    return { ok: false, thongBao: "Thiếu mã lượt đặt sân." };
+  }
+  if (!maGiaoDich || maGiaoDich.length > 80) {
+    return { ok: false, thongBao: "Mã giao dịch giả lập không hợp lệ." };
+  }
+  if (!KET_QUA_HOP_LE.has(input.ketQua)) {
+    return { ok: false, thongBao: "Trạng thái mô phỏng giao dịch không hợp lệ." };
+  }
+
+  const supabase = await createClient();
+  const { data: luotDat, error } = await supabase
+    .from("luot_dat")
+    .select("id, ma_dat, khach_hang_id, tien_coc_yeu_cau, tong_du_kien")
+    .eq("ma_dat", maDat)
+    .maybeSingle();
+
+  if (error || !luotDat) {
+    return {
+      ok: false,
+      thongBao: "Không tìm thấy lượt đặt sân hoặc bạn không có quyền truy cập lượt đặt này.",
+    };
+  }
+
+  const laChuDon =
+    nguoiDung.loai === "khach_hang" &&
+    Boolean(nguoiDung.khachHangId) &&
+    luotDat.khach_hang_id === nguoiDung.khachHangId;
+  const laNhanVienQuay =
+    nguoiDung.loai === "nhan_vien" &&
+    (nguoiDung.vaiTro === "chu_trung_tam" || nguoiDung.vaiTro === "le_tan");
+
+  if (!laChuDon && !laNhanVienQuay) {
+    return {
+      ok: false,
+      thongBao: "Bạn không có quyền thực hiện thanh toán thử nghiệm cho lượt đặt này.",
+    };
+  }
+
+  const tienCoc = Number(luotDat.tien_coc_yeu_cau);
+  const tongDuKien = Number(luotDat.tong_du_kien);
+  const soTien = input.mucThanhToan === "toan_bo" ? tongDuKien : tienCoc > 0 ? tienCoc : tongDuKien;
+
+  if (!Number.isInteger(soTien) || soTien <= 0) {
+    return {
+      ok: false,
+      thongBao: "Số tiền thanh toán của lượt đặt không hợp lệ.",
+    };
+  }
+
+  const ketQua = await kyVaXuLyThanhToanGiaLap({
+    maGiaoDich,
+    maDat,
+    soTien,
+    ketQua: input.ketQua,
+    duLieuWebhook: {
+      nguoi_thuc_hien: nguoiDung.hoTen,
+      loai_nguoi_dung: nguoiDung.loai,
+      muc_thanh_toan: input.mucThanhToan,
+    },
+  });
+
+  if (!ketQua.ok) {
+    return {
+      ok: false,
+      maGiaoDich,
+      thongBao: ketQua.thongBao,
+    };
+  }
+
+  revalidatePath("/thanh-toan/gia-lap");
+  revalidatePath(`/dat-san/${maDat}`);
+
+  const thongBao = ketQua.idempotentDuplicate
+    ? `Webhook trùng mã ${maGiaoDich} (T7): hệ thống bỏ qua ghi tiền lặp, trạng thái lượt đặt giữ nguyên.`
+    : input.ketQua === "thanh_cong"
+      ? `Đã ghi nhận thanh toán thành công (${maGiaoDich}).`
+      : input.ketQua === "that_bai"
+        ? `Đã ghi nhận giao dịch thất bại (${maGiaoDich}). Lượt đặt chưa được xác nhận.`
+        : `Đã ghi nhận giao dịch đang chờ xử lý (${maGiaoDich}).`;
+
+  return {
+    ok: true,
+    idempotentDuplicate: ketQua.idempotentDuplicate,
+    maGiaoDich,
+    ketQuaGiaoDich: input.ketQua,
+    soTien,
+    trangThai: ketQua.trangThai,
+    trangThaiThanhToan: ketQua.trangThaiThanhToan,
+    thongBao,
+  };
+}

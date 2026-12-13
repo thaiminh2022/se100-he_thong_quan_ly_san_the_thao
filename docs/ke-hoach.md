@@ -65,7 +65,7 @@ Cổng cuối tuần 1: trên URL thật, một khách đăng ký, đặt sân v
 | #    | Issue                                                                                                         | Người | Mã         | Phụ thuộc |
 | ---- | ------------------------------------------------------------------------------------------------------------- | ----- | ---------- | --------- |
 | 1.1  | Khởi tạo repo Next.js + TypeScript, ESLint, Prettier, Vitest, Playwright, CI GitHub Actions                   | Khoa  | —          | —         |
-| 1.2  | Hai dự án Supabase (dev, demo), migration bằng CLI, `seed.sql`                                                | Khoa  | W2, N10    | 1.1       |
+| 1.2  | Một dự án Supabase cloud, migration bằng CLI, `seed.sql`                                                      | Khoa  | W2, N10    | 1.1       |
 | 1.3  | Schema lõi: sân, bảng giá, giờ mở cửa, khách, nhân viên, lượt đặt + ràng buộc chống trùng lịch                | Khoa  | N4, N6     | 1.2       |
 | 1.4  | Đăng ký/đăng nhập, vai trò, row-level security, chặn route theo vai trò                                       | Khoa  | A1–A3, N1  | 1.3       |
 | 1.5  | Triển khai Vercel, biến môi trường, khóa bí mật chỉ ở máy chủ                                                 | Khoa  | W1, W5     | 1.1       |
@@ -171,6 +171,6 @@ Mỗi mục bị cắt phải được ghi vào báo cáo cuối kèm lý do, th
 - [ ] Tạo repo GitHub, thêm 5 thành viên, bật bảo vệ nhánh `main` (bắt buộc PR + 1 duyệt + CI xanh)
 - [ ] Tạo 4 milestone, bộ nhãn và bảng GitHub Projects theo mục 4
 - [ ] Tạo toàn bộ issue từ mục 5–8, gắn người, nhãn, milestone
-- [ ] Tạo 2 dự án Supabase (dev, demo) và dự án Vercel nối với repo
+- [ ] Dự án Supabase (một, dùng chung) và dự án Vercel nối với repo
 - [ ] Chốt 4 câu hỏi mở trong bản đặc tả (bồi thường, VAT, thời gian giữ chỗ, trạng thái Xung đột) để không phải làm lại
 - [ ] Mỗi người bắt đầu issue đầu tiên của mình (1.1, 1.7, 1.10, 1.12, 1.14)
