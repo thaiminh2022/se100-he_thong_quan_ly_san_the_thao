@@ -78,6 +78,11 @@ DECLARE
   v_diem_sau integer;
   v_ton_truoc integer;
   v_ton_sau integer;
+  v_probe_ngay date := ((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date + 5);
+  v_bd_1 timestamptz := (v_probe_ngay::timestamp + time '08:00') AT TIME ZONE 'Asia/Ho_Chi_Minh';
+  v_kt_1 timestamptz := (v_probe_ngay::timestamp + time '10:00') AT TIME ZONE 'Asia/Ho_Chi_Minh';
+  v_bd_cron timestamptz := ((v_probe_ngay + 1)::timestamp + time '08:00') AT TIME ZONE 'Asia/Ho_Chi_Minh';
+  v_kt_cron timestamptz := ((v_probe_ngay + 1)::timestamp + time '09:00') AT TIME ZONE 'Asia/Ho_Chi_Minh';
 BEGIN
   SELECT id, user_id INTO v_le_tan_id, v_le_tan_uid FROM public.nhan_vien WHERE ma_nhan_vien = 'NV-002' LIMIT 1;
   SELECT user_id INTO v_chu_uid FROM public.nhan_vien WHERE ma_nhan_vien = 'NV-001' LIMIT 1;
@@ -119,7 +124,7 @@ BEGIN
   )
   VALUES (
     'LD-M2-PROBE-1', v_khach_id, v_san_1, 'tai_quay',
-    TIMESTAMPTZ '2099-07-01 08:00:00+07', TIMESTAMPTZ '2099-07-01 10:00:00+07',
+    v_bd_1, v_kt_1,
     160000, 48000, 160000, now() + interval '10 minutes',
     'cho_coc', 'chua_thu', 'v1.0-2026-12-01'
   )
@@ -157,7 +162,7 @@ BEGIN
   )
   VALUES (
     'LD-M2-PROBE-2', v_khach_id, v_san_2, 'tai_quay',
-    TIMESTAMPTZ '2099-07-01 08:00:00+07', TIMESTAMPTZ '2099-07-01 10:00:00+07',
+    v_bd_1, v_kt_1,
     160000, 48000, 160000,
     'da_xac_nhan', 'thu_mot_phan', 'v1.0-2026-12-01'
   )
@@ -165,7 +170,7 @@ BEGIN
 
   v_res := public.doi_lich_dat_san(
     v_ld_id, v_san_2,
-    TIMESTAMPTZ '2099-07-01 08:00:00+07', TIMESTAMPTZ '2099-07-01 10:00:00+07', NULL
+    v_bd_1, v_kt_1, NULL
   );
   IF COALESCE((v_res ->> 'ok')::boolean, true) OR (v_res ->> 'ma_loi') <> 'XUNG_DOT' THEN
     RAISE EXCEPTION 'T13 that bai: khong chan doi lich trung slot: %', v_res;
@@ -225,7 +230,7 @@ BEGIN
   )
   VALUES (
     'LD-M2-CRON-EXPIRE', v_khach_id, v_san_1, 'online',
-    TIMESTAMPTZ '2099-07-02 08:00:00+07', TIMESTAMPTZ '2099-07-02 09:00:00+07',
+    v_bd_cron, v_kt_cron,
     80000, 24000, 80000, now() - interval '1 minute',
     'cho_coc', 'chua_thu', 'v1.0-2026-12-01'
   );

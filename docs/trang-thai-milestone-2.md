@@ -4,14 +4,19 @@ Tài liệu này là báo cáo nghiệm thu và điểm kiểm soát (checkpoint
 
 - **Nhánh tích hợp hiện tại:** `feat/milestone-2-integration` (tách từ `dev`)
 - **Trạng thái hiện tại:** Hoàn tất **100% mã nguồn Wave 1, Wave 2 và Wave 3** cho các issue `#17`–`#33`.
-- **Kiểm chứng đã chạy sau chỉnh sửa cuối:**
+- **Kiểm chứng đã chạy và ĐẠT sau chỉnh sửa cuối:**
+  - `npm run db:reset` — Đạt (áp dụng sạch toàn bộ 7 migration M1 + 6 migration M2 + `supabase/seed.sql` trên Supabase local)
+  - `npm run db:types` — Đạt (sinh lại `lib/supabase/database.types.ts` trực tiếp từ Postgres local)
+  - `supabase/tests/verify_m1_invariants.sql` — Đạt (`PHAN 1 DAT`, `PHAN 2 DAT`, khớp 100% số liệu `T16`)
+  - `supabase/tests/verify_m2_invariants.sql` — Đạt (`PHAN 1 DAT`, `PHAN 2 DAT`: `T2`, `T5`, `T6`, `T10`, `T11`, `T12`, `T13`, `T16`, `E1`–`E3`)
+  - `npm run e2e` — Đạt (**28/28** test Playwright trên cả `desktop` và `mobile` Pixel 7 390px)
   - `npm run format:check` — Đạt
   - `npm run check` (`eslint` + `next typegen && tsc --noEmit` + `vitest`) — Đạt (`12` file test, `106` test case đạt)
   - `npm run build` — Đạt (`35/35` route biên dịch & prerender thành công với `cacheComponents: true`)
   - Quét `.next/static/` — Không rò rỉ `SUPABASE_SERVICE_ROLE_KEY`, `PAYMENT_WEBHOOK_SECRET`, `RESEND_API_KEY`.
-- **Kiểm chứng bị chặn bởi môi trường cục bộ:**
-  - Docker Desktop chưa chạy trên máy hiện tại (`StatusDbInspectError`), nên chưa thể chạy `npm run db:reset`, `supabase/tests/verify_m2_invariants.sql` và `npm run e2e` (nhóm test cần Supabase local).
-  - Giao vận email thật (`RESEND_API_KEY` / SMTP) và cấu hình Vercel / Supabase Cloud cần khóa bí mật và quyền thao tác của trưởng nhóm.
+- **Thao tác chỉ thực hiện trên Cloud (chờ phê duyệt & khóa bí mật của trưởng nhóm):**
+  - Cấu hình `RESEND_API_KEY` / SMTP thật và kiểm chứng gửi email tới hộp thư thật (`#31` `W3`).
+  - Đẩy migration lên Supabase Cloud (`npm run db:push` từ nhánh `dev`) và triển khai Vercel production.
 
 ---
 
