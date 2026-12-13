@@ -64,6 +64,9 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
         <Link href="/dang-ky" className="font-medium text-emerald-700 hover:underline">
           Chưa có tài khoản? Đăng ký
         </Link>
+        <Link href="/quen-mat-khau" className="font-medium text-slate-700 hover:underline">
+          Quên mật khẩu?
+        </Link>
         <Link href="/" className="hover:underline">
           Về trang chủ
         </Link>

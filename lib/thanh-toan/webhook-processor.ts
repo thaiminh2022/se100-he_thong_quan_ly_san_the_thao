@@ -1,4 +1,5 @@
 import "server-only";
+import { guiEmailXacNhanDatSan } from "@/lib/email/mailer";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { kyWebhookPayload, xacMinhChuKyWebhook } from "./hmac";
 
@@ -118,7 +119,15 @@ export async function xuLyWebhookThanhToan(
     };
   }
 
-  return phanTichKetQuaRpc(data);
+  const ketQua = phanTichKetQuaRpc(data);
+  if (ketQua.ok && !ketQua.idempotentDuplicate && ketQua.trangThai === "da_xac_nhan") {
+    try {
+      await guiEmailXacNhanDatSan(ketQua.maDat);
+    } catch {
+      // Không làm thất bại webhook thanh toán nếu gửi email gặp lỗi
+    }
+  }
+  return ketQua;
 }
 
 /** Ký HMAC-SHA256 và xử lý thanh toán thử nghiệm trực tiếp phía máy chủ (không self-HTTP fetch). */

@@ -1,9 +1,17 @@
 # Trạng thái triển khai Milestone 2 (Issues `#17`–`#33`)
 
-Tài liệu này là điểm kiểm soát (checkpoint) liên tục cho **Milestone 2** của đồ án **Hệ thống Quản lý Sân Thể thao (SE100.R11)**, dùng để theo dõi tiến độ triển khai, thứ tự migration, hợp đồng dữ liệu và kết quả kiểm thử qua từng đợt (wave).
+Tài liệu này là báo cáo nghiệm thu và điểm kiểm soát (checkpoint) cho **Milestone 2** của đồ án **Hệ thống Quản lý Sân Thể thao (SE100.R11)**.
 
 - **Nhánh tích hợp hiện tại:** `feat/milestone-2-integration` (tách từ `dev`)
-- **Trạng thái hiện tại:** Hoàn tất **Wave 1 (CSDL, RPC, RLS, pg_cron, Lớp miền)** và **Wave 2 (Vận hành đặt sân, lễ tân, ca làm, thu tại quầy, hóa đơn gộp, hoàn tiền)**; sẵn sàng cho **Wave 3 (Kho UI, Lịch sử khách, Sự cố & Đóng sân UI, Báo cáo I1–I3, Email W3, Mobile, RBAC & E2E)**.
+- **Trạng thái hiện tại:** Hoàn tất **100% mã nguồn Wave 1, Wave 2 và Wave 3** cho các issue `#17`–`#33`.
+- **Kiểm chứng đã chạy sau chỉnh sửa cuối:**
+  - `npm run format:check` — Đạt
+  - `npm run check` (`eslint` + `next typegen && tsc --noEmit` + `vitest`) — Đạt (`12` file test, `106` test case đạt)
+  - `npm run build` — Đạt (`35/35` route biên dịch & prerender thành công với `cacheComponents: true`)
+  - Quét `.next/static/` — Không rò rỉ `SUPABASE_SERVICE_ROLE_KEY`, `PAYMENT_WEBHOOK_SECRET`, `RESEND_API_KEY`.
+- **Kiểm chứng bị chặn bởi môi trường cục bộ:**
+  - Docker Desktop chưa chạy trên máy hiện tại (`StatusDbInspectError`), nên chưa thể chạy `npm run db:reset`, `supabase/tests/verify_m2_invariants.sql` và `npm run e2e` (nhóm test cần Supabase local).
+  - Giao vận email thật (`RESEND_API_KEY` / SMTP) và cấu hình Vercel / Supabase Cloud cần khóa bí mật và quyền thao tác của trưởng nhóm.
 
 ---
 
@@ -18,32 +26,51 @@ Tài liệu này là điểm kiểm soát (checkpoint) liên tục cho **Milesto
 
 ---
 
-## 2. Bảng theo dõi Issues `#17`–`#33`
+## 2. Báo cáo nghiệm thu từng Issue (`#17`–`#33`)
 
-| Issue |      Mã      | Tên ngắn                                                  | Trạng thái                         | Tệp đã triển khai (Wave 1)                                                                         | Kiểm thử & Ghi chú                                     |
-| :---: | :----------: | --------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `#17` |     `C4`     | Dời, đổi sân, gia hạn, hủy nguyên vẹn                     | Đã triển khai (chờ E2E)            | `20261213000400`, `lib/dat-san/actions.ts`, `app/dat-san/[maDat]/{page,booking-actions-panel}.tsx` | Cần kiểm chứng Playwright `T6`, `T13` trên DB local    |
-| `#18` | `C5, C6, F3` | `pg_cron` hết hạn giữ chỗ, vắng mặt +1 điểm, khóa >3 điểm | Đã triển khai (chờ DB local)       | `20261213000400_m2_booking_lifecycle_and_cron.sql`, `verify_m2_invariants.sql`                     | Cần kiểm chứng trên Supabase local có Docker           |
-| `#19` |     `C6`     | Lễ tân: lịch hôm nay, check-in, check-out                 | Đã triển khai (chờ E2E)            | `lib/le-tan/actions.ts`, `app/le-tan/hom-nay/{page,daily-bookings-panel}.tsx`                      | Check-out chuyển sang `/le-tan/hoa-don/[maDat]`        |
-| `#20` |     `D2`     | Thu tại quầy (tiền mặt, POS, QR)                          | Đã triển khai (chờ E2E)            | `20261213000100`, `20261213000500`, `lib/hoa-don/actions.ts`, `app/le-tan/hoa-don/[maDat]/*`       | Cưỡng chế mở ca (`G1`), tiền thừa, mã tham chiếu       |
-| `#21` |   `D3, D7`   | Hóa đơn gộp & phiếu thanh toán nội bộ                     | Đã triển khai (chờ E2E)            | `domain/hoa-don.ts`, `app/le-tan/hoa-don/[maDat]/{page,hoa-don-panel}.tsx`                         | Có nhãn `"Thanh toán thử nghiệm"` & ghi chú `D7`       |
-| `#22` |   `G1, D5`   | Mở/chốt ca & đối soát chênh lệch                          | Đã triển khai (chờ E2E)            | `domain/ca-lam.ts`, `lib/ca-lam/actions.ts`, `app/le-tan/ca-lam/{page,ca-lam-panel}.tsx`           | Vitest `CaLam` đạt; bắt buộc lý do & người PT (`T11`)  |
-| `#23` |     `D4`     | Hoàn tiền có người duyệt & chứng từ                       | Đã triển khai (chờ E2E)            | `lib/hoan-tien/actions.ts`, `app/(portal)/quan-ly/hoan-tien/{page,hoan-tien-panel}.tsx`            | Chỉ `chu_trung_tam` duyệt & xác nhận chứng từ          |
-| `#24` |     `E1`     | Bán F&B và phụ kiện gắn hóa đơn                           | Đã triển khai (chờ E2E)            | `20261213000500`, `lib/hoa-don/actions.ts`, `app/le-tan/hoa-don/[maDat]/hoa-don-panel.tsx`         | Trừ kho & gắn hóa đơn nguyên vẹn                       |
-| `#25` |     `E2`     | Cho thuê & nhận trả dụng cụ                               | Đã triển khai (chờ E2E)            | `20261213000500`, `lib/hoa-don/actions.ts`, `app/le-tan/hoa-don/[maDat]/hoa-don-panel.tsx`         | Cọc dụng cụ tách riêng, chặn trả trùng                 |
-| `#26` |     `E3`     | Phiếu nhập, xuất, báo hỏng kho                            | Đang triển khai (DB/RPC xong)      | `20261213000500`, `domain/kho.ts`                                                                  | Cần nâng cấp `/vat-tu` từ chỉ đọc sang lập phiếu       |
-| `#27` |     `F1`     | Lịch sử đặt sân của khách hàng                            | Chưa triển khai UI                 | `20261202000400` (RLS đã có)                                                                       | Cần trang `/lich-su-dat-san`                           |
-| `#28` |     `G2`     | Ticket sự cố & tự chuyển sân bảo trì                      | Đang triển khai (Domain + DB xong) | `domain/su-co.ts`, `domain/su-co.test.ts`, `20261213000200`, `20261213000600`                      | Vitest `QuanLySuCoSan` đạt; cần UI `/su-co`            |
-| `#29` |     `G3`     | Sân đóng: liệt kê & xử lý lượt ảnh hưởng                  | Đang triển khai (DB/RPC xong)      | `20261213000200`, `20261213000600`                                                                 | Cần UI xử lý lượt ảnh hưởng                            |
-| `#30` | `I1, I2, I3` | Báo cáo doanh thu, lấp đầy, đối soát ca                   | Đang triển khai (Domain + DB xong) | `domain/bao-cao.ts`, `domain/bao-cao.test.ts`, `20261213000600`                                    | Vitest `BaoCao` khớp số T16; cần UI `/ke-toan`         |
-| `#31` |     `W3`     | Email thật (xác minh, đặt lại MK, xác nhận, đóng sân)     | Đang triển khai (Bảng log xong)    | `20261213000200` (`nhat_ky_thong_bao`)                                                             | Cần `lib/email/mailer.ts`, đặt lại MK & hướng dẫn SMTP |
-| `#32` |   `W6, N7`   | Trải nghiệm khách hàng trên di động (390px)               | Chưa kiểm chứng M2                 | `playwright.config.ts`                                                                             | Kiểm tra tất cả trang M2 trên project `mobile`         |
-| `#33` |     `A2`     | Cưỡng chế phân quyền đầy đủ 6 vai trò                     | Đang triển khai (RLS + RPC xong)   | `20261213000300`, `20261213000600` (`42501`)                                                       | Cần audit menu, route mới & test Playwright `T12`      |
+| Issue |      Mã      | Tên ngắn                                                  | Trạng thái mã nguồn                  | Tệp chính đã triển khai                                                                               | Kiểm chứng & Ghi chú                                              |
+| :---: | :----------: | --------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `#17` |     `C4`     | Dời, đổi sân, gia hạn, hủy nguyên vẹn                     | Đã triển khai (chờ E2E trên DB)      | `20261213000400`, `lib/dat-san/actions.ts`, `app/dat-san/[maDat]/{page,booking-actions-panel}.tsx`    | Dời lịch nguyên vẹn 1 giao dịch `UPDATE`, giữ lịch cũ khi `23P01` |
+| `#18` | `C5, C6, F3` | `pg_cron` hết hạn giữ chỗ, vắng mặt +1 điểm, khóa >3 điểm | Đã triển khai (chờ Docker DB local)  | `20261213000400`, `supabase/tests/verify_m2_invariants.sql`                                           | `FOR UPDATE SKIP LOCKED`, idempotent, khóa cọc >3 điểm            |
+| `#19` |     `C6`     | Lễ tân: lịch hôm nay, check-in, check-out                 | Đã triển khai (chờ E2E trên DB)      | `lib/le-tan/actions.ts`, `app/le-tan/hom-nay/{page,daily-bookings-panel}.tsx`                         | Danh sách theo giờ, Check-in & Check-out chuyển hóa đơn           |
+| `#20` |     `D2`     | Thu tại quầy (tiền mặt, POS, QR)                          | Đã triển khai (chờ E2E trên DB)      | `20261213000100`, `20261213000500`, `lib/hoa-don/actions.ts`, `app/le-tan/hoa-don/[maDat]/*`          | Cưỡng chế mở ca (`G1`), tiền thừa, mã tham chiếu bắt buộc         |
+| `#21` |   `D3, D7`   | Hóa đơn gộp & phiếu thanh toán nội bộ                     | Đã triển khai (chờ E2E trên DB)      | `domain/hoa-don.ts`, `app/le-tan/hoa-don/[maDat]/{page,hoa-don-panel}.tsx`                            | Có `"Thanh toán thử nghiệm"`, ghi chú `D7`, tách cọc dụng cụ      |
+| `#22` |   `G1, D5`   | Mở/chốt ca & đối soát chênh lệch                          | Đã triển khai + Vitest đạt           | `domain/ca-lam.{ts,test.ts}`, `lib/ca-lam/actions.ts`, `app/le-tan/ca-lam/*`                          | Bắt buộc lý do & người phụ trách khi lệch (`T11`)                 |
+| `#23` |     `D4`     | Hoàn tiền có người duyệt & chứng từ                       | Đã triển khai (chờ E2E trên DB)      | `lib/hoan-tien/actions.ts`, `app/(portal)/quan-ly/hoan-tien/*`                                        | Chỉ `chu_trung_tam` duyệt & xác nhận chứng từ                     |
+| `#24` |     `E1`     | Bán F&B và phụ kiện gắn hóa đơn                           | Đã triển khai (chờ E2E trên DB)      | `20261213000500`, `lib/hoa-don/actions.ts`, `app/le-tan/hoa-don/[maDat]/hoa-don-panel.tsx`            | Trừ tồn kho + phiếu xuất + chi tiết hóa đơn nguyên vẹn            |
+| `#25` |     `E2`     | Cho thuê & nhận trả dụng cụ                               | Đã triển khai (chờ E2E trên DB)      | `20261213000500`, `lib/hoa-don/actions.ts`, `app/vat-tu/vat-tu-manager.tsx`                           | Cọc dụng cụ tách riêng, chặn trả trùng                            |
+| `#26` |     `E3`     | Phiếu nhập, xuất, báo hỏng kho                            | Đã triển khai (chờ E2E trên DB)      | `domain/kho.ts`, `lib/vat-tu/actions.ts`, `app/vat-tu/{page,vat-tu-manager}.tsx`                      | Truy vết từng phiếu, chặn tồn âm ở miền & DB                      |
+| `#27` |     `F1`     | Lịch sử đặt sân của khách hàng                            | Đã triển khai (chờ E2E trên DB)      | `app/lich-su-dat-san/page.tsx`, `components/site-header.tsx`                                          | Tách 2 badge trạng thái, bảo vệ bởi RLS + `khach_hang_id`         |
+| `#28` |     `G2`     | Ticket sự cố & tự chuyển sân bảo trì                      | Đã triển khai + Vitest đạt           | `domain/su-co.{ts,test.ts}`, `lib/su-co/actions.ts`, `app/su-co/*`                                    | Không mở lại sân khi còn ticket mở (`T10`)                        |
+| `#29` |     `G3`     | Sân đóng: liệt kê & xử lý lượt ảnh hưởng                  | Đã triển khai (chờ E2E trên DB)      | `20261213000600`, `lib/su-co/actions.ts`, `app/su-co/su-co-panel.tsx`                                 | Đổi sân/giờ, hủy hoàn 100%, cộng điểm bù + email                  |
+| `#30` | `I1, I2, I3` | Báo cáo doanh thu, lấp đầy, đối soát ca                   | Đã triển khai + Vitest T16 đạt       | `domain/bao-cao.{ts,test.ts}`, `20261213000600`, `app/ke-toan/{page,bao-cao-panel}.tsx`               | Khớp số `T16` (`17.420.000`, `112h`, `5.00%` / `5.26%`)           |
+| `#31` |     `W3`     | Email thật (xác minh, đặt lại MK, xác nhận, đóng sân)     | Đã triển khai (chờ SMTP/Resend thật) | `lib/email/mailer.{ts,test.ts}`, `app/(auth)/{quen-mat-khau,dat-lai-mat-khau}/*`, `webhook-processor` | Chống gửi trùng qua `ma_chong_trung`; cần `RESEND_API_KEY`        |
+| `#32` |   `W6, N7`   | Trải nghiệm khách hàng trên di động (390px)               | Đã triển khai (chờ E2E mobile)       | `e2e/milestone-2.spec.ts`, `app/lich-su-dat-san/page.tsx`, `app/su-co/*`                              | Có test Playwright cho project `mobile` (`Pixel 7`)               |
+| `#33` |     `A2`     | Cưỡng chế phân quyền đầy đủ 6 vai trò                     | Đã triển khai (chờ E2E trên DB)      | `20261213000300`, `20261213000600` (`42501`), `lib/auth/session.ts`, `e2e/milestone-2.spec.ts`        | Lễ tân bị chặn ở RLS, RPC `bao_cao_tong_hop`, và route `/ke-toan` |
 
 ---
 
-## 3. Quyết định kiến trúc & lưu ý môi trường
+## 3. Hướng dẫn chạy kiểm thử local & cấu hình Cloud/SMTP
 
-- **Tỷ lệ lấp đầy (`I2`, `T16`):** `bao_cao_tong_hop` và `domain/bao-cao.ts` trả về đồng thời cả hai mẫu số (`ty_le_lap_day_tat_ca_san` trên toàn bộ 20 sân = `5.00%`, và `ty_le_lap_day_san_hoat_dong` loại trừ sân bảo trì = `5.26%`) để khớp tuyệt đối với `docs/t16-du-lieu-mau.md`.
-- **Docker / Supabase local:** Trong phiên chạy Wave 1, Docker daemon chưa khởi động (`//./pipe/dockerDesktopLinuxEngine` không tồn tại), nên chưa chạy được `npm run db:reset` và `verify_m2_invariants.sql` trực tiếp trên Postgres local; `lib/supabase/database.types.ts` đã được cập nhật đồng bộ thủ công theo 6 file migration và vượt qua `tsc --noEmit`.
-- **Nhiệm vụ tiếp theo (Wave 3):** Nâng cấp `/vat-tu` (`#26`), trang `/lich-su-dat-san` (`#27`), `/su-co` (`#28`, `#29`), báo cáo `/ke-toan` (`#30`), email thật (`#31`), audit mobile & RBAC (`#32`, `#33`), `npm run build` và test E2E Playwright.
+### 3.1 Kiểm thử đầy đủ trên máy (khi đã bật Docker Desktop)
+
+```bash
+npm run db:start
+npm run db:reset
+npm run db:types
+npx supabase db query --local --file supabase/tests/verify_m1_invariants.sql
+npx supabase db query --local --file supabase/tests/verify_m2_invariants.sql
+npm run e2e
+```
+
+### 3.2 Cấu hình SMTP / Email thật & Triển khai Cloud (chỉ làm khi trưởng nhóm phê duyệt)
+
+1. **Biến môi trường trên Vercel (chỉ phía máy chủ, không thêm `NEXT_PUBLIC_` cho khóa bí mật):**
+   - `RESEND_API_KEY`: API key từ Resend (hoặc nhà cung cấp tương thích).
+   - `EMAIL_FROM`: địa chỉ người gửi đã xác minh domain (ví dụ `San The Thao SE100 <no-reply@tenmien.vn>`).
+   - `NEXT_PUBLIC_SITE_URL`: URL HTTPS production (ví dụ `https://<du-an>.vercel.app`) để liên kết đặt lại mật khẩu trỏ đúng `/dat-lai-mat-khau`.
+2. **Supabase Cloud → Authentication → SMTP Settings & URL Configuration:**
+   - Bật Custom SMTP (ví dụ SMTP của Resend/Gmail App Password/SendGrid) để email xác minh đăng ký và đặt lại mật khẩu gửi tới hộp thư thật.
+   - Thêm `https://<du-an>.vercel.app/dat-lai-mat-khau` vào danh sách **Redirect URLs**.
+3. **Đẩy migration lên Cloud (chỉ sau khi PR đã merge vào `dev`):**
+   - `npm run db:push` (từ nhánh `dev`, chỉ trưởng nhóm thực hiện).

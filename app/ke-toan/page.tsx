@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PortalShell } from "@/components/portal-shell";
 import { yeuCauVaiTro } from "@/lib/auth/session";
+import { laNgayHopLeYYYYMMDD } from "@/lib/dat-san/types";
 import { createClient } from "@/lib/supabase/server";
+import { BaoCaoPanel, type BaoCaoTongHopData } from "./bao-cao-panel";
 
 export const metadata: Metadata = {
   title: "Kế toán & Doanh thu | Quản lý Sân Thể thao",
@@ -34,27 +36,42 @@ const NHAN_TRANG_THAI_GD: Record<string, string> = {
   that_bai: "Thất bại",
 };
 
-async function KeToanNoiDung() {
+async function KeToanNoiDung({
+  searchParams,
+}: {
+  readonly searchParams: Promise<{
+    readonly tuNgay?: string;
+    readonly denNgay?: string;
+    readonly loaiKy?: string;
+  }>;
+}) {
   const nguoiDung = await yeuCauVaiTro(["chu_trung_tam", "ke_toan"]);
+  const sp = await searchParams;
+  const tuNgay = laNgayHopLeYYYYMMDD(sp.tuNgay) ? sp.tuNgay : "2026-11-16";
+  const denNgay = laNgayHopLeYYYYMMDD(sp.denNgay) ? sp.denNgay : "2026-11-22";
+  const loaiKy =
+    sp.loaiKy === "tuan" || sp.loaiKy === "thang" || sp.loaiKy === "ngay" ? sp.loaiKy : "ngay";
+
   const supabase = await createClient();
 
-  const { data: giaoDich, error } = await supabase
-    .from("thanh_toan")
-    .select("id, ma_giao_dich, loai, so_tien, phuong_thuc, trang_thai, created_at")
-    .order("created_at", { ascending: false })
-    .limit(20);
+  const [{ data: baoCaoRaw, error: baoCaoError }, { data: giaoDich, error: gdError }] =
+    await Promise.all([
+      supabase.rpc("bao_cao_tong_hop", {
+        p_tu_ngay: tuNgay,
+        p_den_ngay: denNgay,
+        p_loai_ky: loaiKy,
+      }),
+      supabase
+        .from("thanh_toan")
+        .select("id, ma_giao_dich, loai, so_tien, phuong_thuc, trang_thai, created_at")
+        .order("created_at", { ascending: false })
+        .limit(20),
+    ]);
 
-  let tongThu = 0;
-  let tongHoan = 0;
-  for (const gd of giaoDich ?? []) {
-    if (gd.trang_thai === "thanh_cong") {
-      if (gd.loai === "thu") {
-        tongThu += gd.so_tien;
-      } else if (gd.loai === "hoan") {
-        tongHoan += gd.so_tien;
-      }
-    }
-  }
+  const baoCao =
+    baoCaoRaw && typeof baoCaoRaw === "object" && !Array.isArray(baoCaoRaw)
+      ? (baoCaoRaw as unknown as BaoCaoTongHopData)
+      : null;
 
   return (
     <PortalShell
@@ -69,42 +86,33 @@ async function KeToanNoiDung() {
       <div className="space-y-6">
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
           <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">
-            Khu vực giới hạn · Chủ trung tâm & Kế toán
+            Khu vực giới hạn · Chủ trung tâm &amp; Kế toán (I1, I2, I3, T16)
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">Kế toán & Báo cáo doanh thu</h1>
+          <h1 className="mt-1 text-2xl font-bold text-slate-900">
+            Kế toán &amp; Báo cáo doanh thu, lấp đầy
+          </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Theo dõi giao dịch thanh toán bất biến và số liệu thu chi. Báo cáo chi tiết theo ca và
-            đối soát công nợ sẽ được mở rộng ở giai đoạn tiếp theo.
+            Tổng hợp trực tiếp từ dữ liệu thực tế theo múi giờ Asia/Ho_Chi_Minh, tách bạch doanh thu
+            tiền sân đã hoàn thành và dòng tiền thu/hoàn thực tế.
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-            <p className="text-xs font-medium uppercase text-slate-500">
-              Tổng thu thành công (20 GD gần nhất)
-            </p>
-            <p className="mt-2 text-2xl font-bold text-emerald-700">
-              {DINH_DANG_TIEN.format(tongThu)} đ
-            </p>
+        {baoCaoError ? (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+            Không thể tải báo cáo tổng hợp: {baoCaoError.message}
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-            <p className="text-xs font-medium uppercase text-slate-500">
-              Tổng hoàn thành công (20 GD gần nhất)
-            </p>
-            <p className="mt-2 text-2xl font-bold text-slate-900">
-              {DINH_DANG_TIEN.format(tongHoan)} đ
-            </p>
-          </div>
-        </div>
+        ) : baoCao ? (
+          <BaoCaoPanel baoCao={baoCao} />
+        ) : null}
 
-        {error ? (
+        {gdError ? (
           <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-            Không thể tải dữ liệu giao dịch: {error.message}
+            Không thể tải dữ liệu giao dịch: {gdError.message}
           </div>
         ) : (
           <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
             <div className="border-b border-slate-200 px-6 py-4">
-              <h2 className="text-base font-semibold text-slate-900">Giao dịch gần nhất</h2>
+              <h2 className="text-base font-semibold text-slate-900">20 giao dịch gần nhất</h2>
             </div>
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
@@ -158,7 +166,15 @@ async function KeToanNoiDung() {
   );
 }
 
-export default function KeToanPage() {
+export default function KeToanPage({
+  searchParams,
+}: {
+  readonly searchParams: Promise<{
+    readonly tuNgay?: string;
+    readonly denNgay?: string;
+    readonly loaiKy?: string;
+  }>;
+}) {
   return (
     <Suspense
       fallback={
@@ -167,7 +183,7 @@ export default function KeToanPage() {
         </div>
       }
     >
-      <KeToanNoiDung />
+      <KeToanNoiDung searchParams={searchParams} />
     </Suspense>
   );
 }
