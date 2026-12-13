@@ -4,7 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import type { KetQuaGiaoDichWebhook } from "@/lib/thanh-toan/webhook-processor";
-import { moPhongThanhToanAction, type KetQuaThanhToanGiaLap } from "./actions";
+import {
+  batTatLoiCongAction,
+  chuyenGiuChoTraQuayAction,
+  moPhongThanhToanAction,
+  type KetQuaThanhToanGiaLap,
+} from "./actions";
 
 export interface GiaoDichGanDayItem {
   readonly id: string;
@@ -16,6 +21,7 @@ export interface GiaoDichGanDayItem {
 }
 
 export interface ThongTinThanhToanGiaLap {
+  readonly luotDatId: string;
   readonly maDat: string;
   readonly tenSan: string;
   readonly maSan: string;
@@ -31,6 +37,8 @@ export interface ThongTinThanhToanGiaLap {
   readonly trangThaiThanhToan: string;
   readonly tenKhachHang: string;
   readonly giaoDichGanDay: readonly GiaoDichGanDayItem[];
+  readonly congDangLoi: boolean;
+  readonly laNhanVienQuay: boolean;
 }
 
 const DINH_DANG_VND = new Intl.NumberFormat("vi-VN");
@@ -264,46 +272,100 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
         </div>
 
         <div className="space-y-3">
-          <h2 className="text-base font-semibold text-slate-900">
-            Mô phỏng kết quả từ cổng thanh toán
-          </h2>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              disabled={isPending}
-              onClick={() => guiMoPhong("thanh_cong", false)}
-              className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
-            >
-              {isPending ? "Đang xử lý..." : "Thanh toán thành công"}
-            </button>
-
-            <button
-              type="button"
-              disabled={isPending}
-              onClick={() => guiMoPhong("that_bai", false)}
-              className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
-            >
-              Thanh toán thất bại
-            </button>
-
-            <button
-              type="button"
-              disabled={isPending}
-              onClick={() => guiMoPhong("cho_xu_ly", false)}
-              className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-50 cursor-pointer"
-            >
-              Giao dịch treo
-            </button>
-
-            <button
-              type="button"
-              disabled={isPending || !maGiaoDichGanNhat}
-              onClick={() => guiMoPhong(ketQuaGanNhat, true)}
-              className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-            >
-              Gửi lại webhook cùng mã (kiểm tra T7)
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-slate-900">
+              Mô phỏng kết quả từ cổng thanh toán
+            </h2>
+            {thongTin.laNhanVienQuay ? (
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() => {
+                  startTransition(async () => {
+                    const res = await batTatLoiCongAction(!thongTin.congDangLoi);
+                    setPhanHoi({ ok: res.ok, thongBao: res.thongBao });
+                    router.refresh();
+                  });
+                }}
+                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+                  thongTin.congDangLoi
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                    : "border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100"
+                }`}
+              >
+                {thongTin.congDangLoi ? "Khôi phục cổng thanh toán" : "Bật mô phỏng cổng lỗi (T15)"}
+              </button>
+            ) : null}
           </div>
+
+          {thongTin.congDangLoi ? (
+            <div className="rounded-xl border-2 border-rose-300 bg-rose-50 p-4 space-y-3">
+              <p className="text-sm font-semibold text-rose-900">
+                Cổng thanh toán online tạm thời gặp sự cố (phương thức online đã được ẩn).
+              </p>
+              <p className="text-xs text-rose-800">
+                Bạn vẫn có thể giữ chỗ linh động (có thời hạn) để thanh toán tiền mặt tại quầy lễ
+                tân mà không bị mất slot.
+              </p>
+              {thongTin.trangThai === "cho_coc" ? (
+                <button
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => {
+                    startTransition(async () => {
+                      const res = await chuyenGiuChoTraQuayAction({
+                        luotDatId: thongTin.luotDatId,
+                        maDat: thongTin.maDat,
+                      });
+                      setPhanHoi({ ok: res.ok, thongBao: res.thongBao });
+                      router.refresh();
+                    });
+                  }}
+                  className="rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50 cursor-pointer"
+                >
+                  {isPending ? "Đang xử lý..." : "Giữ chỗ & trả tiền mặt tại quầy"}
+                </button>
+              ) : null}
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() => guiMoPhong("thanh_cong", false)}
+                className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
+              >
+                {isPending ? "Đang xử lý..." : "Thanh toán thành công"}
+              </button>
+
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() => guiMoPhong("that_bai", false)}
+                className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
+              >
+                Thanh toán thất bại
+              </button>
+
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() => guiMoPhong("cho_xu_ly", false)}
+                className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-50 cursor-pointer"
+              >
+                Giao dịch treo
+              </button>
+
+              <button
+                type="button"
+                disabled={isPending || !maGiaoDichGanNhat}
+                onClick={() => guiMoPhong(ketQuaGanNhat, true)}
+                className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+              >
+                Gửi lại webhook cùng mã (kiểm tra T7)
+              </button>
+            </div>
+          )}
 
           <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700">
             <span className="font-medium">Mã giao dịch gần nhất: </span>

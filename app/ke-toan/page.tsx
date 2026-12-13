@@ -2,8 +2,14 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PortalShell } from "@/components/portal-shell";
 import { yeuCauVaiTro } from "@/lib/auth/session";
-import { laNgayHopLeYYYYMMDD } from "@/lib/dat-san/types";
+import { laNgayHopLeYYYYMMDD, layNgayHienTaiVN } from "@/lib/dat-san/types";
 import { createClient } from "@/lib/supabase/server";
+import {
+  BaoCaoNangCaoPanel,
+  type BaoCaoNangCaoData,
+  type CongNoKhachCoDinhData,
+  type KhachHangKhuyenMaiData,
+} from "./bao-cao-nang-cao-panel";
 import { BaoCaoPanel, type BaoCaoTongHopData } from "./bao-cao-panel";
 
 export const metadata: Metadata = {
@@ -54,23 +60,52 @@ async function KeToanNoiDung({
 
   const supabase = await createClient();
 
-  const [{ data: baoCaoRaw, error: baoCaoError }, { data: giaoDich, error: gdError }] =
-    await Promise.all([
-      supabase.rpc("bao_cao_tong_hop", {
-        p_tu_ngay: tuNgay,
-        p_den_ngay: denNgay,
-        p_loai_ky: loaiKy,
-      }),
-      supabase
-        .from("thanh_toan")
-        .select("id, ma_giao_dich, loai, so_tien, phuong_thuc, trang_thai, created_at")
-        .order("created_at", { ascending: false })
-        .limit(20),
-    ]);
+  const [
+    { data: baoCaoRaw, error: baoCaoError },
+    { data: giaoDich, error: gdError },
+    { data: congNoRaw },
+    { data: nangCaoRaw },
+    { data: khKmRaw },
+  ] = await Promise.all([
+    supabase.rpc("bao_cao_tong_hop", {
+      p_tu_ngay: tuNgay,
+      p_den_ngay: denNgay,
+      p_loai_ky: loaiKy,
+    }),
+    supabase
+      .from("thanh_toan")
+      .select("id, ma_giao_dich, loai, so_tien, phuong_thuc, trang_thai, created_at")
+      .order("created_at", { ascending: false })
+      .limit(20),
+    supabase.rpc("bao_cao_cong_no_khach_co_dinh"),
+    supabase.rpc("bao_cao_nang_cao", {
+      p_tu_ngay: tuNgay,
+      p_den_ngay: denNgay,
+    }),
+    supabase.rpc("bao_cao_khach_hang_khuyen_mai", {
+      p_tu_ngay: tuNgay,
+      p_den_ngay: denNgay,
+    }),
+  ]);
 
   const baoCao =
     baoCaoRaw && typeof baoCaoRaw === "object" && !Array.isArray(baoCaoRaw)
       ? (baoCaoRaw as unknown as BaoCaoTongHopData)
+      : null;
+
+  const congNo =
+    congNoRaw && typeof congNoRaw === "object" && !Array.isArray(congNoRaw)
+      ? (congNoRaw as unknown as CongNoKhachCoDinhData)
+      : null;
+
+  const nangCao =
+    nangCaoRaw && typeof nangCaoRaw === "object" && !Array.isArray(nangCaoRaw)
+      ? (nangCaoRaw as unknown as BaoCaoNangCaoData)
+      : null;
+
+  const khachHangKm =
+    khKmRaw && typeof khKmRaw === "object" && !Array.isArray(khKmRaw)
+      ? (khKmRaw as unknown as KhachHangKhuyenMaiData)
       : null;
 
   return (
@@ -104,6 +139,13 @@ async function KeToanNoiDung({
         ) : baoCao ? (
           <BaoCaoPanel baoCao={baoCao} />
         ) : null}
+
+        <BaoCaoNangCaoPanel
+          congNo={congNo}
+          nangCao={nangCao}
+          khachHangKm={khachHangKm}
+          ngayMacDinh={layNgayHienTaiVN()}
+        />
 
         {gdError ? (
           <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">

@@ -82,18 +82,41 @@ export async function capNhatSanAction(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.from("san").update(parsed.data).eq("id", sanId);
+  const { dem_ve_sinh_phut: demVeSinhPhut, ...sanFields } = parsed.data;
+  const { error } = await supabase.from("san").update(sanFields).eq("id", sanId);
 
   if (error) {
     return { error: phanTichLoiPostgresQuanLy(error, "san") };
+  }
+
+  const { data: demData, error: demError } = await supabase.rpc("cap_nhat_dem_ve_sinh_san", {
+    p_san_id: sanId,
+    p_dem_ve_sinh_phut: demVeSinhPhut,
+  });
+
+  if (demError) {
+    return { error: demError.message };
+  }
+
+  const rpcObj = demData as {
+    ok?: boolean;
+    thong_bao?: string;
+    so_cap_luot_hien_huu_nho_hon_dem_moi?: number;
+  } | null;
+  if (rpcObj && rpcObj.ok === false) {
+    return { error: rpcObj.thong_bao ?? "Không thể cập nhật đệm vệ sinh sân." };
   }
 
   revalidatePath("/quan-ly/san");
   revalidatePath("/san");
   revalidatePath("/lich-trong");
 
+  const soCap = rpcObj?.so_cap_luot_hien_huu_nho_hon_dem_moi ?? 0;
   return {
-    success: `Đã cập nhật thông tin sân ${parsed.data.ma_san}.`,
+    success:
+      soCap > 0
+        ? `Đã cập nhật sân ${parsed.data.ma_san} (đệm ${demVeSinhPhut} phút). Lưu ý: có ${soCap} cặp lượt đặt đã xác nhận trước đó giữ nguyên bản chụp đệm cũ.`
+        : `Đã cập nhật thông tin sân ${parsed.data.ma_san} (đệm vệ sinh ${demVeSinhPhut} phút).`,
   };
 }
 
