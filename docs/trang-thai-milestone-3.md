@@ -3,9 +3,10 @@
 Tài liệu này là báo cáo nghiệm thu và điểm kiểm soát (checkpoint) cho **Milestone 3** của đồ án **Hệ thống Quản lý Sân Thể thao (SE100.R11)**.
 
 - **Nhánh tích hợp hiện tại:** `dev`
-- **Trạng thái hiện tại:** Hoàn tất **100% mã nguồn P1 (`#34`–`#45`) và P2 (`#46`–`#47`)**, đã chạy kiểm chứng đầy đủ trên Supabase local (`19/19` migration: `7` M1 + `6` M2 + `6` M3).
+- **Trạng thái hiện tại:** Hoàn tất **100% mã nguồn P1 (`#34`–`#45`) và P2 (`#46`–`#47`)**, đã đẩy 6 migration Milestone 3 lên **Supabase Cloud (`hxgziijehasqraxsvjww`)** (đồng bộ `19/19` migration: `7` M1 + `6` M2 + `6` M3) và đẩy nhánh `dev` lên `origin/dev`.
 - **Cổng chất lượng P1 (`#34`–`#45`):** **ĐẠT** trước khi mở rộng sang P2 (`#46`, `#47`).
 - **Kiểm chứng đã chạy và ĐẠT sau chỉnh sửa cuối:**
+  - `npx supabase db push --remote --yes` — Đạt (đẩy thành công 6 migration M3 lên Supabase Cloud `hxgziijehasqraxsvjww`, đồng bộ `19/19` migration)
   - `npm run db:reset` — Đạt (áp dụng sạch `19/19` migration + `supabase/seed.sql` trên Supabase local)
   - `npm run db:types` — Đạt (sinh lại `lib/supabase/database.types.ts` trực tiếp từ Postgres local)
   - `supabase/tests/verify_m1_invariants.sql` — Đạt (`PHAN 1 DAT`, `PHAN 2 DAT`, khớp 100% số liệu `T16`)
