@@ -119,4 +119,29 @@ export class BaoCao {
       thucThuRong: tongThu - tongHoan,
     };
   }
+
+  static tinhTyLeHuyVaVangMat(dauVao: {
+    readonly tongLuotMauSo: number;
+    readonly soLuotHuy: number;
+    readonly soLuotVangMat: number;
+  }): { readonly tyLeHuyPct: number; readonly tyLeVangMatPct: number } {
+    const mau = Math.max(0, dauVao.tongLuotMauSo);
+    if (mau === 0) {
+      return { tyLeHuyPct: 0, tyLeVangMatPct: 0 };
+    }
+    return {
+      tyLeHuyPct: lamTron2((dauVao.soLuotHuy / mau) * 100),
+      tyLeVangMatPct: lamTron2((dauVao.soLuotVangMat / mau) * 100),
+    };
+  }
+
+  static tinhBienLoiNhuan(dauVao: { readonly tongDoanhThu: number; readonly tongChiPhi: number }): {
+    readonly loiNhuan: number;
+    readonly bienLoiNhuanPct: number;
+  } {
+    const loiNhuan = dauVao.tongDoanhThu - dauVao.tongChiPhi;
+    const bienLoiNhuanPct =
+      dauVao.tongDoanhThu > 0 ? lamTron2((loiNhuan / dauVao.tongDoanhThu) * 100) : 0;
+    return { loiNhuan, bienLoiNhuanPct };
+  }
 }

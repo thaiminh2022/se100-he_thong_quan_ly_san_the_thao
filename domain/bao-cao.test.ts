@@ -78,4 +78,21 @@ describe("BaoCao (đối chiếu T16)", () => {
     expect(kq.tongHoan).toBe(120_000);
     expect(kq.thucThuRong).toBe(22_806_000);
   });
+
+  it("tính đúng tỷ lệ hủy/vắng mặt (I4) và biên lợi nhuận (I6)", () => {
+    expect(
+      BaoCao.tinhTyLeHuyVaVangMat({
+        tongLuotMauSo: 40,
+        soLuotHuy: 4,
+        soLuotVangMat: 2,
+      }),
+    ).toEqual({ tyLeHuyPct: 10, tyLeVangMatPct: 5 });
+
+    expect(
+      BaoCao.tinhBienLoiNhuan({
+        tongDoanhThu: 20_000_000,
+        tongChiPhi: 5_000_000,
+      }),
+    ).toEqual({ loiNhuan: 15_000_000, bienLoiNhuanPct: 75 });
+  });
 });

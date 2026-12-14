@@ -15,6 +15,7 @@ import {
   dinhDangTienVnd,
 } from "@/lib/dat-san/types";
 import { createClient } from "@/lib/supabase/server";
+import { DanhGiaForm } from "./danh-gia-form";
 
 export const metadata: Metadata = {
   title: "Lịch sử đặt sân | Quản lý Sân Thể thao",
@@ -78,7 +79,7 @@ async function LichSuDatSanNoiDung() {
   }
 
   const supabase = await createClient();
-  const [khRes, ldRes] = await Promise.all([
+  const [khRes, ldRes, dgRes] = await Promise.all([
     supabase
       .from("khach_hang")
       .select("diem_tich_luy, diem_phat_no_show, hang_hoi_vien")
@@ -96,7 +97,23 @@ async function LichSuDatSanNoiDung() {
       .eq("khach_hang_id", nguoiDung.khachHangId)
       .order("bat_dau", { ascending: false })
       .limit(50),
+    supabase
+      .from("phan_hoi_danh_gia")
+      .select("luot_dat_id, so_sao, noi_dung, trang_thai, phan_hoi_quan_ly")
+      .eq("khach_hang_id", nguoiDung.khachHangId),
   ]);
+
+  const danhGiaTheoLuot = new Map(
+    (dgRes.data ?? []).map((dg) => [
+      dg.luot_dat_id,
+      {
+        so_sao: dg.so_sao,
+        noi_dung: dg.noi_dung,
+        trang_thai: dg.trang_thai,
+        phan_hoi_quan_ly: dg.phan_hoi_quan_ly,
+      },
+    ]),
+  );
 
   const cacLuot: LuotDatCuaKhach[] = ((ldRes.data ?? []) as unknown as LuotDatCuaKhach[]).map(
     (item) => ({
@@ -217,6 +234,10 @@ async function LichSuDatSanNoiDung() {
                   </Link>
                 ) : null}
               </div>
+
+              {ld.trang_thai === "hoan_thanh" ? (
+                <DanhGiaForm luotDatId={ld.id} daDanhGia={danhGiaTheoLuot.get(ld.id) ?? null} />
+              ) : null}
             </article>
           ))}
         </div>

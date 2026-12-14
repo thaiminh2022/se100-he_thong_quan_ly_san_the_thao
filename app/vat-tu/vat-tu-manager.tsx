@@ -2,9 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { DenBuDungCu, type MucDoHuHong } from "@/domain/den-bu-dung-cu";
 import { dinhDangNgayGioVN, dinhDangTienVnd } from "@/lib/dat-san/types";
 import { nhanTraDungCuAction } from "@/lib/hoa-don/actions";
-import { lapPhieuKhoAction } from "@/lib/vat-tu/actions";
+import {
+  capNhatYeuCauBoSungAction,
+  lapPhieuKhoAction,
+  taoYeuCauBoSungKhoAction,
+  xuLyHuHongDungCuAction,
+} from "@/lib/vat-tu/actions";
 
 export interface HangHoaKhoRow {
   readonly id: string;
@@ -18,6 +24,7 @@ export interface HangHoaKhoRow {
   readonly gia_ban: number;
   readonly gia_thue: number;
   readonly tien_coc_mac_dinh: number;
+  readonly gia_tri_mua_moi: number;
   readonly tinh_trang: "san_sang" | "dang_thue" | "hu_hong_mat";
 }
 
@@ -29,6 +36,33 @@ export interface PhieuThueDangMoRow {
   readonly thoi_diem_thue: string;
   readonly ma_dat: string;
   readonly ten_hang: string;
+  readonly gia_thue: number;
+  readonly tien_coc_mac_dinh: number;
+  readonly gia_tri_mua_moi: number;
+}
+
+export interface YeuCauBoSungRow {
+  readonly id: string;
+  readonly ma_yeu_cau: string;
+  readonly so_luong_de_xuat: number;
+  readonly trang_thai: string;
+  readonly ghi_chu: string | null;
+  readonly created_at: string;
+  readonly ten_hang: string;
+}
+
+export interface PhieuBaoHongRow {
+  readonly id: string;
+  readonly ma_phieu: string;
+  readonly so_luong: number;
+  readonly tinh_trang: string;
+  readonly muc_do_hu_hong: string;
+  readonly muc_den_de_xuat: number;
+  readonly muc_den_xac_nhan: number;
+  readonly ly_do: string;
+  readonly created_at: string;
+  readonly ten_hang: string;
+  readonly ma_dat: string;
 }
 
 export interface PhieuKhoLichSuRow {
@@ -49,6 +83,8 @@ interface VatTuManagerProps {
   readonly matHang: readonly HangHoaKhoRow[];
   readonly dangThue: readonly PhieuThueDangMoRow[];
   readonly lichSuPhieu: readonly PhieuKhoLichSuRow[];
+  readonly yeuCauBoSung: readonly YeuCauBoSungRow[];
+  readonly phieuBaoHong: readonly PhieuBaoHongRow[];
 }
 
 const NHAN_LOAI_HANG: Record<string, string> = {
@@ -70,7 +106,13 @@ const NHAN_LOAI_PHIEU: Record<string, string> = {
   bao_hong: "Báo hỏng",
 };
 
-export function VatTuManager({ matHang, dangThue, lichSuPhieu }: VatTuManagerProps) {
+export function VatTuManager({
+  matHang,
+  dangThue,
+  lichSuPhieu,
+  yeuCauBoSung,
+  phieuBaoHong,
+}: VatTuManagerProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [loi, setLoi] = useState<string | null>(null);
@@ -81,6 +123,21 @@ export function VatTuManager({ matHang, dangThue, lichSuPhieu }: VatTuManagerPro
   const [soLuong, setSoLuong] = useState(1);
   const [donGia, setDonGia] = useState(0);
   const [ghiChu, setGhiChu] = useState("");
+
+  // State yêu cầu bổ sung kho (E4)
+  const matHangThap = matHang.filter((m) => m.so_luong_kha_dung <= m.muc_canh_bao);
+  const [bsHangHoaId, setBsHangHoaId] = useState(matHangThap[0]?.id ?? matHang[0]?.id ?? "");
+  const [bsSoLuong, setBsSoLuong] = useState(10);
+  const [bsGhiChu, setBsGhiChu] = useState("");
+
+  // State xử lý hư hỏng/mất dụng cụ (E5 / T9)
+  const [huHongTarget, setHuHongTarget] = useState<PhieuThueDangMoRow | null>(null);
+  const [mucDoHuHong, setMucDoHuHong] = useState<MucDoHuHong>("nang");
+  const [mucDenXacNhan, setMucDenXacNhan] = useState(0);
+  const [xacNhanDenBu, setXacNhanDenBu] = useState(false);
+  const [lyDoHuHong, setLyDoHuHong] = useState("");
+  const [bangChungHuHong, setBangChungHuHong] = useState("");
+  const denBuCalc = new DenBuDungCu();
 
   function handleLapPhieu(e: React.FormEvent) {
     e.preventDefault();
@@ -296,6 +353,282 @@ export function VatTuManager({ matHang, dangThue, lichSuPhieu }: VatTuManagerPro
         </div>
       </section>
 
+      {huHongTarget ? (
+        <section className="rounded-xl border-2 border-rose-300 bg-rose-50 p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold text-rose-900">
+              Xử lý dụng cụ hư hỏng / mất (E5, T9): {huHongTarget.ma_phieu_thue} ·{" "}
+              {huHongTarget.ten_hang}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setHuHongTarget(null)}
+              className="text-xs font-semibold text-rose-800 underline cursor-pointer"
+            >
+              Đóng
+            </button>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3 text-sm">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">Mức độ hư hỏng</label>
+              <select
+                value={mucDoHuHong}
+                onChange={(e) => {
+                  const md = e.target.value as MucDoHuHong;
+                  setMucDoHuHong(md);
+                  setMucDenXacNhan(
+                    denBuCalc.deXuatMucDen({
+                      giaTriMuaMoi: huHongTarget.gia_tri_mua_moi,
+                      tienCocMacDinh: huHongTarget.tien_coc_mac_dinh,
+                      giaThue: huHongTarget.gia_thue,
+                      soLuong: huHongTarget.so_luong,
+                      mucDo: md,
+                    }),
+                  );
+                }}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              >
+                <option value="nhe">Hư hỏng nhẹ (30% khấu hao)</option>
+                <option value="nang">Hư hỏng nặng (70% khấu hao)</option>
+                <option value="mat">Mất dụng cụ (100% khấu hao)</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                Mức đền bù đề xuất / xác nhận (VNĐ)
+              </label>
+              <input
+                type="number"
+                min={0}
+                step={1000}
+                value={mucDenXacNhan}
+                onChange={(e) => setMucDenXacNhan(Number(e.target.value))}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                Chứng cứ / Ghi nhận hiện trường
+              </label>
+              <input
+                type="text"
+                value={bangChungHuHong}
+                onChange={(e) => setBangChungHuHong(e.target.value)}
+                placeholder="Ảnh biên bản / mô tả vết hỏng"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              Lý do hư hỏng / mất
+            </label>
+            <input
+              type="text"
+              value={lyDoHuHong}
+              onChange={(e) => setLyDoHuHong(e.target.value)}
+              placeholder="Ví dụ: Gãy khung vợt trong lúc sử dụng"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            />
+          </div>
+          <label className="flex items-center gap-2 text-sm font-medium text-rose-900 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={xacNhanDenBu}
+              onChange={(e) => setXacNhanDenBu(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-300"
+            />
+            Nhân viên xác nhận mức đền bù này để trừ tồn kho, lập phiếu báo hỏng và cộng vào hóa đơn
+            lượt {huHongTarget.ma_dat}
+          </label>
+          <button
+            type="button"
+            disabled={isPending || !xacNhanDenBu || !lyDoHuHong.trim()}
+            onClick={() => {
+              setLoi(null);
+              setThongBao(null);
+              startTransition(async () => {
+                const res = await xuLyHuHongDungCuAction({
+                  phieuThueId: huHongTarget.id,
+                  tinhTrang: mucDoHuHong === "mat" ? "mat" : "hu_hong",
+                  mucDoHuHong,
+                  mucDenXacNhan,
+                  xacNhanDenBu,
+                  lyDo: lyDoHuHong,
+                  bangChung: bangChungHuHong,
+                });
+                if (!res.ok) {
+                  setLoi(res.thongBao);
+                  return;
+                }
+                setThongBao(res.thongBao);
+                setHuHongTarget(null);
+                router.refresh();
+              });
+            }}
+            className="rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50 cursor-pointer"
+          >
+            {isPending ? "Đang xử lý..." : "Xác nhận lập phiếu báo hỏng & cộng hóa đơn"}
+          </button>
+        </section>
+      ) : null}
+
+      {/* Cảnh báo tồn tối thiểu & Yêu cầu bổ sung kho (E4) */}
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-slate-900">
+            Cảnh báo tồn tối thiểu &amp; Yêu cầu bổ sung kho (E4)
+          </h2>
+          {matHangThap.length > 0 ? (
+            <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">
+              {matHangThap.length} mặt hàng chạm ngưỡng tối thiểu
+            </span>
+          ) : null}
+        </div>
+
+        {matHangThap.length > 0 ? (
+          <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+            <strong>Cảnh báo tồn thấp:</strong>{" "}
+            {matHangThap
+              .map(
+                (m) =>
+                  `${m.ma_hang} - ${m.ten_hang} (còn ${m.so_luong_kha_dung}/${m.muc_canh_bao})`,
+              )
+              .join("; ")}
+          </div>
+        ) : null}
+
+        <div className="grid gap-3 sm:grid-cols-4">
+          <select
+            value={bsHangHoaId}
+            onChange={(e) => setBsHangHoaId(e.target.value)}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+          >
+            {matHang.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.ma_hang} - {m.ten_hang}
+              </option>
+            ))}
+          </select>
+          <input
+            type="number"
+            min={1}
+            value={bsSoLuong}
+            onChange={(e) => setBsSoLuong(Number(e.target.value))}
+            placeholder="Số lượng đề xuất"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+          <input
+            type="text"
+            value={bsGhiChu}
+            onChange={(e) => setBsGhiChu(e.target.value)}
+            placeholder="Ghi chú đề xuất"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+          <button
+            type="button"
+            disabled={isPending || !bsHangHoaId}
+            onClick={() => {
+              setLoi(null);
+              setThongBao(null);
+              startTransition(async () => {
+                const res = await taoYeuCauBoSungKhoAction({
+                  hangHoaId: bsHangHoaId,
+                  soLuongDeXuat: bsSoLuong,
+                  ghiChu: bsGhiChu,
+                });
+                if (!res.ok) {
+                  setLoi(res.thongBao);
+                  return;
+                }
+                setThongBao(res.thongBao);
+                setBsGhiChu("");
+                router.refresh();
+              });
+            }}
+            className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50 cursor-pointer"
+          >
+            Lập yêu cầu bổ sung
+          </button>
+        </div>
+
+        {yeuCauBoSung.length > 0 ? (
+          <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 text-xs">
+            {yeuCauBoSung.map((yc) => (
+              <li key={yc.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
+                <span>
+                  <strong className="font-mono">{yc.ma_yeu_cau}</strong> · {yc.ten_hang} ×{" "}
+                  {yc.so_luong_de_xuat} ({yc.trang_thai})
+                </span>
+                {yc.trang_thai === "cho_duyet" ? (
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => {
+                      startTransition(async () => {
+                        const res = await capNhatYeuCauBoSungAction({
+                          yeuCauId: yc.id,
+                          trangThai: "da_duyet",
+                        });
+                        if (res.ok) setThongBao(res.thongBao);
+                        else setLoi(res.thongBao);
+                        router.refresh();
+                      });
+                    }}
+                    className="rounded bg-emerald-700 px-2.5 py-1 font-semibold text-white cursor-pointer"
+                  >
+                    Duyệt yêu cầu
+                  </button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
+
+      {/* Phiếu báo hỏng tài sản (E5) */}
+      {phieuBaoHong.length > 0 ? (
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="border-b border-slate-200 px-6 py-4">
+            <h2 className="text-base font-bold text-slate-900">Phiếu báo hỏng tài sản (E5)</h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+              <thead className="bg-slate-50 font-semibold uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-2.5">Mã phiếu</th>
+                  <th className="px-4 py-2.5">Dụng cụ / Lượt đặt</th>
+                  <th className="px-4 py-2.5">Mức độ</th>
+                  <th className="px-4 py-2.5 text-right">Đề xuất</th>
+                  <th className="px-4 py-2.5 text-right">Xác nhận đền</th>
+                  <th className="px-4 py-2.5">Lý do</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {phieuBaoHong.map((bh) => (
+                  <tr key={bh.id}>
+                    <td className="px-4 py-2.5 font-mono font-semibold">{bh.ma_phieu}</td>
+                    <td className="px-4 py-2.5">
+                      {bh.ten_hang} × {bh.so_luong} ({bh.ma_dat})
+                    </td>
+                    <td className="px-4 py-2.5">
+                      {bh.tinh_trang} ({bh.muc_do_hu_hong})
+                    </td>
+                    <td className="px-4 py-2.5 text-right">
+                      {dinhDangTienVnd(bh.muc_den_de_xuat)}
+                    </td>
+                    <td className="px-4 py-2.5 text-right font-semibold text-rose-700">
+                      {dinhDangTienVnd(bh.muc_den_xac_nhan)}
+                    </td>
+                    <td className="px-4 py-2.5 text-slate-600">{bh.ly_do}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
+
       {/* Dụng cụ đang cho thuê */}
       {dangThue.length > 0 ? (
         <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
@@ -334,10 +667,24 @@ export function VatTuManager({ matHang, dangThue, lichSuPhieu }: VatTuManagerPro
                       <button
                         type="button"
                         disabled={isPending}
-                        onClick={() => handleNhanTra(pt.id, pt.ma_dat, "hu_hong")}
+                        onClick={() => {
+                          setHuHongTarget(pt);
+                          setMucDoHuHong("nang");
+                          const deXuat = denBuCalc.deXuatMucDen({
+                            giaTriMuaMoi: pt.gia_tri_mua_moi,
+                            tienCocMacDinh: pt.tien_coc_mac_dinh,
+                            giaThue: pt.gia_thue,
+                            soLuong: pt.so_luong,
+                            mucDo: "nang",
+                          });
+                          setMucDenXacNhan(deXuat);
+                          setXacNhanDenBu(false);
+                          setLyDoHuHong("");
+                          setBangChungHuHong("");
+                        }}
                         className="rounded bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-700 cursor-pointer"
                       >
-                        Hư hỏng
+                        Hư hỏng / Mất
                       </button>
                     </td>
                   </tr>

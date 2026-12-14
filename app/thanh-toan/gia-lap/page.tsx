@@ -72,12 +72,19 @@ async function taiDuLieuThanhToan(
     return { ok: false, lyDo: "KHONG_CO_QUYEN" };
   }
 
-  const { data: giaoDichRows } = await supabase
-    .from("thanh_toan")
-    .select("id, ma_giao_dich, so_tien, trang_thai, phuong_thuc, created_at")
-    .eq("luot_dat_id", luotDat.id)
-    .order("created_at", { ascending: false })
-    .limit(10);
+  const [{ data: giaoDichRows }, { data: congLoiRow }] = await Promise.all([
+    supabase
+      .from("thanh_toan")
+      .select("id, ma_giao_dich, so_tien, trang_thai, phuong_thuc, created_at")
+      .eq("luot_dat_id", luotDat.id)
+      .order("created_at", { ascending: false })
+      .limit(10),
+    supabase
+      .from("tham_so_he_thong")
+      .select("gia_tri")
+      .eq("khoa", "cong_thanh_toan_dang_loi")
+      .maybeSingle(),
+  ]);
 
   const sanInfo = layBanGhiDon(luotDat.san as SanLienKet | SanLienKet[] | null);
   const khachInfo = layBanGhiDon(
@@ -100,6 +107,7 @@ async function taiDuLieuThanhToan(
   return {
     ok: true,
     thongTin: {
+      luotDatId: luotDat.id as string,
       maDat: luotDat.ma_dat as string,
       tenSan: sanInfo?.ten_san ?? "Sân thể thao",
       maSan: sanInfo?.ma_san ?? "",
@@ -115,6 +123,8 @@ async function taiDuLieuThanhToan(
       trangThaiThanhToan: luotDat.trang_thai_thanh_toan as string,
       tenKhachHang: khachInfo?.ho_ten ?? nguoiDung.hoTen,
       giaoDichGanDay,
+      congDangLoi: congLoiRow?.gia_tri === "true",
+      laNhanVienQuay,
     },
   };
 }

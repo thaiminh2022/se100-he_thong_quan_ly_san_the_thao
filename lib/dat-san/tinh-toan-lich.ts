@@ -86,8 +86,12 @@ export function tinhTrangThaiSlot(params: {
       continue;
     }
     const batDauMs = new Date(lich.bat_dau).getTime();
-    const ketThucMs = new Date(lich.ket_thuc).getTime();
-    if (batDauMs < slotKetThucMs && slotBatDauMs < ketThucMs) {
+    const demMs = (lich.dem_ve_sinh_phut ?? 0) * 60_000;
+    const ketThucCoDemMs = new Date(lich.ket_thuc).getTime() + demMs;
+    if (batDauMs < slotKetThucMs && slotBatDauMs < ketThucCoDemMs) {
+      if (lich.loai_nguon === "bao_tri") {
+        return "bao_tri";
+      }
       if (lich.trang_thai === "da_xac_nhan" || lich.trang_thai === "dang_su_dung") {
         return "da_dat";
       }
@@ -123,6 +127,20 @@ export function kiemTraKhoangSlotTrong(params: {
   ) {
     return false;
   }
+  const demVeSinhMs = Math.max(0, san.dem_ve_sinh_phut ?? 0) * 60_000;
+  const khoangBatDauMs = taoMocThoiGianVN(ngayYYYYMMDD, tuPhut).getTime();
+  const khoangKetThucCoDemMs = taoMocThoiGianVN(ngayYYYYMMDD, denPhut).getTime() + demVeSinhMs;
+
+  for (const lich of lichCuaSan) {
+    if (!conHieuLucGiuCho(lich, nowMs)) continue;
+    const lichBatDauMs = new Date(lich.bat_dau).getTime();
+    const lichKetThucCoDemMs =
+      new Date(lich.ket_thuc).getTime() + Math.max(0, lich.dem_ve_sinh_phut ?? 0) * 60_000;
+    if (lichBatDauMs < khoangKetThucCoDemMs && khoangBatDauMs < lichKetThucCoDemMs) {
+      return false;
+    }
+  }
+
   for (let phut = tuPhut; phut < denPhut; phut += buocPhut) {
     const slotBatDauMs = taoMocThoiGianVN(ngayYYYYMMDD, phut).getTime();
     const slotKetThucMs = taoMocThoiGianVN(ngayYYYYMMDD, phut + buocPhut).getTime();

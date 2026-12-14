@@ -249,4 +249,67 @@ describe("tinh-toan-lich", () => {
       expect(duToan.ok).toBe(false);
     }
   });
+
+  it("chặn đặt liền kề khi sân hoặc lượt trước có đệm vệ sinh 15 phút và hiển thị lịch bảo trì", () => {
+    const ngay = "2026-12-15";
+    const nowMs = taoMocThoiGianVN(ngay, 480).getTime(); // 08:00
+    const sanCoDem: SanItem = { ...SAN_TRONG, dem_ve_sinh_phut: 15 };
+    const lichTruoc: LichGiuChoItem = {
+      id: "lich-dem-1",
+      san_id: sanCoDem.id,
+      bat_dau: taoMocThoiGianVN(ngay, 540).toISOString(), // 09:00
+      ket_thuc: taoMocThoiGianVN(ngay, 600).toISOString(), // 10:00
+      trang_thai: "da_xac_nhan",
+      het_han_giu_cho: null,
+      loai_nguon: "luot_dat",
+      dem_ve_sinh_phut: 15,
+    };
+    const lichBaoTri: LichGiuChoItem = {
+      id: "bt-1",
+      san_id: sanCoDem.id,
+      bat_dau: taoMocThoiGianVN(ngay, 720).toISOString(), // 12:00
+      ket_thuc: taoMocThoiGianVN(ngay, 780).toISOString(), // 13:00
+      trang_thai: "da_xac_nhan",
+      het_han_giu_cho: null,
+      loai_nguon: "bao_tri",
+      dem_ve_sinh_phut: 0,
+    };
+
+    // 10:00 -> 11:00 bị chặn vì đệm vệ sinh 15 phút (10:00 - 10:15)
+    expect(
+      kiemTraKhoangSlotTrong({
+        san: sanCoDem,
+        lichCuaSan: [lichTruoc],
+        ngayYYYYMMDD: ngay,
+        tuPhut: 600,
+        denPhut: 660,
+        buocPhut: 30,
+        nowMs,
+      }),
+    ).toBe(false);
+
+    // 10:30 -> 11:30 hợp lệ
+    expect(
+      kiemTraKhoangSlotTrong({
+        san: sanCoDem,
+        lichCuaSan: [lichTruoc],
+        ngayYYYYMMDD: ngay,
+        tuPhut: 630,
+        denPhut: 690,
+        buocPhut: 30,
+        nowMs,
+      }),
+    ).toBe(true);
+
+    // 12:00 -> 12:30 hiển thị trạng thái bao_tri
+    expect(
+      tinhTrangThaiSlot({
+        san: sanCoDem,
+        lichCuaSan: [lichBaoTri],
+        slotBatDauMs: taoMocThoiGianVN(ngay, 720).getTime(),
+        slotKetThucMs: taoMocThoiGianVN(ngay, 750).getTime(),
+        nowMs,
+      }),
+    ).toBe("bao_tri");
+  });
 });

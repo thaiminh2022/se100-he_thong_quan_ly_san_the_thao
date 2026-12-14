@@ -15,10 +15,13 @@ import {
 } from "@/lib/dat-san/types";
 import {
   apDungGiamGiaAction,
+  apDungVoucherAction,
   banHangGanLuotDatAction,
   choThueDungCuAction,
+  dongBoGiaoDichAction,
   nhanTraDungCuAction,
   thuTienTaiQuayAction,
+  tichDiemLuotDatAction,
 } from "@/lib/hoa-don/actions";
 
 export interface ChiTietHoaDonRow {
@@ -168,8 +171,9 @@ export function HoaDonPanel({
   const [thueId, setThueId] = useState(hangChoThue[0]?.id ?? "");
   const [thueSoLuong, setThueSoLuong] = useState(1);
 
-  // State giảm giá
+  // State giảm giá & voucher
   const [tenGiamGia, setTenGiamGia] = useState("Giảm giá ưu đãi");
+  const [maVoucherInput, setMaVoucherInput] = useState("");
   const [maGiamGia, setMaGiamGia] = useState("");
   const [soTienGiam, setSoTienGiam] = useState(0);
 
@@ -649,6 +653,78 @@ export function HoaDonPanel({
                 Áp dụng giảm giá
               </button>
             </form>
+
+            <div className="mt-4 border-t border-slate-200 pt-3 space-y-2">
+              <p className="text-xs font-semibold text-slate-700">
+                Áp dụng mã Voucher đã duyệt (F2)
+              </p>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={maVoucherInput}
+                  onChange={(e) => setMaVoucherInput(e.target.value)}
+                  placeholder="Nhập mã voucher..."
+                  className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm uppercase"
+                />
+                <button
+                  type="button"
+                  disabled={isPending || !maVoucherInput.trim()}
+                  onClick={() => {
+                    setLoi(null);
+                    setThongBao(null);
+                    startTransition(async () => {
+                      const kq = await apDungVoucherAction({
+                        luotDatId: luotDat.id,
+                        maDat: luotDat.ma_dat,
+                        maVoucher: maVoucherInput,
+                      });
+                      if (!kq.ok) {
+                        setLoi(kq.thongBao);
+                        return;
+                      }
+                      setThongBao("Đã áp dụng voucher hợp lệ vào hóa đơn.");
+                      setMaVoucherInput("");
+                      router.refresh();
+                    });
+                  }}
+                  className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
+                >
+                  Áp dụng
+                </button>
+              </div>
+            </div>
+
+            {luotDat.trang_thai === "hoan_thanh" ? (
+              <div className="mt-3 border-t border-slate-200 pt-3">
+                <button
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => {
+                    setLoi(null);
+                    setThongBao(null);
+                    startTransition(async () => {
+                      const kq = await tichDiemLuotDatAction({
+                        luotDatId: luotDat.id,
+                        maDat: luotDat.ma_dat,
+                      });
+                      if (!kq.ok) {
+                        setLoi(kq.thongBao);
+                        return;
+                      }
+                      const duLieu = kq.duLieu as { so_diem_cong?: number; thong_bao?: string };
+                      setThongBao(
+                        duLieu.thong_bao ??
+                          `Đã tích ${duLieu.so_diem_cong ?? 0} điểm thưởng cho khách hàng.`,
+                      );
+                      router.refresh();
+                    });
+                  }}
+                  className="w-full rounded-lg border border-sky-600 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-800 hover:bg-sky-100 disabled:opacity-50 cursor-pointer"
+                >
+                  Chốt tích điểm hội viên (F2)
+                </button>
+              </div>
+            ) : null}
           </section>
         ) : null}
       </div>
@@ -725,9 +801,11 @@ export function HoaDonPanel({
                   <th className="px-4 py-2 text-left">Mã GD</th>
                   <th className="px-4 py-2 text-left">Loại</th>
                   <th className="px-4 py-2 text-left">Phương thức</th>
+                  <th className="px-4 py-2 text-left">Trạng thái</th>
                   <th className="px-4 py-2 text-left">Mã tham chiếu</th>
                   <th className="px-4 py-2 text-right">Số tiền</th>
                   <th className="px-4 py-2 text-left">Thời điểm</th>
+                  <th className="px-4 py-2 text-right">Đồng bộ</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -738,12 +816,42 @@ export function HoaDonPanel({
                     <td className="px-4 py-2 text-xs">
                       {NHAN_PHUONG_THUC[gd.phuong_thuc] ?? gd.phuong_thuc}
                     </td>
+                    <td className="px-4 py-2 text-xs">{gd.trang_thai}</td>
                     <td className="px-4 py-2 font-mono text-xs">{gd.ma_tham_chieu ?? "—"}</td>
                     <td className="px-4 py-2 text-right font-semibold">
                       {dinhDangTienVnd(gd.so_tien)}
                     </td>
                     <td className="px-4 py-2 text-xs text-slate-500">
                       {dinhDangNgayGioVN(gd.created_at)}
+                    </td>
+                    <td className="px-4 py-2 text-right">
+                      {gd.trang_thai === "cho_xu_ly" ? (
+                        <button
+                          type="button"
+                          disabled={isPending}
+                          onClick={() => {
+                            setLoi(null);
+                            setThongBao(null);
+                            startTransition(async () => {
+                              const kq = await dongBoGiaoDichAction({
+                                maGiaoDich: gd.ma_giao_dich,
+                                maDat: luotDat.ma_dat,
+                              });
+                              if (!kq.ok) {
+                                setLoi(kq.thongBao);
+                                return;
+                              }
+                              setThongBao(`Đã đồng bộ giao dịch ${gd.ma_giao_dich}.`);
+                              router.refresh();
+                            });
+                          }}
+                          className="rounded bg-amber-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-50 cursor-pointer"
+                        >
+                          Đồng bộ giao dịch
+                        </button>
+                      ) : (
+                        <span className="text-xs text-slate-400">—</span>
+                      )}
                     </td>
                   </tr>
                 ))}

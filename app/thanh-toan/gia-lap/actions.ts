@@ -49,6 +49,20 @@ export async function moPhongThanhToanAction(input: {
   }
 
   const supabase = await createClient();
+  const { data: congLoiRow } = await supabase
+    .from("tham_so_he_thong")
+    .select("gia_tri")
+    .eq("khoa", "cong_thanh_toan_dang_loi")
+    .maybeSingle();
+
+  if (congLoiRow?.gia_tri === "true") {
+    return {
+      ok: false,
+      thongBao:
+        "Cổng thanh toán online đang gặp sự cố. Vui lòng chọn giữ chỗ linh động để trả tiền mặt tại quầy.",
+    };
+  }
+
   const { data: luotDat, error } = await supabase
     .from("luot_dat")
     .select("id, ma_dat, khach_hang_id, tien_coc_yeu_cau, tong_du_kien")
@@ -128,5 +142,61 @@ export async function moPhongThanhToanAction(input: {
     trangThai: ketQua.trangThai,
     trangThaiThanhToan: ketQua.trangThaiThanhToan,
     thongBao,
+  };
+}
+
+export async function batTatLoiCongAction(dangLoi: boolean): Promise<{
+  readonly ok: boolean;
+  readonly thongBao: string;
+}> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("bat_tat_loi_cong_thanh_toan", {
+    p_dang_loi: dangLoi,
+  });
+
+  if (error) {
+    return { ok: false, thongBao: error.message };
+  }
+
+  const res = data as { ok?: boolean; thong_bao?: string } | null;
+  if (!res || res.ok !== true) {
+    return { ok: false, thongBao: res?.thong_bao ?? "Không thể đổi trạng thái cổng thanh toán." };
+  }
+
+  revalidatePath("/thanh-toan/gia-lap");
+  return {
+    ok: true,
+    thongBao: dangLoi
+      ? "Đã bật chế độ mô phỏng cổng thanh toán LỖI (T15)."
+      : "Đã khôi phục cổng thanh toán hoạt động bình thường.",
+  };
+}
+
+export async function chuyenGiuChoTraQuayAction(input: {
+  readonly luotDatId: string;
+  readonly maDat: string;
+}): Promise<{
+  readonly ok: boolean;
+  readonly thongBao: string;
+}> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("chuyen_giu_cho_thanh_toan_quay", {
+    p_luot_dat_id: input.luotDatId,
+  });
+
+  if (error) {
+    return { ok: false, thongBao: error.message };
+  }
+
+  const res = data as { ok?: boolean; thong_bao?: string } | null;
+  if (!res || res.ok !== true) {
+    return { ok: false, thongBao: res?.thong_bao ?? "Không thể chuyển giữ chỗ trả tại quầy." };
+  }
+
+  revalidatePath("/thanh-toan/gia-lap");
+  revalidatePath(`/dat-san/${encodeURIComponent(input.maDat)}`);
+  return {
+    ok: true,
+    thongBao: res.thong_bao ?? "Đã giữ chỗ linh động để bạn thanh toán tiền mặt tại quầy lễ tân.",
   };
 }
