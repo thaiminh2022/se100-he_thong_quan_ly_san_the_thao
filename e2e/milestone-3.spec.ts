@@ -60,23 +60,44 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
     await kiemTraKhongTranNgang(page);
   });
 
-  test("F6, I4–I7: Kế toán xem được Công nợ khách cố định và Báo cáo nâng cao", async ({
+  test("F6, I4–I7: Kế toán xem được Công nợ khách cố định, Báo cáo nâng cao và nhập chi phí I6", async ({
     page,
-  }) => {
+  }, testInfo) => {
+    const moTaChiPhi = `Chi phí điện nước E2E ${testInfo.project.name} ${Date.now()}`;
+
     await dangNhapTaiKhoan(page, "ketoan@test.local");
     await page.waitForURL(/\/quan-ly/);
 
     await page.goto("/ke-toan");
     await expect(page.getByRole("heading", { name: /Công nợ khách cố định/i })).toBeVisible();
     await expect(page.getByText(/I4 · Tỷ lệ hủy sân/i)).toBeVisible();
-    await expect(page.getByText(/I6 · Doanh thu vs Chi phí/i)).toBeVisible();
+    await expect(page.getByText(/I4 · Tỷ lệ vắng mặt/i)).toBeVisible();
+    await expect(page.getByText(/I5 · Hàng dưới ngưỡng & Dụng cụ hư\/mất/i)).toBeVisible();
+    await expect(page.getByText(/Tình trạng dụng cụ cho thuê:/i)).toBeVisible();
+    await expect(page.getByText(/I6 · Doanh thu vs Chi phí bảo trì, điện nước/i)).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /I7 \(P1\) · Báo cáo sự cố & Khiếu nại \/ Đánh giá/i }),
+    ).toBeVisible();
+    await expect(page.getByText(/Sự cố theo mức độ/i)).toBeVisible();
+    await expect(page.getByText(/Sự cố theo trạng thái/i)).toBeVisible();
+    await expect(page.getByText(/Xử lý khiếu nại & Đánh giá/i)).toBeVisible();
     await expect(page.getByText(/I7 \(P2\) · Phân tích khách quen/i)).toBeVisible();
+
+    await page.locator("#cp-loai").selectOption("dien_nuoc");
+    await page.locator("#cp-so-tien").fill("120000");
+    await page.locator("#cp-mo-ta").fill(moTaChiPhi);
+    await page.getByRole("button", { name: "Nhập chi phí vận hành" }).click();
+    await expect(page.getByRole("status")).toContainText("Đã ghi nhận chi phí vận hành.");
+
     await kiemTraKhongTranNgang(page);
   });
 
-  test("C7, G6, F2, H2: Chủ trung tâm truy cập Lịch lặp lại, Bảo trì, Khuyến mãi và Giải đấu", async ({
+  test("C7, G6, F2, H2: Chủ trung tâm truy cập Lịch lặp lại, Bảo trì (tạo, chặn trùng, hủy), Khuyến mãi và Giải đấu", async ({
     page,
-  }) => {
+  }, testInfo) => {
+    const ngayBaoTri = testInfo.project.name === "mobile" ? "2027-06-16" : "2027-06-15";
+    const moTaBaoTri = `Bảo trì đèn E2E ${testInfo.project.name} ${Date.now()}`;
+
     await dangNhapTaiKhoan(page, "chutrungtam@test.local");
     await page.waitForURL(/\/quan-ly/);
 
@@ -86,6 +107,30 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
     await page.goto("/quan-ly/bao-tri");
     await expect(page.getByRole("heading", { name: /Lịch bảo trì sân định kỳ/i })).toBeVisible();
 
+    await page.locator("#bt-ngay").fill(ngayBaoTri);
+    await page.locator("#bt-bd").fill("08:00");
+    await page.locator("#bt-kt").fill("09:00");
+    await page.locator("#bt-mota").fill(moTaBaoTri);
+    await page.locator("#bt-lap").fill("1");
+    await page.locator("#bt-chiphi").fill("50000");
+    await page.getByRole("button", { name: "Lên lịch bảo trì" }).click();
+    await expect(page.getByRole("status")).toContainText(/Đã tạo 1 lịch bảo trì định kỳ/i);
+
+    const dongBaoTri = page.locator("tr", { hasText: moTaBaoTri });
+    await expect(dongBaoTri).toBeVisible();
+
+    // Tạo trùng khung giờ bảo trì vừa đặt -> phải bị chặn
+    await page.locator("#bt-ngay").fill(ngayBaoTri);
+    await page.locator("#bt-bd").fill("08:00");
+    await page.locator("#bt-kt").fill("09:00");
+    await page.locator("#bt-mota").fill(`${moTaBaoTri} trùng`);
+    await page.getByRole("button", { name: "Lên lịch bảo trì" }).click();
+    await expect(page.locator('[role="alert"]:not(#__next-route-announcer__)')).toBeVisible();
+
+    // Dọn dẹp lịch bảo trì vừa tạo
+    await dongBaoTri.getByRole("button", { name: "Hủy" }).click();
+    await expect(dongBaoTri).toContainText("Đã hủy");
+
     await page.goto("/quan-ly/khuyen-mai");
     await expect(page.getByRole("heading", { name: /Quản lý Voucher/i })).toBeVisible();
 
@@ -94,17 +139,61 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
     await kiemTraKhongTranNgang(page);
   });
 
-  test("G5, A2: Nhân viên vệ sinh xem lịch vệ sinh & nhiệm vụ nhưng bị từ chối /ke-toan", async ({
+  test("G5, A2: Thông báo Realtime cho lễ tân khi có ticket mới, giao & hoàn thành nhiệm vụ vệ sinh, và chặn /ke-toan", async ({
     page,
-  }) => {
-    await dangNhapTaiKhoan(page, "vesinh@test.local");
-    await page.waitForURL(/\/quan-ly/);
+    browser,
+  }, testInfo) => {
+    const suffix = `${testInfo.project.name}-${Date.now().toString().slice(-5)}`;
+    const moTaSuCo = `Đèn mờ khu G5 ${suffix}`;
+    const chiThiVeSinh = `Quét dọn sân G5 ${suffix}`;
 
+    const contextLeTan = await browser.newContext();
+    const pageLeTan = await contextLeTan.newPage();
+
+    try {
+      // Lễ tân đăng nhập và mở /ve-sinh (PortalShell gắn sẵn chuông ThongBaoNoiBoBell Realtime)
+      await dangNhapTaiKhoan(pageLeTan, "letan@test.local");
+      await pageLeTan.waitForURL(/\/quan-ly/);
+
+      // Nhân viên vệ sinh đăng nhập tạo ticket sự cố (không khóa sân) -> lễ tân nhận Realtime
+      await dangNhapTaiKhoan(page, "vesinh@test.local");
+      await page.waitForURL(/\/quan-ly/);
+
+      await page.goto("/su-co");
+      await page.locator("#viTriSuCo").fill("Góc sân A");
+      await page.getByLabel(/Chuyển sân sang Bảo trì/i).uncheck();
+      await page.locator("#moTaSuCo").fill(moTaSuCo);
+      await page.getByRole("button", { name: "Gửi ticket sự cố" }).click();
+      await expect(page.getByText(/Đã tạo ticket SC-/i)).toBeVisible();
+
+      // Chuông thông báo của lễ tân cập nhật Realtime
+      await pageLeTan.getByRole("button", { name: "Thông báo nội bộ" }).click();
+      await expect(pageLeTan.getByText(moTaSuCo)).toBeVisible({ timeout: 15_000 });
+
+      // Lễ tân giao chỉ thị vệ sinh cho nhân viên vệ sinh
+      await pageLeTan.goto("/ve-sinh");
+      await pageLeTan.getByPlaceholder("Nội dung chỉ thị vệ sinh...").fill(chiThiVeSinh);
+      await pageLeTan.getByRole("button", { name: "Giao chỉ thị" }).click();
+      await expect(pageLeTan.getByRole("status")).toContainText(/Đã giao nhiệm vụ vệ sinh/i);
+    } finally {
+      await contextLeTan.close();
+    }
+
+    // Nhân viên vệ sinh xem lịch sân, nhận chỉ thị và cập nhật trạng thái
     await page.goto("/ve-sinh");
     await expect(
       page.getByRole("heading", { name: /Lịch vệ sinh và tình trạng sân/i }),
     ).toBeVisible();
+    await expect(page.getByText(/Trạng thái các sân/i)).toBeVisible();
+    await expect(page.getByText(/Khung giờ sân đang có lịch \(không PII\)/i)).toBeVisible();
     await expect(page.getByText(/Chỉ thị & Nhiệm vụ vệ sinh sân/i)).toBeVisible();
+
+    const dongNhiemVu = page.locator("div.rounded-xl", { hasText: chiThiVeSinh }).first();
+    await expect(dongNhiemVu).toBeVisible();
+    await dongNhiemVu.getByRole("button", { name: "Bắt đầu làm" }).click();
+    await expect(dongNhiemVu).toContainText("Đang thực hiện");
+    await dongNhiemVu.getByRole("button", { name: "Hoàn thành" }).click();
+    await expect(dongNhiemVu).toContainText("Hoàn thành");
 
     await page.goto("/ke-toan");
     await expect(page).toHaveURL(/\/khong-co-quyen/);
