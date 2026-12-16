@@ -1,6 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
+import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
+import { buttonClasses } from "@/components/ui/button";
+import { Panel, PanelHeader } from "@/components/ui/panel";
 import type { TrangThaiNhanVien, VaiTroNhanVien } from "@/lib/auth/session";
 import {
   doiVaiTroNhanVienAction,
@@ -31,19 +34,10 @@ const LUA_CHON_VAI_TRO: ReadonlyArray<{ value: VaiTroNhanVien; label: string }> 
   { value: "nhan_vien_ve_sinh", label: "Nhân viên vệ sinh" },
 ];
 
-const NHAN_TRANG_THAI: Record<TrangThaiNhanVien, { label: string; badgeClass: string }> = {
-  hoat_dong: {
-    label: "Hoạt động",
-    badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  },
-  nghi_viec: {
-    label: "Nghỉ việc",
-    badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
-  },
-  thu_hoi: {
-    label: "Đã thu hồi",
-    badgeClass: "bg-red-100 text-red-700 border-red-200",
-  },
+const NHAN_TRANG_THAI: Record<TrangThaiNhanVien, { label: string; tone: BadgeTone }> = {
+  hoat_dong: { label: "Hoạt động", tone: "emerald" },
+  nghi_viec: { label: "Nghỉ việc", tone: "neutral" },
+  thu_hoi: { label: "Đã thu hồi", tone: "crimson" },
 };
 
 const TRANG_THAI_BAN_DAU: KetQuaHanhDongNhanVien = {};
@@ -73,39 +67,41 @@ function DongNhanVien({ nv, laBanThan }: { nv: HoSoNhanVienItem; laBanThan: bool
   const trangThaiInfo = NHAN_TRANG_THAI[nv.trangThai];
 
   return (
-    <tr className="border-t border-slate-200 align-top">
-      <td className="px-4 py-3 text-sm font-medium text-slate-900 whitespace-nowrap">
+    <tr className="border-t border-[var(--border-hairline)] align-top hover:bg-[var(--bg-subtle)]/40 transition-colors">
+      <td className="px-4 py-2.5 font-ledger text-sm font-medium text-[var(--ink-primary)] whitespace-nowrap">
         {nv.maNhanVien}
         {laBanThan ? (
-          <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-normal text-slate-600">
+          <StatusBadge tone="neutral" shape="tag" className="ml-1.5">
             Bạn
-          </span>
+          </StatusBadge>
         ) : null}
       </td>
-      <td className="px-4 py-3 text-sm text-slate-900">
+      <td className="px-4 py-2.5 text-sm text-[var(--ink-primary)]">
         <p className="font-medium">{nv.hoTen}</p>
-        <p className="text-xs text-slate-500">
+        <p className="font-ledger text-xs text-[var(--ink-muted)]">
           {nv.tenDangNhap} {nv.email ? `· ${nv.email}` : ""}
         </p>
-        <p className="text-xs text-slate-500">
+        <p className="font-ledger text-xs text-[var(--ink-muted)]">
           SĐT: {nv.soDienThoai} · CCCD: {nv.cccd}
         </p>
         {thongBao ? (
           <p
-            className={`mt-1.5 text-xs font-medium ${coLoi ? "text-red-600" : "text-emerald-700"}`}
+            className={`mt-1.5 text-xs font-medium ${
+              coLoi ? "text-[var(--status-crimson)]" : "text-[var(--emerald-ink)]"
+            }`}
           >
             {thongBao}
           </p>
         ) : null}
       </td>
-      <td className="px-4 py-3 text-sm">
+      <td className="px-4 py-2.5 text-sm">
         <form action={roleAction} className="flex flex-wrap items-center gap-2">
           <input type="hidden" name="nhan_vien_id" value={nv.id} />
           <select
             name="vai_tro"
             defaultValue={nv.vaiTro}
             aria-label={`Vai trò của ${nv.hoTen}`}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800"
+            className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-primary)]"
           >
             {LUA_CHON_VAI_TRO.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -116,27 +112,30 @@ function DongNhanVien({ nv, laBanThan }: { nv: HoSoNhanVienItem; laBanThan: bool
           <button
             type="submit"
             disabled={rolePending}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50 cursor-pointer"
+            className={buttonClasses({ variant: "secondary", size: "sm" })}
           >
             {rolePending ? "Đang lưu..." : "Đổi vai trò"}
           </button>
         </form>
       </td>
-      <td className="px-4 py-3 text-sm whitespace-nowrap">
-        <span
-          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${trangThaiInfo.badgeClass}`}
-        >
+      <td className="px-4 py-2.5 text-sm whitespace-nowrap">
+        <StatusBadge tone={trangThaiInfo.tone} dot={nv.trangThai === "hoat_dong"}>
           {trangThaiInfo.label}
-        </span>
+        </StatusBadge>
       </td>
-      <td className="px-4 py-3 text-sm whitespace-nowrap">
+      <td className="px-4 py-2.5 text-sm whitespace-nowrap">
         {nv.trangThai === "hoat_dong" ? (
           <form action={revokeAction}>
             <input type="hidden" name="nhan_vien_id" value={nv.id} />
             <button
               type="submit"
               disabled={revokePending || laBanThan}
-              className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+              className={buttonClasses({
+                variant: "secondary",
+                size: "sm",
+                className:
+                  "border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] text-[var(--status-crimson)] hover:bg-[var(--status-crimson-tint)]",
+              })}
             >
               {revokePending ? "Đang thu hồi..." : "Thu hồi quyền"}
             </button>
@@ -147,7 +146,7 @@ function DongNhanVien({ nv, laBanThan }: { nv: HoSoNhanVienItem; laBanThan: bool
             <button
               type="submit"
               disabled={restorePending}
-              className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 cursor-pointer"
+              className={buttonClasses({ variant: "accent", size: "sm" })}
             >
               {restorePending ? "Đang khôi phục..." : "Khôi phục quyền"}
             </button>
@@ -172,191 +171,220 @@ export function NhanVienManager({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-        <h2 className="text-lg font-semibold text-slate-900">Tạo tài khoản nhân viên mới</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Tài khoản nhân viên được kích hoạt ngay, gắn cờ nhân viên ở máy chủ và ghi nhật ký thao
-          tác khi cấp quyền.
-        </p>
-
-        {createState.error ? (
-          <div
-            role="alert"
-            className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
-          >
-            {createState.error}
-          </div>
-        ) : null}
-
-        {createState.success ? (
-          <div
-            role="status"
-            className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800"
-          >
-            {createState.success}
-          </div>
-        ) : null}
-
-        <form action={createAction} className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label htmlFor="ma_nhan_vien" className="block text-xs font-medium text-slate-700">
-              Mã nhân viên
-            </label>
-            <input
-              id="ma_nhan_vien"
-              name="ma_nhan_vien"
-              type="text"
-              required
-              placeholder="NV-006"
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="ho_ten" className="block text-xs font-medium text-slate-700">
-              Họ và tên
-            </label>
-            <input
-              id="ho_ten"
-              name="ho_ten"
-              type="text"
-              required
-              placeholder="Nguyễn Thị Lan"
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="so_dien_thoai" className="block text-xs font-medium text-slate-700">
-              Số điện thoại
-            </label>
-            <input
-              id="so_dien_thoai"
-              name="so_dien_thoai"
-              type="tel"
-              required
-              placeholder="0909000006"
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="cccd" className="block text-xs font-medium text-slate-700">
-              CCCD / CMND
-            </label>
-            <input
-              id="cccd"
-              name="cccd"
-              type="text"
-              required
-              placeholder="079096000006"
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="ten_dang_nhap" className="block text-xs font-medium text-slate-700">
-              Tên đăng nhập
-            </label>
-            <input
-              id="ten_dang_nhap"
-              name="ten_dang_nhap"
-              type="text"
-              required
-              placeholder="letan2"
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="nv_email" className="block text-xs font-medium text-slate-700">
-              Email đăng nhập
-            </label>
-            <input
-              id="nv_email"
-              name="email"
-              type="email"
-              required
-              placeholder="letan2@test.local"
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="nv_password" className="block text-xs font-medium text-slate-700">
-              Mật khẩu tạm
-            </label>
-            <input
-              id="nv_password"
-              name="password"
-              type="password"
-              minLength={6}
-              required
-              placeholder="Tối thiểu 6 ký tự"
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="vai_tro" className="block text-xs font-medium text-slate-700">
-              Vai trò
-            </label>
-            <select
-              id="vai_tro"
-              name="vai_tro"
-              defaultValue="le_tan"
-              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+      <Panel className="overflow-hidden">
+        <PanelHeader
+          title="Tạo tài khoản nhân viên mới"
+          description="Tài khoản nhân viên được kích hoạt ngay, gắn cờ nhân viên ở máy chủ và ghi nhật ký thao tác khi cấp quyền."
+        />
+        <div className="p-5">
+          {createState.error ? (
+            <div
+              role="alert"
+              className="mb-4 rounded-[var(--radius-control)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] px-3.5 py-2.5 text-sm text-[var(--status-crimson)]"
             >
-              {LUA_CHON_VAI_TRO.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
+              {createState.error}
+            </div>
+          ) : null}
 
-          <div className="sm:col-span-2 lg:col-span-4 flex justify-end">
-            <button
-              type="submit"
-              disabled={createPending}
-              className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 cursor-pointer"
+          {createState.success ? (
+            <div
+              role="status"
+              className="mb-4 rounded-[var(--radius-control)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] px-3.5 py-2.5 text-sm text-[var(--emerald-ink)]"
             >
-              {createPending ? "Đang tạo nhân viên..." : "Tạo nhân viên"}
-            </button>
-          </div>
-        </form>
-      </section>
+              {createState.success}
+            </div>
+          ) : null}
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-        <div className="border-b border-slate-200 px-6 py-4">
-          <h2 className="text-lg font-semibold text-slate-900">
-            Danh sách nhân viên ({danhSach.length})
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Thu hồi quyền sẽ khóa đăng nhập, xóa ngay các phiên đang mở và giữ nguyên tên người thao
-            tác trong nhật ký cũ.
-          </p>
+          <form action={createAction} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label
+                htmlFor="ma_nhan_vien"
+                className="block text-xs font-medium text-[var(--ink-secondary)]"
+              >
+                Mã nhân viên
+              </label>
+              <input
+                id="ma_nhan_vien"
+                name="ma_nhan_vien"
+                type="text"
+                required
+                placeholder="NV-006"
+                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="ho_ten"
+                className="block text-xs font-medium text-[var(--ink-secondary)]"
+              >
+                Họ và tên
+              </label>
+              <input
+                id="ho_ten"
+                name="ho_ten"
+                type="text"
+                required
+                placeholder="Nguyễn Thị Lan"
+                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="so_dien_thoai"
+                className="block text-xs font-medium text-[var(--ink-secondary)]"
+              >
+                Số điện thoại
+              </label>
+              <input
+                id="so_dien_thoai"
+                name="so_dien_thoai"
+                type="tel"
+                required
+                placeholder="0909000006"
+                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="cccd"
+                className="block text-xs font-medium text-[var(--ink-secondary)]"
+              >
+                CCCD / CMND
+              </label>
+              <input
+                id="cccd"
+                name="cccd"
+                type="text"
+                required
+                placeholder="079096000006"
+                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="ten_dang_nhap"
+                className="block text-xs font-medium text-[var(--ink-secondary)]"
+              >
+                Tên đăng nhập
+              </label>
+              <input
+                id="ten_dang_nhap"
+                name="ten_dang_nhap"
+                type="text"
+                required
+                placeholder="letan2"
+                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="nv_email"
+                className="block text-xs font-medium text-[var(--ink-secondary)]"
+              >
+                Email đăng nhập
+              </label>
+              <input
+                id="nv_email"
+                name="email"
+                type="email"
+                required
+                placeholder="letan2@test.local"
+                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="nv_password"
+                className="block text-xs font-medium text-[var(--ink-secondary)]"
+              >
+                Mật khẩu tạm
+              </label>
+              <input
+                id="nv_password"
+                name="password"
+                type="password"
+                minLength={6}
+                required
+                placeholder="Tối thiểu 6 ký tự"
+                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="vai_tro"
+                className="block text-xs font-medium text-[var(--ink-secondary)]"
+              >
+                Vai trò
+              </label>
+              <select
+                id="vai_tro"
+                name="vai_tro"
+                defaultValue="le_tan"
+                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+              >
+                {LUA_CHON_VAI_TRO.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="sm:col-span-2 lg:col-span-4 flex justify-end">
+              <button
+                type="submit"
+                disabled={createPending}
+                className={buttonClasses({ variant: "forest", size: "md" })}
+              >
+                {createPending ? "Đang tạo nhân viên..." : "Tạo nhân viên"}
+              </button>
+            </div>
+          </form>
         </div>
+      </Panel>
+
+      <Panel className="overflow-hidden">
+        <PanelHeader
+          title={`Danh sách nhân viên (${danhSach.length})`}
+          description="Thu hồi quyền sẽ khóa đăng nhập, xóa ngay các phiên đang mở và giữ nguyên tên người thao tác trong nhật ký cũ."
+        />
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left">
+            <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
               <tr>
-                <th className="px-4 py-3">Mã NV</th>
-                <th className="px-4 py-3">Thông tin nhân viên</th>
-                <th className="px-4 py-3">Vai trò</th>
-                <th className="px-4 py-3">Trạng thái</th>
-                <th className="px-4 py-3">Hành động</th>
+                <th scope="col" className="px-4 py-2.5">
+                  Mã NV
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Thông tin nhân viên
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Vai trò
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Trạng thái
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Hành động
+                </th>
               </tr>
             </thead>
-            <tbody className="bg-white">
+            <tbody className="bg-[var(--bg-surface)]">
               {danhSach.map((nv) => (
                 <DongNhanVien key={nv.id} nv={nv} laBanThan={nv.userId === currentUserId} />
               ))}
             </tbody>
           </table>
         </div>
-      </section>
+      </Panel>
     </div>
   );
 }

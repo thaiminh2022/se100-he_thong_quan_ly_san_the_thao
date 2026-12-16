@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Panel } from "@/components/ui/panel";
 import { yeuCauVaiTro } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { HoanTienPanel, type LuotDatHoanOption, type YeuCauHoanTienRow } from "./hoan-tien-panel";
@@ -45,18 +46,18 @@ async function HoanTienNoiDung() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-        <p className="text-xs font-semibold uppercase tracking-wider text-rose-700">
+      <Panel className="p-6">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--status-crimson)]">
           Hoàn tiền có phê duyệt · D4, T6
         </p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-900">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
           Phê duyệt &amp; Xác nhận hoàn tiền
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-[var(--ink-secondary)]">
           Chỉ Chủ trung tâm mới được phê duyệt và xác nhận chứng từ chi hoàn. Tổng hoàn không bao
           giờ vượt quá số tiền đã thu thành công.
         </p>
-      </div>
+      </Panel>
 
       <HoanTienPanel
         vaiTro={nguoiDung.vaiTro}
@@ -70,7 +71,11 @@ async function HoanTienNoiDung() {
 export default function HoanTienPage() {
   return (
     <Suspense
-      fallback={<div className="p-6 text-sm text-slate-500">Đang tải danh sách hoàn tiền...</div>}
+      fallback={
+        <Panel className="p-6 text-sm text-[var(--ink-muted)]">
+          Đang tải danh sách hoàn tiền...
+        </Panel>
+      }
     >
       <HoanTienNoiDung />
     </Suspense>

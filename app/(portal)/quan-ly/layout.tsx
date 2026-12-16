@@ -2,7 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { PortalShell } from "@/components/portal-shell";
 import { VAI_TRO_NHAN_VIEN, yeuCauVaiTro } from "@/lib/auth/session";
 
-async function QuanLyLayoutNoiDung({ children }: { children: ReactNode }) {
+async function QuanLyLayoutNoiDung({ children }: { readonly children: ReactNode }) {
   const nguoiDung = await yeuCauVaiTro(VAI_TRO_NHAN_VIEN);
 
   return (
@@ -19,11 +19,11 @@ async function QuanLyLayoutNoiDung({ children }: { children: ReactNode }) {
   );
 }
 
-export default function QuanLyLayout({ children }: { children: ReactNode }) {
+export default function QuanLyLayout({ children }: { readonly children: ReactNode }) {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-sm text-slate-500">
+        <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
           Đang xác thực phiên nhân viên...
         </div>
       }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PortalShell } from "@/components/portal-shell";
+import { Panel } from "@/components/ui/panel";
 import { yeuCauVaiTro } from "@/lib/auth/session";
 import { laNgayHopLeYYYYMMDD, layNgayHienTaiVN, taoMocThoiGianVN } from "@/lib/dat-san/types";
 import { createClient } from "@/lib/supabase/server";
@@ -57,22 +58,23 @@ async function LichHomNayNoiDung({
         vaiTro: nguoiDung.vaiTro,
       }}
       tieuDe="Lịch hôm nay & Check-in"
-      duongDanHienTai="/le-tan/hom-nay"
     >
       <div className="space-y-6">
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wider text-sky-700">
+        <Panel className="p-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
             Vận hành quầy lễ tân · C6
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">Danh sách lượt đặt trong ngày</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+            Danh sách lượt đặt trong ngày
+          </h1>
+          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
             Theo dõi thứ tự thời gian, thực hiện Check-in khi khách đến và Check-out để mở hóa đơn
             gộp.
           </p>
-        </div>
+        </Panel>
 
         {error ? (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+          <div className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-4 text-sm text-[var(--status-crimson)]">
             Không thể tải danh sách lượt đặt: {error.message}
           </div>
         ) : (
@@ -91,7 +93,7 @@ export default function LichHomNayPage({
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-sm text-slate-500">
+        <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
           Đang tải danh sách lịch trong ngày...
         </div>
       }

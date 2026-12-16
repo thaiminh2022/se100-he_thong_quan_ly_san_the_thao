@@ -18,6 +18,7 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL,
+    channel: process.env.PW_CHANNEL ?? (process.env.CI ? undefined : "chrome"),
     trace: "on-first-retry",
     timezoneId: "Asia/Ho_Chi_Minh",
     locale: "vi-VN",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PortalShell } from "@/components/portal-shell";
+import { Panel } from "@/components/ui/panel";
 import { yeuCauVaiTro } from "@/lib/auth/session";
 import { layNgayHienTaiVN } from "@/lib/dat-san/types";
 import { createClient } from "@/lib/supabase/server";
@@ -43,21 +44,20 @@ async function LichLapLaiNoiDung() {
         vaiTro: nguoiDung.vaiTro,
       }}
       tieuDe="Lịch lặp lại khách cố định"
-      duongDanHienTai="/le-tan/lich-lap-lai"
     >
       <div className="space-y-6">
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+        <Panel className="p-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
             Khách cố định (C7) · Chủ trung tâm & Lễ tân
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
             Đặt lịch lặp lại theo tháng / quý
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
             Tạo chuỗi lượt đặt hằng tuần (ví dụ 8 tuần) cho khách cố định, giữ nguyên bản chụp giá
             và kiểm tra xung đột trên từng tuần.
           </p>
-        </div>
+        </Panel>
 
         <LichLapLaiPanel
           cacSan={cacSan ?? []}
@@ -74,7 +74,7 @@ export default function LichLapLaiPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-sm text-slate-500">
+        <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
           Đang tải quản lý lịch lặp lại...
         </div>
       }

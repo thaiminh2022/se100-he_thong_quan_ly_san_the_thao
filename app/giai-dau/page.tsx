@@ -45,18 +45,27 @@ async function GiaiDauNoiDung() {
 
 export default function GiaiDauPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-      <Suspense fallback={<div className="h-16 border-b border-slate-200 bg-white" />}>
+    <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+      <Suspense
+        fallback={
+          <div className="h-16 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]" />
+        }
+      >
         <SiteHeader />
       </Suspense>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6"
+      >
         <header>
-          <p className="text-sm font-semibold text-emerald-700">Mở rộng P2 · Giải đấu (H2)</p>
-          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+          <p className="text-sm font-semibold text-[var(--emerald-ink)]">
+            Mở rộng P2 · Giải đấu (H2)
+          </p>
+          <h1 className="text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
             Giải đấu thể thao &amp; Đăng ký tham gia
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
             Đăng ký đội/VĐV và thanh toán lệ phí thử nghiệm. Lịch thi đấu giải dùng chung cơ chế
             khóa sân chống trùng với lịch đặt sân thường.
           </p>
@@ -64,7 +73,7 @@ export default function GiaiDauPage() {
 
         <Suspense
           fallback={
-            <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+            <div className="rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 text-sm text-[var(--ink-muted)]">
               Đang tải danh sách giải đấu...
             </div>
           }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LuoiLichTrong } from "@/components/luoi-lich-trong";
 import { PortalShell } from "@/components/portal-shell";
+import { Panel } from "@/components/ui/panel";
 import { yeuCauVaiTro } from "@/lib/auth/session";
 import { layDanhSachKhachHangChoLeTan, layDuLieuLichTrong } from "@/lib/dat-san/queries";
 import type { LoaiMon } from "@/lib/dat-san/types";
@@ -43,22 +44,23 @@ async function DatHoNoiDung({
         vaiTro: nguoiDung.vaiTro,
       }}
       tieuDe="Đặt sân tại quầy"
-      duongDanHienTai="/le-tan/dat-ho"
     >
       <div className="space-y-6">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wider text-sky-700">
+        <Panel className="p-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
             Nghiệp vụ quầy lễ tân · Kênh đặt tại quầy (C3)
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">Đặt sân hộ khách hàng</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+            Đặt sân hộ khách hàng
+          </h1>
+          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
             Sử dụng chung lưới kiểm tra xung đột và quy tắc giá/cọc 30% như đặt trực tuyến. Có thể
             chọn khách hàng đã có tài khoản hoặc nhập nhanh thông tin khách vãng lai.
           </p>
-        </div>
+        </Panel>
 
         {duLieu.errorMessage && duLieu.cacSan.length === 0 ? (
-          <div className="rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-900">
+          <div className="rounded-[var(--radius-panel)] border border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] p-5 text-sm text-[var(--status-amber)]">
             {duLieu.errorMessage}
           </div>
         ) : (
@@ -92,7 +94,7 @@ export default function DatHoPage({ searchParams }: PageProps<"/le-tan/dat-ho">)
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6 text-sm text-slate-500">
+        <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] p-6 text-sm text-[var(--ink-muted)]">
           Đang tải giao diện đặt sân tại quầy...
         </div>
       }

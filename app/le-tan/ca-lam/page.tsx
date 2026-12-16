@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PortalShell } from "@/components/portal-shell";
+import { Panel } from "@/components/ui/panel";
 import { yeuCauVaiTro } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { CaLamPanel, type CaLamRow, type NhanVienOption } from "./ca-lam-panel";
@@ -79,19 +80,20 @@ async function CaLamNoiDung() {
         vaiTro: nguoiDung.vaiTro,
       }}
       tieuDe="Ca làm & Đối soát"
-      duongDanHienTai="/le-tan/ca-lam"
     >
       <div className="space-y-6">
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">
+        <Panel className="p-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--status-amber)]">
             Vận hành ca làm &amp; Đối soát · G1, D5
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">Mở ca, Chốt ca &amp; Đối soát</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+            Mở ca, Chốt ca &amp; Đối soát
+          </h1>
+          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
             Mọi khoản thu tại quầy đều gắn với ca làm đang mở. Khi chốt ca có chênh lệch, hệ thống
             bắt buộc ghi nhận lý do và người phụ trách.
           </p>
-        </div>
+        </Panel>
 
         <CaLamPanel
           vaiTro={nguoiDung.vaiTro}
@@ -109,7 +111,7 @@ export default function CaLamPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-sm text-slate-500">
+        <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
           Đang tải thông tin ca làm...
         </div>
       }

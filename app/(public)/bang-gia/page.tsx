@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { StatusBadge } from "@/components/ui/badge";
+import { buttonClasses } from "@/components/ui/button";
+import { Panel, PanelHeader } from "@/components/ui/panel";
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const metadata: Metadata = {
@@ -95,7 +98,10 @@ async function LivePricingSection() {
 
   if (errorMessage) {
     return (
-      <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+      <div
+        role="alert"
+        className="rounded-[var(--radius-panel)] border border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] p-5 text-sm text-[var(--status-amber)]"
+      >
         <p className="font-semibold">Tạm thời chưa tải được bảng giá trực tiếp</p>
         <p className="mt-1">{errorMessage}</p>
       </div>
@@ -104,9 +110,9 @@ async function LivePricingSection() {
 
   if (rows.length === 0) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+      <Panel className="p-6 text-sm text-[var(--ink-secondary)]">
         Hiện chưa có dòng giá nào được cấu hình.
-      </div>
+      </Panel>
     );
   }
 
@@ -117,59 +123,55 @@ async function LivePricingSection() {
         if (rowsBySport.length === 0) return null;
 
         return (
-          <section
-            key={mon}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-slate-900"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4 dark:border-slate-800">
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                Bảng giá sân {TEN_MON[mon]}
-              </h2>
-              <Link
-                href="/lich-trong"
-                className="text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
-              >
-                Đặt sân {TEN_MON[mon]} →
-              </Link>
-            </div>
+          <Panel key={mon} className="overflow-hidden">
+            <PanelHeader
+              title={`Bảng giá sân ${TEN_MON[mon]}`}
+              action={
+                <Link
+                  href={`/lich-trong?mon=${mon}`}
+                  className="text-xs font-semibold text-[var(--forest-primary)] hover:underline"
+                >
+                  Đặt sân {TEN_MON[mon]} →
+                </Link>
+              }
+            />
 
-            <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-px bg-[var(--border-hairline)] lg:grid-cols-3">
               {THU_TU_NGAY.map((loaiNgay) => {
                 const dayRows = rowsBySport
                   .filter((r) => r.loai_ngay === loaiNgay)
                   .sort((a, b) => a.tu_phut - b.tu_phut);
 
                 return (
-                  <div
-                    key={loaiNgay}
-                    className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950"
-                  >
-                    <h3 className="text-sm font-bold tracking-wide text-slate-900 uppercase dark:text-white">
-                      {TEN_LOAI_NGAY[loaiNgay]}
-                    </h3>
+                  <div key={loaiNgay} className="bg-[var(--bg-surface)] p-5">
+                    <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-hairline)]">
+                      <h3 className="text-xs font-bold tracking-wider text-[var(--ink-primary)] uppercase">
+                        {TEN_LOAI_NGAY[loaiNgay]}
+                      </h3>
+                      <StatusBadge tone={loaiNgay === "le" ? "amber" : "neutral"} shape="tag">
+                        {dayRows.length} khung
+                      </StatusBadge>
+                    </div>
 
                     {dayRows.length === 0 ? (
-                      <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                      <p className="mt-3 text-xs text-[var(--ink-muted)]">
                         Chưa có khung giờ áp dụng.
                       </p>
                     ) : (
-                      <ul className="mt-3 space-y-2.5">
+                      <ul className="divide-y divide-[var(--border-hairline)]">
                         {dayRows.map((row) => (
-                          <li
-                            key={row.id}
-                            className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
-                          >
+                          <li key={row.id} className="py-3">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-mono text-sm font-semibold text-slate-800 dark:text-slate-100">
+                              <span className="font-ledger text-sm font-semibold text-[var(--ink-primary)]">
                                 {formatPhut(row.tu_phut)} – {formatPhut(row.den_phut)}
                               </span>
-                              <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                              <span className="font-ledger text-sm font-bold text-[var(--emerald-ink)]">
                                 {formatVnd(row.don_gia_gio)}
                               </span>
                             </div>
-                            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                              Mã: <span className="font-mono">{row.ma_bang_gia}</span> · Hiệu lực từ{" "}
-                              {formatNgay(row.hieu_luc_tu)}
+                            <p className="mt-1 text-xs text-[var(--ink-muted)]">
+                              Mã: <span className="font-ledger">{row.ma_bang_gia}</span> · Hiệu lực
+                              từ {formatNgay(row.hieu_luc_tu)}
                               {row.het_han_tu ? ` đến trước ${formatNgay(row.het_han_tu)}` : ""}
                             </p>
                           </li>
@@ -180,7 +182,7 @@ async function LivePricingSection() {
                 );
               })}
             </div>
-          </section>
+          </Panel>
         );
       })}
     </div>
@@ -193,7 +195,7 @@ function PricingFallback() {
       {Array.from({ length: 3 }).map((_, index) => (
         <div
           key={index}
-          className="h-56 animate-pulse rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+          className="h-56 animate-pulse rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
         />
       ))}
     </div>
@@ -203,28 +205,35 @@ function PricingFallback() {
 export default function BangGiaPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
-      <header className="max-w-3xl space-y-2">
-        <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
-          Biểu phí minh bạch
-        </p>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
-          Bảng giá thuê sân theo khung giờ
-        </h1>
-        <p className="text-sm leading-6 text-slate-600 sm:text-base dark:text-slate-300">
-          Giá hiển thị theo đơn vị VNĐ/giờ và được tính theo từng bước 30 phút. Ngày lễ được ưu tiên
-          áp dụng trước Cuối tuần và Ngày thường.
-        </p>
+      <header className="flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="max-w-3xl space-y-1.5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
+            Biểu phí minh bạch
+          </p>
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-[var(--ink-primary)] sm:text-4xl">
+            Bảng giá thuê sân theo khung giờ
+          </h1>
+          <p className="text-sm leading-6 text-[var(--ink-secondary)] sm:text-base">
+            Giá hiển thị theo đơn vị VNĐ/giờ và được tính theo từng bước 30 phút. Ngày lễ được ưu
+            tiên áp dụng trước Cuối tuần và Ngày thường.
+          </p>
+        </div>
+
+        <Link
+          href="/lich-trong"
+          className={buttonClasses({ variant: "accent", size: "lg", className: "shrink-0" })}
+        >
+          Xem lịch trống &amp; đặt sân
+        </Link>
       </header>
 
       <Suspense fallback={<PricingFallback />}>
         <LivePricingSection />
       </Suspense>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-bold text-slate-900 dark:text-white">
-          Lưu ý về cách tính giá &amp; đặt cọc
-        </h2>
-        <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+      <Panel className="overflow-hidden">
+        <PanelHeader title="Lưu ý về cách tính giá & đặt cọc" />
+        <ul className="list-disc space-y-2 px-8 py-5 text-sm leading-6 text-[var(--ink-secondary)]">
           <li>
             Lượt đặt có khung giờ giao giữa giờ thấp điểm (06:00–17:00) và cao điểm (17:00–22:00) sẽ
             được tính tách chính xác theo từng đoạn 30 phút.
@@ -238,7 +247,7 @@ export default function BangGiaPage() {
             check-out cùng các dịch vụ phát sinh (nếu có).
           </li>
         </ul>
-      </section>
+      </Panel>
     </div>
   );
 }

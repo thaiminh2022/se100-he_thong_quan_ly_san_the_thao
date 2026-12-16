@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { StatusBadge } from "@/components/ui/badge";
+import { buttonClasses } from "@/components/ui/button";
+import { Panel } from "@/components/ui/panel";
 import {
-  NHAN_TRANG_THAI_LUOT_DAT,
-  NHAN_TRANG_THAI_THANH_TOAN,
   type TrangThaiLuotDat,
   type TrangThaiThanhToan,
   dinhDangTienVnd,
 } from "@/lib/dat-san/types";
 import { checkInLuotDatAction, checkOutLuotDatAction } from "@/lib/le-tan/actions";
+import { nhanTrangThaiLuotDat, nhanTrangThaiThanhToan } from "@/lib/ui/status-labels";
 
 export interface LuotDatTrongNgayItem {
   readonly id: string;
@@ -81,9 +83,9 @@ export function DailyBookingsPanel({ ngay, danhSach }: DailyBookingsPanelProps) 
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+      <Panel className="flex flex-wrap items-center justify-between gap-3 p-4">
         <form method="get" className="flex flex-wrap items-center gap-2">
-          <label htmlFor="ngay" className="text-sm font-medium text-slate-700">
+          <label htmlFor="ngay" className="text-sm font-medium text-[var(--ink-secondary)]">
             Ngày vận hành:
           </label>
           <input
@@ -91,123 +93,145 @@ export function DailyBookingsPanel({ ngay, danhSach }: DailyBookingsPanelProps) 
             name="ngay"
             type="date"
             defaultValue={ngay}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+            className="font-ledger rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--ink-primary)]"
           />
-          <button
-            type="submit"
-            className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-slate-800 cursor-pointer"
-          >
+          <button type="submit" className={buttonClasses({ variant: "forest", size: "sm" })}>
             Xem lịch
           </button>
         </form>
 
-        <div className="text-sm text-slate-600">
-          Tổng số lượt trong ngày: <strong className="text-slate-900">{danhSach.length}</strong>
+        <div className="text-sm text-[var(--ink-secondary)]">
+          Tổng số lượt trong ngày:{" "}
+          <strong className="font-ledger text-[var(--ink-primary)]">{danhSach.length}</strong>
         </div>
-      </div>
+      </Panel>
 
       {loi ? (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] px-4 py-3 text-sm text-[var(--status-crimson)]"
         >
           {loi}
         </div>
       ) : null}
 
       {thongBao ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="rounded-[var(--radius-panel)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] px-4 py-3 text-sm text-[var(--emerald-ink)]">
           {thongBao}
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <Panel className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
+            <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
               <tr>
-                <th className="px-4 py-3">Khung giờ</th>
-                <th className="px-4 py-3">Mã đặt &amp; Sân</th>
-                <th className="px-4 py-3">Khách hàng</th>
-                <th className="px-4 py-3">Trạng thái lượt</th>
-                <th className="px-4 py-3">Thanh toán</th>
-                <th className="px-4 py-3 text-right">Tổng dự kiến</th>
-                <th className="px-4 py-3 text-right">Thao tác</th>
+                <th scope="col" className="px-4 py-2.5">
+                  Khung giờ
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Mã đặt &amp; Sân
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Khách hàng
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Trạng thái lượt
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Thanh toán
+                </th>
+                <th scope="col" className="px-4 py-2.5 text-right">
+                  Tổng dự kiến
+                </th>
+                <th scope="col" className="px-4 py-2.5 text-right">
+                  Thao tác
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 bg-white">
-              {danhSach.map((item) => (
-                <tr key={item.id}>
-                  <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-900 whitespace-nowrap">
-                    {dinhDangGioVN(item.bat_dau)} – {dinhDangGioVN(item.ket_thuc)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <Link
-                      href={`/dat-san/${encodeURIComponent(item.ma_dat)}`}
-                      className="font-mono text-xs font-semibold text-emerald-700 hover:underline"
-                    >
-                      {item.ma_dat}
-                    </Link>
-                    <p className="text-xs text-slate-600">
-                      {item.san ? `${item.san.ma_san} – ${item.san.ten_san}` : "—"}
-                    </p>
-                  </td>
-                  <td className="px-4 py-3">
-                    <p className="font-medium text-slate-900">{item.khach_hang?.ho_ten ?? "—"}</p>
-                    <p className="text-xs text-slate-500">
-                      {item.khach_hang?.so_dien_thoai ?? item.khach_hang?.ma_khach ?? ""}
-                    </p>
-                  </td>
-                  <td className="px-4 py-3 text-xs font-medium text-slate-800">
-                    {NHAN_TRANG_THAI_LUOT_DAT[item.trang_thai]}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-slate-700">
-                    {NHAN_TRANG_THAI_THANH_TOAN[item.trang_thai_thanh_toan]}
-                  </td>
-                  <td className="px-4 py-3 text-right font-semibold text-slate-900 whitespace-nowrap">
-                    {dinhDangTienVnd(item.tong_du_kien)}
-                  </td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">
-                    <div className="inline-flex flex-wrap justify-end gap-1.5">
-                      {item.trang_thai === "da_xac_nhan" ? (
-                        <button
-                          type="button"
-                          disabled={isPending}
-                          onClick={() => handleCheckIn(item)}
-                          className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
-                        >
-                          Check-in
-                        </button>
-                      ) : null}
-                      {item.trang_thai === "dang_su_dung" ? (
-                        <button
-                          type="button"
-                          disabled={isPending}
-                          onClick={() => handleCheckOut(item)}
-                          className="rounded-lg bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50 cursor-pointer"
-                        >
-                          Check-out &amp; Chốt
-                        </button>
-                      ) : null}
-                      <Link
-                        href={`/le-tan/hoa-don/${encodeURIComponent(item.ma_dat)}`}
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                      >
-                        Hóa đơn
-                      </Link>
+            <tbody className="divide-y divide-[var(--border-hairline)] bg-[var(--bg-surface)]">
+              {danhSach.map((item) => {
+                const ttLuot = nhanTrangThaiLuotDat(item.trang_thai);
+                const ttThanhToan = nhanTrangThaiThanhToan(item.trang_thai_thanh_toan);
+                return (
+                  <tr key={item.id} className="hover:bg-[var(--bg-subtle)]/50 transition-colors">
+                    <td className="px-4 py-2.5 font-ledger text-xs font-semibold text-[var(--ink-primary)] whitespace-nowrap">
+                      {dinhDangGioVN(item.bat_dau)} – {dinhDangGioVN(item.ket_thuc)}
+                    </td>
+                    <td className="px-4 py-2.5">
                       <Link
                         href={`/dat-san/${encodeURIComponent(item.ma_dat)}`}
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                        className="font-ledger text-xs font-semibold text-[var(--emerald-ink)] hover:underline"
                       >
-                        Chi tiết
+                        {item.ma_dat}
                       </Link>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                      <p className="text-xs text-[var(--ink-secondary)]">
+                        {item.san ? `${item.san.ma_san} – ${item.san.ten_san}` : "—"}
+                      </p>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <p className="font-medium text-[var(--ink-primary)]">
+                        {item.khach_hang?.ho_ten ?? "—"}
+                      </p>
+                      <p className="font-ledger text-xs text-[var(--ink-muted)]">
+                        {item.khach_hang?.so_dien_thoai ?? item.khach_hang?.ma_khach ?? ""}
+                      </p>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <StatusBadge tone={ttLuot.tone} dot>
+                        {ttLuot.label}
+                      </StatusBadge>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <StatusBadge tone={ttThanhToan.tone} shape="tag">
+                        {ttThanhToan.label}
+                      </StatusBadge>
+                    </td>
+                    <td className="px-4 py-2.5 text-right font-ledger font-semibold text-[var(--ink-primary)] whitespace-nowrap">
+                      {dinhDangTienVnd(item.tong_du_kien)}
+                    </td>
+                    <td className="px-4 py-2.5 text-right whitespace-nowrap">
+                      <div className="inline-flex flex-wrap justify-end gap-1.5">
+                        {item.trang_thai === "da_xac_nhan" ? (
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() => handleCheckIn(item)}
+                            className={buttonClasses({ variant: "accent", size: "sm" })}
+                          >
+                            Check-in
+                          </button>
+                        ) : null}
+                        {item.trang_thai === "dang_su_dung" ? (
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() => handleCheckOut(item)}
+                            className={buttonClasses({ variant: "forest", size: "sm" })}
+                          >
+                            Check-out &amp; Chốt
+                          </button>
+                        ) : null}
+                        <Link
+                          href={`/le-tan/hoa-don/${encodeURIComponent(item.ma_dat)}`}
+                          className={buttonClasses({ variant: "secondary", size: "sm" })}
+                        >
+                          Hóa đơn
+                        </Link>
+                        <Link
+                          href={`/dat-san/${encodeURIComponent(item.ma_dat)}`}
+                          className={buttonClasses({ variant: "secondary", size: "sm" })}
+                        >
+                          Chi tiết
+                        </Link>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
               {danhSach.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
+                  <td colSpan={7} className="px-4 py-8 text-center text-[var(--ink-muted)]">
                     Không có lượt đặt nào trong ngày {ngay}.
                   </td>
                 </tr>
@@ -215,7 +239,7 @@ export function DailyBookingsPanel({ ngay, danhSach }: DailyBookingsPanelProps) 
             </tbody>
           </table>
         </div>
-      </div>
+      </Panel>
     </div>
   );
 }

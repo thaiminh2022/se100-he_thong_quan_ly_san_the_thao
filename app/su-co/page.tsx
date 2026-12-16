@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { PortalShell } from "@/components/portal-shell";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { Panel } from "@/components/ui/panel";
 import { yeuCauDangNhap } from "@/lib/auth/session";
 import type { SanItem } from "@/lib/dat-san/types";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -85,18 +86,18 @@ async function SuCoNoiDung() {
 
   const noiDungChinh = (
     <div className="space-y-6">
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-        <p className="text-xs font-semibold uppercase tracking-wider text-rose-700">
+      <Panel className="p-6">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--status-crimson)]">
           Quản lý sự cố &amp; Đóng sân · G2, G3, T10
         </p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-900">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
           Ticket sự cố sân &amp; Xử lý lượt đặt bị ảnh hưởng
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-[var(--ink-secondary)]">
           Ticket có tùy chọn chặn đặt sân sẽ tự động chuyển sân sang Bảo trì cho đến khi toàn bộ
           ticket mở trên sân được khắc phục.
         </p>
-      </div>
+      </Panel>
 
       <SuCoPanel
         laNhanVien={laNhanVien}
@@ -117,7 +118,6 @@ async function SuCoNoiDung() {
           vaiTro: nguoiDung.vaiTro,
         }}
         tieuDe="Sự cố & Đóng sân"
-        duongDanHienTai="/su-co"
       >
         {noiDungChinh}
       </PortalShell>
@@ -125,7 +125,7 @@ async function SuCoNoiDung() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       <SiteHeader />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
         {noiDungChinh}
@@ -139,7 +139,7 @@ export default function SuCoPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-sm text-slate-500">
+        <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
           Đang tải danh sách sự cố...
         </div>
       }

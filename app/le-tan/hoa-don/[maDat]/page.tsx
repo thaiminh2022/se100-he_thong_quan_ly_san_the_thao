@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PortalShell } from "@/components/portal-shell";
+import { Panel } from "@/components/ui/panel";
 import { yeuCauVaiTro } from "@/lib/auth/session";
 import type { TrangThaiLuotDat, TrangThaiThanhToan } from "@/lib/dat-san/types";
 import { createClient } from "@/lib/supabase/server";
@@ -51,12 +52,15 @@ async function HoaDonNoiDung({ params }: { readonly params: Promise<{ readonly m
         }}
         tieuDe="Hóa đơn gộp"
       >
-        <div className="rounded-xl border border-rose-200 bg-white p-6 space-y-3">
-          <h1 className="text-lg font-bold text-slate-900">Không tìm thấy lượt đặt</h1>
-          <Link href="/le-tan/hom-nay" className="text-sm font-semibold text-emerald-700">
+        <Panel className="border-[var(--status-crimson-line)] p-6 space-y-3">
+          <h1 className="text-lg font-bold text-[var(--ink-primary)]">Không tìm thấy lượt đặt</h1>
+          <Link
+            href="/le-tan/hom-nay"
+            className="text-sm font-semibold text-[var(--emerald-ink)] hover:underline"
+          >
             ← Quay lại lịch hôm nay
           </Link>
-        </div>
+        </Panel>
       </PortalShell>
     );
   }
@@ -120,19 +124,18 @@ async function HoaDonNoiDung({ params }: { readonly params: Promise<{ readonly m
         vaiTro: nguoiDung.vaiTro,
       }}
       tieuDe={`Hóa đơn ${ld.ma_dat}`}
-      duongDanHienTai="/le-tan/hom-nay"
     >
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
           <Link
             href="/le-tan/hom-nay"
-            className="text-sm font-medium text-slate-600 hover:text-slate-900"
+            className="text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
           >
             ← Quay lại lịch hôm nay
           </Link>
           <Link
             href={`/dat-san/${encodeURIComponent(ld.ma_dat)}`}
-            className="text-sm font-medium text-emerald-700 hover:underline"
+            className="text-sm font-medium text-[var(--emerald-ink)] hover:underline"
           >
             Xem chi tiết lượt đặt
           </Link>
@@ -172,7 +175,7 @@ export default function HoaDonPage({
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-sm text-slate-500">
+        <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
           Đang tải hóa đơn gộp...
         </div>
       }

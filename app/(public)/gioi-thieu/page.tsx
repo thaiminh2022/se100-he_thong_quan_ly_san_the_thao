@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { StatusBadge } from "@/components/ui/badge";
+import { buttonClasses } from "@/components/ui/button";
+import { Panel, PanelHeader } from "@/components/ui/panel";
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const metadata: Metadata = {
@@ -75,36 +78,36 @@ async function OpeningHoursCard() {
   const { rows, tuCoSoDuLieu } = await fetchGioMoCua();
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-          Lịch mở cửa theo ngày (Asia/Ho_Chi_Minh)
-        </h2>
-        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-          {tuCoSoDuLieu ? "Dữ liệu trực tiếp" : "Lịch chuẩn mặc định"}
-        </span>
-      </div>
-      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-        Mọi lượt đặt sân chỉ được tiếp nhận khi nằm trọn trong khung giờ mở cửa dưới đây.
-      </p>
+    <Panel className="overflow-hidden">
+      <PanelHeader
+        title="Lịch mở cửa theo ngày (Asia/Ho_Chi_Minh)"
+        description="Mọi lượt đặt sân chỉ được tiếp nhận khi nằm trọn trong khung giờ mở cửa dưới đây."
+        action={
+          <StatusBadge tone={tuCoSoDuLieu ? "emerald" : "neutral"} dot={tuCoSoDuLieu}>
+            {tuCoSoDuLieu ? "Dữ liệu trực tiếp" : "Lịch chuẩn mặc định"}
+          </StatusBadge>
+        }
+      />
 
-      <div className="mt-5 divide-y divide-slate-200 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
-        {rows.map((row) => (
-          <div key={row.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
-            <span className="font-medium text-slate-900 dark:text-white">
-              {TEN_THU[row.thu_trong_tuan] ?? `Thứ ${row.thu_trong_tuan}`}
-            </span>
-            {row.dang_mo_cua ? (
-              <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
-                {formatPhut(row.gio_mo_phut)} – {formatPhut(row.gio_dong_phut)}
+      <div className="p-5">
+        <div className="divide-y divide-[var(--border-hairline)] rounded-[var(--radius-control)] border border-[var(--border-hairline)]">
+          {rows.map((row) => (
+            <div key={row.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+              <span className="font-medium text-[var(--ink-primary)]">
+                {TEN_THU[row.thu_trong_tuan] ?? `Thứ ${row.thu_trong_tuan}`}
               </span>
-            ) : (
-              <span className="font-medium text-rose-600 dark:text-rose-400">Đóng cửa</span>
-            )}
-          </div>
-        ))}
+              {row.dang_mo_cua ? (
+                <span className="font-ledger font-semibold text-[var(--emerald-ink)]">
+                  {formatPhut(row.gio_mo_phut)} – {formatPhut(row.gio_dong_phut)}
+                </span>
+              ) : (
+                <span className="font-medium text-[var(--status-crimson)]">Đóng cửa</span>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
-    </section>
+    </Panel>
   );
 }
 
@@ -112,7 +115,7 @@ function OpeningHoursFallback() {
   return (
     <div
       aria-busy="true"
-      className="h-80 animate-pulse rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+      className="h-80 animate-pulse rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6"
     />
   );
 }
@@ -121,11 +124,11 @@ export default function GioiThieuPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
       <header className="max-w-3xl space-y-3">
-        <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">Về trung tâm</p>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+        <p className="text-sm font-semibold text-[var(--emerald-ink)]">Về trung tâm</p>
+        <h1 className="text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
           Trung tâm Thể thao Đa sân SE100
         </h1>
-        <p className="text-base leading-7 text-slate-600 dark:text-slate-300">
+        <p className="text-base leading-7 text-[var(--ink-secondary)]">
           Trung tâm phục vụ tập luyện và thi đấu phong trào với 20 sân thể thao thuộc 3 bộ môn Cầu
           lông, Pickleball và Tennis. Hệ thống hỗ trợ đặt sân trực tuyến, đặt tại quầy, canteen đồ
           uống và cho thuê dụng cụ đồng bộ.
@@ -133,55 +136,47 @@ export default function GioiThieuPage() {
       </header>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-            Thông tin địa chỉ &amp; Liên hệ
-          </h2>
+        <Panel className="overflow-hidden">
+          <PanelHeader title="Thông tin địa chỉ & Liên hệ" />
 
-          <dl className="space-y-4 text-sm">
-            <div className="border-b border-slate-100 pb-3 dark:border-slate-800">
-              <dt className="font-semibold text-slate-900 dark:text-white">Địa chỉ trung tâm</dt>
-              <dd className="mt-1 text-slate-600 dark:text-slate-300">
-                Khu phố 6, phường Linh Trung, TP. Thủ Đức, TP. Hồ Chí Minh
-              </dd>
-            </div>
-            <div className="border-b border-slate-100 pb-3 dark:border-slate-800">
-              <dt className="font-semibold text-slate-900 dark:text-white">
-                Điện thoại lễ tân / Hỗ trợ đặt sân
-              </dt>
-              <dd className="mt-1 font-mono text-slate-700 dark:text-slate-200">028 3725 2002</dd>
-            </div>
-            <div className="border-b border-slate-100 pb-3 dark:border-slate-800">
-              <dt className="font-semibold text-slate-900 dark:text-white">Email liên hệ</dt>
-              <dd className="mt-1 text-slate-700 dark:text-slate-200">lienhe@trungtamthethao.vn</dd>
-            </div>
-            <div>
-              <dt className="font-semibold text-slate-900 dark:text-white">
-                Quy mô &amp; Tiện ích
-              </dt>
-              <dd className="mt-1 leading-6 text-slate-600 dark:text-slate-300">
-                10 sân Cầu lông trong nhà (Nhà A), 6 sân Pickleball có mái che (Khu B), 4 sân Tennis
-                ngoài trời (Khu C), quầy lễ tân check-in nhanh, quầy nước giải khát, dịch vụ cho
-                thuê vợt – giày – bóng và bãi giữ xe rộng rãi.
-              </dd>
-            </div>
-          </dl>
+          <div className="space-y-6 p-6">
+            <dl className="space-y-4 text-sm">
+              <div className="border-b border-[var(--border-hairline)] pb-3">
+                <dt className="font-semibold text-[var(--ink-primary)]">Địa chỉ trung tâm</dt>
+                <dd className="mt-1 text-[var(--ink-secondary)]">
+                  Khu phố 6, phường Linh Trung, TP. Thủ Đức, TP. Hồ Chí Minh
+                </dd>
+              </div>
+              <div className="border-b border-[var(--border-hairline)] pb-3">
+                <dt className="font-semibold text-[var(--ink-primary)]">
+                  Điện thoại lễ tân / Hỗ trợ đặt sân
+                </dt>
+                <dd className="mt-1 font-ledger text-[var(--ink-primary)]">028 3725 2002</dd>
+              </div>
+              <div className="border-b border-[var(--border-hairline)] pb-3">
+                <dt className="font-semibold text-[var(--ink-primary)]">Email liên hệ</dt>
+                <dd className="mt-1 text-[var(--ink-primary)]">lienhe@trungtamthethao.vn</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-[var(--ink-primary)]">Quy mô &amp; Tiện ích</dt>
+                <dd className="mt-1 leading-6 text-[var(--ink-secondary)]">
+                  10 sân Cầu lông trong nhà (Nhà A), 6 sân Pickleball có mái che (Khu B), 4 sân
+                  Tennis ngoài trời (Khu C), quầy lễ tân check-in nhanh, quầy nước giải khát, dịch
+                  vụ cho thuê vợt – giày – bóng và bãi giữ xe rộng rãi.
+                </dd>
+              </div>
+            </dl>
 
-          <div className="flex flex-wrap gap-3 pt-2">
-            <Link
-              href="/san"
-              className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
-            >
-              Xem danh sách 20 sân
-            </Link>
-            <Link
-              href="/lich-trong"
-              className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-            >
-              Kiểm tra lịch trống
-            </Link>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link href="/san" className={buttonClasses({ variant: "forest" })}>
+                Xem danh sách 20 sân
+              </Link>
+              <Link href="/lich-trong" className={buttonClasses({ variant: "secondary" })}>
+                Kiểm tra lịch trống
+              </Link>
+            </div>
           </div>
-        </section>
+        </Panel>
 
         <Suspense fallback={<OpeningHoursFallback />}>
           <OpeningHoursCard />

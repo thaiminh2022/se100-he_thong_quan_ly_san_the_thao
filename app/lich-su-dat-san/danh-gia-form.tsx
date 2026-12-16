@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { buttonClasses } from "@/components/ui/button";
 import { guiDanhGiaAction } from "@/lib/tai-khoan/actions";
 
 export function DanhGiaForm({
@@ -23,16 +24,17 @@ export function DanhGiaForm({
 
   if (daDanhGia) {
     return (
-      <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs space-y-1">
-        <p className="font-semibold text-slate-800">
-          Đánh giá của bạn: {"★".repeat(daDanhGia.so_sao)} ({daDanhGia.so_sao}/5) ·{" "}
-          <span className="text-emerald-700">
+      <div className="mt-3 space-y-1 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3 text-xs">
+        <p className="font-semibold text-[var(--ink-primary)]">
+          Đánh giá của bạn: {"★".repeat(daDanhGia.so_sao)} (
+          <span className="font-ledger">{daDanhGia.so_sao}/5</span>) ·{" "}
+          <span className="text-[var(--emerald-ink)]">
             {daDanhGia.trang_thai === "da_phan_hoi" ? "Đã phản hồi" : "Chờ xử lý"}
           </span>
         </p>
-        <p className="text-slate-700">{daDanhGia.noi_dung}</p>
+        <p className="text-[var(--ink-secondary)]">{daDanhGia.noi_dung}</p>
         {daDanhGia.phan_hoi_quan_ly ? (
-          <p className="text-emerald-800">
+          <p className="text-[var(--emerald-ink)]">
             <strong>Quản lý phản hồi:</strong> {daDanhGia.phan_hoi_quan_ly}
           </p>
         ) : null}
@@ -46,7 +48,12 @@ export function DanhGiaForm({
         <button
           type="button"
           onClick={() => setMoForm(true)}
-          className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 cursor-pointer"
+          className={buttonClasses({
+            variant: "secondary",
+            size: "sm",
+            className:
+              "border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] text-[var(--status-amber)] hover:bg-[var(--status-amber-tint)]",
+          })}
         >
           Đánh giá lượt chơi (1–5 sao)
         </button>
@@ -62,17 +69,20 @@ export function DanhGiaForm({
               }
             });
           }}
-          className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2 text-xs"
+          className="space-y-2 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3 text-xs"
         >
           <div className="flex items-center gap-3">
-            <label htmlFor={`sao-${luotDatId}`} className="font-semibold text-slate-700">
+            <label
+              htmlFor={`sao-${luotDatId}`}
+              className="font-semibold text-[var(--ink-secondary)]"
+            >
               Số sao:
             </label>
             <select
               id={`sao-${luotDatId}`}
               value={soSao}
               onChange={(e) => setSoSao(Number(e.target.value))}
-              className="rounded border border-slate-300 bg-white px-2 py-1"
+              className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-2 py-1 text-[var(--ink-primary)]"
             >
               {[5, 4, 3, 2, 1].map((s) => (
                 <option key={s} value={s}>
@@ -87,23 +97,25 @@ export function DanhGiaForm({
             value={noiDung}
             onChange={(e) => setNoiDung(e.target.value)}
             placeholder="Nhận xét về mặt sân, đèn, dịch vụ..."
-            className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5"
+            className="w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[var(--ink-primary)]"
           />
           {ketQua ? (
-            <p className={ketQua.ok ? "text-emerald-700" : "text-rose-700"}>{ketQua.msg}</p>
+            <p className={ketQua.ok ? "text-[var(--emerald-ink)]" : "text-[var(--status-crimson)]"}>
+              {ketQua.msg}
+            </p>
           ) : null}
           <div className="flex gap-2">
             <button
               type="submit"
               disabled={isPending}
-              className="rounded bg-emerald-700 px-3 py-1 font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+              className={buttonClasses({ variant: "forest", size: "sm" })}
             >
               {isPending ? "Đang gửi..." : "Gửi đánh giá"}
             </button>
             <button
               type="button"
               onClick={() => setMoForm(false)}
-              className="rounded border border-slate-300 bg-white px-3 py-1 font-semibold text-slate-700 cursor-pointer"
+              className={buttonClasses({ variant: "secondary", size: "sm" })}
             >
               Hủy
             </button>

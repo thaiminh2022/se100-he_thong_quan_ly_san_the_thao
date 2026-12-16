@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import type { GiaiDauPublicItem } from "@/app/giai-dau/giai-dau-public-panel";
+import { Panel } from "@/components/ui/panel";
 import { yeuCauVaiTro } from "@/lib/auth/session";
 import { layNgayHienTaiVN } from "@/lib/dat-san/types";
 import { createClient } from "@/lib/supabase/server";
@@ -43,18 +44,18 @@ async function QuanLyGiaiDauNoiDung() {
 export default function QuanLyGiaiDauPage() {
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+      <Panel className="p-6">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
           Mở rộng P2 (H2) · Chỉ Chủ trung tâm
         </p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-900">Quản lý Giải đấu &amp; Lịch sân</h1>
-      </div>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+          Quản lý Giải đấu &amp; Lịch sân
+        </h1>
+      </Panel>
 
       <Suspense
         fallback={
-          <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
-            Đang tải giải đấu...
-          </div>
+          <Panel className="p-6 text-sm text-[var(--ink-muted)]">Đang tải giải đấu...</Panel>
         }
       >
         <QuanLyGiaiDauNoiDung />

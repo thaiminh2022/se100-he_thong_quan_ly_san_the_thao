@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Panel } from "@/components/ui/panel";
 import { yeuCauVaiTro } from "@/lib/auth/session";
 import { layNgayHienTaiVN } from "@/lib/dat-san/types";
 import { createClient } from "@/lib/supabase/server";
@@ -33,22 +34,24 @@ async function KhuyenMaiNoiDung() {
 export default function QuanLyKhuyenMaiPage() {
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+      <Panel className="p-6">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
           Khuyến mãi & Hội viên (F2) · Chủ trung tâm phê duyệt
         </p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-900">Quản lý Voucher & Khuyến mãi</h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+          Quản lý Voucher & Khuyến mãi
+        </h1>
+        <p className="mt-1 text-sm text-[var(--ink-secondary)]">
           Tạo mã giảm giá theo hạng hội viên và ngày hiệu lực. Chỉ voucher đã được Chủ trung tâm phê
           duyệt mới áp dụng được vào hóa đơn.
         </p>
-      </div>
+      </Panel>
 
       <Suspense
         fallback={
-          <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+          <Panel className="p-6 text-sm text-[var(--ink-muted)]">
             Đang tải danh sách voucher...
-          </div>
+          </Panel>
         }
       >
         <KhuyenMaiNoiDung />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Panel, PanelHeader } from "@/components/ui/panel";
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const metadata: Metadata = {
@@ -96,29 +97,22 @@ function ParameterCards({ params }: { readonly params: QuyDinhParams }) {
     <div className="space-y-8">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {highlights.map((item) => (
-          <div
-            key={item.label}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
-          >
-            <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+          <Panel key={item.label} className="p-5">
+            <p className="text-xs font-semibold tracking-wide text-[var(--ink-muted)] uppercase">
               {item.label}
             </p>
-            <p className="mt-2 text-2xl font-bold text-emerald-700 dark:text-emerald-400">
+            <p className="mt-2 font-ledger text-2xl font-bold text-[var(--emerald-ink)]">
               {item.value}
             </p>
-            <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">
-              {item.detail}
-            </p>
-          </div>
+            <p className="mt-2 text-xs leading-5 text-[var(--ink-secondary)]">{item.detail}</p>
+          </Panel>
         ))}
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            1. Quy định đặt sân &amp; giữ chỗ
-          </h2>
-          <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+        <Panel className="overflow-hidden">
+          <PanelHeader title="1. Quy định đặt sân & giữ chỗ" />
+          <ul className="list-disc space-y-2 p-6 pl-10 text-sm leading-6 text-[var(--ink-secondary)]">
             <li>
               Khung giờ đặt phải nằm trọn trong giờ mở cửa của trung tâm (mặc định 06:00 – 22:00
               theo múi giờ Asia/Ho_Chi_Minh), theo bội số {params.buocPhut} phút.
@@ -142,13 +136,11 @@ function ParameterCards({ params }: { readonly params: QuyDinhParams }) {
               động kiểm tra khoảng đệm này khi đặt sân.
             </li>
           </ul>
-        </section>
+        </Panel>
 
-        <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            2. Quy định check-in, vắng mặt (no-show) &amp; dời/hủy
-          </h2>
-          <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+        <Panel className="overflow-hidden">
+          <PanelHeader title="2. Quy định check-in, vắng mặt (no-show) & dời/hủy" />
+          <ul className="list-disc space-y-2 p-6 pl-10 text-sm leading-6 text-[var(--ink-secondary)]">
             <li>
               <strong>Hủy miễn phí:</strong> Hủy trước giờ bắt đầu ít nhất{" "}
               <strong>{params.gioHuyMienPhi} giờ</strong> được hoàn 100% tiền cọc đã thu.
@@ -178,14 +170,12 @@ function ParameterCards({ params }: { readonly params: QuyDinhParams }) {
               thống ghi nhận phụ phí vào hóa đơn khi check-out.
             </li>
           </ul>
-        </section>
+        </Panel>
       </div>
 
-      <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-          3. Nội quy sân bãi &amp; Dụng cụ thuê
-        </h2>
-        <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+      <Panel className="overflow-hidden">
+        <PanelHeader title="3. Nội quy sân bãi & Dụng cụ thuê" />
+        <ul className="list-disc space-y-2 p-6 pl-10 text-sm leading-6 text-[var(--ink-secondary)]">
           <li>
             Vui lòng mang giày đế phù hợp với mặt sân (đặc biệt giày không để lại vệt đen trên mặt
             thảm sân Cầu lông).
@@ -200,7 +190,7 @@ function ParameterCards({ params }: { readonly params: QuyDinhParams }) {
             ghi nhận ticket sự cố và bố trí đổi sân/giờ phù hợp.
           </li>
         </ul>
-      </section>
+      </Panel>
     </div>
   );
 }
@@ -214,13 +204,11 @@ export default function QuyDinhPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
       <header className="max-w-3xl space-y-2">
-        <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
-          Quy chế vận hành
-        </p>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+        <p className="text-sm font-semibold text-[var(--emerald-ink)]">Quy chế vận hành</p>
+        <h1 className="text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
           Quy định trung tâm &amp; Đặt sân
         </h1>
-        <p className="text-sm leading-6 text-slate-600 sm:text-base dark:text-slate-300">
+        <p className="text-sm leading-6 text-[var(--ink-secondary)] sm:text-base">
           Các quy tắc dưới đây được hệ thống áp dụng thống nhất cho cả lượt đặt trực tuyến và đặt hộ
           tại quầy.
         </p>
@@ -231,12 +219,15 @@ export default function QuyDinhPage() {
       </Suspense>
 
       <div className="flex flex-wrap items-center gap-4 text-sm font-semibold">
-        <Link href="/dieu-khoan" className="text-emerald-700 hover:underline dark:text-emerald-400">
+        <Link
+          href="/dieu-khoan"
+          className="inline-flex min-h-11 items-center text-[var(--emerald-ink)] hover:underline sm:min-h-9"
+        >
           Xem Điều khoản sử dụng (v1.0-2026-12-01) →
         </Link>
         <Link
           href="/chinh-sach-bao-mat"
-          className="text-slate-700 hover:underline dark:text-slate-300"
+          className="inline-flex min-h-11 items-center text-[var(--ink-secondary)] hover:underline sm:min-h-9"
         >
           Xem Chính sách bảo mật →
         </Link>

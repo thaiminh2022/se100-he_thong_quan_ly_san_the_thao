@@ -2,8 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { StatusBadge } from "@/components/ui/badge";
+import { buttonClasses } from "@/components/ui/button";
+import { MetricStrip, Panel, PanelHeader, type MetricItem } from "@/components/ui/panel";
 import { dinhDangNgayGioVN, dinhDangTienVnd } from "@/lib/dat-san/types";
 import { nhapChiPhiVanHanhAction } from "@/lib/ke-toan/actions";
+import {
+  nhanTinhTrangDungCu,
+  nhanTrangThaiLuotDat,
+  nhanTrangThaiThanhToan,
+} from "@/lib/ui/status-labels";
 
 export interface CongNoKhachCoDinhData {
   readonly tong_con_no: number;
@@ -103,12 +111,17 @@ export interface KhachHangKhuyenMaiData {
   }[];
 }
 
+const COMPACT_INPUT =
+  "mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--ink-primary)] focus:border-[var(--emerald-accent)] focus:outline-none";
+
 export function BaoCaoNangCaoPanel({
+  tab = "chi-phi-kho",
   congNo,
   nangCao,
   khachHangKm,
   ngayMacDinh,
 }: {
+  readonly tab?: "doanh-thu" | "cong-no-ca" | "chi-phi-kho" | "so-cai";
   readonly congNo: CongNoKhachCoDinhData | null;
   readonly nangCao: BaoCaoNangCaoData | null;
   readonly khachHangKm?: KhachHangKhuyenMaiData | null;
@@ -122,330 +135,433 @@ export function BaoCaoNangCaoPanel({
   const [thongBao, setThongBao] = useState<{ ok: boolean; msg: string } | null>(null);
   const [isPending, startTransition] = useTransition();
 
+  const advancedMetrics: readonly MetricItem[] = nangCao
+    ? [
+        {
+          label: "Tỷ lệ hủy sân",
+          value: `${nangCao.i4_huy_vang_mat.ty_le_huy_pct}%`,
+          detail: `${nangCao.i4_huy_vang_mat.so_luot_huy} / ${nangCao.i4_huy_vang_mat.tong_luot_mau_so} lượt`,
+          accent: "crimson",
+        },
+        {
+          label: "Tỷ lệ vắng mặt",
+          value: `${nangCao.i4_huy_vang_mat.ty_le_vang_mat_pct}%`,
+          detail: `${nangCao.i4_huy_vang_mat.so_luot_vang_mat} / ${nangCao.i4_huy_vang_mat.tong_luot_mau_so} lượt`,
+          accent: "amber",
+        },
+        {
+          label: "Lợi nhuận & Biên lợi nhuận",
+          value: dinhDangTienVnd(nangCao.i6_chi_phi_loi_nhuan.loi_nhuan),
+          detail: `Biên lợi nhuận: ${nangCao.i6_chi_phi_loi_nhuan.bien_loi_nhuan_pct}%`,
+          accent: "emerald",
+        },
+        {
+          label: "Sự cố & Đánh giá",
+          value: `${nangCao.i7_su_co_danh_gia.tong_su_co} sự cố`,
+          detail: `${nangCao.i7_su_co_danh_gia.tong_danh_gia} đánh giá · TB ${nangCao.i7_su_co_danh_gia.diem_trung_binh}/5`,
+          accent: "default",
+        },
+      ]
+    : [];
+
+  const crmMetrics: readonly MetricItem[] = khachHangKm
+    ? [
+        {
+          label: "Tổng khách trong kỳ",
+          value: `${khachHangKm.tong_khach_trong_ky}`,
+          detail: "Khách có lượt đặt hợp lệ",
+          accent: "default",
+        },
+        {
+          label: "Khách mới / Khách quen",
+          value: `${khachHangKm.so_khach_moi} / ${khachHangKm.so_khach_quen}`,
+          detail: "Phân loại theo lịch sử trước kỳ",
+          accent: "emerald",
+        },
+        {
+          label: "Tổng giảm giá voucher",
+          value: dinhDangTienVnd(khachHangKm.tong_giam_voucher),
+          detail: "Khuyến mãi đã áp dụng",
+          accent: "crimson",
+        },
+        {
+          label: "Chi tiêu qua voucher",
+          value: dinhDangTienVnd(khachHangKm.tong_chi_tieu_hop_le),
+          detail: "Doanh số gắn chiến dịch",
+          accent: "default",
+        },
+      ]
+    : [];
+
   return (
     <div className="space-y-6">
       {/* F6: Công nợ khách cố định */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">Công nợ khách cố định (F6)</h2>
-            <p className="text-xs text-slate-600">
-              Tính trực tiếp từ hóa đơn và giao dịch thanh toán bất biến, tách riêng nợ phải thu và
-              tiền chờ hoàn.
-            </p>
-          </div>
-          {congNo ? (
-            <div className="flex gap-3 text-xs">
-              <span className="rounded-lg bg-rose-50 px-3 py-1.5 font-bold text-rose-800">
-                Tổng còn nợ: {dinhDangTienVnd(congNo.tong_con_no)}
-              </span>
-              <span className="rounded-lg bg-amber-50 px-3 py-1.5 font-bold text-amber-800">
-                Tổng chờ hoàn: {dinhDangTienVnd(congNo.tong_cho_hoan)}
-              </span>
-            </div>
-          ) : null}
-        </div>
-
-        {!congNo || congNo.danh_sach.length === 0 ? (
-          <p className="text-sm text-slate-500">
-            Hiện không có khách cố định nào còn dư nợ hoặc chờ hoàn tiền.
-          </p>
-        ) : (
-          <div className="space-y-3">
-            {congNo.danh_sach.map((kh) => (
-              <div key={kh.khach_hang_id} className="rounded-xl border border-slate-200 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-semibold text-slate-900">
-                    {kh.ho_ten} ({kh.ma_khach}){kh.so_dien_thoai ? ` · ${kh.so_dien_thoai}` : ""}
-                  </p>
-                  <div className="flex gap-2 text-xs">
-                    <span className="font-bold text-rose-700">
-                      Còn nợ: {dinhDangTienVnd(kh.tong_con_no)}
-                    </span>
-                    {kh.tong_cho_hoan > 0 ? (
-                      <span className="font-bold text-amber-700">
-                        · Chờ hoàn: {dinhDangTienVnd(kh.tong_cho_hoan)}
-                      </span>
-                    ) : null}
-                  </div>
-                </div>
-                <ul className="mt-2 divide-y divide-slate-100 text-xs text-slate-700">
-                  {kh.cac_luot.map((l) => (
-                    <li key={l.luot_dat_id} className="flex flex-wrap justify-between py-1.5">
-                      <span>
-                        <strong className="font-mono">{l.ma_dat}</strong> ·{" "}
-                        {dinhDangNgayGioVN(l.bat_dau)} ({l.trang_thai})
-                      </span>
-                      <span>
-                        Phải trả: {dinhDangTienVnd(l.tong_phai_tra)} · Đã thu:{" "}
-                        {dinhDangTienVnd(l.thuc_thu_rong)} ·{" "}
-                        <strong className="text-rose-700">
-                          {l.con_no > 0
-                            ? `Nợ ${dinhDangTienVnd(l.con_no)}`
-                            : `Chờ hoàn ${dinhDangTienVnd(l.tien_cho_hoan)}`}
-                        </strong>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+      {tab === "cong-no-ca" ? (
+        <Panel className="overflow-hidden">
+          <PanelHeader
+            title="Công nợ khách cố định"
+            description="Tính trực tiếp từ hóa đơn và giao dịch thanh toán bất biến, tách riêng nợ phải thu và tiền chờ hoàn."
+            action={
+              <div className="flex flex-wrap gap-2">
+                <StatusBadge tone="neutral" shape="tag">
+                  Toàn thời gian
+                </StatusBadge>
+                {congNo ? (
+                  <>
+                    <StatusBadge tone="crimson" shape="tag">
+                      Tổng còn nợ: {dinhDangTienVnd(congNo.tong_con_no)}
+                    </StatusBadge>
+                    <StatusBadge tone="amber" shape="tag">
+                      Tổng chờ hoàn: {dinhDangTienVnd(congNo.tong_cho_hoan)}
+                    </StatusBadge>
+                  </>
+                ) : null}
               </div>
-            ))}
-          </div>
-        )}
-      </section>
+            }
+          />
+
+          {!congNo || congNo.danh_sach.length === 0 ? (
+            <div className="px-5 py-6 text-sm text-[var(--ink-muted)]">
+              Hiện không có khách cố định nào còn dư nợ hoặc chờ hoàn tiền.
+            </div>
+          ) : (
+            <div className="divide-y divide-[var(--border-hairline)]">
+              {congNo.danh_sach.map((kh) => (
+                <div key={kh.khach_hang_id} className="px-5 py-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-semibold text-[var(--ink-primary)]">
+                      {kh.ho_ten}{" "}
+                      <span className="font-ledger text-xs text-[var(--ink-muted)]">
+                        ({kh.ma_khach})
+                      </span>
+                      {kh.so_dien_thoai ? (
+                        <span className="font-ledger text-xs text-[var(--ink-muted)]">
+                          {" "}
+                          · {kh.so_dien_thoai}
+                        </span>
+                      ) : null}
+                    </p>
+                    <div className="flex flex-wrap gap-3 font-ledger text-xs font-semibold">
+                      <span className="text-[var(--status-crimson)]">
+                        Còn nợ: {dinhDangTienVnd(kh.tong_con_no)}
+                      </span>
+                      {kh.tong_cho_hoan > 0 ? (
+                        <span className="text-[var(--status-amber)]">
+                          Chờ hoàn: {dinhDangTienVnd(kh.tong_cho_hoan)}
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                  <ul className="mt-2.5 divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)] text-xs text-[var(--ink-secondary)]">
+                    {kh.cac_luot.map((l) => {
+                      const ttDat = nhanTrangThaiLuotDat(l.trang_thai);
+                      const ttTien = nhanTrangThaiThanhToan(l.trang_thai_thanh_toan);
+                      return (
+                        <li
+                          key={l.luot_dat_id}
+                          className="flex flex-wrap items-center justify-between gap-2 py-2"
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <strong className="font-ledger text-[var(--ink-primary)]">
+                              {l.ma_dat}
+                            </strong>
+                            <span>· {dinhDangNgayGioVN(l.bat_dau)}</span>
+                            <StatusBadge tone={ttDat.tone} shape="tag">
+                              {ttDat.label}
+                            </StatusBadge>
+                            <StatusBadge tone={ttTien.tone} shape="tag">
+                              {ttTien.label}
+                            </StatusBadge>
+                          </div>
+                          <span className="font-ledger">
+                            Phải trả: {dinhDangTienVnd(l.tong_phai_tra)} · Đã thu:{" "}
+                            {dinhDangTienVnd(l.thuc_thu_rong)} ·{" "}
+                            <strong className="text-[var(--status-crimson)]">
+                              {l.con_no > 0
+                                ? `Nợ ${dinhDangTienVnd(l.con_no)}`
+                                : `Chờ hoàn ${dinhDangTienVnd(l.tien_cho_hoan)}`}
+                            </strong>
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+        </Panel>
+      ) : null}
 
       {/* I4–I7 P1 & Nhập chi phí I6 */}
-      {nangCao ? (
+      {tab === "chi-phi-kho" && nangCao ? (
         <section className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-              <p className="text-xs font-semibold uppercase text-slate-500">I4 · Tỷ lệ hủy sân</p>
-              <p className="mt-1 text-2xl font-bold text-rose-700">
-                {nangCao.i4_huy_vang_mat.ty_le_huy_pct}%
-              </p>
-              <p className="text-xs text-slate-500">
-                {nangCao.i4_huy_vang_mat.so_luot_huy} / {nangCao.i4_huy_vang_mat.tong_luot_mau_so}{" "}
-                lượt
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-              <p className="text-xs font-semibold uppercase text-slate-500">I4 · Tỷ lệ vắng mặt</p>
-              <p className="mt-1 text-2xl font-bold text-amber-700">
-                {nangCao.i4_huy_vang_mat.ty_le_vang_mat_pct}%
-              </p>
-              <p className="text-xs text-slate-500">
-                {nangCao.i4_huy_vang_mat.so_luot_vang_mat} /{" "}
-                {nangCao.i4_huy_vang_mat.tong_luot_mau_so} lượt
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-              <p className="text-xs font-semibold uppercase text-slate-500">
-                I6 · Lợi nhuận &amp; Biên
-              </p>
-              <p className="mt-1 text-2xl font-bold text-emerald-700">
-                {dinhDangTienVnd(nangCao.i6_chi_phi_loi_nhuan.loi_nhuan)}
-              </p>
-              <p className="text-xs text-slate-500">
-                Biên lợi nhuận: {nangCao.i6_chi_phi_loi_nhuan.bien_loi_nhuan_pct}%
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-              <p className="text-xs font-semibold uppercase text-slate-500">
-                I7 · Sự cố &amp; Đánh giá
-              </p>
-              <p className="mt-1 text-2xl font-bold text-slate-900">
-                {nangCao.i7_su_co_danh_gia.tong_su_co} sự cố
-              </p>
-              <p className="text-xs text-slate-500">
-                {nangCao.i7_su_co_danh_gia.tong_danh_gia} đánh giá · TB{" "}
-                {nangCao.i7_su_co_danh_gia.diem_trung_binh}★
-              </p>
-            </div>
-          </div>
+          <MetricStrip items={advancedMetrics} tone="surface" columns={4} />
 
           <div className="grid gap-6 lg:grid-cols-2">
             {/* I6: Chi phí vận hành */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-              <h3 className="text-base font-bold text-slate-900">
-                I6 · Doanh thu vs Chi phí bảo trì, điện nước
-              </h3>
-              <dl className="grid grid-cols-2 gap-2 text-sm">
-                <dt className="text-slate-600">Tổng doanh thu kỳ:</dt>
-                <dd className="text-right font-semibold">
-                  {dinhDangTienVnd(nangCao.i6_chi_phi_loi_nhuan.tong_doanh_thu)}
-                </dd>
-                <dt className="text-slate-600">Chi phí bảo trì:</dt>
-                <dd className="text-right">
-                  {dinhDangTienVnd(nangCao.i6_chi_phi_loi_nhuan.chi_phi_bao_tri)}
-                </dd>
-                <dt className="text-slate-600">Chi phí điện nước:</dt>
-                <dd className="text-right">
-                  {dinhDangTienVnd(nangCao.i6_chi_phi_loi_nhuan.chi_phi_dien_nuoc)}
-                </dd>
-                <dt className="text-slate-600">Chi phí khác:</dt>
-                <dd className="text-right">
-                  {dinhDangTienVnd(nangCao.i6_chi_phi_loi_nhuan.chi_phi_khac)}
-                </dd>
-                <dt className="font-semibold text-slate-900">Tổng chi phí:</dt>
-                <dd className="text-right font-bold text-rose-700">
-                  {dinhDangTienVnd(nangCao.i6_chi_phi_loi_nhuan.tong_chi_phi)}
-                </dd>
-              </dl>
+            <Panel className="overflow-hidden">
+              <PanelHeader title="Doanh thu vs Chi phí bảo trì, điện nước" />
+              <div className="space-y-4 p-5">
+                <dl className="divide-y divide-[var(--border-hairline)] text-sm">
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-[var(--ink-secondary)]">Tổng doanh thu kỳ</dt>
+                    <dd className="font-ledger font-semibold text-[var(--ink-primary)]">
+                      {dinhDangTienVnd(nangCao.i6_chi_phi_loi_nhuan.tong_doanh_thu)}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-[var(--ink-secondary)]">Chi phí bảo trì</dt>
+                    <dd className="font-ledger text-[var(--ink-secondary)]">
+                      {dinhDangTienVnd(nangCao.i6_chi_phi_loi_nhuan.chi_phi_bao_tri)}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-[var(--ink-secondary)]">Chi phí điện nước</dt>
+                    <dd className="font-ledger text-[var(--ink-secondary)]">
+                      {dinhDangTienVnd(nangCao.i6_chi_phi_loi_nhuan.chi_phi_dien_nuoc)}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-[var(--ink-secondary)]">Chi phí khác</dt>
+                    <dd className="font-ledger text-[var(--ink-secondary)]">
+                      {dinhDangTienVnd(nangCao.i6_chi_phi_loi_nhuan.chi_phi_khac)}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between py-2.5">
+                    <dt className="font-semibold text-[var(--ink-primary)]">Tổng chi phí</dt>
+                    <dd className="font-ledger font-bold text-[var(--status-crimson)]">
+                      {dinhDangTienVnd(nangCao.i6_chi_phi_loi_nhuan.tong_chi_phi)}
+                    </dd>
+                  </div>
+                </dl>
 
-              {thongBao ? (
-                <p
-                  className={`text-xs font-medium ${thongBao.ok ? "text-emerald-700" : "text-rose-700"}`}
-                >
-                  {thongBao.msg}
-                </p>
-              ) : null}
+                {thongBao ? (
+                  <p
+                    role="status"
+                    className={`rounded-[var(--radius-control)] border px-3 py-2 text-xs font-medium ${
+                      thongBao.ok
+                        ? "border-[var(--emerald-line)] bg-[var(--emerald-tint)] text-[var(--emerald-ink)]"
+                        : "border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] text-[var(--status-crimson)]"
+                    }`}
+                  >
+                    {thongBao.msg}
+                  </p>
+                ) : null}
 
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  startTransition(async () => {
-                    const res = await nhapChiPhiVanHanhAction({
-                      ngayChi,
-                      loaiChiPhi,
-                      soTien,
-                      moTa,
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    startTransition(async () => {
+                      const res = await nhapChiPhiVanHanhAction({
+                        ngayChi,
+                        loaiChiPhi,
+                        soTien,
+                        moTa,
+                      });
+                      setThongBao({ ok: res.ok, msg: res.thongBao });
+                      if (res.ok) {
+                        setMoTa("");
+                        router.refresh();
+                      }
                     });
-                    setThongBao({ ok: res.ok, msg: res.thongBao });
-                    if (res.ok) {
-                      setMoTa("");
-                      router.refresh();
-                    }
-                  });
-                }}
-                className="grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-2"
-              >
-                <input
-                  type="date"
-                  value={ngayChi}
-                  onChange={(e) => setNgayChi(e.target.value)}
-                  required
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
-                />
-                <select
-                  value={loaiChiPhi}
-                  onChange={(e) =>
-                    setLoaiChiPhi(e.target.value as "bao_tri" | "dien_nuoc" | "khac")
-                  }
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  }}
+                  className="grid gap-3 border-t border-[var(--border-hairline)] pt-4 sm:grid-cols-2"
                 >
-                  <option value="dien_nuoc">Điện nước</option>
-                  <option value="bao_tri">Bảo trì</option>
-                  <option value="khac">Chi phí khác</option>
-                </select>
-                <input
-                  type="number"
-                  min={1000}
-                  step={1000}
-                  value={soTien}
-                  onChange={(e) => setSoTien(Number(e.target.value))}
-                  required
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
-                />
-                <input
-                  type="text"
-                  value={moTa}
-                  onChange={(e) => setMoTa(e.target.value)}
-                  placeholder="Mô tả chi phí..."
-                  required
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
-                />
-                <button
-                  type="submit"
-                  disabled={isPending}
-                  className="sm:col-span-2 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
-                >
-                  {isPending ? "Đang lưu..." : "Nhập chi phí vận hành"}
-                </button>
-              </form>
-            </div>
+                  <div>
+                    <label
+                      htmlFor="chi-phi-ngay"
+                      className="block text-[11px] font-semibold text-[var(--ink-secondary)]"
+                    >
+                      Ngày chi
+                    </label>
+                    <input
+                      id="chi-phi-ngay"
+                      type="date"
+                      value={ngayChi}
+                      onChange={(e) => setNgayChi(e.target.value)}
+                      required
+                      className={`${COMPACT_INPUT} font-ledger`}
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="chi-phi-loai"
+                      className="block text-[11px] font-semibold text-[var(--ink-secondary)]"
+                    >
+                      Nhóm chi phí
+                    </label>
+                    <select
+                      id="chi-phi-loai"
+                      value={loaiChiPhi}
+                      onChange={(e) =>
+                        setLoaiChiPhi(e.target.value as "bao_tri" | "dien_nuoc" | "khac")
+                      }
+                      className={COMPACT_INPUT}
+                    >
+                      <option value="dien_nuoc">Điện nước</option>
+                      <option value="bao_tri">Bảo trì</option>
+                      <option value="khac">Chi phí khác</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="chi-phi-so-tien"
+                      className="block text-[11px] font-semibold text-[var(--ink-secondary)]"
+                    >
+                      Số tiền (VNĐ)
+                    </label>
+                    <input
+                      id="chi-phi-so-tien"
+                      type="number"
+                      min={1000}
+                      step={1000}
+                      value={soTien}
+                      onChange={(e) => setSoTien(Number(e.target.value))}
+                      required
+                      className={`${COMPACT_INPUT} font-ledger`}
+                    />
+                    <p className="mt-1 font-ledger text-[11px] font-semibold text-[var(--emerald-ink)]">
+                      Hiển thị:{" "}
+                      {Number.isFinite(soTien) && soTien > 0 ? dinhDangTienVnd(soTien) : "0 đ"}
+                    </p>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="chi-phi-mo-ta"
+                      className="block text-[11px] font-semibold text-[var(--ink-secondary)]"
+                    >
+                      Mô tả chứng từ
+                    </label>
+                    <input
+                      id="chi-phi-mo-ta"
+                      type="text"
+                      value={moTa}
+                      onChange={(e) => setMoTa(e.target.value)}
+                      placeholder="Mô tả chi phí..."
+                      required
+                      className={COMPACT_INPUT}
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={isPending}
+                    className={buttonClasses({
+                      variant: "forest",
+                      size: "sm",
+                      className: "sm:col-span-2 w-full",
+                    })}
+                  >
+                    {isPending ? "Đang lưu..." : "Nhập chi phí vận hành"}
+                  </button>
+                </form>
+              </div>
+            </Panel>
 
             {/* I5: Tồn kho dưới ngưỡng & dụng cụ hư hỏng */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
-              <h3 className="text-base font-bold text-slate-900">
-                I5 · Hàng dưới ngưỡng &amp; Dụng cụ hư/mất
-              </h3>
-              <p className="text-xs text-slate-600">
-                Mặt hàng dưới ngưỡng cảnh báo:{" "}
-                <strong>{nangCao.i5_kho_dung_cu.hang_duoi_nguong.length}</strong> · Phiếu báo hỏng
-                trong kỳ: <strong>{nangCao.i5_kho_dung_cu.bao_hong_trong_ky.length}</strong>
-              </p>
-              {nangCao.i5_kho_dung_cu.hang_duoi_nguong.length > 0 ? (
-                <ul className="space-y-1 text-xs text-amber-900">
-                  {nangCao.i5_kho_dung_cu.hang_duoi_nguong.map((h) => (
-                    <li key={h.id}>
-                      • {h.ma_hang} - {h.ten_hang}: còn {h.so_luong_kha_dung} (ngưỡng{" "}
-                      {h.muc_canh_bao})
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              {nangCao.i5_kho_dung_cu.bao_hong_trong_ky.length > 0 ? (
-                <ul className="space-y-1 text-xs text-rose-800 border-t border-slate-100 pt-2">
-                  {nangCao.i5_kho_dung_cu.bao_hong_trong_ky.map((bh) => (
-                    <li key={bh.ma_phieu}>
-                      • {bh.ma_phieu}: {bh.ten_hang} × {bh.so_luong} ({bh.tinh_trang}) — Đền:{" "}
-                      {dinhDangTienVnd(bh.muc_den_xac_nhan)}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
+            <Panel className="overflow-hidden">
+              <PanelHeader title="Hàng dưới ngưỡng & Dụng cụ hư/mất" />
+              <div className="space-y-4 p-5">
+                <div className="flex flex-wrap gap-2">
+                  <StatusBadge tone="amber" shape="tag">
+                    Dưới ngưỡng: {nangCao.i5_kho_dung_cu.hang_duoi_nguong.length}
+                  </StatusBadge>
+                  <StatusBadge tone="crimson" shape="tag">
+                    Phiếu báo hỏng trong kỳ: {nangCao.i5_kho_dung_cu.bao_hong_trong_ky.length}
+                  </StatusBadge>
+                </div>
+
+                {nangCao.i5_kho_dung_cu.hang_duoi_nguong.length > 0 ? (
+                  <ul className="divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)] text-xs text-[var(--status-amber)]">
+                    {nangCao.i5_kho_dung_cu.hang_duoi_nguong.map((h) => (
+                      <li key={h.id} className="flex items-center justify-between gap-2 py-2">
+                        <span>
+                          <strong className="font-ledger">{h.ma_hang}</strong> · {h.ten_hang}
+                        </span>
+                        <span className="font-ledger font-semibold whitespace-nowrap">
+                          Còn {h.so_luong_kha_dung} / ngưỡng {h.muc_canh_bao}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs text-[var(--ink-muted)]">
+                    Không có mặt hàng nào chạm ngưỡng cảnh báo tồn tối thiểu.
+                  </p>
+                )}
+
+                {nangCao.i5_kho_dung_cu.bao_hong_trong_ky.length > 0 ? (
+                  <ul className="divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)] pt-1 text-xs text-[var(--status-crimson)]">
+                    {nangCao.i5_kho_dung_cu.bao_hong_trong_ky.map((bh) => (
+                      <li
+                        key={bh.ma_phieu}
+                        className="flex flex-wrap items-center justify-between gap-2 py-2"
+                      >
+                        <span>
+                          <strong className="font-ledger">{bh.ma_phieu}</strong>: {bh.ten_hang} ×{" "}
+                          {bh.so_luong} ({nhanTinhTrangDungCu(bh.tinh_trang)})
+                        </span>
+                        <span className="font-ledger font-semibold">
+                          Đền: {dinhDangTienVnd(bh.muc_den_xac_nhan)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            </Panel>
           </div>
         </section>
       ) : null}
 
       {/* I7 (P2): Phân tích khách quen / khách mới & hiệu quả khuyến mãi */}
-      {khachHangKm ? (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">
-              I7 (P2) · Phân tích khách quen / khách mới &amp; Hiệu quả khuyến mãi
-            </h2>
-            <p className="text-xs text-slate-600">
-              Khách quen là khách đã có lượt đặt hợp lệ trước ngày bắt đầu kỳ báo cáo.
-            </p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-4 text-sm">
-            <div className="rounded-lg border border-slate-200 p-3">
-              <p className="text-xs text-slate-500">Tổng khách trong kỳ</p>
-              <p className="text-xl font-bold text-slate-900">{khachHangKm.tong_khach_trong_ky}</p>
-            </div>
-            <div className="rounded-lg border border-slate-200 p-3">
-              <p className="text-xs text-slate-500">Khách mới / Khách quen</p>
-              <p className="text-xl font-bold text-emerald-700">
-                {khachHangKm.so_khach_moi} / {khachHangKm.so_khach_quen}
-              </p>
-            </div>
-            <div className="rounded-lg border border-slate-200 p-3">
-              <p className="text-xs text-slate-500">Tổng giảm giá voucher</p>
-              <p className="text-xl font-bold text-rose-700">
-                {dinhDangTienVnd(khachHangKm.tong_giam_voucher)}
-              </p>
-            </div>
-            <div className="rounded-lg border border-slate-200 p-3">
-              <p className="text-xs text-slate-500">Chi tiêu qua voucher</p>
-              <p className="text-xl font-bold text-slate-900">
-                {dinhDangTienVnd(khachHangKm.tong_chi_tieu_hop_le)}
-              </p>
-            </div>
-          </div>
-          {khachHangKm.theo_chien_dich.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                <thead className="bg-slate-50 font-semibold uppercase text-slate-500">
-                  <tr>
-                    <th className="px-4 py-2">Mã voucher</th>
-                    <th className="px-4 py-2">Chiến dịch</th>
-                    <th className="px-4 py-2 text-right">Lượt dùng</th>
-                    <th className="px-4 py-2 text-right">Tổng giảm</th>
-                    <th className="px-4 py-2 text-right">Chi tiêu hợp lệ</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {khachHangKm.theo_chien_dich.map((cd) => (
-                    <tr key={cd.voucher_id}>
-                      <td className="px-4 py-2 font-mono font-bold">{cd.ma_voucher}</td>
-                      <td className="px-4 py-2">{cd.ten_chuong_trinh}</td>
-                      <td className="px-4 py-2 text-right">{cd.so_luot_dung}</td>
-                      <td className="px-4 py-2 text-right">{dinhDangTienVnd(cd.tong_giam)}</td>
-                      <td className="px-4 py-2 text-right">
-                        {dinhDangTienVnd(cd.tong_chi_tieu_hop_le)}
-                      </td>
+      {tab === "doanh-thu" && khachHangKm ? (
+        <Panel className="overflow-hidden">
+          <PanelHeader
+            title="Phân tích khách quen / khách mới & Hiệu quả khuyến mãi"
+            description="Khách quen là khách đã có lượt đặt hợp lệ trước ngày bắt đầu kỳ báo cáo."
+          />
+          <div className="space-y-5 p-5">
+            <MetricStrip items={crmMetrics} tone="surface" columns={4} />
+
+            {khachHangKm.theo_chien_dich.length > 0 ? (
+              <div className="overflow-x-auto border-t border-[var(--border-hairline)] pt-2">
+                <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-xs">
+                  <thead className="bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+                    <tr>
+                      <th className="px-4 py-2.5">Mã voucher</th>
+                      <th className="px-4 py-2.5">Chiến dịch</th>
+                      <th className="px-4 py-2.5 text-right">Lượt dùng</th>
+                      <th className="px-4 py-2.5 text-right">Tổng giảm</th>
+                      <th className="px-4 py-2.5 text-right">Chi tiêu hợp lệ</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : null}
-        </section>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-hairline)] bg-[var(--bg-surface)]">
+                    {khachHangKm.theo_chien_dich.map((cd) => (
+                      <tr key={cd.voucher_id} className="hover:bg-[var(--bg-canvas)]/70">
+                        <td className="px-4 py-2.5 font-ledger font-bold text-[var(--ink-primary)]">
+                          {cd.ma_voucher}
+                        </td>
+                        <td className="px-4 py-2.5 text-[var(--ink-secondary)]">
+                          {cd.ten_chuong_trinh}
+                        </td>
+                        <td className="px-4 py-2.5 text-right font-ledger text-[var(--ink-secondary)]">
+                          {cd.so_luot_dung}
+                        </td>
+                        <td className="px-4 py-2.5 text-right font-ledger font-semibold text-[var(--status-crimson)]">
+                          {dinhDangTienVnd(cd.tong_giam)}
+                        </td>
+                        <td className="px-4 py-2.5 text-right font-ledger font-semibold text-[var(--ink-primary)]">
+                          {dinhDangTienVnd(cd.tong_chi_tieu_hop_le)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
+          </div>
+        </Panel>
       ) : null}
     </div>
   );
