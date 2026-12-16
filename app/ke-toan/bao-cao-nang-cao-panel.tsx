@@ -103,6 +103,26 @@ export interface KhachHangKhuyenMaiData {
   }[];
 }
 
+const NHAN_TINH_TRANG_DUNG_CU: Record<string, string> = {
+  san_sang: "Sẵn sàng",
+  dang_thue: "Đang thuê",
+  hu_hong_mat: "Hư hỏng / Mất",
+  hu_hong: "Hư hỏng",
+  mat: "Mất",
+};
+
+const NHAN_MUC_DO_SU_CO: Record<string, string> = {
+  thap: "Thấp",
+  trung_binh: "Trung bình",
+  nghiem_trong: "Nghiêm trọng",
+};
+
+const NHAN_TRANG_THAI_SU_CO: Record<string, string> = {
+  moi: "Mới báo",
+  dang_xu_ly: "Đang xử lý",
+  da_khac_phuc: "Đã khắc phục",
+};
+
 export function BaoCaoNangCaoPanel({
   congNo,
   nangCao,
@@ -277,6 +297,7 @@ export function BaoCaoNangCaoPanel({
 
               {thongBao ? (
                 <p
+                  role={thongBao.ok ? "status" : "alert"}
                   className={`text-xs font-medium ${thongBao.ok ? "text-emerald-700" : "text-rose-700"}`}
                 >
                   {thongBao.msg}
@@ -302,41 +323,77 @@ export function BaoCaoNangCaoPanel({
                 }}
                 className="grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-2"
               >
-                <input
-                  type="date"
-                  value={ngayChi}
-                  onChange={(e) => setNgayChi(e.target.value)}
-                  required
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
-                />
-                <select
-                  value={loaiChiPhi}
-                  onChange={(e) =>
-                    setLoaiChiPhi(e.target.value as "bao_tri" | "dien_nuoc" | "khac")
-                  }
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
-                >
-                  <option value="dien_nuoc">Điện nước</option>
-                  <option value="bao_tri">Bảo trì</option>
-                  <option value="khac">Chi phí khác</option>
-                </select>
-                <input
-                  type="number"
-                  min={1000}
-                  step={1000}
-                  value={soTien}
-                  onChange={(e) => setSoTien(Number(e.target.value))}
-                  required
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
-                />
-                <input
-                  type="text"
-                  value={moTa}
-                  onChange={(e) => setMoTa(e.target.value)}
-                  placeholder="Mô tả chi phí..."
-                  required
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
-                />
+                <div>
+                  <label
+                    htmlFor="cp-ngay-chi"
+                    className="mb-1 block text-[11px] font-medium text-slate-600"
+                  >
+                    Ngày chi
+                  </label>
+                  <input
+                    id="cp-ngay-chi"
+                    type="date"
+                    value={ngayChi}
+                    onChange={(e) => setNgayChi(e.target.value)}
+                    required
+                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="cp-loai"
+                    className="mb-1 block text-[11px] font-medium text-slate-600"
+                  >
+                    Loại chi phí
+                  </label>
+                  <select
+                    id="cp-loai"
+                    value={loaiChiPhi}
+                    onChange={(e) =>
+                      setLoaiChiPhi(e.target.value as "bao_tri" | "dien_nuoc" | "khac")
+                    }
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  >
+                    <option value="dien_nuoc">Điện nước</option>
+                    <option value="bao_tri">Bảo trì</option>
+                    <option value="khac">Chi phí khác</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    htmlFor="cp-so-tien"
+                    className="mb-1 block text-[11px] font-medium text-slate-600"
+                  >
+                    Số tiền (VNĐ)
+                  </label>
+                  <input
+                    id="cp-so-tien"
+                    type="number"
+                    min={1000}
+                    step={1000}
+                    value={soTien}
+                    onChange={(e) => setSoTien(Number(e.target.value))}
+                    required
+                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="cp-mo-ta"
+                    className="mb-1 block text-[11px] font-medium text-slate-600"
+                  >
+                    Mô tả chi phí
+                  </label>
+                  <input
+                    id="cp-mo-ta"
+                    type="text"
+                    value={moTa}
+                    onChange={(e) => setMoTa(e.target.value)}
+                    placeholder="Mô tả chi phí..."
+                    required
+                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                  />
+                </div>
                 <button
                   type="submit"
                   disabled={isPending}
@@ -347,36 +404,155 @@ export function BaoCaoNangCaoPanel({
               </form>
             </div>
 
-            {/* I5: Tồn kho dưới ngưỡng & dụng cụ hư hỏng */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+            {/* I5: Tồn kho dưới ngưỡng & dụng cụ cho thuê / hư hỏng mất */}
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
               <h3 className="text-base font-bold text-slate-900">
                 I5 · Hàng dưới ngưỡng &amp; Dụng cụ hư/mất
               </h3>
               <p className="text-xs text-slate-600">
                 Mặt hàng dưới ngưỡng cảnh báo:{" "}
-                <strong>{nangCao.i5_kho_dung_cu.hang_duoi_nguong.length}</strong> · Phiếu báo hỏng
-                trong kỳ: <strong>{nangCao.i5_kho_dung_cu.bao_hong_trong_ky.length}</strong>
+                <strong>{nangCao.i5_kho_dung_cu.hang_duoi_nguong.length}</strong> · Dụng cụ cho
+                thuê: <strong>{nangCao.i5_kho_dung_cu.dung_cu_cho_thue.length}</strong> · Phiếu báo
+                hỏng trong kỳ: <strong>{nangCao.i5_kho_dung_cu.bao_hong_trong_ky.length}</strong>
               </p>
               {nangCao.i5_kho_dung_cu.hang_duoi_nguong.length > 0 ? (
-                <ul className="space-y-1 text-xs text-amber-900">
-                  {nangCao.i5_kho_dung_cu.hang_duoi_nguong.map((h) => (
-                    <li key={h.id}>
-                      • {h.ma_hang} - {h.ten_hang}: còn {h.so_luong_kha_dung} (ngưỡng{" "}
-                      {h.muc_canh_bao})
-                    </li>
-                  ))}
-                </ul>
+                <div className="space-y-1">
+                  <p className="text-xs font-semibold text-amber-800">Mặt hàng dưới ngưỡng:</p>
+                  <ul className="space-y-1 text-xs text-amber-900">
+                    {nangCao.i5_kho_dung_cu.hang_duoi_nguong.map((h) => (
+                      <li key={h.id}>
+                        • {h.ma_hang} - {h.ten_hang}: còn {h.so_luong_kha_dung} (ngưỡng{" "}
+                        {h.muc_canh_bao})
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500">
+                  Không có mặt hàng nào dưới ngưỡng tối thiểu.
+                </p>
+              )}
+
+              {nangCao.i5_kho_dung_cu.dung_cu_cho_thue.length > 0 ? (
+                <div className="border-t border-slate-100 pt-3 space-y-2">
+                  <p className="text-xs font-semibold text-slate-700">
+                    Tình trạng dụng cụ cho thuê:
+                  </p>
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+                      <thead className="bg-slate-50 font-semibold text-slate-600">
+                        <tr>
+                          <th className="px-2.5 py-1.5">Mã</th>
+                          <th className="px-2.5 py-1.5">Dụng cụ</th>
+                          <th className="px-2.5 py-1.5 text-right">Khả dụng / Tổng</th>
+                          <th className="px-2.5 py-1.5">Tình trạng</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {nangCao.i5_kho_dung_cu.dung_cu_cho_thue.map((dc) => (
+                          <tr key={dc.id}>
+                            <td className="px-2.5 py-1.5 font-mono text-slate-800">{dc.ma_hang}</td>
+                            <td className="px-2.5 py-1.5 text-slate-800">{dc.ten_hang}</td>
+                            <td className="px-2.5 py-1.5 text-right text-slate-700">
+                              {dc.so_luong_kha_dung} / {dc.ton_kho}
+                            </td>
+                            <td className="px-2.5 py-1.5">
+                              <span
+                                className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                  dc.tinh_trang === "hu_hong_mat"
+                                    ? "bg-rose-100 text-rose-800"
+                                    : dc.tinh_trang === "dang_thue"
+                                      ? "bg-amber-100 text-amber-800"
+                                      : "bg-emerald-100 text-emerald-800"
+                                }`}
+                              >
+                                {NHAN_TINH_TRANG_DUNG_CU[dc.tinh_trang] ?? dc.tinh_trang}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               ) : null}
+
               {nangCao.i5_kho_dung_cu.bao_hong_trong_ky.length > 0 ? (
-                <ul className="space-y-1 text-xs text-rose-800 border-t border-slate-100 pt-2">
-                  {nangCao.i5_kho_dung_cu.bao_hong_trong_ky.map((bh) => (
-                    <li key={bh.ma_phieu}>
-                      • {bh.ma_phieu}: {bh.ten_hang} × {bh.so_luong} ({bh.tinh_trang}) — Đền:{" "}
-                      {dinhDangTienVnd(bh.muc_den_xac_nhan)}
-                    </li>
-                  ))}
-                </ul>
+                <div className="border-t border-slate-100 pt-3 space-y-1">
+                  <p className="text-xs font-semibold text-rose-800">Phiếu báo hỏng trong kỳ:</p>
+                  <ul className="space-y-1 text-xs text-rose-800">
+                    {nangCao.i5_kho_dung_cu.bao_hong_trong_ky.map((bh) => (
+                      <li key={bh.ma_phieu}>
+                        • {bh.ma_phieu}: {bh.ten_hang} × {bh.so_luong} (
+                        {NHAN_TINH_TRANG_DUNG_CU[bh.tinh_trang] ?? bh.tinh_trang}) — Đền:{" "}
+                        {dinhDangTienVnd(bh.muc_den_xac_nhan)} ({bh.ly_do})
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ) : null}
+            </div>
+          </div>
+
+          {/* I7 (P1): Báo cáo chi tiết sự cố & khiếu nại / đánh giá */}
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+            <h3 className="text-base font-bold text-slate-900">
+              I7 (P1) · Báo cáo sự cố &amp; Khiếu nại / Đánh giá
+            </h3>
+            <div className="grid gap-4 md:grid-cols-3 text-xs">
+              <div className="rounded-lg border border-slate-100 bg-slate-50 p-3 space-y-1.5">
+                <p className="font-semibold text-slate-700">Sự cố theo mức độ</p>
+                {nangCao.i7_su_co_danh_gia.theo_muc_do.length === 0 ? (
+                  <p className="text-slate-500">Chưa có sự cố trong kỳ.</p>
+                ) : (
+                  <ul className="space-y-1">
+                    {nangCao.i7_su_co_danh_gia.theo_muc_do.map((item) => (
+                      <li key={item.muc_do} className="flex justify-between text-slate-700">
+                        <span>{NHAN_MUC_DO_SU_CO[item.muc_do] ?? item.muc_do}</span>
+                        <strong>{item.so_luong}</strong>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="rounded-lg border border-slate-100 bg-slate-50 p-3 space-y-1.5">
+                <p className="font-semibold text-slate-700">Sự cố theo trạng thái</p>
+                {nangCao.i7_su_co_danh_gia.theo_trang_thai.length === 0 ? (
+                  <p className="text-slate-500">Chưa có sự cố trong kỳ.</p>
+                ) : (
+                  <ul className="space-y-1">
+                    {nangCao.i7_su_co_danh_gia.theo_trang_thai.map((item) => (
+                      <li key={item.trang_thai} className="flex justify-between text-slate-700">
+                        <span>{NHAN_TRANG_THAI_SU_CO[item.trang_thai] ?? item.trang_thai}</span>
+                        <strong>{item.so_luong}</strong>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="rounded-lg border border-slate-100 bg-slate-50 p-3 space-y-1.5">
+                <p className="font-semibold text-slate-700">Xử lý khiếu nại &amp; Đánh giá</p>
+                <ul className="space-y-1 text-slate-700">
+                  <li className="flex justify-between">
+                    <span>Tổng phản hồi / đánh giá</span>
+                    <strong>{nangCao.i7_su_co_danh_gia.tong_danh_gia}</strong>
+                  </li>
+                  <li className="flex justify-between">
+                    <span>Điểm trung bình</span>
+                    <strong>{nangCao.i7_su_co_danh_gia.diem_trung_binh}★</strong>
+                  </li>
+                  <li className="flex justify-between text-amber-800">
+                    <span>Chờ xử lý</span>
+                    <strong>{nangCao.i7_su_co_danh_gia.cho_xu_ly}</strong>
+                  </li>
+                  <li className="flex justify-between text-emerald-800">
+                    <span>Đã phản hồi</span>
+                    <strong>{nangCao.i7_su_co_danh_gia.da_phan_hoi}</strong>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
         </section>
