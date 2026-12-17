@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { LuoiLichTrong } from "@/components/luoi-lich-trong";
 import { SiteFooter } from "@/components/site-footer";
@@ -40,6 +41,7 @@ async function LichTrongNoiDung({
 }: {
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await connection();
   const [params, nguoiDung] = await Promise.all([searchParams, layNguoiDungHienTai()]);
   const luaChonUrl = docLuaChonLichTuSearchParams(params, layNgayHienTaiVN());
   const duLieu = await layDuLieuLichTrong(luaChonUrl.ngay);
