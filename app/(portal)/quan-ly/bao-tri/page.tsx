@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Panel } from "@/components/ui/panel";
 import { yeuCauVaiTro } from "@/lib/auth/session";
 import { layNgayHienTaiVN } from "@/lib/dat-san/types";
 import { createClient } from "@/lib/supabase/server";
@@ -42,22 +43,22 @@ async function BaoTriNoiDung() {
 export default function QuanLyBaoTriPage() {
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+      <Panel className="p-6">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
           Bảo trì định kỳ (G6) · Chủ trung tâm & Lễ tân
         </p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-900">Lịch bảo trì sân định kỳ</h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+          Lịch bảo trì sân định kỳ
+        </h1>
+        <p className="mt-1 text-sm text-[var(--ink-secondary)]">
           Lên lịch thay lưới, sửa đèn, bảo dưỡng mặt sân và chặn đặt sân tự động trong khung giờ bảo
           trì.
         </p>
-      </div>
+      </Panel>
 
       <Suspense
         fallback={
-          <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
-            Đang tải lịch bảo trì...
-          </div>
+          <Panel className="p-6 text-sm text-[var(--ink-muted)]">Đang tải lịch bảo trì...</Panel>
         }
       >
         <BaoTriNoiDung />

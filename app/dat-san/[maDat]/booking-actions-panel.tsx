@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
+import { buttonClasses } from "@/components/ui/button";
+import { PanelHeader } from "@/components/ui/panel";
 import { doiLichDatSanAction, giaHanLuotDatAction, huyLuotDatAction } from "@/lib/dat-san/actions";
 import {
   NHAN_MON,
@@ -186,258 +188,287 @@ export function BookingActionsPanel({
   return (
     <section
       data-testid="booking-actions-panel"
-      className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4"
+      className="overflow-hidden rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-        <h2 className="text-base font-bold text-slate-900">Thao tác lượt đặt (C4)</h2>
-        <div className="flex flex-wrap gap-2">
-          {choDoiLich ? (
-            <button
-              type="button"
-              onClick={() => {
-                setTab("doi_lich");
-                setThongBaoLoi(null);
-              }}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-                tab === "doi_lich"
-                  ? "bg-emerald-600 text-white"
-                  : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-              }`}
-            >
-              Dời lịch / Đổi sân
-            </button>
-          ) : null}
-          {choGiaHan ? (
-            <button
-              type="button"
-              onClick={() => {
-                setTab("gia_han");
-                setThongBaoLoi(null);
-              }}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-                tab === "gia_han"
-                  ? "bg-emerald-600 text-white"
-                  : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-              }`}
-            >
-              Gia hạn giờ chơi
-            </button>
-          ) : null}
-          {choHuy ? (
-            <button
-              type="button"
-              onClick={() => {
-                setTab("huy");
-                setThongBaoLoi(null);
-              }}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-                tab === "huy"
-                  ? "bg-rose-600 text-white"
-                  : "border border-rose-300 bg-white text-rose-700 hover:bg-rose-50"
-              }`}
-            >
-              Hủy lượt đặt
-            </button>
-          ) : null}
-        </div>
-      </div>
-
-      {thongBaoLoi ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
-        >
-          {thongBaoLoi}
-        </div>
-      ) : null}
-
-      {thongBaoThanhCong ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          {thongBaoThanhCong}
-        </div>
-      ) : null}
-
-      {tab === "doi_lich" && choDoiLich ? (
-        <form onSubmit={handleDoiLich} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="sanMoiId" className="block text-xs font-semibold text-slate-700">
-              Chọn sân mới
-            </label>
-            <select
-              id="sanMoiId"
-              value={sanMoiId}
-              onChange={(e) => setSanMoiId(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            >
-              {danhSachSan.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.ma_san} – {s.ten_san} ({NHAN_MON[s.loai_mon]})
-                </option>
-              ))}
-            </select>
+      <PanelHeader
+        title="Thao tác lượt đặt (C4)"
+        action={
+          <div className="flex flex-wrap gap-2">
+            {choDoiLich ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setTab("doi_lich");
+                  setThongBaoLoi(null);
+                }}
+                className={buttonClasses({
+                  variant: tab === "doi_lich" ? "forest" : "secondary",
+                  size: "sm",
+                })}
+              >
+                Dời lịch / Đổi sân
+              </button>
+            ) : null}
+            {choGiaHan ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setTab("gia_han");
+                  setThongBaoLoi(null);
+                }}
+                className={buttonClasses({
+                  variant: tab === "gia_han" ? "forest" : "secondary",
+                  size: "sm",
+                })}
+              >
+                Gia hạn giờ chơi
+              </button>
+            ) : null}
+            {choHuy ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setTab("huy");
+                  setThongBaoLoi(null);
+                }}
+                className={buttonClasses({
+                  variant: tab === "huy" ? "danger" : "secondary",
+                  size: "sm",
+                  className:
+                    tab !== "huy"
+                      ? "border-[var(--status-crimson-line)] text-[var(--status-crimson)] hover:bg-[var(--status-crimson-tint)]"
+                      : "",
+                })}
+              >
+                Hủy lượt đặt
+              </button>
+            ) : null}
           </div>
+        }
+      />
 
-          <div>
-            <label htmlFor="ngayMoi" className="block text-xs font-semibold text-slate-700">
-              Ngày chơi mới
-            </label>
-            <input
-              id="ngayMoi"
-              type="date"
-              value={ngayMoi}
-              onChange={(e) => setNgayMoi(e.target.value)}
-              required
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
+      <div className="space-y-4 p-6">
+        {thongBaoLoi ? (
+          <div
+            role="alert"
+            className="rounded-[var(--radius-control)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] px-4 py-3 text-sm text-[var(--status-crimson)]"
+          >
+            {thongBaoLoi}
           </div>
+        ) : null}
 
-          <div>
-            <label htmlFor="tuPhutMoi" className="block text-xs font-semibold text-slate-700">
-              Giờ bắt đầu mới
-            </label>
-            <select
-              id="tuPhutMoi"
-              value={tuPhutMoi}
-              onChange={(e) => setTuPhutMoi(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            >
-              {mocGio.slice(0, -1).map((p) => (
-                <option key={p} value={p}>
-                  {dinhDangPhut(p)}
-                </option>
-              ))}
-            </select>
+        {thongBaoThanhCong ? (
+          <div className="rounded-[var(--radius-control)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] px-4 py-3 text-sm text-[var(--emerald-ink)]">
+            {thongBaoThanhCong}
           </div>
+        ) : null}
 
-          <div>
-            <label htmlFor="denPhutMoi" className="block text-xs font-semibold text-slate-700">
-              Giờ kết thúc mới
-            </label>
-            <select
-              id="denPhutMoi"
-              value={denPhutMoi}
-              onChange={(e) => setDenPhutMoi(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            >
-              {mocGio.slice(1).map((p) => (
-                <option key={p} value={p}>
-                  {dinhDangPhut(p)}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="sm:col-span-2">
-            <label htmlFor="ghiChuDoi" className="block text-xs font-semibold text-slate-700">
-              Ghi chú dời lịch (tùy chọn)
-            </label>
-            <input
-              id="ghiChuDoi"
-              type="text"
-              value={ghiChuDoi}
-              onChange={(e) => setGhiChuDoi(e.target.value)}
-              placeholder="Ví dụ: Khách xin chuyển sang sân mát hơn"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div className="sm:col-span-2 flex justify-end">
-            <button
-              type="submit"
-              disabled={isPending}
-              className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
-            >
-              {isPending ? "Đang xử lý..." : "Xác nhận dời lịch"}
-            </button>
-          </div>
-        </form>
-      ) : null}
-
-      {tab === "gia_han" && choGiaHan ? (
-        <form onSubmit={handleGiaHan} className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {tab === "doi_lich" && choDoiLich ? (
+          <form onSubmit={handleDoiLich} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="themPhut" className="block text-xs font-semibold text-slate-700">
-                Thời gian gia hạn thêm
+              <label
+                htmlFor="sanMoiId"
+                className="block text-xs font-semibold text-[var(--ink-secondary)]"
+              >
+                Chọn sân mới
               </label>
               <select
-                id="themPhut"
-                value={themPhut}
-                onChange={(e) => setThemPhut(Number(e.target.value))}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                id="sanMoiId"
+                value={sanMoiId}
+                onChange={(e) => setSanMoiId(e.target.value)}
+                className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
               >
-                <option value={30}>+30 phút</option>
-                <option value={60}>+60 phút (1 giờ)</option>
-                <option value={90}>+90 phút (1.5 giờ)</option>
-                <option value={120}>+120 phút (2 giờ)</option>
+                {danhSachSan.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.ma_san} – {s.ten_san} ({NHAN_MON[s.loai_mon]})
+                  </option>
+                ))}
               </select>
             </div>
+
             <div>
-              <label htmlFor="ghiChuGiaHan" className="block text-xs font-semibold text-slate-700">
-                Ghi chú (tùy chọn)
+              <label
+                htmlFor="ngayMoi"
+                className="block text-xs font-semibold text-[var(--ink-secondary)]"
+              >
+                Ngày chơi mới
               </label>
               <input
-                id="ghiChuGiaHan"
-                type="text"
-                value={ghiChuGiaHan}
-                onChange={(e) => setGhiChuGiaHan(e.target.value)}
-                placeholder="Khách chơi thêm"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                id="ngayMoi"
+                type="date"
+                value={ngayMoi}
+                onChange={(e) => setNgayMoi(e.target.value)}
+                required
+                className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 font-ledger text-sm text-[var(--ink-primary)]"
               />
             </div>
-          </div>
 
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={isPending}
-              className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
-            >
-              {isPending ? "Đang kiểm tra trống..." : "Xác nhận gia hạn"}
-            </button>
-          </div>
-        </form>
-      ) : null}
+            <div>
+              <label
+                htmlFor="tuPhutMoi"
+                className="block text-xs font-semibold text-[var(--ink-secondary)]"
+              >
+                Giờ bắt đầu mới
+              </label>
+              <select
+                id="tuPhutMoi"
+                value={tuPhutMoi}
+                onChange={(e) => setTuPhutMoi(Number(e.target.value))}
+                className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 font-ledger text-sm text-[var(--ink-primary)]"
+              >
+                {mocGio.slice(0, -1).map((p) => (
+                  <option key={p} value={p}>
+                    {dinhDangPhut(p)}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-      {tab === "huy" && choHuy ? (
-        <form onSubmit={handleHuy} className="space-y-4">
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900 space-y-1">
-            <p className="font-semibold">Chính sách hủy áp dụng cho lượt này:</p>
-            <p>
-              • Hủy trước ≥ <strong>{gioHuyMienPhi} giờ</strong>: hoàn 100% số tiền đã thu.
-            </p>
-            <p>
-              • Hủy muộn (&lt; {gioHuyMienPhi} giờ): phí hủy bằng tiền cọc yêu cầu (
-              <strong>{dinhDangTienVnd(tienCocYeuCau)}</strong>); phần thu vượt cọc (nếu có) sẽ tạo
-              yêu cầu hoàn tiền.
-            </p>
-          </div>
+            <div>
+              <label
+                htmlFor="denPhutMoi"
+                className="block text-xs font-semibold text-[var(--ink-secondary)]"
+              >
+                Giờ kết thúc mới
+              </label>
+              <select
+                id="denPhutMoi"
+                value={denPhutMoi}
+                onChange={(e) => setDenPhutMoi(Number(e.target.value))}
+                className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 font-ledger text-sm text-[var(--ink-primary)]"
+              >
+                {mocGio.slice(1).map((p) => (
+                  <option key={p} value={p}>
+                    {dinhDangPhut(p)}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div>
-            <label htmlFor="lyDoHuy" className="block text-xs font-semibold text-slate-700">
-              Lý do hủy
-            </label>
-            <input
-              id="lyDoHuy"
-              type="text"
-              value={lyDoHuy}
-              onChange={(e) => setLyDoHuy(e.target.value)}
-              placeholder="Ví dụ: Thay đổi kế hoạch cá nhân"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="ghiChuDoi"
+                className="block text-xs font-semibold text-[var(--ink-secondary)]"
+              >
+                Ghi chú dời lịch (tùy chọn)
+              </label>
+              <input
+                id="ghiChuDoi"
+                type="text"
+                value={ghiChuDoi}
+                onChange={(e) => setGhiChuDoi(e.target.value)}
+                placeholder="Ví dụ: Khách xin chuyển sang sân mát hơn"
+                className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+              />
+            </div>
 
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={isPending}
-              className="rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
-            >
-              {isPending ? "Đang hủy..." : "Xác nhận hủy lượt đặt"}
-            </button>
-          </div>
-        </form>
-      ) : null}
+            <div className="flex justify-end sm:col-span-2">
+              <button
+                type="submit"
+                disabled={isPending}
+                className={buttonClasses({ variant: "forest" })}
+              >
+                {isPending ? "Đang xử lý..." : "Xác nhận dời lịch"}
+              </button>
+            </div>
+          </form>
+        ) : null}
+
+        {tab === "gia_han" && choGiaHan ? (
+          <form onSubmit={handleGiaHan} className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="themPhut"
+                  className="block text-xs font-semibold text-[var(--ink-secondary)]"
+                >
+                  Thời gian gia hạn thêm
+                </label>
+                <select
+                  id="themPhut"
+                  value={themPhut}
+                  onChange={(e) => setThemPhut(Number(e.target.value))}
+                  className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+                >
+                  <option value={30}>+30 phút</option>
+                  <option value={60}>+60 phút (1 giờ)</option>
+                  <option value={90}>+90 phút (1.5 giờ)</option>
+                  <option value={120}>+120 phút (2 giờ)</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor="ghiChuGiaHan"
+                  className="block text-xs font-semibold text-[var(--ink-secondary)]"
+                >
+                  Ghi chú (tùy chọn)
+                </label>
+                <input
+                  id="ghiChuGiaHan"
+                  type="text"
+                  value={ghiChuGiaHan}
+                  onChange={(e) => setGhiChuGiaHan(e.target.value)}
+                  placeholder="Khách chơi thêm"
+                  className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={isPending}
+                className={buttonClasses({ variant: "forest" })}
+              >
+                {isPending ? "Đang kiểm tra trống..." : "Xác nhận gia hạn"}
+              </button>
+            </div>
+          </form>
+        ) : null}
+
+        {tab === "huy" && choHuy ? (
+          <form onSubmit={handleHuy} className="space-y-4">
+            <div className="space-y-1 rounded-[var(--radius-control)] border border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] p-3.5 text-xs text-[var(--status-amber)]">
+              <p className="font-semibold">Chính sách hủy áp dụng cho lượt này:</p>
+              <p>
+                • Hủy trước ≥ <strong>{gioHuyMienPhi} giờ</strong>: hoàn 100% số tiền đã thu.
+              </p>
+              <p>
+                • Hủy muộn (&lt; {gioHuyMienPhi} giờ): phí hủy bằng tiền cọc yêu cầu (
+                <strong className="font-ledger">{dinhDangTienVnd(tienCocYeuCau)}</strong>); phần thu
+                vượt cọc (nếu có) sẽ tạo yêu cầu hoàn tiền.
+              </p>
+            </div>
+
+            <div>
+              <label
+                htmlFor="lyDoHuy"
+                className="block text-xs font-semibold text-[var(--ink-secondary)]"
+              >
+                Lý do hủy
+              </label>
+              <input
+                id="lyDoHuy"
+                type="text"
+                value={lyDoHuy}
+                onChange={(e) => setLyDoHuy(e.target.value)}
+                placeholder="Ví dụ: Thay đổi kế hoạch cá nhân"
+                className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+              />
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={isPending}
+                className={buttonClasses({ variant: "danger" })}
+              >
+                {isPending ? "Đang hủy..." : "Xác nhận hủy lượt đặt"}
+              </button>
+            </div>
+          </form>
+        ) : null}
+      </div>
     </section>
   );
 }

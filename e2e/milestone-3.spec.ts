@@ -67,10 +67,16 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
     await page.waitForURL(/\/quan-ly/);
 
     await page.goto("/ke-toan");
+    await expect(
+      page.getByRole("heading", { name: /Phân tích khách quen \/ khách mới/i }),
+    ).toBeVisible();
+
+    await page.getByRole("link", { name: "Công nợ & Ca" }).click();
     await expect(page.getByRole("heading", { name: /Công nợ khách cố định/i })).toBeVisible();
-    await expect(page.getByText(/I4 · Tỷ lệ hủy sân/i)).toBeVisible();
-    await expect(page.getByText(/I6 · Doanh thu vs Chi phí/i)).toBeVisible();
-    await expect(page.getByText(/I7 \(P2\) · Phân tích khách quen/i)).toBeVisible();
+
+    await page.getByRole("link", { name: "Chi phí & Kho" }).click();
+    await expect(page.getByText(/Tỷ lệ hủy sân/i)).toBeVisible();
+    await expect(page.getByText(/Doanh thu vs Chi phí/i)).toBeVisible();
     await kiemTraKhongTranNgang(page);
   });
 

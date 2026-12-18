@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PortalShell } from "@/components/portal-shell";
+import { Panel } from "@/components/ui/panel";
 import { yeuCauVaiTro } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -152,23 +153,22 @@ async function VatTuNoiDung() {
         vaiTro: nguoiDung.vaiTro,
       }}
       tieuDe="Kho & vật tư"
-      duongDanHienTai="/vat-tu"
     >
       <div className="space-y-6">
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wider text-violet-700">
+        <Panel className="p-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--status-plum)]">
             Quản lý kho &amp; dụng cụ · E2, E3
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
             Nhập, xuất kho &amp; Theo dõi dụng cụ cho thuê
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
             Mọi biến động tồn kho đều ghi qua phiếu truy vết và không cho phép tồn kho âm.
           </p>
-        </div>
+        </Panel>
 
         {hhRes.error ? (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+          <div className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-4 text-sm text-[var(--status-crimson)]">
             Không thể tải danh mục vật tư: {hhRes.error.message}
           </div>
         ) : (
@@ -189,7 +189,7 @@ export default function VatTuPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-sm text-slate-500">
+        <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
           Đang kiểm tra quyền truy cập kho vật tư...
         </div>
       }

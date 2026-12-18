@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Panel } from "@/components/ui/panel";
 import { type TrangThaiNhanVien, type VaiTroNhanVien, yeuCauVaiTro } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -22,7 +23,7 @@ async function NhanVienPageNoiDung() {
 
   if (error) {
     return (
-      <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
+      <div className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-6 text-sm text-[var(--status-crimson)]">
         Không thể tải danh sách nhân viên: {error.message}
       </div>
     );
@@ -62,22 +63,24 @@ async function NhanVienPageNoiDung() {
 export default function NhanVienPage() {
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+      <Panel className="p-6">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
           Phân quyền · Chỉ Chủ trung tâm
         </p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-900">Nhân viên & phân quyền</h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+          Nhân viên & phân quyền
+        </h1>
+        <p className="mt-1 text-sm text-[var(--ink-secondary)]">
           Quản lý tài khoản 5 vai trò vận hành, thay đổi quyền hạn và thu hồi quyền truy cập ngay
           lập tức.
         </p>
-      </div>
+      </Panel>
 
       <Suspense
         fallback={
-          <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+          <Panel className="p-6 text-sm text-[var(--ink-muted)]">
             Đang tải danh sách nhân viên...
-          </div>
+          </Panel>
         }
       >
         <NhanVienPageNoiDung />

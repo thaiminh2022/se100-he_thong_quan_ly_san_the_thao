@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { StatusBadge } from "@/components/ui/badge";
+import { buttonClasses } from "@/components/ui/button";
+import { Panel } from "@/components/ui/panel";
 import { layNguoiDungHienTai } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import type { KetQuaGiaoDichWebhook } from "@/lib/thanh-toan/webhook-processor";
@@ -147,23 +150,20 @@ async function ThanhToanGiaLapNoiDung({
 
   if (!maDat) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
-        <span className="inline-flex items-center rounded-full border border-amber-400 bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-amber-950">
+      <Panel className="space-y-3 p-6">
+        <StatusBadge tone="amber" shape="tag">
           Thanh toán thử nghiệm
-        </span>
-        <h1 className="text-xl font-bold text-slate-900">Chưa có mã lượt đặt sân</h1>
-        <p className="text-sm text-slate-600">
+        </StatusBadge>
+        <h1 className="text-xl font-bold text-[var(--ink-primary)]">Chưa có mã lượt đặt sân</h1>
+        <p className="text-sm text-[var(--ink-secondary)]">
           Vui lòng chọn khung giờ và tạo lượt đặt trước khi mở cổng thanh toán thử nghiệm.
         </p>
         <div className="pt-2">
-          <Link
-            href="/lich-trong"
-            className="inline-flex items-center rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
-          >
+          <Link href="/lich-trong" className={buttonClasses({ variant: "forest" })}>
             Mở lưới lịch trống
           </Link>
         </div>
-      </div>
+      </Panel>
     );
   }
 
@@ -174,23 +174,22 @@ async function ThanhToanGiaLapNoiDung({
     }
 
     return (
-      <div className="rounded-2xl border border-rose-200 bg-white p-6 shadow-xs space-y-3">
-        <span className="inline-flex items-center rounded-full border border-amber-400 bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-amber-950">
+      <Panel className="space-y-3 border-[var(--status-crimson-line)] p-6">
+        <StatusBadge tone="amber" shape="tag">
           Thanh toán thử nghiệm
-        </span>
-        <h1 className="text-xl font-bold text-slate-900">Không tìm thấy lượt đặt {maDat}</h1>
-        <p className="text-sm text-slate-600">
+        </StatusBadge>
+        <h1 className="text-xl font-bold text-[var(--ink-primary)]">
+          Không tìm thấy lượt đặt <span className="font-ledger">{maDat}</span>
+        </h1>
+        <p className="text-sm text-[var(--ink-secondary)]">
           Lượt đặt không tồn tại hoặc bạn không có quyền xem lượt đặt này.
         </p>
         <div className="pt-2">
-          <Link
-            href="/lich-trong"
-            className="inline-flex items-center rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
-          >
+          <Link href="/lich-trong" className={buttonClasses({ variant: "forest" })}>
             Quay lại lịch trống
           </Link>
         </div>
-      </div>
+      </Panel>
     );
   }
 
@@ -203,11 +202,14 @@ export default function ThanhToanGiaLapPage({
   searchParams: Promise<{ maDat?: string }>;
 }) {
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6">
+    <main
+      id="main-content"
+      className="min-h-screen bg-[var(--bg-canvas)] px-4 py-8 text-[var(--ink-primary)] sm:px-6"
+    >
       <div className="mx-auto max-w-4xl">
         <Suspense
           fallback={
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+            <div className="rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 text-sm text-[var(--ink-muted)]">
               Đang tải cổng thanh toán thử nghiệm...
             </div>
           }
@@ -215,6 +217,6 @@ export default function ThanhToanGiaLapPage({
           <ThanhToanGiaLapNoiDung searchParams={searchParams} />
         </Suspense>
       </div>
-    </div>
+    </main>
   );
 }

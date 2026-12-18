@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { StatusBadge } from "@/components/ui/badge";
+import { Panel, PanelHeader } from "@/components/ui/panel";
 
 export const metadata: Metadata = {
   title: "Điều khoản sử dụng | Quản lý Sân Thể thao",
@@ -12,29 +14,29 @@ const PHIEN_BAN_DIEU_KHOAN = "v1.0-2026-12-01";
 export default function DieuKhoanPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
-      <header className="space-y-3 border-b border-slate-200 pb-6 dark:border-slate-800">
+      <header className="space-y-3 border-b border-[var(--border-hairline)] pb-6">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 font-mono text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+          <StatusBadge tone="emerald" className="font-ledger">
             Phiên bản: {PHIEN_BAN_DIEU_KHOAN}
+          </StatusBadge>
+          <span className="font-ledger text-xs text-[var(--ink-muted)]">
+            Hiệu lực từ 01/12/2026
           </span>
-          <span className="text-xs text-slate-500 dark:text-slate-400">Hiệu lực từ 01/12/2026</span>
         </div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+        <h1 className="text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
           Điều khoản sử dụng &amp; Chính sách hủy sân
         </h1>
-        <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+        <p className="text-sm leading-6 text-[var(--ink-secondary)]">
           Khi xác nhận đặt sân trên hệ thống, phiên bản điều khoản{" "}
-          <strong className="font-mono">{PHIEN_BAN_DIEU_KHOAN}</strong> cùng thời điểm xác nhận và
+          <strong className="font-ledger">{PHIEN_BAN_DIEU_KHOAN}</strong> cùng thời điểm xác nhận và
           bản chụp bảng giá, chính sách cọc/hủy sẽ được lưu cố định cùng lượt đặt của bạn.
         </p>
       </header>
 
       <div className="space-y-6">
-        <section className="space-y-2 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            1. Xác nhận đặt sân, giá &amp; thanh toán thử nghiệm
-          </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+        <Panel className="overflow-hidden">
+          <PanelHeader title="1. Xác nhận đặt sân, giá & thanh toán thử nghiệm" />
+          <ul className="list-disc space-y-1.5 p-6 pl-10 text-sm leading-6 text-[var(--ink-secondary)]">
             <li>
               Tổng tiền sân, mức cọc tối thiểu (30%) và chính sách hủy được hiển thị rõ ràng trước
               khi khách hàng bấm xác nhận đặt sân.
@@ -49,13 +51,11 @@ export default function DieuKhoanPage() {
               không tự nhận là hóa đơn điện tử hợp pháp hay hóa đơn giá trị gia tăng (VAT).
             </li>
           </ul>
-        </section>
+        </Panel>
 
-        <section className="space-y-2 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            2. Chính sách giữ chỗ, dời lịch &amp; hủy lượt đặt
-          </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+        <Panel className="overflow-hidden">
+          <PanelHeader title="2. Chính sách giữ chỗ, dời lịch & hủy lượt đặt" />
+          <ul className="list-disc space-y-1.5 p-6 pl-10 text-sm leading-6 text-[var(--ink-secondary)]">
             <li>
               <strong>Giữ chỗ 10 phút:</strong> Lượt đặt ở trạng thái <em>Chờ cọc</em> được giữ chỗ
               trong 10 phút. Quá hạn chưa ghi nhận thanh toán cọc hợp lệ, đơn tự chuyển sang{" "}
@@ -76,13 +76,11 @@ export default function DieuKhoanPage() {
               đầu vẫn được bảo toàn.
             </li>
           </ul>
-        </section>
+        </Panel>
 
-        <section className="space-y-2 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            3. Sự cố vận hành &amp; Đóng sân đột xuất
-          </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+        <Panel className="overflow-hidden">
+          <PanelHeader title="3. Sự cố vận hành & Đóng sân đột xuất" />
+          <ul className="list-disc space-y-1.5 p-6 pl-10 text-sm leading-6 text-[var(--ink-secondary)]">
             <li>
               Trường hợp sân phải bảo trì hoặc đóng đột xuất do sự cố kỹ thuật/thời tiết, trung tâm
               liệt kê đầy đủ các lượt đặt bị ảnh hưởng, thông báo cho khách hàng và hỗ trợ đổi
@@ -94,29 +92,30 @@ export default function DieuKhoanPage() {
               cùng khách hàng, không tự kết luận trách nhiệm pháp lý đơn phương.
             </li>
           </ul>
-        </section>
+        </Panel>
 
-        <section className="space-y-2 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            4. Hiệu lực &amp; Cập nhật điều khoản
-          </h2>
-          <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+        <Panel className="overflow-hidden">
+          <PanelHeader title="4. Hiệu lực & Cập nhật điều khoản" />
+          <p className="p-6 text-sm leading-6 text-[var(--ink-secondary)]">
             Trung tâm có thể cập nhật điều khoản theo chu kỳ vận hành. Mọi thay đổi chỉ áp dụng cho
             các lượt đặt mới kể từ thời điểm phiên bản mới có hiệu lực; các lượt đặt đã xác nhận
             trước đó vẫn tuân theo phiên bản{" "}
-            <span className="font-mono">{PHIEN_BAN_DIEU_KHOAN}</span> hoặc phiên bản đã lưu tại thời
-            điểm đặt.
+            <span className="font-ledger">{PHIEN_BAN_DIEU_KHOAN}</span> hoặc phiên bản đã lưu tại
+            thời điểm đặt.
           </p>
-        </section>
+        </Panel>
       </div>
 
       <div className="flex flex-wrap gap-4 text-sm font-semibold">
-        <Link href="/quy-dinh" className="text-emerald-700 hover:underline dark:text-emerald-400">
+        <Link
+          href="/quy-dinh"
+          className="inline-flex min-h-11 items-center text-[var(--emerald-ink)] hover:underline sm:min-h-9"
+        >
           Xem Quy định đặt sân →
         </Link>
         <Link
           href="/chinh-sach-bao-mat"
-          className="text-slate-700 hover:underline dark:text-slate-300"
+          className="inline-flex min-h-11 items-center text-[var(--ink-secondary)] hover:underline sm:min-h-9"
         >
           Xem Chính sách bảo mật →
         </Link>

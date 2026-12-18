@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { buttonClasses } from "@/components/ui/button";
+import { CourtZoneSchematic, type CourtSchematicItem } from "@/components/ui/court-zone-schematic";
+import { IconArrowRight } from "@/components/ui/icons";
+import { MetricStrip, type MetricItem } from "@/components/ui/panel";
+import { dinhDangTienVnd } from "@/lib/dat-san/types";
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const metadata: Metadata = {
@@ -9,11 +14,6 @@ export const metadata: Metadata = {
     "Đặt sân Cầu lông, Pickleball, Tennis trực tuyến theo giờ thực tế – Trung tâm Thể thao SE100.",
 };
 
-interface SanSummaryRow {
-  readonly loai_mon: "cau_long" | "pickleball" | "tennis";
-  readonly trang_thai: "trong" | "dang_dung" | "bao_tri";
-}
-
 interface GioMoCuaSummaryRow {
   readonly gio_mo_phut: number;
   readonly gio_dong_phut: number;
@@ -21,19 +21,21 @@ interface GioMoCuaSummaryRow {
 }
 
 interface LiveStats {
-  readonly tongSan: number;
-  readonly sanTrong: number;
-  readonly sanDangDung: number;
-  readonly sanBaoTri: number;
+  readonly tongSan: number | null;
+  readonly sanTrong: number | null;
+  readonly sanDangDung: number | null;
+  readonly sanBaoTri: number | null;
+  readonly sanRows: readonly CourtSchematicItem[];
   readonly gioMoCuaText: string;
   readonly tuCoSoDuLieu: boolean;
 }
 
 const FALLBACK_STATS: LiveStats = {
-  tongSan: 20,
-  sanTrong: 18,
-  sanDangDung: 1,
-  sanBaoTri: 1,
+  tongSan: null,
+  sanTrong: null,
+  sanDangDung: null,
+  sanBaoTri: null,
+  sanRows: [],
   gioMoCuaText: "06:00 – 22:00",
   tuCoSoDuLieu: false,
 };
@@ -49,7 +51,10 @@ async function fetchLiveStats(): Promise<LiveStats> {
     const supabase = createPublicClient();
     const [{ data: sanRows, error: sanError }, { data: gioRows, error: gioError }] =
       await Promise.all([
-        supabase.from("san").select("loai_mon, trang_thai"),
+        supabase
+          .from("san")
+          .select("ma_san, loai_mon, trang_thai")
+          .order("ma_san", { ascending: true }),
         supabase
           .from("gio_mo_cua")
           .select("gio_mo_phut, gio_dong_phut, dang_mo_cua")
@@ -61,7 +66,7 @@ async function fetchLiveStats(): Promise<LiveStats> {
       return FALLBACK_STATS;
     }
 
-    const typedSanRows = sanRows as readonly SanSummaryRow[];
+    const typedSanRows = sanRows as readonly CourtSchematicItem[];
     const sanTrong = typedSanRows.filter((s) => s.trang_thai === "trong").length;
     const sanDangDung = typedSanRows.filter((s) => s.trang_thai === "dang_dung").length;
     const sanBaoTri = typedSanRows.filter((s) => s.trang_thai === "bao_tri").length;
@@ -77,6 +82,7 @@ async function fetchLiveStats(): Promise<LiveStats> {
       sanTrong,
       sanDangDung,
       sanBaoTri,
+      sanRows: typedSanRows,
       gioMoCuaText,
       tuCoSoDuLieu: true,
     };
@@ -85,246 +91,312 @@ async function fetchLiveStats(): Promise<LiveStats> {
   }
 }
 
-async function LiveOverviewCards() {
+async function HeroLiveDataBand() {
   const stats = await fetchLiveStats();
 
+  const metrics: readonly MetricItem[] = [
+    {
+      label: "Tổng quy mô sân",
+      value: stats.tongSan !== null ? `${stats.tongSan} sân` : "20 sân (quy chuẩn)",
+      detail: "3 bộ môn thi đấu chuẩn",
+      accent: "default",
+    },
+    {
+      label: "Sân sẵn sàng",
+      value:
+        stats.tuCoSoDuLieu && stats.sanTrong !== null && stats.tongSan !== null
+          ? `${stats.sanTrong} / ${stats.tongSan}`
+          : "Chưa đồng bộ",
+      detail:
+        stats.tuCoSoDuLieu && stats.sanDangDung !== null && stats.sanBaoTri !== null
+          ? `${stats.sanDangDung} đang dùng · ${stats.sanBaoTri} bảo trì`
+          : "Xem trạng thái trực tiếp tại Lịch trống",
+      accent: "emerald",
+    },
+    {
+      label: "Giờ mở cửa hôm nay",
+      value: stats.gioMoCuaText,
+      detail: "Hàng ngày · Giờ Việt Nam (GMT+7)",
+      accent: "default",
+    },
+    {
+      label: "Giữ chỗ & Cọc tối thiểu",
+      value: "10 phút · 30%",
+      detail: stats.tuCoSoDuLieu ? "Đồng bộ trực tiếp từ hệ thống" : "Quy định đặt sân tiêu chuẩn",
+      accent: "default",
+    },
+  ];
+
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Tổng số sân</p>
-        <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{stats.tongSan}</p>
-        <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">3 bộ môn thi đấu</p>
+    <div className="space-y-8">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+        <div className="space-y-6 lg:col-span-7">
+          <h1 className="text-3xl font-bold tracking-[-0.025em] text-[var(--bg-surface)] sm:text-5xl sm:leading-[1.08]">
+            Đặt sân thể thao nhanh chóng, minh bạch theo từng khung giờ
+          </h1>
+          <p className="max-w-xl text-base leading-7 text-[#C9DDD3]">
+            Tra cứu lịch trống thời gian thực cho Cầu lông, Pickleball và Tennis tại Linh Trung, TP.
+            Thủ Đức. Báo giá minh bạch theo khung giờ, giữ chỗ 10 phút và xác nhận cọc rõ ràng.
+          </p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center pt-1">
+            <Link
+              href="/lich-trong"
+              className={buttonClasses({ variant: "hero-accent", size: "lg" })}
+            >
+              <span>Xem lịch trống &amp; Đặt sân</span>
+              <IconArrowRight size={16} />
+            </Link>
+            <Link href="/san" className={buttonClasses({ variant: "on-dark", size: "lg" })}>
+              Khám phá hệ thống sân
+            </Link>
+          </div>
+        </div>
+
+        <div className="lg:col-span-5">
+          <CourtZoneSchematic
+            sanTrong={stats.sanTrong ?? 0}
+            sanDangDung={stats.sanDangDung ?? 0}
+            sanBaoTri={stats.sanBaoTri ?? 0}
+            sanRows={stats.sanRows}
+            tuCoSoDuLieu={stats.tuCoSoDuLieu}
+          />
+        </div>
       </div>
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Sân sẵn sàng</p>
-        <p className="mt-1 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-          {stats.sanTrong}
-        </p>
-        <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-          {stats.sanDangDung} đang dùng · {stats.sanBaoTri} bảo trì
-        </p>
-      </div>
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Giờ mở cửa</p>
-        <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
-          {stats.gioMoCuaText}
-        </p>
-        <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-          Hàng ngày (Asia/Ho_Chi_Minh)
-        </p>
-      </div>
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Giữ chỗ &amp; Cọc</p>
-        <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">10 phút / 30%</p>
-        <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-          {stats.tuCoSoDuLieu ? "Đồng bộ trực tiếp" : "Thông số chuẩn trung tâm"}
-        </p>
-      </div>
+
+      <MetricStrip items={metrics} tone="forest" columns={4} />
     </div>
   );
 }
 
-function LiveOverviewFallback() {
+function HeroLiveFallback() {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4" aria-busy="true">
-      {Array.from({ length: 4 }).map((_, index) => (
-        <div
-          key={index}
-          className="h-24 animate-pulse rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
-        />
-      ))}
+    <div className="space-y-8" aria-busy="true">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+        <div className="space-y-5 lg:col-span-7">
+          <div className="h-12 w-5/6 animate-pulse rounded-[var(--radius-control)] bg-white/10" />
+          <div className="h-12 w-3/4 animate-pulse rounded-[var(--radius-control)] bg-white/10" />
+          <div className="h-16 w-full max-w-xl animate-pulse rounded-[var(--radius-control)] bg-white/8" />
+        </div>
+        <div className="h-64 animate-pulse rounded-[var(--radius-panel)] bg-white/8 lg:col-span-5" />
+      </div>
+      <div className="h-24 animate-pulse rounded-[var(--radius-panel)] bg-white/8" />
     </div>
   );
 }
 
 const CAC_BO_MON = [
   {
+    slug: "cau_long",
     ten: "Cầu lông",
-    soSan: "10 sân (CL-01 – CL-10)",
+    maKhu: "CL-01 – CL-10",
+    soSan: "10 sân trong nhà",
     viTri: "Nhà A · Tầng 1 & Tầng 2",
-    giaTu: "80.000 đ/giờ",
-    moTa: "Thảm PVC tiêu chuẩn thi đấu, hệ thống đèn chống chói, thông gió mát mẻ.",
+    moTa: "Thảm PVC tiêu chuẩn thi đấu, hệ thống đèn chống chói và thông gió ổn định suốt khung giờ tối.",
   },
   {
+    slug: "pickleball",
     ten: "Pickleball",
-    soSan: "06 sân (PB-01 – PB-06)",
+    maKhu: "PB-01 – PB-06",
+    soSan: "06 sân có mái che",
     viTri: "Khu B · Ngoài trời có mái che",
-    giaTu: "120.000 đ/giờ",
-    moTa: "Mặt sân acrylic độ nảy ổn định, mái che thoáng khí chơi được cả ngày lẫn tối.",
+    moTa: "Mặt sân acrylic độ nảy đồng đều, vạch khu vực kitchen sắc nét và mái che thoáng khí cả ngày lẫn tối.",
   },
   {
+    slug: "tennis",
     ten: "Tennis",
-    soSan: "04 sân (TN-01 – TN-04)",
+    maKhu: "TN-01 – TN-04",
+    soSan: "04 sân cứng ngoài trời",
     viTri: "Khu C · Sân cứng ngoài trời",
-    giaTu: "200.000 đ/giờ",
-    moTa: "Sân cứng tiêu chuẩn rộng rãi, hàng rào an toàn, đèn chiếu sáng công suất cao.",
+    moTa: "Sân cứng tiêu chuẩn khoảng chạy biên rộng, hàng rào an toàn và đèn chiếu sáng công suất cao.",
+  },
+] as const;
+
+async function fetchGiaTuTheoMon(): Promise<
+  Partial<Record<"cau_long" | "pickleball" | "tennis", number>>
+> {
+  try {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase.from("bang_gia").select("loai_mon, don_gia_gio");
+    if (error || !data) return {};
+    const ketQua: Partial<Record<"cau_long" | "pickleball" | "tennis", number>> = {};
+    for (const row of data as {
+      loai_mon: "cau_long" | "pickleball" | "tennis";
+      don_gia_gio: number;
+    }[]) {
+      const hienTai = ketQua[row.loai_mon];
+      if (hienTai === undefined || row.don_gia_gio < hienTai) {
+        ketQua[row.loai_mon] = row.don_gia_gio;
+      }
+    }
+    return ketQua;
+  } catch {
+    return {};
+  }
+}
+
+async function DanhSachBoMonBand() {
+  const giaTuTheoMon = await fetchGiaTuTheoMon();
+
+  return (
+    <div className="mt-6 grid grid-cols-1 divide-y divide-[var(--border-hairline)] overflow-hidden rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] md:grid-cols-3 md:divide-x md:divide-y-0">
+      {CAC_BO_MON.map((mon) => {
+        const giaThapNhat = giaTuTheoMon[mon.slug];
+        return (
+          <article key={mon.ten} className="flex flex-col justify-between p-6">
+            <div>
+              <div className="flex items-baseline justify-between gap-3 border-b border-[var(--border-hairline)] pb-3.5">
+                <h3 className="text-lg font-bold tracking-tight text-[var(--ink-primary)]">
+                  {mon.ten}
+                </h3>
+                <span className="font-ledger text-sm font-bold text-[var(--emerald-ink)]">
+                  {giaThapNhat !== undefined
+                    ? `Từ ${dinhDangTienVnd(giaThapNhat)}/giờ`
+                    : "Theo khung giờ"}
+                </span>
+              </div>
+
+              <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <dt className="text-[var(--ink-muted)]">Mã phân khu</dt>
+                  <dd className="mt-0.5 font-ledger font-semibold text-[var(--ink-primary)]">
+                    {mon.maKhu}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[var(--ink-muted)]">Quy mô</dt>
+                  <dd className="mt-0.5 font-semibold text-[var(--ink-primary)]">{mon.soSan}</dd>
+                </div>
+              </dl>
+
+              <p className="mt-3 text-xs font-medium text-[var(--ink-muted)]">{mon.viTri}</p>
+              <p className="mt-3 text-sm leading-6 text-[var(--ink-secondary)]">{mon.moTa}</p>
+            </div>
+
+            <div className="mt-6 flex items-center justify-between border-t border-[var(--border-hairline)] pt-4 text-sm font-semibold">
+              <Link
+                href={`/lich-trong?mon=${mon.slug}`}
+                className="inline-flex items-center gap-1.5 text-[var(--forest-primary)] hover:text-[var(--emerald-accent)] hover:underline"
+              >
+                <span>Đặt lịch ngay</span>
+                <IconArrowRight size={14} />
+              </Link>
+              <Link
+                href="/bang-gia"
+                className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:underline"
+              >
+                Xem bảng giá
+              </Link>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+const CAC_BUOC_DAT_SAN = [
+  {
+    buoc: "Bước 1",
+    tieuDe: "Chọn sân & khung giờ 30 phút",
+    moTa: "Xem trạng thái Trống, Giữ chỗ, Đã đặt và Bảo trì đồng bộ tức thì theo giờ Việt Nam (GMT+7).",
+  },
+  {
+    buoc: "Bước 2",
+    tieuDe: "Giữ chỗ 10 phút & cọc 30%",
+    moTa: "Hệ thống khóa slot độc quyền 10 phút, hiển thị đầy đủ giá sân, mức cọc và chính sách hủy trước khi xác nhận.",
+  },
+  {
+    buoc: "Bước 3",
+    tieuDe: "Check-in, dịch vụ & hóa đơn gộp",
+    moTa: "Hủy miễn phí trước 24 giờ. Hỗ trợ mua đồ uống F&B, thuê vợt – giày – bóng và thanh toán gọn tại quầy.",
   },
 ] as const;
 
 export default function HomePage() {
   return (
-    <div className="space-y-14 pb-16">
-      <section className="border-b border-slate-200 bg-gradient-to-br from-emerald-50 via-white to-sky-50 py-12 sm:py-16 dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
+    <div>
+      {/* Committed Forest Green Architectural Opening */}
+      <section className="border-b border-[var(--forest-deep)] bg-[var(--forest-primary)] py-10 sm:py-14 lg:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-6">
-            <span className="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-              Trung tâm Thể thao Đa sân · SE100.R11
-            </span>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl dark:text-white">
-              Đặt sân thể thao nhanh chóng, minh bạch theo từng khung giờ
-            </h1>
-            <p className="text-base leading-7 text-slate-600 sm:text-lg dark:text-slate-300">
-              Theo dõi lịch trống theo thời gian thực trên 20 sân Cầu lông, Pickleball và Tennis.
-              Kiểm tra giá chính xác theo khung giờ, giữ chỗ 10 phút và thanh toán cọc trực tuyến
-              thuận tiện.
-            </p>
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link
-                href="/lich-trong"
-                className="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700"
-              >
-                Xem lịch trống &amp; Đặt sân
-              </Link>
-              <Link
-                href="/san"
-                className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
-              >
-                Xem 20 sân hiện có
-              </Link>
-              <Link
-                href="/bang-gia"
-                className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
-              >
-                Tra cứu bảng giá
-              </Link>
-            </div>
-          </div>
-
-          <div className="mt-10">
-            <Suspense fallback={<LiveOverviewFallback />}>
-              <LiveOverviewCards />
-            </Suspense>
-          </div>
+          <Suspense fallback={<HeroLiveFallback />}>
+            <HeroLiveDataBand />
+          </Suspense>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      {/* Unified 3-Discipline Architectural Ledger */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+            <h2 className="text-2xl font-bold tracking-[-0.02em] text-[var(--ink-primary)] sm:text-[28px]">
               Hệ thống 3 bộ môn thể thao
             </h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Cơ sở vật chất đồng bộ, trạng thái sân cập nhật liên tục và đầy đủ dịch vụ đi kèm.
+            <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[var(--ink-secondary)]">
+              Cơ sở vật chất tách khu rõ ràng theo từng bộ môn, cập nhật trạng thái bảo trì và lịch
+              trống trên cùng một hệ thống điều phối.
             </p>
           </div>
           <Link
             href="/san"
-            className="text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--forest-primary)] hover:text-[var(--emerald-accent)] hover:underline whitespace-nowrap"
           >
-            Xem chi tiết tất cả sân →
+            <span>Xem chi tiết tất cả sân</span>
+            <IconArrowRight size={15} />
           </Link>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {CAC_BO_MON.map((mon) => (
-            <article
-              key={mon.ten}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">{mon.ten}</h3>
-                  <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                    Từ {mon.giaTu}
-                  </span>
-                </div>
-                <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                  {mon.soSan}
-                </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">{mon.viTri}</p>
-                <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{mon.moTa}</p>
-              </div>
-              <div className="mt-5 flex items-center gap-4 border-t border-slate-100 pt-4 text-sm font-medium dark:border-slate-800">
-                <Link
-                  href="/lich-trong"
-                  className="text-emerald-700 hover:underline dark:text-emerald-400"
-                >
-                  Đặt lịch ngay
-                </Link>
-                <Link
-                  href="/bang-gia"
-                  className="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                >
-                  Xem bảng giá
-                </Link>
-              </div>
-            </article>
-          ))}
-        </div>
+        <Suspense
+          fallback={
+            <div className="mt-6 h-56 animate-pulse rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)]" />
+          }
+        >
+          <DanhSachBoMonBand />
+        </Suspense>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-center">
-            <div className="space-y-3">
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-                Quy trình đặt sân đơn giản
+      {/* Warm Stone Editorial Booking Protocol Band */}
+      <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+            <div className="space-y-4 lg:col-span-5">
+              <h2 className="text-2xl font-bold tracking-[-0.02em] text-[var(--ink-primary)] sm:text-[28px]">
+                Quy trình đặt sân đơn giản, không trùng lịch
               </h2>
-              <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+              <p className="text-sm leading-6 text-[var(--ink-secondary)]">
                 Khách vãng lai có thể xem lịch trống, bảng giá và quy định bất cứ lúc nào. Tạo tài
-                khoản để tự đặt sân trực tuyến hoặc nhờ lễ tân hỗ trợ đặt tại quầy.
+                khoản để tự giữ chỗ trực tuyến hoặc nhờ lễ tân đặt hộ trực tiếp tại quầy trên cùng
+                cơ chế chống xung đột.
               </p>
               <div className="flex flex-wrap gap-3 pt-2">
-                <Link
-                  href="/dang-ky"
-                  className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
-                >
+                <Link href="/dang-ky" className={buttonClasses({ variant: "forest", size: "md" })}>
                   Đăng ký tài khoản
                 </Link>
                 <Link
                   href="/quy-dinh"
-                  className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className={buttonClasses({ variant: "secondary", size: "md" })}
                 >
                   Đọc quy định đặt sân
                 </Link>
               </div>
             </div>
 
-            <ol className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <li className="rounded-xl bg-slate-50 p-4 dark:bg-slate-950">
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                  BƯỚC 1
-                </span>
-                <p className="mt-1 font-semibold text-slate-900 dark:text-white">
-                  Chọn sân &amp; khung giờ
-                </p>
-                <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-400">
-                  Bước thời gian 30 phút, kiểm tra xung đột tức thì trên lưới lịch trống.
-                </p>
-              </li>
-              <li className="rounded-xl bg-slate-50 p-4 dark:bg-slate-950">
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                  BƯỚC 2
-                </span>
-                <p className="mt-1 font-semibold text-slate-900 dark:text-white">
-                  Giữ chỗ 10 phút &amp; cọc 30%
-                </p>
-                <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-400">
-                  Hệ thống giữ slot trong 10 phút để hoàn tất cọc tối thiểu 30% tiền sân.
-                </p>
-              </li>
-              <li className="rounded-xl bg-slate-50 p-4 dark:bg-slate-950">
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                  BƯỚC 3
-                </span>
-                <p className="mt-1 font-semibold text-slate-900 dark:text-white">
-                  Check-in &amp; thanh toán
-                </p>
-                <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-400">
-                  Hủy miễn phí trước 24 giờ. Hỗ trợ F&amp;B, thuê vợt, giày và hóa đơn gộp tại quầy.
-                </p>
-              </li>
+            <ol className="divide-y divide-[var(--border-hairline)] overflow-hidden rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] lg:col-span-7">
+              {CAC_BUOC_DAT_SAN.map((item) => (
+                <li
+                  key={item.buoc}
+                  className="grid grid-cols-1 gap-2 px-5 py-4 sm:grid-cols-12 sm:items-baseline sm:gap-4"
+                >
+                  <span className="font-ledger text-xs font-bold uppercase tracking-wider text-[var(--emerald-ink)] sm:col-span-2">
+                    {item.buoc}
+                  </span>
+                  <div className="sm:col-span-10">
+                    <p className="text-sm font-semibold text-[var(--ink-primary)]">{item.tieuDe}</p>
+                    <p className="mt-1 text-sm leading-6 text-[var(--ink-secondary)]">
+                      {item.moTa}
+                    </p>
+                  </div>
+                </li>
+              ))}
             </ol>
           </div>
         </div>

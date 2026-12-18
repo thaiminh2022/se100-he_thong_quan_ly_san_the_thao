@@ -45,7 +45,7 @@ async function TaiKhoanNoiDung() {
 
   if (!kh) {
     return (
-      <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+      <div className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-6 text-sm text-[var(--status-crimson)]">
         Không tìm thấy hồ sơ khách hàng.
       </div>
     );
@@ -56,20 +56,31 @@ async function TaiKhoanNoiDung() {
 
 export default function TaiKhoanPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-      <Suspense fallback={<div className="h-16 border-b border-slate-200 bg-white" />}>
+    <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+      <Suspense
+        fallback={
+          <div className="h-16 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]" />
+        }
+      >
         <SiteHeader />
       </Suspense>
 
-      <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 px-4 py-8 sm:px-6">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-4xl flex-1 space-y-6 px-4 py-8 sm:px-6"
+      >
         <header>
-          <p className="text-sm font-semibold text-emerald-700">Hội viên & Quyền riêng tư</p>
-          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Tài khoản của tôi</h1>
+          <p className="text-sm font-semibold text-[var(--emerald-ink)]">
+            Hội viên &amp; Quyền riêng tư
+          </p>
+          <h1 className="text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
+            Tài khoản của tôi
+          </h1>
         </header>
 
         <Suspense
           fallback={
-            <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+            <div className="rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 text-sm text-[var(--ink-muted)]">
               Đang tải thông tin tài khoản...
             </div>
           }

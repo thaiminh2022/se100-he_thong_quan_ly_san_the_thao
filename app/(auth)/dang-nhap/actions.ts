@@ -1,22 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { chuanHoaDuongDanAnToan } from "@/lib/dat-san/booking-url";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export interface TrangThaiDangNhap {
   error?: string;
-}
-
-function chuanHoaDuongDanChuyenHuong(raw: FormDataEntryValue | null): string | null {
-  if (typeof raw !== "string") {
-    return null;
-  }
-  const trimmed = raw.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) {
-    return null;
-  }
-  return trimmed;
 }
 
 export async function dangNhapAction(
@@ -27,7 +17,7 @@ export async function dangNhapAction(
     .trim()
     .toLowerCase();
   const password = String(formData.get("password") ?? "");
-  const redirectTo = chuanHoaDuongDanChuyenHuong(formData.get("redirectTo"));
+  const redirectTo = chuanHoaDuongDanAnToan(formData.get("redirectTo")) ?? null;
 
   if (!email || !password) {
     return { error: "Vui lòng nhập đầy đủ email và mật khẩu." };
