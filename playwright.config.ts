@@ -65,7 +65,7 @@ export default defineConfig({
           {
             name: "mobile-local",
             grep: /@local-destructive/,
-            dependencies: ["desktop", "mobile"],
+            dependencies: ["desktop-local"],
             use: { ...devices["Pixel 7"] },
           },
         ]
