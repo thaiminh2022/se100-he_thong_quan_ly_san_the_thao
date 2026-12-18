@@ -1,0 +1,60 @@
+interface BrandMarkProps {
+  readonly tone?: "light" | "dark";
+  readonly subtitle?: string;
+  readonly compact?: boolean;
+}
+
+export function BrandMark({ tone = "light", subtitle, compact = false }: BrandMarkProps) {
+  const isDark = tone === "dark";
+
+  return (
+    <span className="inline-flex items-center gap-2.5 shrink-0">
+      <span
+        aria-hidden="true"
+        className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] border ${
+          isDark
+            ? "border-[var(--emerald-bright)]/40 bg-[var(--forest-elevated)] text-[var(--bg-surface)]"
+            : "border-[var(--forest-deep)] bg-[var(--forest-primary)] text-[var(--bg-surface)]"
+        }`}
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect
+            x="2.5"
+            y="4"
+            width="19"
+            height="16"
+            rx="1"
+            stroke="currentColor"
+            strokeOpacity="0.88"
+            strokeWidth="1.5"
+          />
+          <path d="M12 4v16" stroke="#10B981" strokeWidth="1.75" />
+          <path
+            d="M2.5 12h19M6.5 4v16M17.5 4v16"
+            stroke="currentColor"
+            strokeOpacity="0.38"
+            strokeWidth="1.2"
+          />
+        </svg>
+      </span>
+      <span className="flex flex-col leading-none">
+        <span
+          className={`font-semibold tracking-tight whitespace-nowrap ${
+            compact ? "text-sm" : "text-[15px] sm:text-base"
+          } ${isDark ? "text-[var(--bg-surface)]" : "text-[var(--ink-primary)]"}`}
+        >
+          Sân Thể thao SE100
+        </span>
+        {subtitle ? (
+          <span
+            className={`mt-1 text-[11px] font-medium whitespace-nowrap ${
+              isDark ? "text-[#A7C4B7]" : "text-[var(--ink-muted)]"
+            }`}
+          >
+            {subtitle}
+          </span>
+        ) : null}
+      </span>
+    </span>
+  );
+}

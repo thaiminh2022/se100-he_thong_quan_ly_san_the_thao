@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { StatusBadge } from "@/components/ui/badge";
+import { buttonClasses } from "@/components/ui/button";
 import { NHAN_MON, dinhDangNgayVN, dinhDangTienVnd, type LoaiMon } from "@/lib/dat-san/types";
 import { dangKyGiaiDauAction, thuLePhiGiaiDauGiaLapAction } from "@/lib/giai-dau/actions";
 
@@ -48,10 +50,10 @@ export function GiaiDauPublicPanel({
       {thongBao ? (
         <div
           role={thongBao.ok ? "status" : "alert"}
-          className={`rounded-xl border px-4 py-3 text-sm ${
+          className={`rounded-[var(--radius-panel)] border px-4 py-3 text-sm ${
             thongBao.ok
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-rose-200 bg-rose-50 text-rose-800"
+              ? "border-[var(--emerald-line)] bg-[var(--emerald-tint)] text-[var(--emerald-ink)]"
+              : "border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] text-[var(--status-crimson)]"
           }`}
         >
           {thongBao.msg}
@@ -59,7 +61,7 @@ export function GiaiDauPublicPanel({
       ) : null}
 
       {danhSachGiai.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+        <div className="rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 text-sm text-[var(--ink-muted)]">
           Hiện chưa có giải đấu nào đang mở.
         </div>
       ) : (
@@ -69,31 +71,37 @@ export function GiaiDauPublicPanel({
             return (
               <article
                 key={g.id}
-                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4"
+                className="space-y-4 rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-mono text-xs font-bold text-emerald-700">{g.ma_giai}</p>
-                    <h2 className="mt-1 text-lg font-bold text-slate-900">{g.ten_giai}</h2>
+                    <p className="font-ledger text-xs font-bold text-[var(--emerald-ink)]">
+                      {g.ma_giai}
+                    </p>
+                    <h2 className="mt-1 text-lg font-bold text-[var(--ink-primary)]">
+                      {g.ten_giai}
+                    </h2>
                   </div>
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                    {NHAN_MON[g.loai_mon] ?? g.loai_mon}
-                  </span>
+                  <StatusBadge tone="emerald">{NHAN_MON[g.loai_mon] ?? g.loai_mon}</StatusBadge>
                 </div>
-                <div className="text-xs text-slate-600 space-y-1">
+                <div className="space-y-1 text-xs text-[var(--ink-secondary)]">
                   <p>
-                    Thời gian: {dinhDangNgayVN(g.ngay_bat_dau)} – {dinhDangNgayVN(g.ngay_ket_thuc)}
+                    Thời gian:{" "}
+                    <span className="font-ledger">
+                      {dinhDangNgayVN(g.ngay_bat_dau)} – {dinhDangNgayVN(g.ngay_ket_thuc)}
+                    </span>
                   </p>
                   <p>
-                    Lệ phí: <strong>{dinhDangTienVnd(g.le_phi)}</strong> · Quy mô tối đa:{" "}
-                    <strong>{g.so_luong_toi_da}</strong> đội/VĐV
+                    Lệ phí: <strong className="font-ledger">{dinhDangTienVnd(g.le_phi)}</strong> ·
+                    Quy mô tối đa: <strong className="font-ledger">{g.so_luong_toi_da}</strong>{" "}
+                    đội/VĐV
                   </p>
-                  {g.mo_ta ? <p className="text-slate-500">{g.mo_ta}</p> : null}
+                  {g.mo_ta ? <p className="text-[var(--ink-muted)]">{g.mo_ta}</p> : null}
                 </div>
 
                 {dk ? (
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs space-y-2">
-                    <p className="font-semibold text-emerald-900">
+                  <div className="space-y-2 rounded-[var(--radius-control)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] p-3 text-xs">
+                    <p className="font-semibold text-[var(--emerald-ink)]">
                       Đã đăng ký: {dk.ten_doi_hoac_vdv} · Thanh toán:{" "}
                       {dk.trang_thai_thanh_toan === "da_thu_du" ? "Đã thu đủ" : "Chưa thu"}
                     </p>
@@ -108,14 +116,14 @@ export function GiaiDauPublicPanel({
                             router.refresh();
                           });
                         }}
-                        className="rounded-lg bg-amber-600 px-3 py-1.5 font-semibold text-white hover:bg-amber-700 cursor-pointer"
+                        className={buttonClasses({ variant: "accent" })}
                       >
                         Thanh toán lệ phí (Thanh toán thử nghiệm)
                       </button>
                     ) : null}
                   </div>
                 ) : laKhachHang && g.trang_thai === "mo_dang_ky" ? (
-                  <div className="space-y-2 border-t border-slate-100 pt-3">
+                  <div className="space-y-2 border-t border-[var(--border-hairline)] pt-3">
                     <div className="grid gap-2 sm:grid-cols-2">
                       <input
                         type="text"
@@ -124,14 +132,14 @@ export function GiaiDauPublicPanel({
                           setTenDoiMap((prev) => ({ ...prev, [g.id]: e.target.value }))
                         }
                         placeholder="Tên đội / VĐV"
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                        className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--ink-primary)]"
                       />
                       <input
                         type="text"
                         value={sdtMap[g.id] ?? ""}
                         onChange={(e) => setSdtMap((prev) => ({ ...prev, [g.id]: e.target.value }))}
                         placeholder="Số điện thoại"
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                        className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--ink-primary)]"
                       />
                     </div>
                     <button
@@ -148,7 +156,7 @@ export function GiaiDauPublicPanel({
                           router.refresh();
                         });
                       }}
-                      className="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
+                      className={buttonClasses({ variant: "forest" })}
                     >
                       Đăng ký tham gia
                     </button>

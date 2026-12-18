@@ -40,10 +40,10 @@ export function HoldCountdown({ hetHanIso, initialNowIso, trangThai }: HoldCount
   return (
     <div
       data-testid="hold-countdown"
-      className={`rounded-2xl border p-4 ${
+      className={`rounded-[var(--radius-panel)] border p-4 ${
         daHetHan
-          ? "border-rose-300 bg-rose-50 text-rose-900"
-          : "border-amber-300 bg-amber-50 text-amber-950"
+          ? "border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] text-[var(--status-crimson)]"
+          : "border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] text-[var(--status-amber)]"
       }`}
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -51,12 +51,13 @@ export function HoldCountdown({ hetHanIso, initialNowIso, trangThai }: HoldCount
           <p className="text-xs font-semibold uppercase tracking-wide">
             {daHetHan ? "Hết thời gian giữ chỗ" : "Thời gian giữ chỗ còn lại"}
           </p>
-          <p className="mt-0.5 text-xs">
+          <p className="mt-0.5 text-xs text-[var(--ink-primary)]">
             Hạn thanh toán cọc:{" "}
-            <span className="font-semibold">{dinhDangNgayGioVN(hetHanIso)}</span> (GMT+7)
+            <span className="font-ledger font-semibold">{dinhDangNgayGioVN(hetHanIso)}</span>{" "}
+            (GMT+7)
           </p>
         </div>
-        <div className="font-mono text-2xl font-bold tabular-nums">
+        <div className="font-ledger text-2xl font-bold tabular-nums">
           {daHetHan ? "00:00 (Hết hạn)" : chuoiDemNguoc}
         </div>
       </div>

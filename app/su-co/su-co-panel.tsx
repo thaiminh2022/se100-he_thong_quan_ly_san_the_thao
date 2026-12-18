@@ -2,6 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
+import { buttonClasses } from "@/components/ui/button";
+import { Panel, PanelHeader } from "@/components/ui/panel";
 import { dinhDangNgayGioVN, type SanItem } from "@/lib/dat-san/types";
 import {
   capNhatTicketSuCoAction,
@@ -45,16 +48,20 @@ interface SuCoPanelProps {
   readonly luotAnhHuong: readonly LuotAnhHuongRow[];
 }
 
-const NHAN_MUC_DO: Record<SuCoRow["muc_do"], string> = {
-  thap: "Thấp",
-  trung_binh: "Trung bình",
-  nghiem_trong: "Nghiêm trọng",
-};
+const NHAN_MUC_DO: Record<SuCoRow["muc_do"], { readonly label: string; readonly tone: BadgeTone }> =
+  {
+    thap: { label: "Thấp", tone: "neutral" },
+    trung_binh: { label: "Trung bình", tone: "amber" },
+    nghiem_trong: { label: "Nghiêm trọng", tone: "crimson" },
+  };
 
-const NHAN_TRANG_THAI: Record<SuCoRow["trang_thai"], string> = {
-  moi: "Mới báo",
-  dang_xu_ly: "Đang xử lý",
-  da_khac_phuc: "Đã khắc phục",
+const NHAN_TRANG_THAI: Record<
+  SuCoRow["trang_thai"],
+  { readonly label: string; readonly tone: BadgeTone }
+> = {
+  moi: { label: "Mới báo", tone: "amber" },
+  dang_xu_ly: { label: "Đang xử lý", tone: "cobalt" },
+  da_khac_phuc: { label: "Đã khắc phục", tone: "emerald" },
 };
 
 export function SuCoPanel({
@@ -159,30 +166,33 @@ export function SuCoPanel({
       {loi ? (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] px-4 py-3 text-sm text-[var(--status-crimson)]"
         >
           {loi}
         </div>
       ) : null}
       {thongBao ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="rounded-[var(--radius-panel)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] px-4 py-3 text-sm text-[var(--emerald-ink)]">
           {thongBao}
         </div>
       ) : null}
 
       {/* Form báo sự cố (G2) */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-        <h2 className="text-base font-bold text-slate-900">Báo cáo sự cố sân (G2)</h2>
-        <form onSubmit={handleTaoTicket} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <Panel className="overflow-hidden">
+        <PanelHeader title="Báo cáo sự cố sân (G2)" />
+        <form onSubmit={handleTaoTicket} className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
           <div>
-            <label htmlFor="sanSuCo" className="block text-xs font-semibold text-slate-700">
+            <label
+              htmlFor="sanSuCo"
+              className="block text-xs font-semibold text-[var(--ink-secondary)]"
+            >
               Sân gặp sự cố
             </label>
             <select
               id="sanSuCo"
               value={sanId}
               onChange={(e) => setSanId(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
             >
               {danhSachSan.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -193,14 +203,17 @@ export function SuCoPanel({
           </div>
 
           <div>
-            <label htmlFor="mucDoSuCo" className="block text-xs font-semibold text-slate-700">
+            <label
+              htmlFor="mucDoSuCo"
+              className="block text-xs font-semibold text-[var(--ink-secondary)]"
+            >
               Mức độ
             </label>
             <select
               id="mucDoSuCo"
               value={mucDo}
               onChange={(e) => setMucDo(e.target.value as "thap" | "trung_binh" | "nghiem_trong")}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
             >
               <option value="thap">Thấp</option>
               <option value="trung_binh">Trung bình</option>
@@ -209,7 +222,10 @@ export function SuCoPanel({
           </div>
 
           <div>
-            <label htmlFor="viTriSuCo" className="block text-xs font-semibold text-slate-700">
+            <label
+              htmlFor="viTriSuCo"
+              className="block text-xs font-semibold text-[var(--ink-secondary)]"
+            >
               Vị trí chi tiết
             </label>
             <input
@@ -219,24 +235,27 @@ export function SuCoPanel({
               onChange={(e) => setViTriChiTiet(e.target.value)}
               required
               placeholder="Ví dụ: Lưới giữa sân / Đèn góc trái"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
             />
           </div>
 
           <div className="flex items-end pb-2">
-            <label className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-sm text-[var(--ink-secondary)] cursor-pointer">
               <input
                 type="checkbox"
                 checked={chanDatSan}
                 onChange={(e) => setChanDatSan(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-emerald-600"
+                className="h-4 w-4 rounded border-[var(--border-control)] text-[var(--emerald-accent)]"
               />
               Chuyển sân sang Bảo trì &amp; chặn đặt mới
             </label>
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor="moTaSuCo" className="block text-xs font-semibold text-slate-700">
+            <label
+              htmlFor="moTaSuCo"
+              className="block text-xs font-semibold text-[var(--ink-secondary)]"
+            >
               Mô tả chi tiết sự cố
             </label>
             <textarea
@@ -246,7 +265,7 @@ export function SuCoPanel({
               onChange={(e) => setMoTa(e.target.value)}
               required
               placeholder="Mô tả tình trạng hư hỏng..."
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
             />
           </div>
 
@@ -254,54 +273,68 @@ export function SuCoPanel({
             <button
               type="submit"
               disabled={isPending}
-              className="rounded-xl bg-rose-600 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+              className={buttonClasses({ variant: "danger", size: "md" })}
             >
               {isPending ? "Đang gửi..." : "Gửi ticket sự cố"}
             </button>
           </div>
         </form>
-      </section>
+      </Panel>
 
       {/* Lượt đặt tương lai bị ảnh hưởng khi sân đang Bảo trì (G3, T10) */}
       {laQuanLyQuay && luotAnhHuong.length > 0 ? (
-        <section className="overflow-hidden rounded-xl border border-amber-300 bg-white shadow-xs">
-          <div className="border-b border-amber-200 bg-amber-50 px-6 py-4">
-            <h2 className="text-base font-bold text-amber-950">
+        <Panel className="overflow-hidden border-[var(--status-amber-line)]">
+          <div className="border-b border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] px-6 py-3.5">
+            <h2 className="text-base font-bold text-[var(--status-amber)]">
               Lượt đặt tương lai trên sân Bảo trì cần xử lý ({luotAnhHuong.length}) · G3, T10
             </h2>
           </div>
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+            <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
+              <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                 <tr>
-                  <th className="px-4 py-3">Mã đặt &amp; Sân</th>
-                  <th className="px-4 py-3">Khách hàng</th>
-                  <th className="px-4 py-3">Thời gian</th>
-                  <th className="px-4 py-3">Đổi sang sân</th>
-                  <th className="px-4 py-3 text-right">Phương án xử lý</th>
+                  <th scope="col" className="px-4 py-2.5">
+                    Mã đặt &amp; Sân
+                  </th>
+                  <th scope="col" className="px-4 py-2.5">
+                    Khách hàng
+                  </th>
+                  <th scope="col" className="px-4 py-2.5">
+                    Thời gian
+                  </th>
+                  <th scope="col" className="px-4 py-2.5">
+                    Đổi sang sân
+                  </th>
+                  <th scope="col" className="px-4 py-2.5 text-right">
+                    Phương án xử lý
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-[var(--border-hairline)]">
                 {luotAnhHuong.map((item) => (
                   <tr key={item.id}>
-                    <td className="px-4 py-3">
-                      <p className="font-mono text-xs font-bold text-slate-900">{item.ma_dat}</p>
-                      <p className="text-xs text-slate-600">{item.san_ten}</p>
+                    <td className="px-4 py-2.5">
+                      <p className="font-ledger text-xs font-bold text-[var(--ink-primary)]">
+                        {item.ma_dat}
+                      </p>
+                      <p className="text-xs text-[var(--ink-secondary)]">{item.san_ten}</p>
                     </td>
-                    <td className="px-4 py-3 text-xs">
-                      <p className="font-medium text-slate-900">{item.khach_ten}</p>
-                      <p className="text-slate-500">{item.khach_email ?? "Không có email"}</p>
+                    <td className="px-4 py-2.5 text-xs">
+                      <p className="font-medium text-[var(--ink-primary)]">{item.khach_ten}</p>
+                      <p className="text-[var(--ink-muted)]">
+                        {item.khach_email ?? "Không có email"}
+                      </p>
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-700 whitespace-nowrap">
+                    <td className="px-4 py-2.5 font-ledger text-xs text-[var(--ink-secondary)] whitespace-nowrap">
                       {dinhDangNgayGioVN(item.bat_dau)}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-2.5">
                       <select
                         value={sanDoiMap[item.id] ?? sanHoatDong[0]?.id ?? ""}
                         onChange={(e) =>
                           setSanDoiMap((prev) => ({ ...prev, [item.id]: e.target.value }))
                         }
-                        className="rounded border border-slate-300 px-2 py-1 text-xs"
+                        className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-2 py-1 text-xs font-ledger text-[var(--ink-primary)]"
                       >
                         {sanHoatDong.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -310,12 +343,12 @@ export function SuCoPanel({
                         ))}
                       </select>
                     </td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap space-x-1">
+                    <td className="px-4 py-2.5 text-right whitespace-nowrap space-x-1">
                       <button
                         type="button"
                         disabled={isPending}
                         onClick={() => handleXuLyAnhHuong(item, "doi_san_gio")}
-                        className="rounded bg-emerald-600 px-2 py-1 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer"
+                        className={buttonClasses({ variant: "accent", size: "sm" })}
                       >
                         Đổi sân
                       </button>
@@ -323,7 +356,7 @@ export function SuCoPanel({
                         type="button"
                         disabled={isPending}
                         onClick={() => handleXuLyAnhHuong(item, "huy_hoan_tien")}
-                        className="rounded bg-rose-600 px-2 py-1 text-xs font-semibold text-white hover:bg-rose-700 cursor-pointer"
+                        className={buttonClasses({ variant: "danger", size: "sm" })}
                       >
                         Hủy &amp; Hoàn 100%
                       </button>
@@ -331,7 +364,7 @@ export function SuCoPanel({
                         type="button"
                         disabled={isPending}
                         onClick={() => handleXuLyAnhHuong(item, "cong_vi_diem")}
-                        className="rounded bg-sky-600 px-2 py-1 text-xs font-semibold text-white hover:bg-sky-700 cursor-pointer"
+                        className={buttonClasses({ variant: "forest", size: "sm" })}
                       >
                         Cộng điểm bù
                       </button>
@@ -341,76 +374,107 @@ export function SuCoPanel({
               </tbody>
             </table>
           </div>
-        </section>
+        </Panel>
       ) : null}
 
       {/* Danh sách ticket sự cố */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-        <div className="border-b border-slate-200 px-6 py-4">
-          <h2 className="text-base font-bold text-slate-900">Danh sách ticket sự cố</h2>
-        </div>
+      <Panel className="overflow-hidden">
+        <PanelHeader title="Danh sách ticket sự cố" />
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
+            <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
               <tr>
-                <th className="px-4 py-3">Mã &amp; Sân</th>
-                <th className="px-4 py-3">Vị trí &amp; Mô tả</th>
-                <th className="px-4 py-3">Mức độ</th>
-                <th className="px-4 py-3">Trạng thái</th>
-                <th className="px-4 py-3">Người báo</th>
-                {laNhanVien ? <th className="px-4 py-3 text-right">Xử lý</th> : null}
+                <th scope="col" className="px-4 py-2.5">
+                  Mã &amp; Sân
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Vị trí &amp; Mô tả
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Mức độ
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Trạng thái
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Người báo
+                </th>
+                {laNhanVien ? (
+                  <th scope="col" className="px-4 py-2.5 text-right">
+                    Xử lý
+                  </th>
+                ) : null}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 bg-white">
-              {danhSachTicket.map((sc) => (
-                <tr key={sc.id}>
-                  <td className="px-4 py-3">
-                    <p className="font-mono text-xs font-semibold text-slate-900">{sc.ma_ticket}</p>
-                    <p className="text-xs text-slate-600">
-                      {sc.san ? `${sc.san.ma_san} – ${sc.san.ten_san}` : sc.san_id}
-                    </p>
-                  </td>
-                  <td className="px-4 py-3 text-xs">
-                    <p className="font-semibold text-slate-900">{sc.vi_tri_chi_tiet}</p>
-                    <p className="text-slate-600">{sc.mo_ta}</p>
-                  </td>
-                  <td className="px-4 py-3 text-xs font-medium">{NHAN_MUC_DO[sc.muc_do]}</td>
-                  <td className="px-4 py-3 text-xs font-semibold">
-                    {NHAN_TRANG_THAI[sc.trang_thai]}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-slate-600">
-                    <p>{sc.nguoi_bao_ten}</p>
-                    <p>{dinhDangNgayGioVN(sc.created_at)}</p>
-                  </td>
-                  {laNhanVien ? (
-                    <td className="px-4 py-3 text-right whitespace-nowrap space-x-1">
-                      {sc.trang_thai === "moi" ? (
-                        <button
-                          type="button"
-                          disabled={isPending}
-                          onClick={() => handleCapNhatTicket(sc.id, "dang_xu_ly")}
-                          className="rounded border border-sky-300 bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-800 hover:bg-sky-100 cursor-pointer"
-                        >
-                          Tiếp nhận
-                        </button>
-                      ) : null}
-                      {laQuanLyQuay && sc.trang_thai !== "da_khac_phuc" ? (
-                        <button
-                          type="button"
-                          disabled={isPending}
-                          onClick={() => handleCapNhatTicket(sc.id, "da_khac_phuc")}
-                          className="rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer"
-                        >
-                          Đã khắc phục
-                        </button>
-                      ) : null}
+            <tbody className="divide-y divide-[var(--border-hairline)] bg-[var(--bg-surface)]">
+              {danhSachTicket.map((sc) => {
+                const md = NHAN_MUC_DO[sc.muc_do];
+                const tt = NHAN_TRANG_THAI[sc.trang_thai];
+                return (
+                  <tr key={sc.id} className="hover:bg-[var(--bg-subtle)]/40 transition-colors">
+                    <td className="px-4 py-2.5">
+                      <p className="font-ledger text-xs font-semibold text-[var(--ink-primary)]">
+                        {sc.ma_ticket}
+                      </p>
+                      <p className="text-xs text-[var(--ink-secondary)]">
+                        {sc.san ? `${sc.san.ma_san} – ${sc.san.ten_san}` : sc.san_id}
+                      </p>
                     </td>
-                  ) : null}
-                </tr>
-              ))}
+                    <td className="px-4 py-2.5 text-xs">
+                      <p className="font-semibold text-[var(--ink-primary)]">
+                        {sc.vi_tri_chi_tiet}
+                      </p>
+                      <p className="text-[var(--ink-secondary)]">{sc.mo_ta}</p>
+                    </td>
+                    <td className="px-4 py-2.5 text-xs">
+                      <StatusBadge tone={md.tone} shape="tag">
+                        {md.label}
+                      </StatusBadge>
+                    </td>
+                    <td className="px-4 py-2.5 text-xs">
+                      <StatusBadge tone={tt.tone} dot>
+                        {tt.label}
+                      </StatusBadge>
+                    </td>
+                    <td className="px-4 py-2.5 text-xs text-[var(--ink-secondary)]">
+                      <p>{sc.nguoi_bao_ten}</p>
+                      <p className="font-ledger text-[var(--ink-muted)]">
+                        {dinhDangNgayGioVN(sc.created_at)}
+                      </p>
+                    </td>
+                    {laNhanVien ? (
+                      <td className="px-4 py-2.5 text-right whitespace-nowrap space-x-1">
+                        {sc.trang_thai === "moi" ? (
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() => handleCapNhatTicket(sc.id, "dang_xu_ly")}
+                            className={buttonClasses({ variant: "secondary", size: "sm" })}
+                          >
+                            Tiếp nhận
+                          </button>
+                        ) : null}
+                        {laQuanLyQuay && sc.trang_thai !== "da_khac_phuc" ? (
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() => handleCapNhatTicket(sc.id, "da_khac_phuc")}
+                            className={buttonClasses({ variant: "accent", size: "sm" })}
+                          >
+                            Đã khắc phục
+                          </button>
+                        ) : null}
+                      </td>
+                    ) : null}
+                  </tr>
+                );
+              })}
               {danhSachTicket.length === 0 ? (
                 <tr>
-                  <td colSpan={laNhanVien ? 6 : 5} className="px-4 py-8 text-center text-slate-500">
+                  <td
+                    colSpan={laNhanVien ? 6 : 5}
+                    className="px-4 py-8 text-center text-[var(--ink-muted)]"
+                  >
                     Chưa có ticket sự cố nào.
                   </td>
                 </tr>
@@ -418,7 +482,7 @@ export function SuCoPanel({
             </tbody>
           </table>
         </div>
-      </section>
+      </Panel>
     </div>
   );
 }

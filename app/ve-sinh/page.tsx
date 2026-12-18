@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PortalShell } from "@/components/portal-shell";
+import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
+import { Panel, PanelHeader } from "@/components/ui/panel";
 import { yeuCauVaiTro } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { VeSinhPanel } from "./ve-sinh-panel";
@@ -31,6 +33,18 @@ const NHAN_TRANG_THAI_SLOT: Record<string, string> = {
   cho_coc: "Đang giữ chỗ",
   da_xac_nhan: "Đã có lịch",
   dang_su_dung: "Đang sử dụng",
+};
+
+const TONE_TRANG_THAI_SAN: Record<string, BadgeTone> = {
+  trong: "emerald",
+  dang_dung: "amber",
+  bao_tri: "crimson",
+};
+
+const TONE_TRANG_THAI_SLOT: Record<string, BadgeTone> = {
+  cho_coc: "amber",
+  da_xac_nhan: "emerald",
+  dang_su_dung: "cobalt",
 };
 
 async function VeSinhNoiDung() {
@@ -69,100 +83,126 @@ async function VeSinhNoiDung() {
         vaiTro: nguoiDung.vaiTro,
       }}
       tieuDe="Lịch vệ sinh sân"
-      duongDanHienTai="/ve-sinh"
     >
       <div className="space-y-6">
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
+        <Panel className="p-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--status-teal)]">
             Khu vực giới hạn · Chủ trung tâm & Nhân viên vệ sinh
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">Lịch vệ sinh và tình trạng sân</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+            Lịch vệ sinh và tình trạng sân
+          </h1>
+          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
             Chỉ hiển thị trạng thái sân và khung giờ có người sử dụng để bố trí vệ sinh; không hiển
             thị thông tin khách hàng hoặc doanh thu.
           </p>
-        </div>
+        </Panel>
 
         {sanError || lichError ? (
-          <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <div className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-4 text-sm text-[var(--status-crimson)]">
             Không thể tải lịch vệ sinh: {sanError?.message ?? lichError?.message}
           </div>
         ) : (
           <div className="grid gap-6 lg:grid-cols-2">
-            <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-              <div className="border-b border-slate-200 px-5 py-4">
-                <h2 className="text-base font-semibold text-slate-900">
-                  Trạng thái các sân ({danhSachSan?.length ?? 0})
-                </h2>
-              </div>
+            <Panel className="overflow-hidden">
+              <PanelHeader title={`Trạng thái các sân (${danhSachSan?.length ?? 0})`} />
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                  <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
+                  <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                     <tr>
-                      <th className="px-4 py-3">Mã sân</th>
-                      <th className="px-4 py-3">Môn & Vị trí</th>
-                      <th className="px-4 py-3">Đệm vệ sinh</th>
-                      <th className="px-4 py-3">Trạng thái</th>
+                      <th scope="col" className="px-4 py-2.5">
+                        Mã sân
+                      </th>
+                      <th scope="col" className="px-4 py-2.5">
+                        Môn & Vị trí
+                      </th>
+                      <th scope="col" className="px-4 py-2.5">
+                        Đệm vệ sinh
+                      </th>
+                      <th scope="col" className="px-4 py-2.5">
+                        Trạng thái
+                      </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200 bg-white">
+                  <tbody className="divide-y divide-[var(--border-hairline)] bg-[var(--bg-surface)]">
                     {(danhSachSan ?? []).map((san) => (
                       <tr key={san.id}>
-                        <td className="px-4 py-3 font-medium text-slate-900">{san.ma_san}</td>
-                        <td className="px-4 py-3 text-slate-700">
-                          <p>{NHAN_MON[san.loai_mon] ?? san.loai_mon}</p>
-                          <p className="text-xs text-slate-500">{san.vi_tri}</p>
+                        <td className="px-4 py-2.5 font-ledger font-medium text-[var(--ink-primary)]">
+                          {san.ma_san}
                         </td>
-                        <td className="px-4 py-3 text-slate-700">{san.dem_ve_sinh_phut} phút</td>
-                        <td className="px-4 py-3 text-slate-700">
-                          {NHAN_TRANG_THAI_SAN[san.trang_thai] ?? san.trang_thai}
+                        <td className="px-4 py-2.5 text-[var(--ink-secondary)]">
+                          <p>{NHAN_MON[san.loai_mon] ?? san.loai_mon}</p>
+                          <p className="text-xs text-[var(--ink-muted)]">{san.vi_tri}</p>
+                        </td>
+                        <td className="px-4 py-2.5 font-ledger text-[var(--ink-secondary)]">
+                          {san.dem_ve_sinh_phut} phút
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <StatusBadge tone={TONE_TRANG_THAI_SAN[san.trang_thai] ?? "neutral"} dot>
+                            {NHAN_TRANG_THAI_SAN[san.trang_thai] ?? san.trang_thai}
+                          </StatusBadge>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            </section>
+            </Panel>
 
-            <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-              <div className="border-b border-slate-200 px-5 py-4">
-                <h2 className="text-base font-semibold text-slate-900">
-                  Khung giờ sân đang có lịch (không PII)
-                </h2>
-              </div>
+            <Panel className="overflow-hidden">
+              <PanelHeader title="Khung giờ sân đang có lịch (không PII)" />
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                  <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
+                  <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                     <tr>
-                      <th className="px-4 py-3">Sân</th>
-                      <th className="px-4 py-3">Bắt đầu (GMT+7)</th>
-                      <th className="px-4 py-3">Kết thúc (GMT+7)</th>
-                      <th className="px-4 py-3">Trạng thái</th>
+                      <th scope="col" className="px-4 py-2.5">
+                        Sân
+                      </th>
+                      <th scope="col" className="px-4 py-2.5">
+                        Bắt đầu (GMT+7)
+                      </th>
+                      <th scope="col" className="px-4 py-2.5">
+                        Kết thúc (GMT+7)
+                      </th>
+                      <th scope="col" className="px-4 py-2.5">
+                        Trạng thái
+                      </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200 bg-white">
+                  <tbody className="divide-y divide-[var(--border-hairline)] bg-[var(--bg-surface)]">
                     {(lichGiuCho ?? []).map((slot) => {
                       const san = sanTheoId.get(slot.san_id);
                       return (
                         <tr key={slot.id}>
-                          <td className="px-4 py-3 font-medium text-slate-900">
-                            {san ? `${san.ma_san} (${san.vi_tri})` : slot.san_id}
+                          <td className="px-4 py-2.5 font-medium text-[var(--ink-primary)]">
+                            {san ? (
+                              <>
+                                <span className="font-ledger">{san.ma_san}</span> ({san.vi_tri})
+                              </>
+                            ) : (
+                              slot.san_id
+                            )}
                           </td>
-                          <td className="px-4 py-3 text-slate-700 whitespace-nowrap">
+                          <td className="px-4 py-2.5 font-ledger text-[var(--ink-secondary)] whitespace-nowrap">
                             {DINH_DANG_GIO_VN.format(new Date(slot.bat_dau))}
                           </td>
-                          <td className="px-4 py-3 text-slate-700 whitespace-nowrap">
+                          <td className="px-4 py-2.5 font-ledger text-[var(--ink-secondary)] whitespace-nowrap">
                             {DINH_DANG_GIO_VN.format(new Date(slot.ket_thuc))}
                           </td>
-                          <td className="px-4 py-3 text-slate-700">
-                            {NHAN_TRANG_THAI_SLOT[slot.trang_thai] ?? slot.trang_thai}
+                          <td className="px-4 py-2.5">
+                            <StatusBadge
+                              tone={TONE_TRANG_THAI_SLOT[slot.trang_thai] ?? "neutral"}
+                              shape="tag"
+                            >
+                              {NHAN_TRANG_THAI_SLOT[slot.trang_thai] ?? slot.trang_thai}
+                            </StatusBadge>
                           </td>
                         </tr>
                       );
                     })}
                     {!lichGiuCho || lichGiuCho.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="px-4 py-6 text-center text-slate-500">
+                        <td colSpan={4} className="px-4 py-6 text-center text-[var(--ink-muted)]">
                           Hiện không có khung giờ nào đang hoạt động.
                         </td>
                       </tr>
@@ -170,7 +210,7 @@ async function VeSinhNoiDung() {
                   </tbody>
                 </table>
               </div>
-            </section>
+            </Panel>
           </div>
         )}
 
@@ -192,7 +232,7 @@ export default function VeSinhPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-sm text-slate-500">
+        <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
           Đang kiểm tra quyền truy cập vệ sinh...
         </div>
       }

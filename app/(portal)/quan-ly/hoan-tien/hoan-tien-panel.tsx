@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
+import { buttonClasses } from "@/components/ui/button";
+import { Panel, PanelHeader } from "@/components/ui/panel";
 import type { VaiTroNhanVien } from "@/lib/auth/session";
 import { dinhDangNgayGioVN, dinhDangTienVnd } from "@/lib/dat-san/types";
 import {
@@ -39,11 +42,14 @@ interface HoanTienPanelProps {
   readonly cacLuotDat: readonly LuotDatHoanOption[];
 }
 
-const NHAN_TRANG_THAI: Record<YeuCauHoanTienRow["trang_thai"], string> = {
-  cho_duyet: "Chờ duyệt",
-  da_duyet: "Đã duyệt (chờ chi)",
-  da_hoan: "Đã hoàn",
-  tu_choi: "Từ chối",
+const NHAN_TRANG_THAI: Record<
+  YeuCauHoanTienRow["trang_thai"],
+  { readonly label: string; readonly tone: BadgeTone }
+> = {
+  cho_duyet: { label: "Chờ duyệt", tone: "amber" },
+  da_duyet: { label: "Đã duyệt (chờ chi)", tone: "cobalt" },
+  da_hoan: { label: "Đã hoàn", tone: "emerald" },
+  tu_choi: { label: "Từ chối", tone: "crimson" },
 };
 
 export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelProps) {
@@ -123,29 +129,32 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
       {loi ? (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] px-4 py-3 text-sm text-[var(--status-crimson)]"
         >
           {loi}
         </div>
       ) : null}
       {thongBao ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="rounded-[var(--radius-panel)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] px-4 py-3 text-sm text-[var(--emerald-ink)]">
           {thongBao}
         </div>
       ) : null}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-        <h2 className="text-base font-bold text-slate-900">Tạo yêu cầu hoàn tiền mới (D4)</h2>
-        <form onSubmit={handleTao} className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <Panel className="overflow-hidden">
+        <PanelHeader title="Tạo yêu cầu hoàn tiền mới (D4)" />
+        <form onSubmit={handleTao} className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3">
           <div>
-            <label htmlFor="luotDatId" className="block text-xs font-semibold text-slate-700">
+            <label
+              htmlFor="luotDatId"
+              className="block text-xs font-semibold text-[var(--ink-secondary)]"
+            >
               Lượt đặt
             </label>
             <select
               id="luotDatId"
               value={luotDatId}
               onChange={(e) => setLuotDatId(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
             >
               {cacLuotDat.map((ld) => (
                 <option key={ld.id} value={ld.id}>
@@ -155,7 +164,10 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
             </select>
           </div>
           <div>
-            <label htmlFor="soTienHoan" className="block text-xs font-semibold text-slate-700">
+            <label
+              htmlFor="soTienHoan"
+              className="block text-xs font-semibold text-[var(--ink-secondary)]"
+            >
               Số tiền đề nghị hoàn (VNĐ)
             </label>
             <input
@@ -166,11 +178,14 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
               value={soTien}
               onChange={(e) => setSoTien(Number(e.target.value))}
               required
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
             />
           </div>
           <div>
-            <label htmlFor="lyDoHoan" className="block text-xs font-semibold text-slate-700">
+            <label
+              htmlFor="lyDoHoan"
+              className="block text-xs font-semibold text-[var(--ink-secondary)]"
+            >
               Lý do hoàn tiền
             </label>
             <input
@@ -180,121 +195,142 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
               onChange={(e) => setLyDo(e.target.value)}
               required
               placeholder="Ví dụ: Thu dư / hủy hợp lệ"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
             />
           </div>
           <div className="sm:col-span-3 flex justify-end">
             <button
               type="submit"
               disabled={isPending || cacLuotDat.length === 0}
-              className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+              className={buttonClasses({ variant: "forest", size: "md" })}
             >
               Gửi yêu cầu hoàn tiền
             </button>
           </div>
         </form>
-      </section>
+      </Panel>
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-        <div className="border-b border-slate-200 px-6 py-4">
-          <h2 className="text-base font-bold text-slate-900">Danh sách yêu cầu hoàn tiền</h2>
-        </div>
+      <Panel className="overflow-hidden">
+        <PanelHeader title="Danh sách yêu cầu hoàn tiền" />
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
+            <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
               <tr>
-                <th className="px-4 py-3">Mã yêu cầu &amp; Lượt đặt</th>
-                <th className="px-4 py-3 text-right">Số tiền</th>
-                <th className="px-4 py-3">Lý do</th>
-                <th className="px-4 py-3">Trạng thái</th>
-                <th className="px-4 py-3">Người duyệt / Chứng từ</th>
-                <th className="px-4 py-3 text-right">Thao tác (Chủ)</th>
+                <th scope="col" className="px-4 py-2.5">
+                  Mã yêu cầu &amp; Lượt đặt
+                </th>
+                <th scope="col" className="px-4 py-2.5 text-right">
+                  Số tiền
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Lý do
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Trạng thái
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Người duyệt / Chứng từ
+                </th>
+                <th scope="col" className="px-4 py-2.5 text-right">
+                  Thao tác (Chủ)
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 bg-white">
-              {danhSach.map((yc) => (
-                <tr key={yc.id}>
-                  <td className="px-4 py-3">
-                    <p className="font-mono text-xs font-semibold text-slate-900">
-                      {yc.ma_yeu_cau}
-                    </p>
-                    {yc.luot_dat ? (
-                      <Link
-                        href={`/dat-san/${encodeURIComponent(yc.luot_dat.ma_dat)}`}
-                        className="font-mono text-xs text-emerald-700 hover:underline"
-                      >
-                        {yc.luot_dat.ma_dat}
-                      </Link>
-                    ) : null}
-                    <p className="text-[11px] text-slate-500">{dinhDangNgayGioVN(yc.created_at)}</p>
-                  </td>
-                  <td className="px-4 py-3 text-right font-bold text-slate-900 whitespace-nowrap">
-                    {dinhDangTienVnd(yc.so_tien)}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-slate-700 max-w-xs">{yc.ly_do}</td>
-                  <td className="px-4 py-3 text-xs font-semibold text-slate-800">
-                    {NHAN_TRANG_THAI[yc.trang_thai]}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-slate-600">
-                    {yc.nguoi_duyet ? <p>Duyệt: {yc.nguoi_duyet.ho_ten}</p> : null}
-                    {yc.chung_tu_xac_nhan ? (
-                      <p className="font-mono text-emerald-700">CT: {yc.chung_tu_xac_nhan}</p>
-                    ) : null}
-                    {yc.ly_do_tu_choi ? (
-                      <p className="text-rose-700">Từ chối: {yc.ly_do_tu_choi}</p>
-                    ) : null}
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    {laChu && yc.trang_thai === "cho_duyet" ? (
-                      <div className="inline-flex gap-1.5">
-                        <button
-                          type="button"
-                          disabled={isPending}
-                          onClick={() => handleDuyet(yc.id, true)}
-                          className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer"
+            <tbody className="divide-y divide-[var(--border-hairline)] bg-[var(--bg-surface)]">
+              {danhSach.map((yc) => {
+                const tt = NHAN_TRANG_THAI[yc.trang_thai];
+                return (
+                  <tr key={yc.id} className="hover:bg-[var(--bg-subtle)]/40 transition-colors">
+                    <td className="px-4 py-2.5">
+                      <p className="font-ledger text-xs font-semibold text-[var(--ink-primary)]">
+                        {yc.ma_yeu_cau}
+                      </p>
+                      {yc.luot_dat ? (
+                        <Link
+                          href={`/dat-san/${encodeURIComponent(yc.luot_dat.ma_dat)}`}
+                          className="font-ledger text-xs text-[var(--emerald-ink)] hover:underline"
                         >
-                          Duyệt
-                        </button>
-                        <button
-                          type="button"
-                          disabled={isPending}
-                          onClick={() => handleDuyet(yc.id, false)}
-                          className="rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-700 cursor-pointer"
-                        >
-                          Từ chối
-                        </button>
-                      </div>
-                    ) : null}
-                    {laChu && yc.trang_thai === "da_duyet" ? (
-                      <div className="inline-flex items-center gap-1.5">
-                        <input
-                          type="text"
-                          value={chungTuMap[yc.id] ?? ""}
-                          onChange={(e) =>
-                            setChungTuMap((prev) => ({ ...prev, [yc.id]: e.target.value }))
-                          }
-                          placeholder="Mã chứng từ / UNC"
-                          className="w-32 rounded border border-slate-300 px-2 py-1 text-xs"
-                        />
-                        <button
-                          type="button"
-                          disabled={isPending}
-                          onClick={() => handleXacNhanHoan(yc.id)}
-                          className="rounded-lg bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-700 cursor-pointer"
-                        >
-                          Xác nhận Đã hoàn
-                        </button>
-                      </div>
-                    ) : null}
-                    {!laChu && yc.trang_thai === "cho_duyet" ? (
-                      <span className="text-xs text-slate-400">Chờ Chủ duyệt</span>
-                    ) : null}
-                  </td>
-                </tr>
-              ))}
+                          {yc.luot_dat.ma_dat}
+                        </Link>
+                      ) : null}
+                      <p className="font-ledger text-[11px] text-[var(--ink-muted)]">
+                        {dinhDangNgayGioVN(yc.created_at)}
+                      </p>
+                    </td>
+                    <td className="px-4 py-2.5 text-right font-ledger font-bold text-[var(--ink-primary)] whitespace-nowrap">
+                      {dinhDangTienVnd(yc.so_tien)}
+                    </td>
+                    <td className="px-4 py-2.5 text-xs text-[var(--ink-secondary)] max-w-xs">
+                      {yc.ly_do}
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <StatusBadge tone={tt.tone} dot>
+                        {tt.label}
+                      </StatusBadge>
+                    </td>
+                    <td className="px-4 py-2.5 text-xs text-[var(--ink-secondary)]">
+                      {yc.nguoi_duyet ? <p>Duyệt: {yc.nguoi_duyet.ho_ten}</p> : null}
+                      {yc.chung_tu_xac_nhan ? (
+                        <p className="font-ledger text-[var(--emerald-ink)]">
+                          CT: {yc.chung_tu_xac_nhan}
+                        </p>
+                      ) : null}
+                      {yc.ly_do_tu_choi ? (
+                        <p className="text-[var(--status-crimson)]">Từ chối: {yc.ly_do_tu_choi}</p>
+                      ) : null}
+                    </td>
+                    <td className="px-4 py-2.5 text-right">
+                      {laChu && yc.trang_thai === "cho_duyet" ? (
+                        <div className="inline-flex gap-1.5">
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() => handleDuyet(yc.id, true)}
+                            className={buttonClasses({ variant: "accent", size: "sm" })}
+                          >
+                            Duyệt
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() => handleDuyet(yc.id, false)}
+                            className={buttonClasses({ variant: "danger", size: "sm" })}
+                          >
+                            Từ chối
+                          </button>
+                        </div>
+                      ) : null}
+                      {laChu && yc.trang_thai === "da_duyet" ? (
+                        <div className="inline-flex items-center gap-1.5">
+                          <input
+                            type="text"
+                            value={chungTuMap[yc.id] ?? ""}
+                            onChange={(e) =>
+                              setChungTuMap((prev) => ({ ...prev, [yc.id]: e.target.value }))
+                            }
+                            placeholder="Mã chứng từ / UNC"
+                            className="w-32 rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-2 py-1 text-xs font-ledger text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                          />
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() => handleXacNhanHoan(yc.id)}
+                            className={buttonClasses({ variant: "forest", size: "sm" })}
+                          >
+                            Xác nhận Đã hoàn
+                          </button>
+                        </div>
+                      ) : null}
+                      {!laChu && yc.trang_thai === "cho_duyet" ? (
+                        <span className="text-xs text-[var(--ink-muted)]">Chờ Chủ duyệt</span>
+                      ) : null}
+                    </td>
+                  </tr>
+                );
+              })}
               {danhSach.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
+                  <td colSpan={6} className="px-4 py-8 text-center text-[var(--ink-muted)]">
                     Chưa có yêu cầu hoàn tiền nào.
                   </td>
                 </tr>
@@ -302,7 +338,7 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
             </tbody>
           </table>
         </div>
-      </section>
+      </Panel>
     </div>
   );
 }

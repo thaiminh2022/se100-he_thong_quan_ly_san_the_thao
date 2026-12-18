@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Panel } from "@/components/ui/panel";
 import { yeuCauVaiTro } from "@/lib/auth/session";
 import { layDanhSachSan } from "@/lib/quan-ly/queries";
 import { SanManager } from "./san-manager";
@@ -14,7 +15,7 @@ async function SanPageNoiDung() {
 
   if (res.error !== null) {
     return (
-      <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+      <div className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-6 text-sm text-[var(--status-crimson)]">
         Không thể tải danh sách sân: {res.error}
       </div>
     );
@@ -26,22 +27,22 @@ async function SanPageNoiDung() {
 export default function QuanLySanPage() {
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+      <Panel className="p-6">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
           Danh mục sân (B1) · Chỉ Chủ trung tâm
         </p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-900">Quản lý sân thể thao</h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+          Quản lý sân thể thao
+        </h1>
+        <p className="mt-1 text-sm text-[var(--ink-secondary)]">
           Thêm mới, cập nhật thông tin sân và chuyển đổi nhanh trạng thái Trống / Đang dùng / Bảo
           trì.
         </p>
-      </div>
+      </Panel>
 
       <Suspense
         fallback={
-          <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
-            Đang tải danh sách sân...
-          </div>
+          <Panel className="p-6 text-sm text-[var(--ink-muted)]">Đang tải danh sách sân...</Panel>
         }
       >
         <SanPageNoiDung />

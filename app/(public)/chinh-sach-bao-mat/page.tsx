@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Panel, PanelHeader } from "@/components/ui/panel";
 
 export const metadata: Metadata = {
   title: "Chính sách bảo mật | Quản lý Sân Thể thao",
@@ -10,14 +11,12 @@ export const metadata: Metadata = {
 export default function ChinhSachBaoMatPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
-      <header className="space-y-3 border-b border-slate-200 pb-6 dark:border-slate-800">
-        <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
-          Bảo vệ dữ liệu cá nhân
-        </p>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+      <header className="space-y-3 border-b border-[var(--border-hairline)] pb-6">
+        <p className="text-sm font-semibold text-[var(--emerald-ink)]">Bảo vệ dữ liệu cá nhân</p>
+        <h1 className="text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
           Chính sách bảo mật thông tin
         </h1>
-        <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+        <p className="text-sm leading-6 text-[var(--ink-secondary)]">
           Trung tâm Thể thao SE100 tuân thủ nguyên tắc thu thập dữ liệu tối thiểu, minh bạch mục
           đích sử dụng và bảo vệ dữ liệu cá nhân theo định hướng{" "}
           <strong>Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15</strong> và{" "}
@@ -26,37 +25,35 @@ export default function ChinhSachBaoMatPage() {
       </header>
 
       <div className="space-y-6">
-        <section className="space-y-2 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            1. Nguyên tắc thu thập dữ liệu tối thiểu
-          </h2>
-          <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
-            Hệ thống chỉ thu thập các thông tin thật sự cần thiết để phục vụ việc đặt sân và vận
-            hành dịch vụ tại trung tâm:
-          </p>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
-            <li>
-              <strong>Khách hàng có tài khoản:</strong> Họ tên, số điện thoại hoặc email liên hệ,
-              mật khẩu (lưu dưới dạng băm, không lưu bản rõ), lịch sử đặt sân và trạng thái thanh
-              toán.
-            </li>
-            <li>
-              <strong>Khách vãng lai xem thông tin:</strong> Không yêu cầu đăng nhập hay cung cấp
-              thông tin cá nhân khi xem danh sách sân, bảng giá, quy định và lưới lịch trống công
-              khai (lưới lịch công khai không chứa thông tin định danh khách hàng).
-            </li>
-            <li>
-              <strong>Nhân viên trung tâm:</strong> Thông tin hồ sơ nội bộ theo vai trò vận hành
-              được cấp quyền.
-            </li>
-          </ul>
-        </section>
+        <Panel className="overflow-hidden">
+          <PanelHeader title="1. Nguyên tắc thu thập dữ liệu tối thiểu" />
+          <div className="space-y-2 p-6 text-sm leading-6 text-[var(--ink-secondary)]">
+            <p>
+              Hệ thống chỉ thu thập các thông tin thật sự cần thiết để phục vụ việc đặt sân và vận
+              hành dịch vụ tại trung tâm:
+            </p>
+            <ul className="list-disc space-y-1.5 pl-5">
+              <li>
+                <strong>Khách hàng có tài khoản:</strong> Họ tên, số điện thoại hoặc email liên hệ,
+                mật khẩu (lưu dưới dạng băm, không lưu bản rõ), lịch sử đặt sân và trạng thái thanh
+                toán.
+              </li>
+              <li>
+                <strong>Khách vãng lai xem thông tin:</strong> Không yêu cầu đăng nhập hay cung cấp
+                thông tin cá nhân khi xem danh sách sân, bảng giá, quy định và lưới lịch trống công
+                khai (lưới lịch công khai không chứa thông tin định danh khách hàng).
+              </li>
+              <li>
+                <strong>Nhân viên trung tâm:</strong> Thông tin hồ sơ nội bộ theo vai trò vận hành
+                được cấp quyền.
+              </li>
+            </ul>
+          </div>
+        </Panel>
 
-        <section className="space-y-2 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            2. Mục đích sử dụng &amp; Quyền lựa chọn nhận thông báo
-          </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+        <Panel className="overflow-hidden">
+          <PanelHeader title="2. Mục đích sử dụng & Quyền lựa chọn nhận thông báo" />
+          <ul className="list-disc space-y-1.5 p-6 pl-10 text-sm leading-6 text-[var(--ink-secondary)]">
             <li>
               Xác nhận lượt đặt sân, giữ chỗ, check-in/check-out, xử lý dời lịch, hủy sân, hoàn tiền
               và giải quyết sự cố phát sinh.
@@ -68,13 +65,11 @@ export default function ChinhSachBaoMatPage() {
               và nhắc lịch hợp lệ nhưng không gửi tin quảng cáo.
             </li>
           </ul>
-        </section>
+        </Panel>
 
-        <section className="space-y-2 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            3. Lưu trữ, bảo mật &amp; Không gộp hồ sơ khi chưa xác minh
-          </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+        <Panel className="overflow-hidden">
+          <PanelHeader title="3. Lưu trữ, bảo mật & Không gộp hồ sơ khi chưa xác minh" />
+          <ul className="list-disc space-y-1.5 p-6 pl-10 text-sm leading-6 text-[var(--ink-secondary)]">
             <li>
               Phân quyền truy cập dữ liệu được cưỡng chế trực tiếp tại máy chủ cơ sở dữ liệu
               (Row-Level Security): khách hàng chỉ xem được lịch sử của chính mình; nhân viên chỉ
@@ -90,30 +85,32 @@ export default function ChinhSachBaoMatPage() {
               trọng về tiền, lịch và quyền đều được ghi nhận trong nhật ký thao tác bất biến.
             </li>
           </ul>
-        </section>
+        </Panel>
 
-        <section className="space-y-2 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            4. Quyền của chủ thể dữ liệu theo Luật 91/2025/QH15
-          </h2>
-          <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+        <Panel className="overflow-hidden">
+          <PanelHeader title="4. Quyền của chủ thể dữ liệu theo Luật 91/2025/QH15" />
+          <p className="p-6 text-sm leading-6 text-[var(--ink-secondary)]">
             Khách hàng có quyền yêu cầu xem lại, cập nhật thông tin cá nhân, thay đổi lựa chọn nhận
             tin quảng bá hoặc yêu cầu xóa dữ liệu cá nhân khi không còn sử dụng dịch vụ (trừ các
             chứng từ thanh toán nội bộ và nhật ký bắt buộc lưu giữ theo quy định kiểm soát toàn
             vẹn). Mọi yêu cầu vui lòng gửi về{" "}
-            <span className="font-medium text-slate-900 dark:text-white">
-              lienhe@trungtamthethao.vn
-            </span>{" "}
+            <span className="font-medium text-[var(--ink-primary)]">lienhe@trungtamthethao.vn</span>{" "}
             hoặc liên hệ quầy lễ tân.
           </p>
-        </section>
+        </Panel>
       </div>
 
       <div className="flex flex-wrap gap-4 text-sm font-semibold">
-        <Link href="/dieu-khoan" className="text-emerald-700 hover:underline dark:text-emerald-400">
+        <Link
+          href="/dieu-khoan"
+          className="inline-flex min-h-11 items-center text-[var(--emerald-ink)] hover:underline sm:min-h-9"
+        >
           Xem Điều khoản sử dụng →
         </Link>
-        <Link href="/quy-dinh" className="text-slate-700 hover:underline dark:text-slate-300">
+        <Link
+          href="/quy-dinh"
+          className="inline-flex min-h-11 items-center text-[var(--ink-secondary)] hover:underline sm:min-h-9"
+        >
           Xem Quy định đặt sân →
         </Link>
       </div>

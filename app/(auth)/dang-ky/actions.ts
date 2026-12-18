@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { chuanHoaDuongDanAnToan } from "@/lib/dat-san/booking-url";
 import { createClient } from "@/lib/supabase/server";
 
 export interface TrangThaiDangKy {
@@ -19,6 +20,7 @@ export async function dangKyAction(
     .toLowerCase();
   const password = String(formData.get("password") ?? "");
   const dongYDieuKhoan = formData.get("dong_y_dieu_khoan") === "on";
+  const redirectTo = chuanHoaDuongDanAnToan(formData.get("redirectTo")) ?? "/";
 
   if (hoTen.length < 2) {
     return { error: "Vui lòng nhập họ và tên hợp lệ (ít nhất 2 ký tự)." };
@@ -64,7 +66,7 @@ export async function dangKyAction(
   }
 
   if (data.session) {
-    redirect("/");
+    redirect(redirectTo);
   }
 
   return {

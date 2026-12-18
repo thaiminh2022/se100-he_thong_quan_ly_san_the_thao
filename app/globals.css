@@ -1,26 +1,123 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Brand: Forest Green & Emerald Telemetry */
+  --forest-deep: #0b251b;
+  --forest-primary: #0e3124;
+  --forest-elevated: #164332;
+  --forest-hover: #1d5640;
+
+  --emerald-accent: #059669;
+  --emerald-bright: #10b981;
+  --emerald-tint: #ebf9f2;
+  --emerald-line: #b4e4ce;
+  --emerald-ink: #065f46;
+
+  /* Warm Neutrals */
+  --bg-canvas: #f6f4ef;
+  --bg-surface: #fffdf9;
+  --bg-subtle: #ede9e0;
+  --border-hairline: #dcd6ca;
+  --border-control: #c5beb0;
+
+  --ink-primary: #13211b;
+  --ink-secondary: #3d4b44;
+  --ink-muted: #5d6b63;
+
+  /* Operational Semantics */
+  --status-amber: #b45309;
+  --status-amber-tint: #fef6e4;
+  --status-amber-line: #e9c46a;
+
+  --status-crimson: #b91c3c;
+  --status-crimson-tint: #fdf0f2;
+  --status-crimson-line: #f2c2cb;
+
+  --status-cobalt: #0f5c8a;
+  --status-cobalt-tint: #eaf4fa;
+  --status-cobalt-line: #b8d9ec;
+
+  --status-plum: #6b3fa0;
+  --status-plum-tint: #f3effa;
+  --status-plum-line: #d4c4ec;
+
+  --status-teal: #0e6e66;
+  --status-teal-tint: #e9f6f5;
+  --status-teal-line: #b4ded9;
+
+  /* Radii & Overlay Elevation */
+  --radius-slot: 2px;
+  --radius-control: 4px;
+  --radius-panel: 6px;
+  --shadow-overlay: 0 12px 28px -8px rgba(19, 33, 27, 0.16), 0 4px 10px -4px rgba(19, 33, 27, 0.08);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--ink-primary);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-hairline: var(--border-hairline);
+  --color-forest: var(--forest-primary);
+  --color-forest-deep: var(--forest-deep);
+  --color-emerald-accent: var(--emerald-accent);
+  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  caret-color: var(--emerald-accent);
+}
+
+/* Tabular precision for money, court IDs, timestamps, and metrics */
+.font-ledger {
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Balanced headlines & refined link underlines */
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+/* Consistent accessible focus indicator */
+:is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--emerald-accent);
+  outline-offset: 2px;
+}
+
+/* Tinted scrollbars for dense data tables and court grids */
+* {
+  scrollbar-color: var(--border-control) var(--bg-subtle);
+  scrollbar-width: thin;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

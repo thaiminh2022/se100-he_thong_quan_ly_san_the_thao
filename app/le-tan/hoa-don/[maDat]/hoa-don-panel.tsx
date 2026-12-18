@@ -3,16 +3,24 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
+import { StatusBadge } from "@/components/ui/badge";
+import { buttonClasses } from "@/components/ui/button";
+import { Panel, PanelHeader } from "@/components/ui/panel";
 import { HoaDon } from "@/domain/hoa-don";
 import type { VaiTroNhanVien } from "@/lib/auth/session";
 import {
-  NHAN_TRANG_THAI_LUOT_DAT,
-  NHAN_TRANG_THAI_THANH_TOAN,
   type TrangThaiLuotDat,
   type TrangThaiThanhToan,
   dinhDangNgayGioVN,
   dinhDangTienVnd,
 } from "@/lib/dat-san/types";
+import {
+  nhanLoaiGiaoDich,
+  nhanPhuongThucThanhToan,
+  nhanTrangThaiGiaoDich,
+  nhanTrangThaiLuotDat,
+  nhanTrangThaiThanhToan,
+} from "@/lib/ui/status-labels";
 import {
   apDungGiamGiaAction,
   apDungVoucherAction,
@@ -92,13 +100,6 @@ interface HoaDonPanelProps {
   readonly giaoDich: readonly GiaoDichRow[];
   readonly danhMucHang: readonly HangHoaOption[];
 }
-
-const NHAN_PHUONG_THUC: Record<string, string> = {
-  cong_online_gia_lap: "Cổng online (giả lập)",
-  tien_mat: "Tiền mặt",
-  pos_gia_lap: "POS (giả lập)",
-  qr_tinh_gia_lap: "QR tĩnh (giả lập)",
-};
 
 export function HoaDonPanel({
   vaiTro,
@@ -293,14 +294,11 @@ export function HoaDonPanel({
   return (
     <div className="space-y-6">
       {!caDangMo && coTheThu ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-panel)] border border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] p-4 text-sm text-[var(--status-amber)] print:hidden">
           <p>
             <strong>Chưa mở ca làm:</strong> Bạn cần mở ca trước khi thu tiền tại quầy (G1).
           </p>
-          <Link
-            href="/le-tan/ca-lam"
-            className="rounded-lg bg-amber-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-800"
-          >
+          <Link href="/le-tan/ca-lam" className={buttonClasses({ variant: "forest", size: "sm" })}>
             Mở ca ngay →
           </Link>
         </div>
@@ -309,14 +307,14 @@ export function HoaDonPanel({
       {loi ? (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 print:hidden"
+          className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] px-4 py-3 text-sm text-[var(--status-crimson)] print:hidden"
         >
           {loi}
         </div>
       ) : null}
 
       {thongBao ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 print:hidden">
+        <div className="rounded-[var(--radius-panel)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] px-4 py-3 text-sm text-[var(--emerald-ink)] print:hidden">
           {thongBao}
         </div>
       ) : null}
@@ -324,38 +322,50 @@ export function HoaDonPanel({
       {/* Phiếu thanh toán nội bộ (D3, D7) */}
       <section
         data-testid="phieu-thanh-toan-noi-bo"
-        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs print:border-0 print:shadow-none space-y-5"
+        className="rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 print:border-0 space-y-5"
       >
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
           <div>
-            <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
-              Thanh toán thử nghiệm
-            </span>
-            <h2 className="mt-2 text-xl font-bold text-slate-900">
-              Phiếu thanh toán nội bộ · {luotDat.ma_dat}
+            <StatusBadge tone="amber">Thanh toán thử nghiệm</StatusBadge>
+            <h2 className="mt-2 text-xl font-bold tracking-tight text-[var(--ink-primary)]">
+              Phiếu thanh toán nội bộ · <span className="font-ledger">{luotDat.ma_dat}</span>
             </h2>
-            <p className="text-xs text-slate-600">
-              Sân: {luotDat.san_ten} · {dinhDangNgayGioVN(luotDat.bat_dau)} –{" "}
-              {dinhDangNgayGioVN(luotDat.ket_thuc)}
+            <p className="text-xs text-[var(--ink-secondary)]">
+              Sân: {luotDat.san_ten} ·{" "}
+              <span className="font-ledger">
+                {dinhDangNgayGioVN(luotDat.bat_dau)} – {dinhDangNgayGioVN(luotDat.ket_thuc)}
+              </span>
             </p>
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-[var(--ink-secondary)]">
               Khách: {luotDat.khach_hang_ten}
               {luotDat.khach_hang_sdt ? ` (${luotDat.khach_hang_sdt})` : ""}
             </p>
           </div>
 
-          <div className="text-right space-y-1">
-            <p className="text-xs text-slate-500">
-              Lượt đặt: <strong>{NHAN_TRANG_THAI_LUOT_DAT[luotDat.trang_thai]}</strong>
-            </p>
-            <p className="text-xs text-slate-500">
-              Thanh toán:{" "}
-              <strong>{NHAN_TRANG_THAI_THANH_TOAN[luotDat.trang_thai_thanh_toan]}</strong>
-            </p>
+          <div className="text-right space-y-1.5">
+            <div className="flex items-center justify-end gap-2 text-xs text-[var(--ink-muted)]">
+              <span>Lượt đặt:</span>
+              <StatusBadge tone={nhanTrangThaiLuotDat(luotDat.trang_thai).tone} dot>
+                {nhanTrangThaiLuotDat(luotDat.trang_thai).label}
+              </StatusBadge>
+            </div>
+            <div className="flex items-center justify-end gap-2 text-xs text-[var(--ink-muted)]">
+              <span>Thanh toán:</span>
+              <StatusBadge
+                tone={nhanTrangThaiThanhToan(luotDat.trang_thai_thanh_toan).tone}
+                shape="tag"
+              >
+                {nhanTrangThaiThanhToan(luotDat.trang_thai_thanh_toan).label}
+              </StatusBadge>
+            </div>
             <button
               type="button"
               onClick={() => window.print()}
-              className="mt-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 print:hidden cursor-pointer"
+              className={buttonClasses({
+                variant: "secondary",
+                size: "sm",
+                className: "mt-1 print:hidden",
+              })}
             >
               In phiếu nội bộ
             </button>
@@ -363,21 +373,31 @@ export function HoaDonPanel({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+          <table className="min-w-full divide-y divide-[var(--border-hairline)] text-sm">
+            <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
               <tr>
-                <th className="px-3 py-2 text-left">Khoản mục</th>
-                <th className="px-3 py-2 text-right">SL</th>
-                <th className="px-3 py-2 text-right">Đơn giá</th>
-                <th className="px-3 py-2 text-right">Thành tiền</th>
+                <th scope="col" className="px-3 py-2 text-left">
+                  Khoản mục
+                </th>
+                <th scope="col" className="px-3 py-2 text-right">
+                  SL
+                </th>
+                <th scope="col" className="px-3 py-2 text-right">
+                  Đơn giá
+                </th>
+                <th scope="col" className="px-3 py-2 text-right">
+                  Thành tiền
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-[var(--border-hairline)]">
               <tr>
-                <td className="px-3 py-2 font-medium text-slate-900">Tiền thuê sân</td>
-                <td className="px-3 py-2 text-right">1</td>
-                <td className="px-3 py-2 text-right">{dinhDangTienVnd(luotDat.tien_san)}</td>
-                <td className="px-3 py-2 text-right font-semibold">
+                <td className="px-3 py-2 font-medium text-[var(--ink-primary)]">Tiền thuê sân</td>
+                <td className="px-3 py-2 text-right font-ledger">1</td>
+                <td className="px-3 py-2 text-right font-ledger">
+                  {dinhDangTienVnd(luotDat.tien_san)}
+                </td>
+                <td className="px-3 py-2 text-right font-ledger font-semibold text-[var(--ink-primary)]">
                   {dinhDangTienVnd(luotDat.tien_san)}
                 </td>
               </tr>
@@ -386,15 +406,22 @@ export function HoaDonPanel({
                 const laGiam = ct.loai === "giam_gia";
                 return (
                   <tr key={ct.id}>
-                    <td className="px-3 py-2 text-slate-800">
+                    <td className="px-3 py-2 text-[var(--ink-primary)]">
                       {ct.ten_muc}
-                      {ct.ma_giam_gia ? ` (${ct.ma_giam_gia})` : ""}
+                      {ct.ma_giam_gia ? (
+                        <span className="font-ledger text-xs text-[var(--ink-muted)]">
+                          {" "}
+                          ({ct.ma_giam_gia})
+                        </span>
+                      ) : null}
                     </td>
-                    <td className="px-3 py-2 text-right">{ct.so_luong}</td>
-                    <td className="px-3 py-2 text-right">{dinhDangTienVnd(ct.don_gia)}</td>
+                    <td className="px-3 py-2 text-right font-ledger">{ct.so_luong}</td>
+                    <td className="px-3 py-2 text-right font-ledger">
+                      {dinhDangTienVnd(ct.don_gia)}
+                    </td>
                     <td
-                      className={`px-3 py-2 text-right font-semibold ${
-                        laGiam ? "text-emerald-700" : ""
+                      className={`px-3 py-2 text-right font-ledger font-semibold ${
+                        laGiam ? "text-[var(--emerald-ink)]" : "text-[var(--ink-primary)]"
                       }`}
                     >
                       {laGiam ? `-${dinhDangTienVnd(thanhTien)}` : dinhDangTienVnd(thanhTien)}
@@ -406,46 +433,50 @@ export function HoaDonPanel({
           </table>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 border-t border-slate-200 pt-4 text-sm sm:grid-cols-2">
-          <div className="space-y-1 text-xs text-slate-600">
+        <div className="grid grid-cols-1 gap-3 border-t border-[var(--border-hairline)] pt-4 text-sm sm:grid-cols-2">
+          <div className="space-y-1.5 text-xs text-[var(--ink-secondary)]">
             <p>
               Cọc dụng cụ theo dõi riêng (không tính vào doanh thu thuê):{" "}
-              <strong className="text-slate-900">{dinhDangTienVnd(hoaDon.cocDungCu)}</strong>
+              <strong className="font-ledger text-[var(--ink-primary)]">
+                {dinhDangTienVnd(hoaDon.cocDungCu)}
+              </strong>
             </p>
-            <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-700">
+            <p className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2 text-[11px] text-[var(--ink-secondary)]">
               Lưu ý pháp lý (D7): Chứng từ này là <strong>phiếu thanh toán nội bộ</strong>, không
               phải hóa đơn điện tử hợp pháp.
             </p>
           </div>
           <dl className="space-y-1.5 text-sm">
             <div className="flex justify-between">
-              <dt className="text-slate-600">Tổng phải trả</dt>
-              <dd className="font-bold text-slate-900">{dinhDangTienVnd(hoaDon.tongPhaiTra)}</dd>
+              <dt className="text-[var(--ink-secondary)]">Tổng phải trả</dt>
+              <dd className="font-ledger font-bold text-[var(--ink-primary)]">
+                {dinhDangTienVnd(hoaDon.tongPhaiTra)}
+              </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-slate-600">Đã thu thành công</dt>
-              <dd className="font-medium text-emerald-700">
+              <dt className="text-[var(--ink-secondary)]">Đã thu thành công</dt>
+              <dd className="font-ledger font-medium text-[var(--emerald-ink)]">
                 {dinhDangTienVnd(hoaDon.tongThuThanhCong)}
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-slate-600">Đã hoàn thành công</dt>
-              <dd className="font-medium text-slate-700">
+              <dt className="text-[var(--ink-secondary)]">Đã hoàn thành công</dt>
+              <dd className="font-ledger font-medium text-[var(--ink-secondary)]">
                 {dinhDangTienVnd(hoaDon.tongHoanThanhCong)}
               </dd>
             </div>
-            <div className="flex justify-between border-t border-slate-200 pt-1.5 text-base">
-              <dt className="font-bold text-slate-900">
+            <div className="flex justify-between border-t border-[var(--border-hairline)] pt-1.5 text-base">
+              <dt className="font-bold text-[var(--ink-primary)]">
                 {hoaDon.conPhaiThu < 0 ? "Tiền cần hoàn lại" : "Còn phải thu"}
               </dt>
               <dd
                 data-testid="con-phai-thu"
-                className={`font-bold ${
+                className={`font-ledger font-bold ${
                   hoaDon.conPhaiThu > 0
-                    ? "text-amber-700"
+                    ? "text-[var(--status-amber)]"
                     : hoaDon.conPhaiThu < 0
-                      ? "text-rose-700"
-                      : "text-emerald-700"
+                      ? "text-[var(--status-crimson)]"
+                      : "text-[var(--emerald-ink)]"
                 }`}
               >
                 {dinhDangTienVnd(hoaDon.conPhaiThu < 0 ? hoaDon.tienCanHoan : hoaDon.conPhaiThu)}
@@ -457,13 +488,14 @@ export function HoaDonPanel({
 
       {/* Thu tiền tại quầy (D2) */}
       {coTheThu ? (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-4 print:hidden">
-          <h3 className="text-base font-bold text-slate-900">
-            Thu tiền tại quầy (D2 · Ca {caDangMo?.ma_ca ?? "chưa mở"})
-          </h3>
-          <form onSubmit={handleThuTien} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Panel className="overflow-hidden print:hidden">
+          <PanelHeader title={`Thu tiền tại quầy (D2 · Ca ${caDangMo?.ma_ca ?? "chưa mở"})`} />
+          <form onSubmit={handleThuTien} className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
             <div>
-              <label htmlFor="phuongThuc" className="block text-xs font-semibold text-slate-700">
+              <label
+                htmlFor="phuongThuc"
+                className="block text-xs font-semibold text-[var(--ink-secondary)]"
+              >
                 Phương thức thu
               </label>
               <select
@@ -472,7 +504,7 @@ export function HoaDonPanel({
                 onChange={(e) =>
                   setPhuongThuc(e.target.value as "tien_mat" | "pos_gia_lap" | "qr_tinh_gia_lap")
                 }
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
               >
                 <option value="tien_mat">Tiền mặt</option>
                 <option value="pos_gia_lap">POS (giả lập)</option>
@@ -481,7 +513,10 @@ export function HoaDonPanel({
             </div>
 
             <div>
-              <label htmlFor="soTienThu" className="block text-xs font-semibold text-slate-700">
+              <label
+                htmlFor="soTienThu"
+                className="block text-xs font-semibold text-[var(--ink-secondary)]"
+              >
                 Số tiền thu (VNĐ)
               </label>
               <input
@@ -492,7 +527,7 @@ export function HoaDonPanel({
                 value={soTienThu}
                 onChange={(e) => setSoTienThu(Number(e.target.value))}
                 required
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
               />
             </div>
 
@@ -501,7 +536,7 @@ export function HoaDonPanel({
                 <div>
                   <label
                     htmlFor="tienKhachDua"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-[var(--ink-secondary)]"
                   >
                     Tiền khách đưa (VNĐ)
                   </label>
@@ -513,18 +548,24 @@ export function HoaDonPanel({
                     value={tienKhachDua}
                     onChange={(e) => setTienKhachDua(Number(e.target.value))}
                     required
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
                   />
                 </div>
                 <div className="flex items-end">
-                  <div className="w-full rounded-lg bg-slate-50 px-3 py-2 text-sm">
-                    Tiền trả lại khách: <strong>{dinhDangTienVnd(tienTraLai)}</strong>
+                  <div className="w-full rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--ink-secondary)]">
+                    Tiền trả lại khách:{" "}
+                    <strong className="font-ledger text-[var(--ink-primary)]">
+                      {dinhDangTienVnd(tienTraLai)}
+                    </strong>
                   </div>
                 </div>
               </>
             ) : (
               <div className="sm:col-span-2">
-                <label htmlFor="maThamChieu" className="block text-xs font-semibold text-slate-700">
+                <label
+                  htmlFor="maThamChieu"
+                  className="block text-xs font-semibold text-[var(--ink-secondary)]"
+                >
                   Mã tham chiếu giao dịch POS / QR (bắt buộc)
                 </label>
                 <input
@@ -534,7 +575,7 @@ export function HoaDonPanel({
                   onChange={(e) => setMaThamChieu(e.target.value)}
                   required
                   placeholder="Ví dụ: POS-998811 hoặc VCB-123456"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
                 />
               </div>
             )}
@@ -543,24 +584,24 @@ export function HoaDonPanel({
               <button
                 type="submit"
                 disabled={isPending || !caDangMo || soTienThu <= 0}
-                className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+                className={buttonClasses({ variant: "accent", size: "md" })}
               >
                 {isPending ? "Đang ghi nhận..." : "Xác nhận thu tiền"}
               </button>
             </div>
           </form>
-        </section>
+        </Panel>
       ) : null}
 
       {/* Bán F&B, Thuê dụng cụ, Giảm giá */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 print:hidden">
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
-          <h3 className="text-sm font-bold text-slate-900">Bán nước / F&amp;B (E1)</h3>
+        <Panel className="p-5 space-y-3">
+          <h3 className="text-sm font-bold text-[var(--ink-primary)]">Bán nước / F&amp;B (E1)</h3>
           <form onSubmit={handleBanFb} className="space-y-3">
             <select
               value={fbId}
               onChange={(e) => setFbId(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
             >
               {hangBanDut.map((h) => (
                 <option key={h.id} value={h.id}>
@@ -573,25 +614,25 @@ export function HoaDonPanel({
               min={1}
               value={fbSoLuong}
               onChange={(e) => setFbSoLuong(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
             />
             <button
               type="submit"
               disabled={isPending || hangBanDut.length === 0}
-              className="w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+              className={buttonClasses({ variant: "forest", size: "md", className: "w-full" })}
             >
               Thêm vào hóa đơn
             </button>
           </form>
-        </section>
+        </Panel>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
-          <h3 className="text-sm font-bold text-slate-900">Cho thuê dụng cụ (E2)</h3>
+        <Panel className="p-5 space-y-3">
+          <h3 className="text-sm font-bold text-[var(--ink-primary)]">Cho thuê dụng cụ (E2)</h3>
           <form onSubmit={handleChoThue} className="space-y-3">
             <select
               value={thueId}
               onChange={(e) => setThueId(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
             >
               {hangChoThue.map((h) => (
                 <option key={h.id} value={h.id}>
@@ -604,28 +645,28 @@ export function HoaDonPanel({
               min={1}
               value={thueSoLuong}
               onChange={(e) => setThueSoLuong(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
             />
             <button
               type="submit"
               disabled={isPending || hangChoThue.length === 0}
-              className="w-full rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-50 cursor-pointer"
+              className={buttonClasses({ variant: "forest", size: "md", className: "w-full" })}
             >
               Lập phiếu thuê
             </button>
           </form>
-        </section>
+        </Panel>
 
         {coTheThu ? (
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
-            <h3 className="text-sm font-bold text-slate-900">Áp dụng giảm giá (D3)</h3>
+          <Panel className="p-5 space-y-3">
+            <h3 className="text-sm font-bold text-[var(--ink-primary)]">Áp dụng giảm giá (D3)</h3>
             <form onSubmit={handleGiamGia} className="space-y-3">
               <input
                 type="text"
                 value={tenGiamGia}
                 onChange={(e) => setTenGiamGia(e.target.value)}
                 placeholder="Tên khoản giảm"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
               />
               <div className="grid grid-cols-2 gap-2">
                 <input
@@ -633,7 +674,7 @@ export function HoaDonPanel({
                   value={maGiamGia}
                   onChange={(e) => setMaGiamGia(e.target.value)}
                   placeholder="Mã (nếu có)"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
                 />
                 <input
                   type="number"
@@ -642,20 +683,20 @@ export function HoaDonPanel({
                   value={soTienGiam}
                   onChange={(e) => setSoTienGiam(Number(e.target.value))}
                   placeholder="Số tiền"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={isPending || soTienGiam <= 0}
-                className="w-full rounded-lg border border-emerald-600 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50 cursor-pointer"
+                className={buttonClasses({ variant: "secondary", size: "md", className: "w-full" })}
               >
                 Áp dụng giảm giá
               </button>
             </form>
 
-            <div className="mt-4 border-t border-slate-200 pt-3 space-y-2">
-              <p className="text-xs font-semibold text-slate-700">
+            <div className="mt-4 border-t border-[var(--border-hairline)] pt-3 space-y-2">
+              <p className="text-xs font-semibold text-[var(--ink-secondary)]">
                 Áp dụng mã Voucher đã duyệt (F2)
               </p>
               <div className="flex gap-2">
@@ -664,7 +705,7 @@ export function HoaDonPanel({
                   value={maVoucherInput}
                   onChange={(e) => setMaVoucherInput(e.target.value)}
                   placeholder="Nhập mã voucher..."
-                  className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm uppercase"
+                  className="flex-1 rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm font-ledger uppercase text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
                 />
                 <button
                   type="button"
@@ -687,7 +728,7 @@ export function HoaDonPanel({
                       router.refresh();
                     });
                   }}
-                  className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
+                  className={buttonClasses({ variant: "accent", size: "sm" })}
                 >
                   Áp dụng
                 </button>
@@ -695,7 +736,7 @@ export function HoaDonPanel({
             </div>
 
             {luotDat.trang_thai === "hoan_thanh" ? (
-              <div className="mt-3 border-t border-slate-200 pt-3">
+              <div className="mt-3 border-t border-[var(--border-hairline)] pt-3">
                 <button
                   type="button"
                   disabled={isPending}
@@ -719,43 +760,61 @@ export function HoaDonPanel({
                       router.refresh();
                     });
                   }}
-                  className="w-full rounded-lg border border-sky-600 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-800 hover:bg-sky-100 disabled:opacity-50 cursor-pointer"
+                  className={buttonClasses({
+                    variant: "secondary",
+                    size: "sm",
+                    className: "w-full",
+                  })}
                 >
                   Chốt tích điểm hội viên (F2)
                 </button>
               </div>
             ) : null}
-          </section>
+          </Panel>
         ) : null}
       </div>
 
       {/* Phiếu thuê dụng cụ gắn lượt đặt */}
       {phieuThue.length > 0 ? (
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs print:hidden">
-          <div className="border-b border-slate-200 px-5 py-3">
-            <h3 className="text-sm font-bold text-slate-900">Phiếu thuê dụng cụ</h3>
-          </div>
+        <Panel className="overflow-hidden print:hidden">
+          <PanelHeader title="Phiếu thuê dụng cụ" />
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+            <table className="min-w-full divide-y divide-[var(--border-hairline)] text-sm">
+              <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                 <tr>
-                  <th className="px-4 py-2 text-left">Mã phiếu &amp; Dụng cụ</th>
-                  <th className="px-4 py-2 text-right">SL</th>
-                  <th className="px-4 py-2 text-right">Cọc riêng</th>
-                  <th className="px-4 py-2">Trạng thái</th>
-                  <th className="px-4 py-2 text-right">Nhận trả</th>
+                  <th scope="col" className="px-4 py-2 text-left">
+                    Mã phiếu &amp; Dụng cụ
+                  </th>
+                  <th scope="col" className="px-4 py-2 text-right">
+                    SL
+                  </th>
+                  <th scope="col" className="px-4 py-2 text-right">
+                    Cọc riêng
+                  </th>
+                  <th scope="col" className="px-4 py-2">
+                    Trạng thái
+                  </th>
+                  <th scope="col" className="px-4 py-2 text-right">
+                    Nhận trả
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-[var(--border-hairline)]">
                 {phieuThue.map((pt) => (
                   <tr key={pt.id}>
                     <td className="px-4 py-2">
-                      <span className="font-mono text-xs font-semibold">{pt.ma_phieu_thue}</span> ·{" "}
-                      {pt.ten_hang}
+                      <span className="font-ledger text-xs font-semibold text-[var(--ink-primary)]">
+                        {pt.ma_phieu_thue}
+                      </span>{" "}
+                      · {pt.ten_hang}
                     </td>
-                    <td className="px-4 py-2 text-right">{pt.so_luong}</td>
-                    <td className="px-4 py-2 text-right">{dinhDangTienVnd(pt.tien_coc_dung_cu)}</td>
-                    <td className="px-4 py-2 text-xs">{pt.trang_thai}</td>
+                    <td className="px-4 py-2 text-right font-ledger">{pt.so_luong}</td>
+                    <td className="px-4 py-2 text-right font-ledger">
+                      {dinhDangTienVnd(pt.tien_coc_dung_cu)}
+                    </td>
+                    <td className="px-4 py-2 text-xs text-[var(--ink-secondary)]">
+                      {pt.trang_thai}
+                    </td>
                     <td className="px-4 py-2 text-right space-x-1">
                       {pt.trang_thai === "dang_thue" ? (
                         <>
@@ -763,7 +822,7 @@ export function HoaDonPanel({
                             type="button"
                             disabled={isPending}
                             onClick={() => handleNhanTra(pt.id, "da_tra")}
-                            className="rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer"
+                            className={buttonClasses({ variant: "accent", size: "sm" })}
                           >
                             Trả đủ
                           </button>
@@ -771,13 +830,13 @@ export function HoaDonPanel({
                             type="button"
                             disabled={isPending}
                             onClick={() => handleNhanTra(pt.id, "hu_hong")}
-                            className="rounded bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-700 cursor-pointer"
+                            className={buttonClasses({ variant: "danger", size: "sm" })}
                           >
                             Hư hỏng/Mất
                           </button>
                         </>
                       ) : (
-                        <span className="text-xs text-slate-500">Đã xử lý</span>
+                        <span className="text-xs text-[var(--ink-muted)]">Đã xử lý</span>
                       )}
                     </td>
                   </tr>
@@ -785,80 +844,110 @@ export function HoaDonPanel({
               </tbody>
             </table>
           </div>
-        </section>
+        </Panel>
       ) : null}
 
       {/* Lịch sử giao dịch */}
       {giaoDich.length > 0 ? (
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs print:hidden">
-          <div className="border-b border-slate-200 px-5 py-3">
-            <h3 className="text-sm font-bold text-slate-900">Giao dịch thanh toán bất biến</h3>
-          </div>
+        <Panel className="overflow-hidden print:hidden">
+          <PanelHeader title="Giao dịch thanh toán bất biến" />
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+            <table className="min-w-full divide-y divide-[var(--border-hairline)] text-sm">
+              <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                 <tr>
-                  <th className="px-4 py-2 text-left">Mã GD</th>
-                  <th className="px-4 py-2 text-left">Loại</th>
-                  <th className="px-4 py-2 text-left">Phương thức</th>
-                  <th className="px-4 py-2 text-left">Trạng thái</th>
-                  <th className="px-4 py-2 text-left">Mã tham chiếu</th>
-                  <th className="px-4 py-2 text-right">Số tiền</th>
-                  <th className="px-4 py-2 text-left">Thời điểm</th>
-                  <th className="px-4 py-2 text-right">Đồng bộ</th>
+                  <th scope="col" className="px-4 py-2 text-left">
+                    Mã GD
+                  </th>
+                  <th scope="col" className="px-4 py-2 text-left">
+                    Loại
+                  </th>
+                  <th scope="col" className="px-4 py-2 text-left">
+                    Phương thức
+                  </th>
+                  <th scope="col" className="px-4 py-2 text-left">
+                    Trạng thái
+                  </th>
+                  <th scope="col" className="px-4 py-2 text-left">
+                    Mã tham chiếu
+                  </th>
+                  <th scope="col" className="px-4 py-2 text-right">
+                    Số tiền
+                  </th>
+                  <th scope="col" className="px-4 py-2 text-left">
+                    Thời điểm
+                  </th>
+                  <th scope="col" className="px-4 py-2 text-right">
+                    Đồng bộ
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
-                {giaoDich.map((gd) => (
-                  <tr key={gd.id}>
-                    <td className="px-4 py-2 font-mono text-xs">{gd.ma_giao_dich}</td>
-                    <td className="px-4 py-2 text-xs">{gd.loai}</td>
-                    <td className="px-4 py-2 text-xs">
-                      {NHAN_PHUONG_THUC[gd.phuong_thuc] ?? gd.phuong_thuc}
-                    </td>
-                    <td className="px-4 py-2 text-xs">{gd.trang_thai}</td>
-                    <td className="px-4 py-2 font-mono text-xs">{gd.ma_tham_chieu ?? "—"}</td>
-                    <td className="px-4 py-2 text-right font-semibold">
-                      {dinhDangTienVnd(gd.so_tien)}
-                    </td>
-                    <td className="px-4 py-2 text-xs text-slate-500">
-                      {dinhDangNgayGioVN(gd.created_at)}
-                    </td>
-                    <td className="px-4 py-2 text-right">
-                      {gd.trang_thai === "cho_xu_ly" ? (
-                        <button
-                          type="button"
-                          disabled={isPending}
-                          onClick={() => {
-                            setLoi(null);
-                            setThongBao(null);
-                            startTransition(async () => {
-                              const kq = await dongBoGiaoDichAction({
-                                maGiaoDich: gd.ma_giao_dich,
-                                maDat: luotDat.ma_dat,
+              <tbody className="divide-y divide-[var(--border-hairline)]">
+                {giaoDich.map((gd) => {
+                  const loaiGd = nhanLoaiGiaoDich(gd.loai);
+                  const ttGd = nhanTrangThaiGiaoDich(gd.trang_thai);
+                  return (
+                    <tr key={gd.id}>
+                      <td className="px-4 py-2 font-ledger text-xs text-[var(--ink-primary)]">
+                        {gd.ma_giao_dich}
+                      </td>
+                      <td className="px-4 py-2 text-xs">
+                        <StatusBadge tone={loaiGd.tone} shape="tag">
+                          {loaiGd.label}
+                        </StatusBadge>
+                      </td>
+                      <td className="px-4 py-2 text-xs text-[var(--ink-secondary)]">
+                        {nhanPhuongThucThanhToan(gd.phuong_thuc)}
+                      </td>
+                      <td className="px-4 py-2 text-xs">
+                        <StatusBadge tone={ttGd.tone} dot>
+                          {ttGd.label}
+                        </StatusBadge>
+                      </td>
+                      <td className="px-4 py-2 font-ledger text-xs text-[var(--ink-secondary)]">
+                        {gd.ma_tham_chieu ?? "—"}
+                      </td>
+                      <td className="px-4 py-2 text-right font-ledger font-semibold text-[var(--ink-primary)]">
+                        {dinhDangTienVnd(gd.so_tien)}
+                      </td>
+                      <td className="px-4 py-2 font-ledger text-xs text-[var(--ink-muted)]">
+                        {dinhDangNgayGioVN(gd.created_at)}
+                      </td>
+                      <td className="px-4 py-2 text-right">
+                        {gd.trang_thai === "cho_xu_ly" ? (
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() => {
+                              setLoi(null);
+                              setThongBao(null);
+                              startTransition(async () => {
+                                const kq = await dongBoGiaoDichAction({
+                                  maGiaoDich: gd.ma_giao_dich,
+                                  maDat: luotDat.ma_dat,
+                                });
+                                if (!kq.ok) {
+                                  setLoi(kq.thongBao);
+                                  return;
+                                }
+                                setThongBao(`Đã đồng bộ giao dịch ${gd.ma_giao_dich}.`);
+                                router.refresh();
                               });
-                              if (!kq.ok) {
-                                setLoi(kq.thongBao);
-                                return;
-                              }
-                              setThongBao(`Đã đồng bộ giao dịch ${gd.ma_giao_dich}.`);
-                              router.refresh();
-                            });
-                          }}
-                          className="rounded bg-amber-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-50 cursor-pointer"
-                        >
-                          Đồng bộ giao dịch
-                        </button>
-                      ) : (
-                        <span className="text-xs text-slate-400">—</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                            }}
+                            className={buttonClasses({ variant: "secondary", size: "sm" })}
+                          >
+                            Đồng bộ giao dịch
+                          </button>
+                        ) : (
+                          <span className="text-xs text-[var(--ink-muted)]">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
-        </section>
+        </Panel>
       ) : null}
     </div>
   );

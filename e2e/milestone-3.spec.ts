@@ -69,23 +69,29 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
     await page.waitForURL(/\/quan-ly/);
 
     await page.goto("/ke-toan");
-    await expect(page.getByRole("heading", { name: /Công nợ khách cố định/i })).toBeVisible();
-    await expect(page.getByText(/I4 · Tỷ lệ hủy sân/i)).toBeVisible();
-    await expect(page.getByText(/I4 · Tỷ lệ vắng mặt/i)).toBeVisible();
-    await expect(page.getByText(/I5 · Hàng dưới ngưỡng & Dụng cụ hư\/mất/i)).toBeVisible();
-    await expect(page.getByText(/Tình trạng dụng cụ cho thuê:/i)).toBeVisible();
-    await expect(page.getByText(/I6 · Doanh thu vs Chi phí bảo trì, điện nước/i)).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: /I7 \(P1\) · Báo cáo sự cố & Khiếu nại \/ Đánh giá/i }),
+      page.getByRole("heading", { name: /Phân tích khách quen \/ khách mới/i }),
+    ).toBeVisible();
+
+    await page.getByRole("link", { name: "Công nợ & Ca" }).click();
+    await expect(page.getByRole("heading", { name: /Công nợ khách cố định/i })).toBeVisible();
+
+    await page.getByRole("link", { name: "Chi phí & Kho" }).click();
+    await expect(page.getByText(/Tỷ lệ hủy sân/i)).toBeVisible();
+    await expect(page.getByText(/Tỷ lệ vắng mặt/i)).toBeVisible();
+    await expect(page.getByText(/Hàng dưới ngưỡng & Dụng cụ hư\/mất/i)).toBeVisible();
+    await expect(page.getByText(/Tình trạng dụng cụ cho thuê:/i)).toBeVisible();
+    await expect(page.getByText(/Doanh thu vs Chi phí bảo trì, điện nước/i)).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Báo cáo sự cố & Khiếu nại \/ Đánh giá/i }),
     ).toBeVisible();
     await expect(page.getByText(/Sự cố theo mức độ/i)).toBeVisible();
     await expect(page.getByText(/Sự cố theo trạng thái/i)).toBeVisible();
     await expect(page.getByText(/Xử lý khiếu nại & Đánh giá/i)).toBeVisible();
-    await expect(page.getByText(/I7 \(P2\) · Phân tích khách quen/i)).toBeVisible();
 
-    await page.locator("#cp-loai").selectOption("dien_nuoc");
-    await page.locator("#cp-so-tien").fill("120000");
-    await page.locator("#cp-mo-ta").fill(moTaChiPhi);
+    await page.locator("#chi-phi-loai").selectOption("dien_nuoc");
+    await page.locator("#chi-phi-so-tien").fill("120000");
+    await page.locator("#chi-phi-mo-ta").fill(moTaChiPhi);
     await page.getByRole("button", { name: "Nhập chi phí vận hành" }).click();
     await expect(page.getByRole("status")).toContainText("Đã ghi nhận chi phí vận hành.");
 

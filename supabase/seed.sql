@@ -493,4 +493,203 @@ INSERT INTO public.thanh_toan (id, ma_giao_dich, luot_dat_id, loai, so_tien, phu
   ('80000000-0000-4000-8000-000000000132', 'GD-SEED-0132', '50000000-0000-4000-8000-000000000095', 'thu', 90000, 'cong_online_gia_lap', 'REF-SEED-0132', 'thanh_cong', NULL, 'Thu cọc 30%')
 ON CONFLICT (ma_giao_dich) DO NOTHING;
 
+-- 12. Dời các lượt đặt tương lai theo ngày nạp seed để demo luôn có lịch sắp tới.
+-- Mốc gốc: seed viết ngày 17/12/2026 (lượt 086–093, 096–100) và 13/12/2026 (lượt dang_su_dung 094–095).
+-- Không đụng tuần chuẩn T16 (16–22/11/2026) nên số liệu đối chiếu giữ nguyên.
+DO $$
+DECLARE
+  v_hom_nay date := (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date;
+  v_lech_tuong_lai integer := GREATEST(0, v_hom_nay - DATE '2026-12-17');
+  v_lech_dang_dung integer := GREATEST(0, v_hom_nay - DATE '2026-12-13');
+BEGIN
+  UPDATE public.luot_dat
+  SET bat_dau = bat_dau + make_interval(days => v_lech_tuong_lai),
+      ket_thuc = ket_thuc + make_interval(days => v_lech_tuong_lai),
+      het_han_giu_cho = het_han_giu_cho + make_interval(days => v_lech_tuong_lai)
+  WHERE v_lech_tuong_lai > 0
+    AND ma_dat IN (SELECT 'LD-SEED-' || lpad(n::text, 3, '0') FROM generate_series(86, 100) n WHERE n NOT IN (94, 95));
+
+  UPDATE public.luot_dat
+  SET bat_dau = bat_dau + make_interval(days => v_lech_dang_dung),
+      ket_thuc = ket_thuc + make_interval(days => v_lech_dang_dung),
+      het_han_giu_cho = het_han_giu_cho + make_interval(days => v_lech_dang_dung)
+  WHERE v_lech_dang_dung > 0 AND ma_dat IN ('LD-SEED-094', 'LD-SEED-095');
+END $$;
+
+-- 13. Dữ liệu mẫu Milestone 2/3, tạo qua chính các RPC nghiệp vụ (như supabase/tests/verify_m*_invariants.sql)
+-- để mọi ràng buộc (chiếm chỗ sân, tồn kho, thông báo nội bộ, sổ cái điểm) tự nhất quán.
+-- Tránh CL-01..CL-05 vào ngày mai/ngày kia: các test e2e và verify_* đặt sân ở đó.
+CREATE FUNCTION pg_temp.dong_vai(p_uid uuid) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub', p_uid::text, true);
+  PERFORM set_config('request.jwt.claim.role', 'authenticated', true);
+END $$;
+
+CREATE FUNCTION pg_temp.ok(p_res jsonb, p_buoc text) RETURNS jsonb LANGUAGE plpgsql AS $$
+BEGIN
+  IF COALESCE((p_res ->> 'ok')::boolean, false) IS NOT TRUE THEN
+    RAISE EXCEPTION 'Seed M2/M3 lỗi ở bước "%": %', p_buoc, p_res;
+  END IF;
+  RETURN p_res;
+END $$;
+
+DO $$
+DECLARE
+  c_chu constant uuid := '10000000-0000-4000-8000-000000000001';
+  c_le_tan constant uuid := '10000000-0000-4000-8000-000000000002';
+  c_ke_toan constant uuid := '10000000-0000-4000-8000-000000000003';
+  c_vat_tu constant uuid := '10000000-0000-4000-8000-000000000004';
+  c_ve_sinh constant uuid := '10000000-0000-4000-8000-000000000005';
+  c_tz constant text := 'Asia/Ho_Chi_Minh';
+  v_hom_nay date := (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date;
+  v_nv_le_tan uuid;
+  v_nv_ve_sinh uuid;
+  v_ld_dang_dung uuid := '50000000-0000-4000-8000-000000000094';
+  v_ld_dang_dung_2 uuid := '50000000-0000-4000-8000-000000000095';
+  v_ld_da_thu_du uuid := '50000000-0000-4000-8000-000000000087';
+  v_res jsonb;
+  v_id uuid;
+  v_giai_id uuid;
+  v_r record;
+  v_i integer := 0;
+BEGIN
+  SELECT id INTO v_nv_le_tan FROM public.nhan_vien WHERE user_id = c_le_tan;
+  SELECT id INTO v_nv_ve_sinh FROM public.nhan_vien WHERE user_id = c_ve_sinh;
+
+  -- B4: đệm vệ sinh 10 phút cho sân tennis
+  PERFORM pg_temp.dong_vai(c_chu);
+  FOR v_r IN SELECT id FROM public.san WHERE loai_mon = 'tennis' LOOP
+    PERFORM pg_temp.ok(public.cap_nhat_dem_ve_sinh_san(v_r.id, 10), 'đệm vệ sinh tennis');
+  END LOOP;
+
+  -- F2: voucher (Chủ tạo thì duyệt luôn; Lễ tân tạo thì chờ Chủ duyệt)
+  PERFORM pg_temp.ok(public.tao_voucher('CHAOMUNG10', 'Chào mừng khách mới giảm 10%', 'phan_tram', 10, 50000, 0, 'thuong', 100, v_hom_nay - 7, v_hom_nay + 60), 'voucher CHAOMUNG10');
+  PERFORM pg_temp.ok(public.tao_voucher('HOIVIENBAC30K', 'Hội viên Bạc giảm 30.000đ', 'so_tien', 30000, NULL, 200000, 'bac', 50, v_hom_nay - 7, v_hom_nay + 30), 'voucher HOIVIENBAC30K');
+  PERFORM pg_temp.dong_vai(c_le_tan);
+  PERFORM pg_temp.ok(public.tao_voucher('CUOITUAN15', 'Cuối tuần giảm 15%', 'phan_tram', 15, 60000, 150000, 'thuong', 30, v_hom_nay, v_hom_nay + 45), 'voucher CUOITUAN15 (chờ duyệt)');
+
+  -- G1/D5: một ca đã chốt có chênh lệch tiền mặt để demo đối soát
+  v_res := pg_temp.ok(public.mo_ca_lam(500000, 'Ca sáng (dữ liệu mẫu)'), 'mở ca');
+  v_id := (v_res ->> 'ca_lam_id')::uuid;
+
+  -- E1/E2/D3: bán F&B, cho thuê dụng cụ, áp voucher vào hóa đơn lượt đang sử dụng
+  PERFORM pg_temp.ok(public.ban_hang_gan_luot_dat(v_ld_dang_dung, (SELECT id FROM public.hang_hoa_dung_cu WHERE ma_hang = 'HH-01'), 4, 'Nước suối'), 'bán F&B 1');
+  PERFORM pg_temp.ok(public.ban_hang_gan_luot_dat(v_ld_dang_dung, (SELECT id FROM public.hang_hoa_dung_cu WHERE ma_hang = 'HH-02'), 2, NULL), 'bán F&B 2');
+  v_res := pg_temp.ok(public.cho_thue_dung_cu(v_ld_dang_dung, (SELECT id FROM public.hang_hoa_dung_cu WHERE ma_hang = 'DC-01'), 2, NULL, 'Thuê vợt'), 'cho thuê 1');
+  PERFORM pg_temp.ok(public.nhan_tra_dung_cu((v_res ->> 'phieu_thue_id')::uuid, 'da_tra', true, 'Trả đủ, nguyên vẹn'), 'nhận trả');
+  PERFORM pg_temp.ok(public.ap_dung_voucher_hoa_don(v_ld_dang_dung, 'CHAOMUNG10'), 'áp voucher');
+
+  -- E5/T9: dụng cụ hư, nhân viên xác nhận mức đền
+  v_res := pg_temp.ok(public.cho_thue_dung_cu(v_ld_dang_dung_2, (SELECT id FROM public.hang_hoa_dung_cu WHERE ma_hang = 'DC-02'), 1, NULL, 'Thuê dụng cụ'), 'cho thuê 2');
+  PERFORM pg_temp.ok(public.xu_ly_hu_hong_dung_cu((v_res ->> 'phieu_thue_id')::uuid, 'hu_hong', 'nhe', 50000, true, 'Khách làm nứt khung khi chơi', 'Ảnh chụp tại quầy'), 'báo hỏng');
+
+  PERFORM pg_temp.ok(public.chot_ca_lam(v_id, 480000, 0, 0, 'Thiếu 20.000đ tiền lẻ trả khách', v_nv_le_tan, 'Dữ liệu mẫu'), 'chốt ca');
+
+  -- D4: yêu cầu hoàn tiền chờ Chủ duyệt
+  PERFORM pg_temp.ok(public.tao_yeu_cau_hoan_tien(v_ld_da_thu_du, 50000, 'Khách phản ánh đèn sân yếu 30 phút đầu', 'dieu_chinh'), 'yêu cầu hoàn tiền');
+
+  -- C7: khách cố định chơi pickleball tối thứ cố định trong 8 tuần (bỏ qua tuần trùng nếu có)
+  PERFORM pg_temp.ok(public.tao_lich_lap_lai(
+    '40000000-0000-4000-8000-000000000013',
+    (SELECT id FROM public.khach_hang WHERE user_id = '20000000-0000-4000-8000-000000000010'),
+    v_hom_nay + 3, 1080, 1170, 8, true, true, 'Khách cố định (dữ liệu mẫu)'), 'lịch lặp lại');
+
+  -- G2/G5: ticket sự cố (tự sinh thông báo nội bộ cho lễ tân)
+  PERFORM pg_temp.ok(public.tao_ticket_su_co('40000000-0000-4000-8000-000000000010', 'Mặt thảm giữa sân', 'nghiem_trong', 'Thảm bong mép, nguy cơ trượt ngã', true), 'ticket CL-10');
+  v_res := pg_temp.ok(public.tao_ticket_su_co('40000000-0000-4000-8000-000000000014', 'Lưới sân', 'thap', 'Lưới chùng, cần căng lại', false), 'ticket PB-04');
+  v_id := (v_res ->> 'su_co_id')::uuid;
+
+  -- G4/G5: nhiệm vụ vệ sinh
+  v_res := pg_temp.ok(public.tao_nhiem_vu_ve_sinh('40000000-0000-4000-8000-000000000001', '11:00 – 11:15', 'Lau sàn và thu gom rác sau lượt sáng', v_nv_ve_sinh), 'nhiệm vụ 1');
+  v_giai_id := (v_res ->> 'nhiem_vu_id')::uuid;
+  PERFORM pg_temp.ok(public.tao_nhiem_vu_ve_sinh('40000000-0000-4000-8000-000000000011', '17:00 – 17:15', 'Quét lá trên mặt sân trước giờ cao điểm', v_nv_ve_sinh), 'nhiệm vụ 2');
+  PERFORM pg_temp.ok(public.tao_nhiem_vu_ve_sinh('40000000-0000-4000-8000-000000000017', '21:45 – 22:00', 'Dọn khu ghế chờ cuối ngày', NULL), 'nhiệm vụ 3');
+  PERFORM pg_temp.dong_vai(c_ve_sinh);
+  PERFORM pg_temp.ok(public.cap_nhat_nhiem_vu_ve_sinh(v_giai_id, 'hoan_thanh', 'Đã lau sàn xong'), 'hoàn thành nhiệm vụ');
+
+  -- G2: khắc phục ticket PB-04, I6: chi phí vận hành
+  PERFORM pg_temp.dong_vai(c_chu);
+  PERFORM pg_temp.ok(public.cap_nhat_ticket_su_co(v_id, 'da_khac_phuc', 'Đã căng lại lưới', 150000), 'khắc phục ticket');
+  PERFORM pg_temp.dong_vai(c_ke_toan);
+  PERFORM pg_temp.ok(public.nhap_chi_phi_van_hanh(DATE '2026-11-18', 'dien_nuoc', 3500000, 'Tiền điện tuần 16–22/11'), 'chi phí 1');
+  PERFORM pg_temp.ok(public.nhap_chi_phi_van_hanh(DATE '2026-11-20', 'bao_tri', 1200000, 'Thay đèn LED sân tennis'), 'chi phí 2');
+  PERFORM pg_temp.ok(public.nhap_chi_phi_van_hanh(DATE '2026-11-21', 'khac', 400000, 'Mua văn phòng phẩm quầy lễ tân'), 'chi phí 3');
+  PERFORM pg_temp.ok(public.nhap_chi_phi_van_hanh(v_hom_nay - 1, 'bao_tri', 150000, 'Căng lưới PB-04', v_id), 'chi phí 4');
+
+  -- G6: bảo trì định kỳ 4 tuần sáng sớm TN-04, và một lịch bảo trì CL-10
+  PERFORM pg_temp.dong_vai(c_chu);
+  PERFORM pg_temp.ok(public.tao_lich_bao_tri('40000000-0000-4000-8000-000000000020',
+    ((v_hom_nay + 5)::timestamp + interval '6 hours') AT TIME ZONE c_tz,
+    ((v_hom_nay + 5)::timestamp + interval '7 hours 30 minutes') AT TIME ZONE c_tz,
+    'Quét và kiểm tra mặt sân cứng định kỳ', NULL, 4, 300000), 'bảo trì TN-04');
+  PERFORM pg_temp.ok(public.tao_lich_bao_tri('40000000-0000-4000-8000-000000000010',
+    ((v_hom_nay + 1)::timestamp + interval '8 hours') AT TIME ZONE c_tz,
+    ((v_hom_nay + 1)::timestamp + interval '12 hours') AT TIME ZONE c_tz,
+    'Thay mặt thảm sân CL-10', NULL, 1, 2500000), 'bảo trì CL-10');
+
+  -- E3/E4: phiếu nhập kho và yêu cầu bổ sung chờ duyệt
+  PERFORM pg_temp.dong_vai(c_vat_tu);
+  PERFORM pg_temp.ok(public.lap_phieu_kho('nhap', jsonb_build_array(
+    jsonb_build_object('hang_hoa_id', (SELECT id FROM public.hang_hoa_dung_cu WHERE ma_hang = 'HH-01'), 'so_luong', 48, 'don_gia', 5000)
+  ), 'Nhập nước suối (dữ liệu mẫu)'), 'phiếu nhập');
+  PERFORM pg_temp.ok(public.tao_yeu_cau_bo_sung_kho((SELECT id FROM public.hang_hoa_dung_cu WHERE ma_hang = 'HH-03'), 30, 'Sắp hết hàng'), 'yêu cầu bổ sung 1');
+  PERFORM pg_temp.ok(public.tao_yeu_cau_bo_sung_kho((SELECT id FROM public.hang_hoa_dung_cu WHERE ma_hang = 'HH-04'), 20, NULL), 'yêu cầu bổ sung 2');
+
+  -- H2: giải đấu pickleball, 6 đội đăng ký, 3 đội đã đóng lệ phí, lịch trận trên PB-05/PB-06
+  PERFORM pg_temp.dong_vai(c_chu);
+  v_res := pg_temp.ok(public.tao_giai_dau('Giải Pickleball Mở rộng Mùa Đông', 'pickleball', v_hom_nay + 10, v_hom_nay + 11, 200000, 16, 'Giải đôi nam nữ, dữ liệu mẫu'), 'tạo giải');
+  v_giai_id := (v_res ->> 'giai_dau_id')::uuid;
+  PERFORM pg_temp.ok(public.tao_giai_dau('Giải Tennis Đơn Nam', 'tennis', v_hom_nay + 20, v_hom_nay + 21, 300000, 8, NULL), 'tạo giải 2');
+  FOR v_r IN
+    SELECT kh.user_id, kh.ho_ten, kh.so_dien_thoai FROM public.khach_hang kh
+    WHERE kh.ma_khach BETWEEN 'KH-003' AND 'KH-008' ORDER BY kh.ma_khach
+  LOOP
+    v_i := v_i + 1;
+    PERFORM pg_temp.dong_vai(v_r.user_id);
+    v_res := pg_temp.ok(public.dang_ky_tham_gia_giai_dau(v_giai_id, 'Đội ' || v_r.ho_ten, v_r.so_dien_thoai), 'đăng ký giải');
+    IF v_i <= 3 THEN
+      PERFORM pg_temp.ok(public.thu_le_phi_giai_dau_gia_lap((v_res ->> 'dang_ky_id')::uuid, 'GD-GIAI-SEED-0' || v_i), 'thu lệ phí giải');
+    END IF;
+  END LOOP;
+  PERFORM pg_temp.dong_vai(c_chu);
+  PERFORM pg_temp.ok(public.gan_lich_san_giai_dau(v_giai_id, '40000000-0000-4000-8000-000000000015',
+    ((v_hom_nay + 10)::timestamp + interval '8 hours') AT TIME ZONE c_tz,
+    ((v_hom_nay + 10)::timestamp + interval '11 hours') AT TIME ZONE c_tz, 'Vòng bảng A'), 'lịch giải 1');
+  PERFORM pg_temp.ok(public.gan_lich_san_giai_dau(v_giai_id, '40000000-0000-4000-8000-000000000016',
+    ((v_hom_nay + 10)::timestamp + interval '8 hours') AT TIME ZONE c_tz,
+    ((v_hom_nay + 10)::timestamp + interval '11 hours') AT TIME ZONE c_tz, 'Vòng bảng B'), 'lịch giải 2');
+
+  -- F2: tích điểm cho toàn bộ lượt hoàn thành (idempotent theo lượt đặt)
+  PERFORM pg_temp.dong_vai(c_le_tan);
+  FOR v_r IN SELECT id FROM public.luot_dat WHERE trang_thai = 'hoan_thanh' ORDER BY ma_dat LOOP
+    PERFORM pg_temp.ok(public.tich_diem_tu_luot_dat(v_r.id), 'tích điểm');
+  END LOOP;
+
+  -- F4: 8 đánh giá của khách cho lượt hoàn thành, Chủ phản hồi 3 đánh giá
+  v_i := 0;
+  FOR v_r IN
+    SELECT DISTINCT ON (kh.id) ld.id AS luot_dat_id, kh.user_id
+    FROM public.luot_dat ld JOIN public.khach_hang kh ON kh.id = ld.khach_hang_id
+    WHERE ld.trang_thai = 'hoan_thanh'
+    ORDER BY kh.id, ld.ma_dat
+    LIMIT 8
+  LOOP
+    v_i := v_i + 1;
+    PERFORM pg_temp.dong_vai(v_r.user_id);
+    v_res := pg_temp.ok(public.gui_danh_gia_luot_dat(v_r.luot_dat_id, (ARRAY[5, 4, 5, 3, 5, 2, 4, 5])[v_i],
+      (ARRAY['Sân sạch, lễ tân nhiệt tình', 'Giá hợp lý, sẽ quay lại', 'Đèn sáng, mặt sân tốt', 'Phòng thay đồ hơi chật',
+             'Đặt online nhanh gọn', 'Khu gửi xe đông, chờ lâu', 'Nhân viên hỗ trợ đổi giờ nhanh', 'Rất hài lòng'])[v_i]), 'gửi đánh giá');
+    IF v_i IN (4, 6, 1) THEN
+      PERFORM pg_temp.dong_vai(c_chu);
+      PERFORM pg_temp.ok(public.phan_hoi_danh_gia_quan_ly((v_res ->> 'danh_gia_id')::uuid, 'Cảm ơn góp ý của anh/chị, trung tâm sẽ cải thiện sớm.'), 'phản hồi đánh giá');
+    END IF;
+  END LOOP;
+
+  -- F5: một yêu cầu xóa dữ liệu cá nhân đang chờ xử lý
+  PERFORM pg_temp.dong_vai('20000000-0000-4000-8000-000000000030');
+  PERFORM pg_temp.ok(public.tao_yeu_cau_xoa_du_lieu('xoa_du_lieu', 'Không còn sử dụng dịch vụ'), 'yêu cầu xóa dữ liệu');
+
+  PERFORM set_config('request.jwt.claim.sub', '', true);
+END $$;
+
 COMMIT;
