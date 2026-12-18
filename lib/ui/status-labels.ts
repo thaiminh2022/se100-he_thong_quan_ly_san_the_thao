@@ -63,6 +63,9 @@ const TINH_TRANG_DUNG_CU_LABELS: Record<string, string> = {
   hu_hong: "Hư hỏng",
   mat: "Thất lạc",
   binh_thuong: "Bình thường",
+  san_sang: "Sẵn sàng",
+  dang_thue: "Đang thuê",
+  hu_hong_mat: "Hư hỏng / Mất",
 };
 
 const MUC_DO_SU_CO_LABELS: Record<string, HienThiTrangThai> = {
@@ -73,6 +76,8 @@ const MUC_DO_SU_CO_LABELS: Record<string, HienThiTrangThai> = {
 };
 
 const TRANG_THAI_SU_CO_LABELS: Record<string, HienThiTrangThai> = {
+  moi: { label: "Mới báo", tone: "amber" },
+  da_khac_phuc: { label: "Đã khắc phục", tone: "emerald" },
   moi_tiep_nhan: { label: "Mới tiếp nhận", tone: "amber" },
   dang_xu_ly: { label: "Đang xử lý", tone: "cobalt" },
   da_xu_ly: { label: "Đã xử lý", tone: "emerald" },

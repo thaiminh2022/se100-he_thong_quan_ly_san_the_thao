@@ -8,8 +8,10 @@ import { MetricStrip, Panel, PanelHeader, type MetricItem } from "@/components/u
 import { dinhDangNgayGioVN, dinhDangTienVnd } from "@/lib/dat-san/types";
 import { nhapChiPhiVanHanhAction } from "@/lib/ke-toan/actions";
 import {
+  nhanMucDoSuCo,
   nhanTinhTrangDungCu,
   nhanTrangThaiLuotDat,
+  nhanTrangThaiSuCo,
   nhanTrangThaiThanhToan,
 } from "@/lib/ui/status-labels";
 
@@ -338,7 +340,7 @@ export function BaoCaoNangCaoPanel({
 
                 {thongBao ? (
                   <p
-                    role="status"
+                    role={thongBao.ok ? "status" : "alert"}
                     className={`rounded-[var(--radius-control)] border px-3 py-2 text-xs font-medium ${
                       thongBao.ok
                         ? "border-[var(--emerald-line)] bg-[var(--emerald-tint)] text-[var(--emerald-ink)]"
@@ -466,6 +468,9 @@ export function BaoCaoNangCaoPanel({
                   <StatusBadge tone="amber" shape="tag">
                     Dưới ngưỡng: {nangCao.i5_kho_dung_cu.hang_duoi_nguong.length}
                   </StatusBadge>
+                  <StatusBadge tone="neutral" shape="tag">
+                    Dụng cụ cho thuê: {nangCao.i5_kho_dung_cu.dung_cu_cho_thue.length}
+                  </StatusBadge>
                   <StatusBadge tone="crimson" shape="tag">
                     Phiếu báo hỏng trong kỳ: {nangCao.i5_kho_dung_cu.bao_hong_trong_ky.length}
                   </StatusBadge>
@@ -490,6 +495,55 @@ export function BaoCaoNangCaoPanel({
                   </p>
                 )}
 
+                {nangCao.i5_kho_dung_cu.dung_cu_cho_thue.length > 0 ? (
+                  <div className="space-y-2 border-t border-[var(--border-hairline)] pt-3">
+                    <p className="text-xs font-semibold text-[var(--ink-secondary)]">
+                      Tình trạng dụng cụ cho thuê:
+                    </p>
+                    <div className="overflow-x-auto">
+                      <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-xs">
+                        <thead className="bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+                          <tr>
+                            <th className="px-2.5 py-1.5">Mã</th>
+                            <th className="px-2.5 py-1.5">Dụng cụ</th>
+                            <th className="px-2.5 py-1.5 text-right">Khả dụng / Tổng</th>
+                            <th className="px-2.5 py-1.5">Tình trạng</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[var(--border-hairline)]">
+                          {nangCao.i5_kho_dung_cu.dung_cu_cho_thue.map((dc) => (
+                            <tr key={dc.id}>
+                              <td className="px-2.5 py-1.5 font-ledger text-[var(--ink-primary)]">
+                                {dc.ma_hang}
+                              </td>
+                              <td className="px-2.5 py-1.5 text-[var(--ink-primary)]">
+                                {dc.ten_hang}
+                              </td>
+                              <td className="px-2.5 py-1.5 text-right font-ledger text-[var(--ink-secondary)]">
+                                {dc.so_luong_kha_dung} / {dc.ton_kho}
+                              </td>
+                              <td className="px-2.5 py-1.5">
+                                <StatusBadge
+                                  tone={
+                                    dc.tinh_trang === "hu_hong_mat"
+                                      ? "crimson"
+                                      : dc.tinh_trang === "dang_thue"
+                                        ? "amber"
+                                        : "emerald"
+                                  }
+                                  shape="tag"
+                                >
+                                  {nhanTinhTrangDungCu(dc.tinh_trang)}
+                                </StatusBadge>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                ) : null}
+
                 {nangCao.i5_kho_dung_cu.bao_hong_trong_ky.length > 0 ? (
                   <ul className="divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)] pt-1 text-xs text-[var(--status-crimson)]">
                     {nangCao.i5_kho_dung_cu.bao_hong_trong_ky.map((bh) => (
@@ -502,7 +556,7 @@ export function BaoCaoNangCaoPanel({
                           {bh.so_luong} ({nhanTinhTrangDungCu(bh.tinh_trang)})
                         </span>
                         <span className="font-ledger font-semibold">
-                          Đền: {dinhDangTienVnd(bh.muc_den_xac_nhan)}
+                          Đền: {dinhDangTienVnd(bh.muc_den_xac_nhan)} ({bh.ly_do})
                         </span>
                       </li>
                     ))}
@@ -511,6 +565,86 @@ export function BaoCaoNangCaoPanel({
               </div>
             </Panel>
           </div>
+
+          {/* I7 (P1): Báo cáo chi tiết sự cố & khiếu nại / đánh giá */}
+          <Panel className="overflow-hidden">
+            <PanelHeader title="Báo cáo sự cố & Khiếu nại / Đánh giá" />
+            <div className="grid gap-4 p-5 text-xs md:grid-cols-3">
+              <div className="space-y-1.5 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3">
+                <p className="font-semibold text-[var(--ink-secondary)]">Sự cố theo mức độ</p>
+                {nangCao.i7_su_co_danh_gia.theo_muc_do.length === 0 ? (
+                  <p className="text-[var(--ink-muted)]">Chưa có sự cố trong kỳ.</p>
+                ) : (
+                  <ul className="space-y-1">
+                    {nangCao.i7_su_co_danh_gia.theo_muc_do.map((item) => {
+                      const md = nhanMucDoSuCo(item.muc_do);
+                      return (
+                        <li key={item.muc_do} className="flex items-center justify-between">
+                          <StatusBadge tone={md.tone} shape="tag">
+                            {md.label}
+                          </StatusBadge>
+                          <strong className="font-ledger text-[var(--ink-primary)]">
+                            {item.so_luong}
+                          </strong>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+
+              <div className="space-y-1.5 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3">
+                <p className="font-semibold text-[var(--ink-secondary)]">Sự cố theo trạng thái</p>
+                {nangCao.i7_su_co_danh_gia.theo_trang_thai.length === 0 ? (
+                  <p className="text-[var(--ink-muted)]">Chưa có sự cố trong kỳ.</p>
+                ) : (
+                  <ul className="space-y-1">
+                    {nangCao.i7_su_co_danh_gia.theo_trang_thai.map((item) => {
+                      const tt = nhanTrangThaiSuCo(item.trang_thai);
+                      return (
+                        <li key={item.trang_thai} className="flex items-center justify-between">
+                          <StatusBadge tone={tt.tone} shape="tag">
+                            {tt.label}
+                          </StatusBadge>
+                          <strong className="font-ledger text-[var(--ink-primary)]">
+                            {item.so_luong}
+                          </strong>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+
+              <div className="space-y-1.5 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3">
+                <p className="font-semibold text-[var(--ink-secondary)]">
+                  Xử lý khiếu nại &amp; Đánh giá
+                </p>
+                <ul className="space-y-1 text-[var(--ink-secondary)]">
+                  <li className="flex justify-between">
+                    <span>Tổng phản hồi / đánh giá</span>
+                    <strong className="font-ledger">
+                      {nangCao.i7_su_co_danh_gia.tong_danh_gia}
+                    </strong>
+                  </li>
+                  <li className="flex justify-between">
+                    <span>Điểm trung bình</span>
+                    <strong className="font-ledger">
+                      {nangCao.i7_su_co_danh_gia.diem_trung_binh}★
+                    </strong>
+                  </li>
+                  <li className="flex justify-between text-[var(--status-amber)]">
+                    <span>Chờ xử lý</span>
+                    <strong className="font-ledger">{nangCao.i7_su_co_danh_gia.cho_xu_ly}</strong>
+                  </li>
+                  <li className="flex justify-between text-[var(--emerald-ink)]">
+                    <span>Đã phản hồi</span>
+                    <strong className="font-ledger">{nangCao.i7_su_co_danh_gia.da_phan_hoi}</strong>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </Panel>
         </section>
       ) : null}
 
