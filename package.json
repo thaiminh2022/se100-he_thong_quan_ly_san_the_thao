@@ -11,6 +11,8 @@
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
     "e2e": "playwright test",
+    "e2e:safe": "playwright test --project=desktop --project=mobile",
+    "e2e:local": "playwright test --project=desktop-local --project=mobile-local",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run lint && npm run typecheck && npm run test",
