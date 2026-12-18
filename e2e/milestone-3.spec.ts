@@ -106,11 +106,13 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
 
     await page.goto("/quan-ly/bao-tri");
     await expect(page.getByRole("heading", { name: /Lịch bảo trì sân định kỳ/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Lên lịch bảo trì" })).toBeVisible();
 
+    await page.locator("#bt-mota").fill(moTaBaoTri);
     await page.locator("#bt-ngay").fill(ngayBaoTri);
+    await expect(page.locator("#bt-ngay")).toHaveValue(ngayBaoTri);
     await page.locator("#bt-bd").fill("08:00");
     await page.locator("#bt-kt").fill("09:00");
-    await page.locator("#bt-mota").fill(moTaBaoTri);
     await page.locator("#bt-lap").fill("1");
     await page.locator("#bt-chiphi").fill("50000");
     await page.getByRole("button", { name: "Lên lịch bảo trì" }).click();
@@ -121,6 +123,7 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
 
     // Tạo trùng khung giờ bảo trì vừa đặt -> phải bị chặn
     await page.locator("#bt-ngay").fill(ngayBaoTri);
+    await expect(page.locator("#bt-ngay")).toHaveValue(ngayBaoTri);
     await page.locator("#bt-bd").fill("08:00");
     await page.locator("#bt-kt").fill("09:00");
     await page.locator("#bt-mota").fill(`${moTaBaoTri} trùng`);
@@ -151,9 +154,11 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
     const pageLeTan = await contextLeTan.newPage();
 
     try {
-      // Lễ tân đăng nhập và mở /ve-sinh (PortalShell gắn sẵn chuông ThongBaoNoiBoBell Realtime)
+      // Lễ tân đăng nhập và đợi chuông ThongBaoNoiBoBell hiển thị & kết nối Realtime
       await dangNhapTaiKhoan(pageLeTan, "letan@test.local");
       await pageLeTan.waitForURL(/\/quan-ly/);
+      await expect(pageLeTan.getByRole("button", { name: "Thông báo nội bộ" })).toBeVisible();
+      await expect(pageLeTan.getByRole("heading", { name: /Cổng làm việc/i })).toBeVisible();
 
       // Nhân viên vệ sinh đăng nhập tạo ticket sự cố (không khóa sân) -> lễ tân nhận Realtime
       await dangNhapTaiKhoan(page, "vesinh@test.local");
@@ -174,7 +179,7 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
       await pageLeTan.goto("/ve-sinh");
       await pageLeTan.getByPlaceholder("Nội dung chỉ thị vệ sinh...").fill(chiThiVeSinh);
       await pageLeTan.getByRole("button", { name: "Giao chỉ thị" }).click();
-      await expect(pageLeTan.getByRole("status")).toContainText(/Đã giao nhiệm vụ vệ sinh/i);
+      await expect(pageLeTan.getByRole("status")).toContainText(/Đã giao chỉ thị vệ sinh/i);
     } finally {
       await contextLeTan.close();
     }

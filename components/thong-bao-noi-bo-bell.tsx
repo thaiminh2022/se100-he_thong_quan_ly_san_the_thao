@@ -9,6 +9,7 @@ interface ThongBaoNoiBoItem {
   readonly id: string;
   readonly tieu_de: string;
   readonly noi_dung: string;
+  readonly vai_tro_nhan?: string;
   readonly da_doc: boolean;
   readonly created_at: string;
 }
@@ -22,44 +23,68 @@ export function ThongBaoNoiBoBell({ vaiTro }: { readonly vaiTro: VaiTroNhanVien 
 
   useEffect(() => {
     if (!coQuyenNhan) return;
+    let daHuy = false;
     const supabase = createClient();
+    let channel: ReturnType<typeof supabase.channel> | null = null;
 
     async function taiThongBao() {
       const { data } = await supabase
         .from("thong_bao_noi_bo")
-        .select("id, tieu_de, noi_dung, da_doc, created_at")
+        .select("id, tieu_de, noi_dung, vai_tro_nhan, da_doc, created_at")
         .eq("vai_tro_nhan", vaiTro)
         .order("created_at", { ascending: false })
         .limit(15);
-      if (data) {
+      if (!daHuy && data) {
         setDanhSach(data);
       }
     }
 
-    void taiThongBao();
+    async function khoiTaoRealtime() {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (daHuy) return;
 
-    const channel = supabase
-      .channel(`thong-bao-noi-bo-${vaiTro}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "thong_bao_noi_bo",
-          filter: `vai_tro_nhan=eq.${vaiTro}`,
-        },
-        (payload) => {
-          const newItem = payload.new as ThongBaoNoiBoItem;
-          setDanhSach((prev) => {
-            if (prev.some((item) => item.id === newItem.id)) return prev;
-            return [newItem, ...prev].slice(0, 15);
-          });
-        },
-      )
-      .subscribe();
+      if (session?.access_token) {
+        await supabase.realtime.setAuth(session.access_token);
+      }
+      if (daHuy) return;
+
+      await taiThongBao();
+      if (daHuy) return;
+
+      channel = supabase
+        .channel(`thong-bao-noi-bo-${vaiTro}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "thong_bao_noi_bo",
+          },
+          (payload) => {
+            const newItem = payload.new as ThongBaoNoiBoItem;
+            if (newItem.vai_tro_nhan && newItem.vai_tro_nhan !== vaiTro) return;
+            setDanhSach((prev) => {
+              if (prev.some((item) => item.id === newItem.id)) return prev;
+              return [newItem, ...prev].slice(0, 15);
+            });
+          },
+        )
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED" && !daHuy) {
+            void taiThongBao();
+          }
+        });
+    }
+
+    void khoiTaoRealtime();
 
     return () => {
-      void supabase.removeChannel(channel);
+      daHuy = true;
+      if (channel) {
+        void supabase.removeChannel(channel);
+      }
     };
   }, [coQuyenNhan, vaiTro]);
 
