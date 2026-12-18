@@ -36,8 +36,9 @@ BEGIN
   SELECT COUNT(*) INTO v_so_san FROM public.san;
   SELECT COUNT(*) INTO v_so_nhan_vien FROM public.nhan_vien;
   SELECT COUNT(*) INTO v_so_khach_hang FROM public.khach_hang;
-  SELECT COUNT(*) INTO v_so_luot_dat FROM public.luot_dat;
-  SELECT COUNT(*) INTO v_so_thanh_toan FROM public.thanh_toan;
+  -- Chỉ đếm bộ gốc M1; phần seed M2/M3 (lịch lặp lại, lệ phí giải...) tạo thêm bản ghi mã khác.
+  SELECT COUNT(*) INTO v_so_luot_dat FROM public.luot_dat WHERE ma_dat LIKE 'LD-SEED-%';
+  SELECT COUNT(*) INTO v_so_thanh_toan FROM public.thanh_toan WHERE ma_giao_dich LIKE 'GD-SEED-%';
 
   IF v_so_san <> 20 THEN
     RAISE EXCEPTION 'Kỳ vọng 20 sân trong public.san, thực tế: %', v_so_san;
@@ -71,7 +72,8 @@ BEGIN
     v_da_xac_nhan,
     v_dang_su_dung,
     v_cho_coc
-  FROM public.luot_dat;
+  FROM public.luot_dat
+  WHERE ma_dat LIKE 'LD-SEED-%';
 
   IF v_hoan_thanh <> 60 OR v_da_huy <> 10 OR v_vang_mat <> 7
      OR v_het_han <> 8 OR v_da_xac_nhan <> 8 OR v_dang_su_dung <> 2 OR v_cho_coc <> 5 THEN
@@ -127,7 +129,8 @@ BEGIN
     COALESCE(SUM(so_tien) FILTER (WHERE loai = 'thu' AND trang_thai = 'thanh_cong'), 0),
     COALESCE(SUM(so_tien) FILTER (WHERE loai = 'hoan' AND trang_thai = 'thanh_cong'), 0)
   INTO v_tong_thu, v_tong_hoan
-  FROM public.thanh_toan;
+  FROM public.thanh_toan
+  WHERE ma_giao_dich LIKE 'GD-SEED-%';
 
   v_thuc_thu_rong := v_tong_thu - v_tong_hoan;
 

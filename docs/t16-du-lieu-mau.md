@@ -48,6 +48,33 @@ Mật khẩu chung cho toàn bộ tài khoản mẫu trong môi trường local/
 
 _(TĐ = Thấp điểm `06:00–17:00`, CĐ = Cao điểm `17:00–22:00`.)_
 
+### Lịch tương đối
+
+Seed viết theo mốc `17/12/2026`. Khi nạp vào ngày sau mốc đó, mục 12 của `seed.sql` dời các lượt sắp tới (`LD-SEED-086..093`, `096..100`) theo số ngày chênh lệch, và đặt 2 lượt `dang_su_dung` (`094`, `095`) về đúng ngày nạp. Tuần chuẩn T16 (16–22/11/2026) không đổi.
+
+### Dữ liệu Milestone 2/3 (mục 13 của `seed.sql`)
+
+Tạo qua chính các RPC nghiệp vụ nên chiếm chỗ sân, tồn kho, thông báo nội bộ và sổ cái điểm tự nhất quán. Ngày tính theo ngày nạp (`N`).
+
+| Nghiệp vụ            | Dữ liệu mẫu                                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Voucher (F2)         | `CHAOMUNG10` (10%, đã duyệt), `HOIVIENBAC30K` (30.000đ, hạng Bạc, đã duyệt), `CUOITUAN15` (lễ tân tạo, **chờ Chủ duyệt**) |
+| Ca làm (G1/D5)       | 1 ca lễ tân đã chốt, thiếu 20.000đ tiền mặt (có lý do và người phụ trách)                                                 |
+| Hóa đơn (E1/E2/D3)   | `LD-SEED-094`: bán F&B, thuê và trả vợt, áp voucher `CHAOMUNG10`; `LD-SEED-095`: thuê dụng cụ bị hư, đền 50.000đ          |
+| Hoàn tiền (D4)       | 1 yêu cầu 50.000đ trên `LD-SEED-087`, **chờ Chủ duyệt**                                                                   |
+| Lịch lặp lại (C7)    | `KH-010` chơi `PB-03` 18:00–19:30 hằng tuần, 8 tuần từ `N+3`                                                              |
+| Sự cố (G2)           | `CL-10` nghiêm trọng (chặn đặt sân), `PB-04` lưới chùng (đã khắc phục, chi phí 150.000đ)                                  |
+| Vệ sinh (B4/G4/G5)   | Đệm vệ sinh 10 phút cho sân tennis; 3 nhiệm vụ, 1 đã hoàn thành                                                           |
+| Bảo trì (G6)         | `TN-04` 06:00–07:30 lặp 4 tuần từ `N+5`; `CL-10` thay thảm `N+1` 08:00–12:00                                              |
+| Kho (E3/E4)          | 1 phiếu nhập 48 nước suối; 2 yêu cầu bổ sung (`HH-03`, `HH-04`) chờ duyệt                                                 |
+| Giải đấu (H2)        | Pickleball `N+10..N+11`, 6 đội đăng ký (3 đã đóng lệ phí), 2 trận trên `PB-05`/`PB-06`; giải Tennis `N+20` chưa có đội    |
+| Chi phí (I6)         | Điện 3.500.000đ, bảo trì 1.200.000đ, khác 400.000đ trong tuần 16–22/11; 150.000đ căng lưới `PB-04`                        |
+| Tích điểm (F2)       | 60 lượt `hoan_thanh` đều được tích điểm (sổ cái `so_cai_diem`)                                                            |
+| Đánh giá (F4)        | 8 đánh giá từ 8 khách, Chủ đã phản hồi 3                                                                                  |
+| Dữ liệu cá nhân (F5) | `KH-030` gửi yêu cầu xóa dữ liệu, đang chờ xử lý                                                                          |
+
+`luot_dat` sau seed có thêm các lượt do lịch lặp lại sinh ra (mã khác `LD-SEED-*`). Script `verify_m1_invariants.sql` chỉ đếm bộ gốc `LD-SEED-*`/`GD-SEED-*`.
+
 ---
 
 ## 3. Số liệu đối chiếu T16 (tính tay chuẩn)
