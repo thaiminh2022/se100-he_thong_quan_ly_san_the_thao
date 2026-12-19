@@ -74,6 +74,7 @@ DECLARE
   v_ld_c4_gan_id uuid;
   v_ld_c4_coc_id uuid;
   v_san_trong uuid;
+  v_sc_khach_id uuid;
   v_ca_id uuid;
   v_yc_id uuid;
   v_pt_id uuid;
@@ -412,6 +413,31 @@ BEGIN
   );
   IF NOT COALESCE((v_res ->> 'ok')::boolean, false) THEN
     RAISE EXCEPTION 'R11 C4 le tan bi chan doi lich tai quay: %', v_res;
+  END IF;
+
+  -- R11 G2: ticket khách báo chưa khóa sân cho tới khi Lễ tân xác nhận
+  PERFORM set_config('request.jwt.claim.sub', v_khach_uid::text, true);
+  v_res := public.tao_ticket_su_co(v_san_1, 'Đèn góc', 'trung_binh', 'Khách báo đèn nhấp nháy', true);
+  v_sc_khach_id := (v_res ->> 'su_co_id')::uuid;
+  IF (SELECT trang_thai::text FROM public.san WHERE id = v_san_1) = 'bao_tri'
+     OR (SELECT chan_dat_san FROM public.su_co WHERE id = v_sc_khach_id) THEN
+    RAISE EXCEPTION 'R11 G2 ticket khach chua xac nhan da khoa san: %', v_res;
+  END IF;
+  v_res := public.xac_nhan_ticket_su_co(v_sc_khach_id);
+  IF COALESCE((v_res ->> 'ok')::boolean, true) OR (v_res ->> 'ma_loi') <> 'KHONG_CO_QUYEN' THEN
+    RAISE EXCEPTION 'R11 G2 khach tu xac nhan ticket duoc: %', v_res;
+  END IF;
+
+  PERFORM set_config('request.jwt.claim.sub', v_le_tan_uid::text, true);
+  v_res := public.xac_nhan_ticket_su_co(v_sc_khach_id);
+  IF NOT COALESCE((v_res ->> 'ok')::boolean, false)
+     OR (SELECT trang_thai::text FROM public.san WHERE id = v_san_1) <> 'bao_tri'
+     OR NOT (SELECT chan_dat_san FROM public.su_co WHERE id = v_sc_khach_id) THEN
+    RAISE EXCEPTION 'R11 G2 le tan xac nhan khong khoa san: %', v_res;
+  END IF;
+  v_res := public.cap_nhat_ticket_su_co(v_sc_khach_id, 'da_khac_phuc', 'Đã thay đèn', 0);
+  IF (SELECT trang_thai::text FROM public.san WHERE id = v_san_1) <> 'trong' THEN
+    RAISE EXCEPTION 'R11 G2 dong ticket khong mo lai san: %', v_res;
   END IF;
 
   RAISE NOTICE 'PHAN 2 DAT: Tat ca bat bien va ca kiem thu Milestone 2 hoat dong chinh xac.';
