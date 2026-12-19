@@ -3,14 +3,21 @@ import { layNguoiDungHienTai } from "@/lib/auth/session";
 import { xacThucCronSecret } from "@/lib/email/cron-auth";
 import { xuLyHangDoiNhacLich } from "@/lib/email/mailer";
 
-async function xuLyYeuCauCronNhacLich(request: NextRequest): Promise<NextResponse> {
+/**
+ * `choPhepPhienCookie`: chỉ POST mới được dùng phiên đăng nhập (kích hoạt thủ công);
+ * GET chỉ nhận Bearer CRON_SECRET vì liên kết điều hướng chéo trang vẫn gửi cookie SameSite=Lax.
+ */
+async function xuLyYeuCauCronNhacLich(
+  request: NextRequest,
+  choPhepPhienCookie: boolean,
+): Promise<NextResponse> {
   const hopLeBangCronSecret = xacThucCronSecret(
     request.headers.get("authorization"),
     process.env.CRON_SECRET,
   );
 
   if (!hopLeBangCronSecret) {
-    const nguoiDung = await layNguoiDungHienTai();
+    const nguoiDung = choPhepPhienCookie ? await layNguoiDungHienTai() : null;
     if (!nguoiDung) {
       return NextResponse.json(
         { ok: false, thong_bao: "Chưa xác thực để kích hoạt hàng đợi nhắc lịch." },
@@ -37,9 +44,9 @@ async function xuLyYeuCauCronNhacLich(request: NextRequest): Promise<NextRespons
 }
 
 export async function POST(request: NextRequest) {
-  return xuLyYeuCauCronNhacLich(request);
+  return xuLyYeuCauCronNhacLich(request, true);
 }
 
 export async function GET(request: NextRequest) {
-  return xuLyYeuCauCronNhacLich(request);
+  return xuLyYeuCauCronNhacLich(request, false);
 }

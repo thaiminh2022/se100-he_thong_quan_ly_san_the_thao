@@ -99,14 +99,14 @@ Cột cuối là điều kiện nghiệm thu: thấy đúng kết quả đó tr�
 
 ### G. Vận hành, ca làm và bảo trì
 
-| Mã  | Yêu cầu                                                                                                                 | Ưu tiên | Nghiệm thu khi                                                    |
-| --- | ----------------------------------------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------- |
-| G1  | Mở ca, chốt ca; mọi khoản thu gắn một ca và một nhân viên                                                               | P0      | Không thu được tiền khi chưa mở ca                                |
-| G2  | Ticket sự cố (nhân viên hoặc khách tạo) có vị trí sân, mức độ; sân tự chuyển Bảo trì cho đến khi ticket Đã khắc phục    | P0      | Sân đang có ticket mở không nhận đặt mới                          |
-| G3  | Sân đóng: liệt kê các lượt đặt bị ảnh hưởng, thông báo khách, cho chọn đổi sân/giờ, hủy hoàn tiền hoặc cộng vào ví điểm | P0      | Đóng 1 sân có 3 lượt đặt tương lai thì cả 3 được liệt kê và xử lý |
-| G4  | Nhật ký thao tác (audit log) cho thao tác về tiền, lịch, quyền: ai, lúc nào, trước/sau                                  | P0      | Tra được ai đã sửa một lượt đặt; không sửa được nhật ký           |
-| G5  | Thông báo nội bộ cho lễ tân khi có ticket mới; nhân viên vệ sinh xem lịch sân và nhận chỉ thị                           | P1      | Ticket mới hiện thông báo ngay trên màn hình lễ tân               |
-| G6  | Lịch bảo trì định kỳ (thay lưới, đèn, mặt sân) dùng chung kiểm tra xung đột                                             | P1      | Lịch bảo trì chặn đặt sân trong khoảng đó                         |
+| Mã  | Yêu cầu                                                                                                                                                                                       | Ưu tiên | Nghiệm thu khi                                                                                    |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------- |
+| G1  | Mở ca, chốt ca; mọi khoản thu gắn một ca và một nhân viên                                                                                                                                     | P0      | Không thu được tiền khi chưa mở ca                                                                |
+| G2  | Ticket sự cố (nhân viên hoặc khách tạo) có vị trí sân, mức độ; sân chuyển Bảo trì cho đến khi ticket Đã khắc phục — ticket nhân viên chặn ngay, ticket khách chặn sau khi Lễ tân/Chủ xác nhận | P0      | Sân đang có ticket mở (đã xác nhận) không nhận đặt mới; ticket khách chưa xác nhận không khóa sân |
+| G3  | Sân đóng: liệt kê các lượt đặt bị ảnh hưởng, thông báo khách, cho chọn đổi sân/giờ, hủy hoàn tiền hoặc cộng vào ví điểm                                                                       | P0      | Đóng 1 sân có 3 lượt đặt tương lai thì cả 3 được liệt kê và xử lý                                 |
+| G4  | Nhật ký thao tác (audit log) cho thao tác về tiền, lịch, quyền: ai, lúc nào, trước/sau                                                                                                        | P0      | Tra được ai đã sửa một lượt đặt; không sửa được nhật ký                                           |
+| G5  | Thông báo nội bộ cho lễ tân khi có ticket mới; nhân viên vệ sinh xem lịch sân và nhận chỉ thị                                                                                                 | P1      | Ticket mới hiện thông báo ngay trên màn hình lễ tân                                               |
+| G6  | Lịch bảo trì định kỳ (thay lưới, đèn, mặt sân) dùng chung kiểm tra xung đột                                                                                                                   | P1      | Lịch bảo trì chặn đặt sân trong khoảng đó                                                         |
 
 ### H. Giải đấu
 

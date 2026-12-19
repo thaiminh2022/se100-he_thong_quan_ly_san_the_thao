@@ -48,6 +48,10 @@ export class CaLam {
   #duKienQr = 0;
   #duKienOnline = 0;
   #duKienHoanTien = 0;
+  // Tiền hoàn trong ca theo kênh: đi ra khỏi két/POS/QR nên trừ khi đối soát.
+  #hoanTienMat = 0;
+  #hoanPos = 0;
+  #hoanQr = 0;
   #thucTeTienMat: number | null = null;
   #thucTePos: number | null = null;
   #thucTeQr: number | null = null;
@@ -108,7 +112,17 @@ export class CaLam {
   }
 
   get tongTienMatDuKienTrongKet(): number {
-    return this.tienMatDauCa + this.#duKienTienMat;
+    return this.tienMatDauCa + this.#duKienTienMat - this.#hoanTienMat;
+  }
+
+  /** POS dự kiến sau khi trừ tiền hoàn qua POS trong ca. */
+  get duKienPosSauHoan(): number {
+    return this.#duKienPos - this.#hoanPos;
+  }
+
+  /** QR dự kiến sau khi trừ tiền hoàn qua QR trong ca. */
+  get duKienQrSauHoan(): number {
+    return this.#duKienQr - this.#hoanQr;
   }
 
   get thucTeTienMat(): number | null {
@@ -145,6 +159,9 @@ export class CaLam {
 
     if (giaoDich.loai === "hoan") {
       this.#duKienHoanTien += giaoDich.soTien;
+      if (giaoDich.phuongThuc === "tien_mat") this.#hoanTienMat += giaoDich.soTien;
+      if (giaoDich.phuongThuc === "pos_gia_lap") this.#hoanPos += giaoDich.soTien;
+      if (giaoDich.phuongThuc === "qr_tinh_gia_lap") this.#hoanQr += giaoDich.soTien;
       return;
     }
 
@@ -174,8 +191,8 @@ export class CaLam {
     kiemTraNguyenKhongAm(yeuCau.thucTeQr, "Thực tế QR");
 
     const chenhLechTienMat = yeuCau.thucTeTienMat - this.tongTienMatDuKienTrongKet;
-    const chenhLechPos = yeuCau.thucTePos - this.#duKienPos;
-    const chenhLechQr = yeuCau.thucTeQr - this.#duKienQr;
+    const chenhLechPos = yeuCau.thucTePos - this.duKienPosSauHoan;
+    const chenhLechQr = yeuCau.thucTeQr - this.duKienQrSauHoan;
     const coChenhLech = chenhLechTienMat !== 0 || chenhLechPos !== 0 || chenhLechQr !== 0;
 
     const lyDo = yeuCau.lyDoChenhLech?.trim() ?? "";

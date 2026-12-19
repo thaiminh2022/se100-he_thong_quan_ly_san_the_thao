@@ -1,24 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
+import { coDuLieuMau, restDelete } from "./helpers/local-supabase";
 
 const isLocalSupabase = /^https?:\/\/(127\.0\.0\.1|localhost):54321/.test(
   process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
 );
 
 const MAT_KHAU_MAU = "MatKhau123!";
-
-async function xoaSanThuNghiemLocal(maSan: string) {
-  if (!isLocalSupabase) return;
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!supabaseUrl || !serviceKey) return;
-  await fetch(`${supabaseUrl}/rest/v1/san?ma_san=eq.${encodeURIComponent(maSan)}`, {
-    method: "DELETE",
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-    },
-  });
-}
 
 async function kiemTraKhongTranNgang(page: Page) {
   const overflow = await page.evaluate(
@@ -152,10 +139,7 @@ test.describe("Nhóm 1 — Kiểm thử công khai, bảo mật webhook và RBAC
 
 test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local", () => {
   test.describe.configure({ mode: "serial" });
-  test.skip(
-    !isLocalSupabase,
-    "Chỉ chạy luồng ghi E2E trên Supabase local (127.0.0.1:54321) để bảo vệ DB cloud.",
-  );
+  test.skip(!coDuLieuMau, "Cần Supabase local hoặc URL demo đã nạp dữ liệu mẫu.");
 
   test("A1, A2, T12: Lễ tân đăng nhập thấy menu đúng vai trò và bị chặn tại /ke-toan, /quan-ly/san", async ({
     page,
@@ -268,7 +252,8 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
       await expect(page.getByRole("heading", { name: /Cấu hình giờ mở cửa/i })).toBeVisible();
       await expect(page.locator("table")).toContainText("06:00 – 22:00");
     } finally {
-      await xoaSanThuNghiemLocal(maSanMoi);
+      // restDelete từ chối chạy khi không phải Supabase local hoặc có PLAYWRIGHT_BASE_URL.
+      await restDelete(`san?ma_san=eq.${encodeURIComponent(maSanMoi)}`);
     }
   });
 

@@ -190,6 +190,65 @@ BEGIN
     RAISE EXCEPTION 'D6 đồng bộ lặp không trả về idempotent_duplicate: %', v_res;
   END IF;
 
+  -- R11: giao dịch thất bại không được "đồng bộ" thành thành công
+  PERFORM public.xac_nhan_thanh_toan_webhook('GD-FAIL-M3-01', v_ma_dat, 50000, 'that_bai', '{}'::jsonb);
+  v_res := public.dong_bo_giao_dich_treo('GD-FAIL-M3-01');
+  IF COALESCE((v_res ->> 'ok')::boolean, true) IS NOT FALSE OR (v_res ->> 'ma_loi') <> 'KHONG_HOP_LE' THEN
+    RAISE EXCEPTION 'D6 đồng bộ giao dịch that_bai không bị chặn: %', v_res;
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.thanh_toan WHERE ma_giao_dich = 'GD-FAIL-M3-01-SYNC') THEN
+    RAISE EXCEPTION 'D6 đã ghi dòng -SYNC cho giao dịch that_bai';
+  END IF;
+
+  -- R11 E5: nhan_tra_dung_cu không còn nhận 'hu_hong'/'mat' (phải qua xu_ly_hu_hong_dung_cu)
+  v_res := public.nhan_tra_dung_cu(gen_random_uuid(), 'hu_hong', false, NULL);
+  IF COALESCE((v_res ->> 'ok')::boolean, true) IS NOT FALSE OR (v_res ->> 'ma_loi') <> 'KHONG_HOP_LE' THEN
+    RAISE EXCEPTION 'E5 nhan_tra_dung_cu vẫn nhận hu_hong: %', v_res;
+  END IF;
+
+  -- R11 C7: hủy chuỗi lịch lặp lại -> tuần đã trả trước chuyển 'cho_hoan'
+  PERFORM set_config('request.jwt.claim.sub', v_le_tan_uid::text, true);
+  v_res := public.tao_lich_lap_lai(v_san_id, v_kh1_id, v_ngay_mai + 1, 1140, 1200, 2, false, true, 'Chuoi R11 huy');
+  IF COALESCE((v_res ->> 'ok')::boolean, false) IS NOT TRUE THEN
+    RAISE EXCEPTION 'C7 không tạo được chuỗi thử hủy: %', v_res;
+  END IF;
+  INSERT INTO public.thanh_toan (ma_giao_dich, luot_dat_id, loai, so_tien, phuong_thuc, trang_thai)
+  SELECT 'GD-R11-CHUOI-' || ld.ma_dat, ld.id, 'thu', ld.tong_du_kien, 'tien_mat', 'thanh_cong'
+  FROM public.luot_dat ld
+  WHERE ld.lich_lap_lai_id = (v_res ->> 'lich_lap_lai_id')::uuid
+  ORDER BY ld.bat_dau
+  LIMIT 1;
+  v_res := public.huy_chuoi_lich_lap_lai((v_res ->> 'lich_lap_lai_id')::uuid, 'R11 test');
+  IF EXISTS (
+    SELECT 1 FROM public.luot_dat ld
+    JOIN public.thanh_toan tt ON tt.luot_dat_id = ld.id AND tt.ma_giao_dich LIKE 'GD-R11-CHUOI-%'
+    WHERE ld.trang_thai_thanh_toan <> 'cho_hoan'
+  ) THEN
+    RAISE EXCEPTION 'C7 hủy chuỗi không đồng bộ thanh toán tuần đã trả: %', v_res;
+  END IF;
+
+  -- R11 F2/D3: không áp voucher/giảm giá trên lượt đã hủy (không đốt lượt voucher)
+  v_res := public.ap_dung_voucher_hoa_don(
+    (SELECT id FROM public.luot_dat WHERE trang_thai = 'da_huy' LIMIT 1), 'BAT-KY'
+  );
+  IF COALESCE((v_res ->> 'ok')::boolean, true) IS NOT FALSE OR (v_res ->> 'ma_loi') <> 'TRANG_THAI_KHONG_HOP_LE' THEN
+    RAISE EXCEPTION 'F2 voucher vẫn áp được trên lượt da_huy: %', v_res;
+  END IF;
+  v_res := public.ap_dung_giam_gia_hoa_don(
+    (SELECT id FROM public.luot_dat WHERE trang_thai = 'vang_mat' LIMIT 1), 'Giảm tay', 10000, NULL, NULL
+  );
+  IF COALESCE((v_res ->> 'ok')::boolean, true) IS NOT FALSE OR (v_res ->> 'ma_loi') <> 'TRANG_THAI_KHONG_HOP_LE' THEN
+    RAISE EXCEPTION 'D3 giảm giá vẫn áp được trên lượt vang_mat: %', v_res;
+  END IF;
+
+  -- R11 F2: không còn chính sách INSERT trực tiếp trên khach_hang (chống giả mạo hạng/điểm)
+  IF EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'khach_hang' AND cmd = 'INSERT'
+  ) THEN
+    RAISE EXCEPTION 'F2 khach_hang vẫn còn chính sách INSERT trực tiếp';
+  END IF;
+
   -- 5) #37 F6: Công nợ khách cố định & chặn phân quyền 42501
   PERFORM set_config('request.jwt.claim.sub', v_ke_toan_uid::text, true);
   v_res := public.bao_cao_cong_no_khach_co_dinh();
