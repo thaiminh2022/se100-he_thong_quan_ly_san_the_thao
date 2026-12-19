@@ -28,7 +28,7 @@ Tài liệu này ghi nhận kết quả kiểm chứng toàn diện trên môi t
 1. **Đã giải quyết ở Local — Phủ đủ `16/16` ca `T1–T16` trong Playwright `e2e/` (Issue `#48`):** Toàn bộ **68/68** ca Playwright đạt trên cả `desktop`, `mobile`, `desktop-local`, `mobile-local` (`0` lỗi, `0` bỏ qua) qua **2 lượt chạy liên tiếp từ DB local sạch** (`100%` ca P0 `14/14` và `100%` ca P1 `2/2` đạt).
 2. **Chặn P0 — Chưa chạy kiểm chứng trên URL demo công khai (`W1`, `W7`, Issue `#48`):** Cơ sở dữ liệu Supabase Cloud (`hxgziijehasqraxsvjww`) có đủ `19/19` migration nhưng hiện chưa nạp dữ liệu mẫu demo sạch (`0` bản ghi và không được tự ý ghi đè trong đợt này), đồng thời chưa chạy `PLAYWRIGHT_BASE_URL=<URL demo> npm run e2e:safe` trên URL thật. **Issue `#48` sẵn sàng đóng ~85% (đạt 100% phần local; chỉ còn bước xác minh trên URL demo).**
 3. **Chặn P0 — Bộ sản phẩm bàn giao Milestone 4 chưa hoàn tất:** Các issue `#49` (`[4.2]` báo cáo phân tích thiết kế), `#50` (`[4.3]` hướng dẫn sử dụng theo vai trò), `#51` (`[4.4]` README cài đặt dưới 10 phút), `#52` (`[4.5]` slide & kịch bản demo 20 phút), `#53` (`[4.6]` tổng duyệt demo) vẫn đang mở.
-4. **Hạn chế vận hành P1 — Bộ phát nhắc lịch tự động `C8` (Issue `#35`) chờ kích hoạt trên Cloud:** Mã nguồn, migration tăng dần `#20`, khóa chống gửi trùng và kiểm thử tự động đã hoàn tất 100% ở local (bao gồm xác minh `pg_cron` + Vault + `pg_net`); còn bước đẩy migration `#20`, cấu hình `CRON_SECRET` trên Vercel + Supabase Vault và xác minh gửi email thật tự động trên môi trường triển khai trước khi đóng `#35`.
+4. **Hạn chế vận hành P1 — Bộ phát nhắc lịch tự động `C8` (Issue `#35`) chờ xác minh email thật trên Production:** Đã đẩy migration `#20` lên Supabase Cloud (`20/20`), cấu hình `CRON_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `NEXT_PUBLIC_SITE_URL` trên Vercel (`production` & `preview`), đồng bộ Supabase Vault (`se100_cron_dispatch_url`, `se100_cron_secret`) và xác minh `401` / `200` (`POST` & `GET`) trên Vercel Preview; chỉ còn xác minh 1 email nhắc lịch tự gửi sau khi bản mã được phát hành lên `main`.
 
 ---
 
@@ -134,16 +134,11 @@ Chú thích mức phủ Playwright (`e2e/`):
 
 ### 5.3 Hướng dẫn cấu hình triển khai & Bằng chứng cần có để đóng Issue `#35`
 
-1. **Đẩy migration tăng dần `#20` lên Supabase Cloud** (sau khi được phê duyệt): `npx supabase db push --remote`.
-2. **Cấu hình Vercel (Server-only Environment Variables):** đặt `CRON_SECRET` (chuỗi ngẫu nhiên ≥ 32 ký tự), `RESEND_API_KEY`, `EMAIL_FROM`, `NEXT_PUBLIC_SITE_URL`.
-3. **Cấu hình Supabase Vault (chạy trên SQL Editor của Supabase Cloud, không lưu khóa vào repo):**
-   ```sql
-   SELECT vault.create_secret('https://<domain-production>/api/cron/nhac-lich', 'se100_cron_dispatch_url');
-   SELECT vault.create_secret('<GIA_TRI_KHOP_VOI_CRON_SECRET_TREN_VERCEL>', 'se100_cron_secret');
-   ```
+1. **Đẩy migration tăng dần `#20` lên Supabase Cloud:** **Đã hoàn tất** (`20/20` migration đồng bộ, `pg_cron 1.6.4`, `pg_net 0.20.4`, `supabase_vault 0.3.2` bật, job `#4` `se100_nhac_lich_60_phut` chạy `succeeded`).
+2. **Cấu hình Vercel (Server-only Environment Variables):** **Đã hoàn tất** (`CRON_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `NEXT_PUBLIC_SITE_URL` trên cả `production` và `preview`).
+3. **Cấu hình Supabase Vault:** **Đã hoàn tất** (`se100_cron_dispatch_url` trỏ tới `https://se100-he-thong-quan-ly-san-the-thao.vercel.app/api/cron/nhac-lich` và `se100_cron_secret` khớp `CRON_SECRET`; đã xác minh `401` không xác thực và `200 OK` cho `POST` & `GET` trên Vercel Preview).
 4. **Bằng chứng bắt buộc trước khi đóng Issue `#35`:**
-   - Xác nhận job `se100_nhac_lich_60_phut` chạy thành công trên `cron.job_run_details` của Supabase Cloud.
-   - Tạo 1 lượt đặt `da_xac_nhan` trong cửa sổ ≤ 60 phút với khách có `dong_y_nhac_lich = true`, chờ tối đa 5 phút để `pg_cron` + `pg_net` tự gọi `/api/cron/nhac-lich` mà không bấm tay.
+   - Sau khi phát hành mã nguồn `C8` lên nhánh `main` (production) và nạp dữ liệu mẫu demo, tạo 1 lượt đặt `da_xac_nhan` trong cửa sổ ≤ 60 phút với khách có `dong_y_nhac_lich = true`, chờ tối đa 5 phút để `pg_cron` + `pg_net` tự gọi `/api/cron/nhac-lich` mà không bấm tay.
    - Xác nhận dòng tương ứng trong `public.nhat_ky_thong_bao` chuyển sang `trang_thai = 'da_gui'`, có `ma_phan_hoi` từ Resend, `thoi_diem_gui` hợp lệ và hộp thư nhận đúng 1 email nhắc lịch (không trùng).
 
 ---
@@ -186,8 +181,8 @@ Chú thích mức phủ Playwright (`e2e/`):
 > Thực hiện sau khi có phê duyệt vận hành cloud; tuyệt đối không commit khóa bí mật vào repo.
 
 - [ ] **Supabase Cloud (`hxgziijehasqraxsvjww`):**
-  - [ ] Xác nhận `20/20` migration đã đồng bộ (`npx supabase migration list --remote`, bao gồm migration `#20` `20261218171907_m3_c8_auto_reminder_dispatcher.sql`).
-  - [ ] Xác nhận `pg_cron`, `pg_net`, `supabase_vault` đang bật; 3 job (`se100_het_han_giu_cho`, `se100_vang_mat_tu_dong`, `se100_nhac_lich_60_phut`) hoạt động; và đã lưu 2 secret `se100_cron_dispatch_url`, `se100_cron_secret` trong Supabase Vault.
+  - [x] Xác nhận `20/20` migration đã đồng bộ (`npx supabase migration list --remote`, bao gồm migration `#20` `20261218171907_m3_c8_auto_reminder_dispatcher.sql`).
+  - [x] Xác nhận `pg_cron`, `pg_net`, `supabase_vault` đang bật; 3 job (`se100_het_han_giu_cho`, `se100_vang_mat_tu_dong`, `se100_nhac_lich_60_phut`) hoạt động; và đã lưu 2 secret `se100_cron_dispatch_url`, `se100_cron_secret` trong Supabase Vault.
   - [ ] Nạp dữ liệu mẫu demo sạch (`supabase/seed.sql`) trước ngày tổng duyệt (`#53`) và xác minh số liệu `T16` (`17.420.000đ`, `5%`).
   - [ ] Xác nhận các bảng `san`, `luot_dat`, `lich_giu_cho`, `su_co`, `thong_bao_noi_bo`, `nhiem_vu_ve_sinh` nằm trong publication `supabase_realtime`.
   - [ ] Kiểm tra dự án không bị tạm dừng (free-tier pause) trước ngày demo (`W7`).
@@ -196,8 +191,8 @@ Chú thích mức phủ Playwright (`e2e/`):
   - [ ] `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable/anon key Supabase Cloud).
   - [ ] `SUPABASE_SERVICE_ROLE_KEY` (chỉ ở phía máy chủ, không có tiền tố `NEXT_PUBLIC_`).
   - [ ] `PAYMENT_WEBHOOK_SECRET` (khóa ký HMAC-SHA256 webhook cổng giả; bắt buộc để tránh HTTP 500 ở `/api/thanh-toan/webhook`).
-  - [ ] `RESEND_API_KEY`, `EMAIL_FROM`, `NEXT_PUBLIC_SITE_URL` (URL HTTPS công khai).
-  - [ ] `CRON_SECRET` + cấu hình lịch gọi tự động `/api/cron/nhac-lich` (sau khi bổ sung `GET` + `vercel.json` hoặc cron ngoài).
+  - [x] `RESEND_API_KEY`, `EMAIL_FROM`, `NEXT_PUBLIC_SITE_URL` (URL HTTPS công khai).
+  - [x] `CRON_SECRET` + đồng bộ `se100_cron_dispatch_url` và `se100_cron_secret` trong Supabase Vault (đã xác minh `401` & `200` trên Vercel Preview).
 - [ ] **Resend / Email (`W3`, `C8`):**
   - [ ] Xác minh tên miền gửi email trên Resend (nếu muốn gửi tới email khách bất kỳ thay vì hộp thư sở hữu tài khoản `onboarding@resend.dev`).
   - [ ] (Tùy chọn) Cấu hình Custom SMTP trên Supabase Auth Dashboard cho email xác minh tài khoản & đặt lại mật khẩu.

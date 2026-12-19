@@ -6,7 +6,8 @@ Tài liệu này là báo cáo nghiệm thu và điểm kiểm soát (checkpoint
 - **Trạng thái hiện tại:** Hoàn tất **100% mã nguồn P1 (`#34`–`#45`) và P2 (`#46`–`#47`)**, đã đẩy 6 migration Milestone 3 lên **Supabase Cloud (`hxgziijehasqraxsvjww`)** (đồng bộ `19/19` migration: `7` M1 + `6` M2 + `6` M3) và đẩy nhánh `dev` lên `origin/dev`.
 - **Cổng chất lượng P1 (`#34`–`#45`):** **ĐẠT** trước khi mở rộng sang P2 (`#46`, `#47`).
 - **Kiểm chứng đã chạy và ĐẠT sau chỉnh sửa cuối (bao gồm hoàn thiện bộ phát `C8` `#35`):**
-  - `npx supabase db push --remote --yes` — Đã đồng bộ `19/19` migration trước đó lên Supabase Cloud (`hxgziijehasqraxsvjww`); **migration tăng dần thứ 20 (`20261218171907_m3_c8_auto_reminder_dispatcher.sql`) chưa đẩy lên Cloud** (chờ phê duyệt cấu hình cloud).
+  - `npx supabase db push --remote --yes` — Đạt (đã đồng bộ `20/20` migration lên Supabase Cloud `hxgziijehasqraxsvjww`, gồm migration `#20` `20261218171907_m3_c8_auto_reminder_dispatcher.sql`; `pg_cron 1.6.4`, `pg_net 0.20.4`, `supabase_vault 0.3.2` đang bật và job `#4` `se100_nhac_lich_60_phut` chạy `succeeded`).
+  - `Vercel + Supabase Cloud Vault` — Đạt (đã cấu hình `CRON_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `NEXT_PUBLIC_SITE_URL` trên Vercel `production` & `preview`, đồng bộ `se100_cron_dispatch_url` & `se100_cron_secret` vào Supabase Vault; xác minh trực tiếp trên Vercel Preview `/api/cron/nhac-lich`: không xác thực trả `401`, `POST` & `GET` kèm `se100_cron_secret` trả `200` `{"ok":true,"soHangDoiMoi":0,"soDaHuyCu":0,"soDaGui":0,"soThatBai":0,"soChoCauHinh":0}`).
   - `npm run db:reset` — Đạt (áp dụng sạch `20/20` migration + `supabase/seed.sql` trên Supabase local)
   - `npm run db:types` — Đạt (sinh lại `lib/supabase/database.types.ts` trực tiếp từ Postgres local)
   - `supabase/tests/verify_m1_invariants.sql` — Đạt (`PHAN 1 DAT`, `PHAN 2 DAT`, khớp 100% số liệu `T16`)
@@ -19,10 +20,9 @@ Tài liệu này là báo cáo nghiệm thu và điểm kiểm soát (checkpoint
   - `npm run e2e` — Đạt (**68/68** lượt Playwright trên `desktop`, `mobile`, `desktop-local`, `mobile-local`, phủ đủ `16/16` ca `T1–T16`)
   - `Resend API & Idempotency` — Đạt (tạo khóa chỉ gửi `se100-app-sending`, xác minh chống gửi trùng cùng `Idempotency-Key` trả cùng email ID `01a2729c-7500-72aa-a3fc-35392761e483`, và gửi thành công `delivered` tới hộp thư thật `24521594@gm.uit.edu.vn`, email ID `01a2729d-51d3-7bf9-94ca-ed94a6ae7ba4`)
 - **Thao tác cấu hình bên ngoài còn lại (môi trường production):**
-  - Đẩy migration tăng dần thứ 20 (`20261218171907_m3_c8_auto_reminder_dispatcher.sql`) lên Supabase Cloud (`hxgziijehasqraxsvjww`).
-  - Thêm biến môi trường phía máy chủ `RESEND_API_KEY`, `EMAIL_FROM`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL` vào Vercel (không thêm `NEXT_PUBLIC_` cho `RESEND_API_KEY` và `CRON_SECRET`).
-  - Lưu 2 secret `se100_cron_dispatch_url` (`https://<domain-production>/api/cron/nhac-lich`) và `se100_cron_secret` (khớp `CRON_SECRET`) vào **Supabase Vault** để `pg_cron` + `pg_net` tự động gọi dispatcher mỗi 5 phút.
-  - Tùy chọn cấu hình Custom SMTP trên Supabase Auth Dashboard, và xác minh tên miền riêng trên Resend khi gửi tới email khách hàng bất kỳ.
+  - Đã hoàn tất đẩy `20/20` migration lên Supabase Cloud, cấu hình `CRON_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `NEXT_PUBLIC_SITE_URL` trên Vercel (`production` & `preview`) và đồng bộ `se100_cron_dispatch_url`, `se100_cron_secret` trong Supabase Vault.
+  - Còn lại trước khi đóng `#35`: sau khi tích hợp lên nhánh production (`main`) và nạp dữ liệu mẫu demo, xác minh 1 lượt đặt `da_xac_nhan` trong cửa sổ ≤ 60 phút được `pg_cron` + `pg_net` tự động gửi email (`trang_thai = 'da_gui'`, có `ma_phan_hoi` từ Resend).
+  - Tùy chọn: cấu hình Custom SMTP trên Supabase Auth Dashboard, và xác minh tên miền riêng trên Resend khi gửi tới email khách hàng bất kỳ.
 
 ---
 
