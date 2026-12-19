@@ -1,8 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-
-const isLocalSupabase = /^https?:\/\/(127\.0\.0\.1|localhost):54321/.test(
-  process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-);
+import { coDuLieuMau } from "./helpers/local-supabase";
 
 const MAT_KHAU_MAU = "MatKhau123!";
 
@@ -55,7 +52,7 @@ test.describe("Milestone 2 — Auth, Mobile 390px và Phân quyền route", () =
 });
 
 test.describe("Milestone 2 — Luồng nghiệp vụ tích hợp trên Supabase local", () => {
-  test.skip(!isLocalSupabase, "Yêu cầu Supabase local đang chạy.");
+  test.skip(!coDuLieuMau, "Cần Supabase local hoặc URL demo đã nạp dữ liệu mẫu.");
 
   test("T12, A2: Lễ tân bị từ chối khi truy cập trực tiếp /ke-toan và /vat-tu", async ({
     page,
