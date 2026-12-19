@@ -48,6 +48,7 @@ export function ThongBaoNoiBoBell({ vaiTro }: { readonly vaiTro: VaiTroNhanVien 
     if (!coQuyenNhan) return;
     let daHuy = false;
     const supabase = createClient();
+    let channel: ReturnType<typeof supabase.channel> | null = null;
 
     async function khoiTaoThongBao() {
       const { data, error } = await supabase
@@ -67,31 +68,52 @@ export function ThongBaoNoiBoBell({ vaiTro }: { readonly vaiTro: VaiTroNhanVien 
       }
     }
 
-    void khoiTaoThongBao();
+    async function khoiTaoRealtime() {
+      await khoiTaoThongBao();
+      if (daHuy) return;
 
-    const channel = supabase
-      .channel(`thong-bao-noi-bo-${vaiTro}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "thong_bao_noi_bo",
-          filter: `vai_tro_nhan=eq.${vaiTro}`,
-        },
-        (payload) => {
-          const newItem = payload.new as ThongBaoNoiBoItem;
-          setDanhSach((prev) => {
-            if (prev.some((item) => item.id === newItem.id)) return prev;
-            return [newItem, ...prev].slice(0, 15);
-          });
-        },
-      )
-      .subscribe();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (daHuy) return;
+
+      if (session?.access_token) {
+        await supabase.realtime.setAuth(session.access_token);
+      }
+      if (daHuy) return;
+
+      channel = supabase
+        .channel(`thong-bao-noi-bo-${vaiTro}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "thong_bao_noi_bo",
+            filter: `vai_tro_nhan=eq.${vaiTro}`,
+          },
+          (payload) => {
+            const newItem = payload.new as ThongBaoNoiBoItem;
+            setDanhSach((prev) => {
+              if (prev.some((item) => item.id === newItem.id)) return prev;
+              return [newItem, ...prev].slice(0, 15);
+            });
+          },
+        )
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED" && !daHuy) {
+            void khoiTaoThongBao();
+          }
+        });
+    }
+
+    void khoiTaoRealtime();
 
     return () => {
       daHuy = true;
-      void supabase.removeChannel(channel);
+      if (channel) {
+        void supabase.removeChannel(channel);
+      }
     };
   }, [coQuyenNhan, vaiTro]);
 

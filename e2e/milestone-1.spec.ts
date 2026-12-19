@@ -6,6 +6,20 @@ const isLocalSupabase = /^https?:\/\/(127\.0\.0\.1|localhost):54321/.test(
 
 const MAT_KHAU_MAU = "MatKhau123!";
 
+async function xoaSanThuNghiemLocal(maSan: string) {
+  if (!isLocalSupabase) return;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !serviceKey) return;
+  await fetch(`${supabaseUrl}/rest/v1/san?ma_san=eq.${encodeURIComponent(maSan)}`, {
+    method: "DELETE",
+    headers: {
+      apikey: serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
+    },
+  });
+}
+
 async function kiemTraKhongTranNgang(page: Page) {
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth + 2,
@@ -162,7 +176,7 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
     await expect(page).toHaveURL(/\/khong-co-quyen/);
   });
 
-  test("A3: Chủ trung tâm thu hồi quyền nhân viên, nhân viên bị thu hồi không thể đăng nhập", async ({
+  test("@local-destructive A3: Chủ trung tâm thu hồi quyền nhân viên, nhân viên bị thu hồi không thể đăng nhập", async ({
     page,
     browser,
   }, testInfo) => {
@@ -206,72 +220,99 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
     }
   });
 
-  test("B1–B3, T4, T14: Chủ trung tâm quản lý sân (bảo trì), bảng giá và giờ mở cửa", async ({
+  test("@local-destructive B1–B3, T4, T14: Chủ trung tâm quản lý sân (bảo trì), bảng giá và giờ mở cửa", async ({
     page,
   }, testInfo) => {
-    const suffix = `${testInfo.project.name === "mobile" ? "M" : "D"}${Date.now().toString().slice(-4)}`;
+    const suffix = `${testInfo.project.name.includes("mobile") ? "M" : "D"}${Date.now().toString().slice(-4)}`;
     const maSanMoi = `CL-E2E-${suffix}`;
     const maGiaMoi = `BG-E2E-${suffix}`;
 
-    await dangNhapTaiKhoan(page, "chutrungtam@test.local");
-    await expect(page).toHaveURL(/\/quan-ly/);
+    try {
+      await dangNhapTaiKhoan(page, "chutrungtam@test.local");
+      await expect(page).toHaveURL(/\/quan-ly/);
 
-    // B1: Thêm sân mới và chuyển trạng thái sang bảo trì
-    await page.goto("/quan-ly/san");
-    await page.locator("#ma_san").fill(maSanMoi);
-    await page.locator("#ten_san").fill(`Sân Kiểm thử ${suffix}`);
-    await page.locator("#vi_tri").fill("Nhà A - Khu E2E");
-    await page.getByRole("button", { name: "Thêm sân" }).click();
-    await expect(page.getByRole("status")).toContainText(maSanMoi);
+      // B1: Thêm sân mới và chuyển trạng thái sang bảo trì
+      await page.goto("/quan-ly/san");
+      await page.locator("#ma_san").fill(maSanMoi);
+      await page.locator("#ten_san").fill(`Sân Kiểm thử ${suffix}`);
+      await page.locator("#vi_tri").fill("Nhà A - Khu E2E");
+      await page.getByRole("button", { name: "Thêm sân" }).click();
+      await expect(page.getByRole("status")).toContainText(maSanMoi);
 
-    const sanRow = page.locator("tr", { hasText: maSanMoi });
-    await sanRow.locator('select[name="trang_thai"]').selectOption("bao_tri");
-    await sanRow.getByRole("button", { name: "Đổi trạng thái" }).click();
-    await expect(sanRow).toContainText("Bảo trì");
+      const sanRow = page.locator("tr", { hasText: maSanMoi });
+      await sanRow.locator('select[name="trang_thai"]').selectOption("bao_tri");
+      await sanRow.getByRole("button", { name: "Đổi trạng thái" }).click();
+      await expect(sanRow).toContainText("Bảo trì");
 
-    // B2 / T14: Kiểm tra trang bảng giá tạo quy tắc khung giờ không chồng (22:00-23:00)
-    await page.goto("/quan-ly/bang-gia");
-    await page.locator("#ma_bang_gia").fill(maGiaMoi);
-    await page.locator("#bg_loai_mon").selectOption("cau_long");
-    await page.locator("#bg_loai_ngay").selectOption("thuong");
-    await page.locator("#don_gia_gio").fill("140000");
-    await page.locator("#tu_gio").selectOption("22:00");
-    await page.locator("#den_gio").selectOption("23:00");
-    const namHieuLuc = testInfo.project.name === "mobile" ? "2028-01-01" : "2027-01-01";
-    const namHetHan = testInfo.project.name === "mobile" ? "2028-12-31" : "2027-12-31";
-    await page.locator("#hieu_luc_tu").fill(namHieuLuc);
-    await page.locator("#het_han_tu").fill(namHetHan);
-    await page.getByRole("button", { name: "Thêm quy tắc giá" }).click();
-    await expect(page.getByRole("status")).toContainText(maGiaMoi);
+      // B2 / T14: Kiểm tra trang bảng giá tạo quy tắc khung giờ không chồng (22:00-23:00)
+      await page.goto("/quan-ly/bang-gia");
+      await page.locator("#ma_bang_gia").fill(maGiaMoi);
+      await page.locator("#bg_loai_mon").selectOption("cau_long");
+      await page.locator("#bg_loai_ngay").selectOption("thuong");
+      await page.locator("#don_gia_gio").fill("140000");
+      await page.locator("#tu_gio").selectOption("22:00");
+      await page.locator("#den_gio").selectOption("23:00");
+      const namHieuLuc = testInfo.project.name.includes("mobile") ? "2028-01-01" : "2027-01-01";
+      const namHetHan = testInfo.project.name.includes("mobile") ? "2028-12-31" : "2027-12-31";
+      await page.locator("#hieu_luc_tu").fill(namHieuLuc);
+      await page.locator("#het_han_tu").fill(namHetHan);
+      await page.getByRole("button", { name: "Thêm quy tắc giá" }).click();
+      await expect(page.getByRole("status")).toContainText(maGiaMoi);
 
-    // Dọn dẹp quy tắc giá vừa thêm để tránh nhiễu lần chạy sau
-    const giaRow = page.locator("tr", { hasText: maGiaMoi });
-    await giaRow.getByRole("button", { name: "Xóa" }).click();
+      // Dọn dẹp quy tắc giá vừa thêm để tránh nhiễu lần chạy sau
+      const giaRow = page.locator("tr", { hasText: maGiaMoi });
+      await giaRow.getByRole("button", { name: "Xóa" }).click();
 
-    // B3 / T4: Kiểm tra trang giờ mở cửa hiển thị cấu hình theo thứ
-    await page.goto("/quan-ly/gio-mo-cua");
-    await expect(page.getByRole("heading", { name: /Cấu hình giờ mở cửa/i })).toBeVisible();
-    await expect(page.locator("table")).toContainText("06:00 – 22:00");
+      // B3 / T4: Kiểm tra trang giờ mở cửa hiển thị cấu hình theo thứ
+      await page.goto("/quan-ly/gio-mo-cua");
+      await expect(page.getByRole("heading", { name: /Cấu hình giờ mở cửa/i })).toBeVisible();
+      await expect(page.locator("table")).toContainText("06:00 – 22:00");
+    } finally {
+      await xoaSanThuNghiemLocal(maSanMoi);
+    }
   });
 
-  test("C1, C2, T1, D1, N3, T7, C3, N4, T3: Đặt sân online, Realtime, thanh toán thử nghiệm idempotent và xung đột tại quầy", async ({
+  test("@local-destructive C1, C2, T1, D1, N3, T7, C3, N4, T3: Đặt sân online, Realtime, thanh toán thử nghiệm idempotent và xung đột tại quầy", async ({
     page,
     browser,
   }, testInfo) => {
     test.setTimeout(120_000);
-    const isMobile = testInfo.project.name === "mobile";
+    const isMobile = testInfo.project.name.includes("mobile");
     const maSanChinh = isMobile ? "CL-04" : "CL-02";
     const maSanRealtime = isMobile ? "CL-05" : "CL-03";
     const gioSlotChinh = isMobile ? "15:00" : "13:00";
     const gioSlotRealtime = isMobile ? "11:00" : "09:00";
 
-    // Mở context thứ 2 cho khách hàng khác để kiểm thử Realtime trên /lich-trong
+    // Mở context thứ 2 (khách hàng 2 kiểm thử Realtime) và context thứ 3 (lễ tân mô phỏng xung đột đồng thời T3)
     const contextKhach2 = await browser.newContext();
     const pageKhach2 = await contextKhach2.newPage();
+    const contextLeTan = await browser.newContext();
+    const pageLeTan = await contextLeTan.newPage();
 
     let maDatChinh = "";
 
     try {
+      // Lễ tân chuẩn bị sẵn biểu mẫu đặt hộ vào đúng slot đang trống (mô phỏng 2 phiên cùng chọn 1 slot - T3/N4)
+      await dangNhapTaiKhoan(pageLeTan, "letan@test.local");
+      await expect(pageLeTan).toHaveURL(/\/quan-ly/);
+      await pageLeTan.goto("/le-tan/dat-ho");
+      await pageLeTan.getByRole("button", { name: "Ngày mai" }).click();
+
+      const sanOptionValue = await pageLeTan
+        .locator("#chon-san-nhanh option", { hasText: maSanChinh })
+        .getAttribute("value");
+      expect(sanOptionValue).toBeTruthy();
+      await pageLeTan.locator("#chon-san-nhanh").selectOption(sanOptionValue!);
+
+      const gioPhut = String(
+        Number.parseInt(gioSlotChinh.split(":")[0]!, 10) * 60 +
+          Number.parseInt(gioSlotChinh.split(":")[1]!, 10),
+      );
+      await pageLeTan.locator("#chon-gio-bat-dau").selectOption(gioPhut);
+      await pageLeTan.locator("#chon-thoi-luong").selectOption("60");
+      await pageLeTan.locator("#khach-vang-lai-ten").fill("Khách Vãng Lai Kiểm Thử");
+      await pageLeTan.getByRole("checkbox").check();
+
       // Khách 1 vào /lich-trong và chuyển sang Ngày mai để luôn có slot tương lai hợp lệ
       await dangNhapTaiKhoan(page, "khach01@test.local");
       await expect(page).toHaveURL(/\/$/);
@@ -339,35 +380,8 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
       await expect(
         page.getByRole("heading", { name: /Lịch sử giao dịch của lượt đặt/i }),
       ).toHaveText(soGiaoDichTextTruoc ?? "");
-    } finally {
-      await contextKhach2.close();
-    }
 
-    // C3, N4, T3: Lễ tân đặt hộ tại quầy vào đúng khung giờ đã xác nhận -> nhận XUNG_DOT + gợi ý
-    const contextLeTan = await browser.newContext();
-    const pageLeTan = await contextLeTan.newPage();
-    try {
-      await dangNhapTaiKhoan(pageLeTan, "letan@test.local");
-      await expect(pageLeTan).toHaveURL(/\/quan-ly/);
-
-      await pageLeTan.goto("/le-tan/dat-ho");
-      await pageLeTan.getByRole("button", { name: "Ngày mai" }).click();
-
-      // Chọn trực tiếp sân & giờ trùng với maSanChinh / gioSlotChinh qua bộ chọn nhanh
-      const sanOptionValue = await pageLeTan
-        .locator("#chon-san-nhanh option", { hasText: maSanChinh })
-        .getAttribute("value");
-      expect(sanOptionValue).toBeTruthy();
-      await pageLeTan.locator("#chon-san-nhanh").selectOption(sanOptionValue!);
-
-      const gioPhut = String(
-        Number.parseInt(gioSlotChinh.split(":")[0]!, 10) * 60 +
-          Number.parseInt(gioSlotChinh.split(":")[1]!, 10),
-      );
-      await pageLeTan.locator("#chon-gio-bat-dau").selectOption(gioPhut);
-      await pageLeTan.locator("#chon-thoi-luong").selectOption("60");
-      await pageLeTan.locator("#khach-vang-lai-ten").fill("Khách Vãng Lai Kiểm Thử");
-      await pageLeTan.getByRole("checkbox").check();
+      // C3, N4, T3: Lễ tân gửi yêu cầu đặt hộ vào đúng khung giờ đã xác nhận -> nhận XUNG_DOT + gợi ý
       await pageLeTan.getByRole("button", { name: "Tạo lượt đặt tại quầy" }).click();
 
       const alert = pageLeTan.locator('[role="alert"]:not(#__next-route-announcer__)');
@@ -375,6 +389,7 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
       await expect(alert).toContainText(/đã có người đặt hoặc đang giữ chỗ/i);
       await expect(alert).toContainText(/Gợi ý sân hoặc khung giờ trống thay thế/i);
     } finally {
+      await contextKhach2.close();
       await contextLeTan.close();
     }
   });

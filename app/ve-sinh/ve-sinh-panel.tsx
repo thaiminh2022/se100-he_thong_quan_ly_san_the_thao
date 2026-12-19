@@ -140,6 +140,7 @@ export function VeSinhPanel({
               return (
                 <div
                   key={nv.id}
+                  data-testid="nhiem-vu-ve-sinh-item"
                   className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-control)] border border-[var(--border-hairline)] p-4 text-sm"
                 >
                   <div>

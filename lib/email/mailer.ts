@@ -11,6 +11,7 @@ export interface KetQuaGuiEmail {
 export interface KetQuaXuLyHangDoiNhacLich {
   readonly ok: boolean;
   readonly soHangDoiMoi: number;
+  readonly soDaHuyCu: number;
   readonly soDaGui: number;
   readonly soThatBai: number;
   readonly soChoCauHinh: number;
@@ -246,40 +247,54 @@ export async function xuLyHangDoiNhacLich(gioiHan = 50): Promise<KetQuaXuLyHangD
     typeof queueData.so_hang_doi_moi === "number"
       ? queueData.so_hang_doi_moi
       : 0;
+  const soDaHuyCu =
+    typeof queueData === "object" &&
+    queueData !== null &&
+    "so_da_huy_cu" in queueData &&
+    typeof queueData.so_da_huy_cu === "number"
+      ? queueData.so_da_huy_cu
+      : 0;
 
-  const { data: pendingRows } = await admin
-    .from("nhat_ky_thong_bao")
-    .select(
-      "id, ma_chong_trung, nguoi_nhan_email, tieu_de, noi_dung_html, noi_dung_tom_tat, so_lan_thu, trang_thai",
-    )
-    .eq("loai", "nhac_lich_60_phut")
-    .in("trang_thai", ["cho_gui", "that_bai"])
-    .lt("so_lan_thu", 3)
-    .order("created_at", { ascending: true })
-    .limit(gioiHan);
+  const resendApiKey = process.env.RESEND_API_KEY?.trim();
+  if (!resendApiKey) {
+    const { count } = await admin
+      .from("nhat_ky_thong_bao")
+      .select("id", { count: "exact", head: true })
+      .eq("loai", "nhac_lich_60_phut")
+      .in("trang_thai", ["cho_gui", "that_bai"])
+      .lt("so_lan_thu", 3);
+
+    return {
+      ok: true,
+      soHangDoiMoi,
+      soDaHuyCu,
+      soDaGui: 0,
+      soThatBai: 0,
+      soChoCauHinh: count ?? 0,
+    };
+  }
+
+  const { data: claimedRows, error: claimError } = await admin.rpc("nhan_hang_doi_nhac_lich", {
+    p_gioi_han: gioiHan,
+    p_thoi_gian_khoa_giay: 300,
+  });
+
+  if (claimError) {
+    return {
+      ok: false,
+      soHangDoiMoi,
+      soDaHuyCu,
+      soDaGui: 0,
+      soThatBai: 0,
+      soChoCauHinh: 0,
+    };
+  }
 
   let soDaGui = 0;
   let soThatBai = 0;
   let soChoCauHinh = 0;
 
-  for (const row of pendingRows ?? []) {
-    const nowIso = new Date().toISOString();
-    const { data: claimed } = await admin
-      .from("nhat_ky_thong_bao")
-      .update({
-        trang_thai: "cho_gui",
-        so_lan_thu: (row.so_lan_thu ?? 0) + 1,
-        lan_thu_cuoi: nowIso,
-      })
-      .eq("id", row.id)
-      .in("trang_thai", ["cho_gui", "that_bai"])
-      .select("id")
-      .maybeSingle();
-
-    if (!claimed) {
-      continue;
-    }
-
+  for (const row of claimedRows ?? []) {
     const res = await goiResendApi({
       maChongTrung: row.ma_chong_trung ?? `nhac_lich:${row.id}`,
       email: row.nguoi_nhan_email,
@@ -295,6 +310,7 @@ export async function xuLyHangDoiNhacLich(gioiHan = 50): Promise<KetQuaXuLyHangD
         ma_phan_hoi: res.maPhanHoi,
         loi: res.loi,
         thoi_diem_gui: res.thoiDiemGui,
+        dang_xu_ly_den: null,
       })
       .eq("id", row.id);
 
@@ -310,6 +326,7 @@ export async function xuLyHangDoiNhacLich(gioiHan = 50): Promise<KetQuaXuLyHangD
   return {
     ok: true,
     soHangDoiMoi,
+    soDaHuyCu,
     soDaGui,
     soThatBai,
     soChoCauHinh,

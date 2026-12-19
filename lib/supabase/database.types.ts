@@ -1183,6 +1183,7 @@ export type Database = {
       nhat_ky_thong_bao: {
         Row: {
           created_at: string;
+          dang_xu_ly_den: string | null;
           id: string;
           kenh: string;
           lan_thu_cuoi: string | null;
@@ -1204,6 +1205,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          dang_xu_ly_den?: string | null;
           id?: string;
           kenh?: string;
           lan_thu_cuoi?: string | null;
@@ -1224,6 +1226,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          dang_xu_ly_den?: string | null;
           id?: string;
           kenh?: string;
           lan_thu_cuoi?: string | null;
@@ -2529,6 +2532,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      chay_tac_vu_nhac_lich_60_phut: { Args: Record<PropertyKey, never>; Returns: Json };
       check_in_luot_dat: { Args: { p_luot_dat_id: string }; Returns: Json };
       check_out_luot_dat: { Args: { p_luot_dat_id: string }; Returns: Json };
       cho_thue_dung_cu: {
@@ -2620,6 +2624,18 @@ export type Database = {
         Returns: Json;
       };
       mo_ca_lam: { Args: { p_ghi_chu?: string; p_tien_mat_dau_ca?: number }; Returns: Json };
+      nhan_hang_doi_nhac_lich: {
+        Args: { p_gioi_han?: number; p_thoi_gian_khoa_giay?: number };
+        Returns: {
+          id: string;
+          ma_chong_trung: string;
+          nguoi_nhan_email: string;
+          noi_dung_html: string;
+          noi_dung_tom_tat: string;
+          so_lan_thu: number;
+          tieu_de: string;
+        }[];
+      };
       nhan_tra_dung_cu: {
         Args: {
           p_ghi_chu?: string;
@@ -2827,7 +2843,7 @@ export type Database = {
       trang_thai_san: "trong" | "dang_dung" | "bao_tri";
       trang_thai_su_co: "moi" | "dang_xu_ly" | "da_khac_phuc";
       trang_thai_thanh_toan: "chua_thu" | "thu_mot_phan" | "da_thu_du" | "cho_hoan" | "da_hoan";
-      trang_thai_thong_bao: "cho_gui" | "da_gui" | "that_bai";
+      trang_thai_thong_bao: "cho_gui" | "da_gui" | "that_bai" | "da_huy";
       trang_thai_thue_dung_cu: "dang_thue" | "da_tra" | "hu_hong" | "mat";
       trang_thai_xu_ly_chenh_lech: "khong_chenh_lech" | "cho_xu_ly" | "da_xu_ly";
       vai_tro_nhan_vien:
@@ -2975,7 +2991,7 @@ export const Constants = {
       trang_thai_san: ["trong", "dang_dung", "bao_tri"],
       trang_thai_su_co: ["moi", "dang_xu_ly", "da_khac_phuc"],
       trang_thai_thanh_toan: ["chua_thu", "thu_mot_phan", "da_thu_du", "cho_hoan", "da_hoan"],
-      trang_thai_thong_bao: ["cho_gui", "da_gui", "that_bai"],
+      trang_thai_thong_bao: ["cho_gui", "da_gui", "that_bai", "da_huy"],
       trang_thai_thue_dung_cu: ["dang_thue", "da_tra", "hu_hong", "mat"],
       trang_thai_xu_ly_chenh_lech: ["khong_chenh_lech", "cho_xu_ly", "da_xu_ly"],
       vai_tro_nhan_vien: [

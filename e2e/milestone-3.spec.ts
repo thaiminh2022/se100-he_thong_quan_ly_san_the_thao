@@ -60,7 +60,7 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
     await kiemTraKhongTranNgang(page);
   });
 
-  test("F6, I4–I7: Kế toán xem được Công nợ khách cố định, Báo cáo nâng cao và nhập chi phí I6", async ({
+  test("@local-destructive F6, I4–I7: Kế toán xem được Công nợ khách cố định, Báo cáo nâng cao và nhập chi phí I6", async ({
     page,
   }, testInfo) => {
     const moTaChiPhi = `Chi phí điện nước E2E ${testInfo.project.name} ${Date.now()}`;
@@ -98,10 +98,10 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
     await kiemTraKhongTranNgang(page);
   });
 
-  test("C7, G6, F2, H2: Chủ trung tâm truy cập Lịch lặp lại, Bảo trì (tạo, chặn trùng, hủy), Khuyến mãi và Giải đấu", async ({
+  test("@local-destructive C7, G6, F2, H2: Chủ trung tâm truy cập Lịch lặp lại, Bảo trì (tạo, chặn trùng, hủy), Khuyến mãi và Giải đấu", async ({
     page,
   }, testInfo) => {
-    const ngayBaoTri = testInfo.project.name === "mobile" ? "2027-06-16" : "2027-06-15";
+    const ngayBaoTri = testInfo.project.name.includes("mobile") ? "2027-06-16" : "2027-06-15";
     const moTaBaoTri = `Bảo trì đèn E2E ${testInfo.project.name} ${Date.now()}`;
 
     await dangNhapTaiKhoan(page, "chutrungtam@test.local");
@@ -110,10 +110,12 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
     await page.goto("/le-tan/lich-lap-lai");
     await expect(page.getByRole("heading", { name: /Đặt lịch lặp lại/i })).toBeVisible();
 
-    await page.goto("/quan-ly/bao-tri");
+    await page.goto("/quan-ly/bao-tri", { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { name: /Lịch bảo trì sân định kỳ/i })).toBeVisible();
+    await expect(page.locator("#bt-ngay")).toBeVisible();
 
     await page.locator("#bt-ngay").fill(ngayBaoTri);
+    await expect(page.locator("#bt-ngay")).toHaveValue(ngayBaoTri);
     await page.locator("#bt-bd").fill("08:00");
     await page.locator("#bt-kt").fill("09:00");
     await page.locator("#bt-mota").fill(moTaBaoTri);
@@ -127,6 +129,7 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
 
     // Tạo trùng khung giờ bảo trì vừa đặt -> phải bị chặn
     await page.locator("#bt-ngay").fill(ngayBaoTri);
+    await expect(page.locator("#bt-ngay")).toHaveValue(ngayBaoTri);
     await page.locator("#bt-bd").fill("08:00");
     await page.locator("#bt-kt").fill("09:00");
     await page.locator("#bt-mota").fill(`${moTaBaoTri} trùng`);
@@ -145,7 +148,7 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
     await kiemTraKhongTranNgang(page);
   });
 
-  test("G5, A2: Thông báo Realtime cho lễ tân khi có ticket mới, giao & hoàn thành nhiệm vụ vệ sinh, và chặn /ke-toan", async ({
+  test("@local-destructive G5, A2: Thông báo Realtime cho lễ tân khi có ticket mới, giao & hoàn thành nhiệm vụ vệ sinh, và chặn /ke-toan", async ({
     page,
     browser,
   }, testInfo) => {
@@ -180,7 +183,7 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
       await pageLeTan.goto("/ve-sinh");
       await pageLeTan.getByPlaceholder("Nội dung chỉ thị vệ sinh...").fill(chiThiVeSinh);
       await pageLeTan.getByRole("button", { name: "Giao chỉ thị" }).click();
-      await expect(pageLeTan.getByRole("status")).toContainText(/Đã giao nhiệm vụ vệ sinh/i);
+      await expect(pageLeTan.getByRole("status")).toContainText(/Đã giao chỉ thị vệ sinh/i);
     } finally {
       await contextLeTan.close();
     }
@@ -194,7 +197,10 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
     await expect(page.getByText(/Khung giờ sân đang có lịch \(không PII\)/i)).toBeVisible();
     await expect(page.getByText(/Chỉ thị & Nhiệm vụ vệ sinh sân/i)).toBeVisible();
 
-    const dongNhiemVu = page.locator("div.rounded-xl", { hasText: chiThiVeSinh }).first();
+    const dongNhiemVu = page
+      .getByTestId("nhiem-vu-ve-sinh-item")
+      .filter({ hasText: chiThiVeSinh })
+      .first();
     await expect(dongNhiemVu).toBeVisible();
     await dongNhiemVu.getByRole("button", { name: "Bắt đầu làm" }).click();
     await expect(dongNhiemVu).toContainText("Đang thực hiện");

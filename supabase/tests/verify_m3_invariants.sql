@@ -265,7 +265,13 @@ BEGIN
     RAISE EXCEPTION 'G5 không tạo thông báo nội bộ cho lễ tân';
   END IF;
 
-  -- 10) #35 C8: Nhắc lịch 60 phút idempotent & tôn trọng dong_y_nhac_lich
+  -- 10) #35 C8: Nhắc lịch 60 phút idempotent, tôn trọng dong_y_nhac_lich độc lập quảng bá,
+  --     khóa chống gửi trùng đồng thời, hủy nhắc lịch cũ khi dời lịch / tắt nhắc lịch / hủy lượt đặt
+  UPDATE public.khach_hang
+  SET dong_y_quang_ba = false,
+      dong_y_nhac_lich = true
+  WHERE id = v_kh1_id;
+
   UPDATE public.luot_dat
   SET trang_thai = 'da_xac_nhan',
       bat_dau = now() + interval '30 minutes',
@@ -273,13 +279,66 @@ BEGIN
   WHERE id = v_ld_id;
 
   v_res := public.tao_hang_doi_nhac_lich_60_phut();
-  IF COALESCE((v_res ->> 'ok')::boolean, false) IS NOT TRUE THEN
-    RAISE EXCEPTION 'C8 lỗi tạo hàng đợi nhắc lịch: %', v_res;
+  IF COALESCE((v_res ->> 'ok')::boolean, false) IS NOT TRUE OR COALESCE((v_res ->> 'so_hang_doi_moi')::integer, 0) < 1 THEN
+    RAISE EXCEPTION 'C8 lỗi tạo hàng đợi nhắc lịch khi dong_y_quang_ba=false & dong_y_nhac_lich=true: %', v_res;
   END IF;
   v_res := public.tao_hang_doi_nhac_lich_60_phut();
   IF COALESCE((v_res ->> 'so_hang_doi_moi')::integer, -1) <> 0 THEN
     RAISE EXCEPTION 'C8 chạy lặp lại tạo trùng nhắc lịch: %', v_res;
   END IF;
+
+  -- Khóa lô hàng đợi bằng nhan_hang_doi_nhac_lich: lần 1 nhận được, lần 2 đồng thời không nhận trùng
+  IF NOT EXISTS (SELECT 1 FROM public.nhan_hang_doi_nhac_lich(50, 300) WHERE ma_chong_trung LIKE 'nhac_lich_60p:' || v_ld_id || ':%') THEN
+    RAISE EXCEPTION 'C8 nhan_hang_doi_nhac_lich không nhận được dòng nhắc lịch hợp lệ';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.nhan_hang_doi_nhac_lich(50, 300) WHERE ma_chong_trung LIKE 'nhac_lich_60p:' || v_ld_id || ':%') THEN
+    RAISE EXCEPTION 'C8 nhan_hang_doi_nhac_lich cho phép nhận trùng khi khóa lease đang hiệu lực';
+  END IF;
+
+  -- Trả khóa về hết hạn rồi dời lịch (+10 phút): nhắc lịch cũ phải chuyển sang da_huy, tạo nhắc lịch mới đúng giờ
+  UPDATE public.nhat_ky_thong_bao
+  SET dang_xu_ly_den = NULL
+  WHERE luot_dat_id = v_ld_id AND loai = 'nhac_lich_60_phut';
+
+  UPDATE public.luot_dat
+  SET bat_dau = now() + interval '40 minutes',
+      ket_thuc = now() + interval '100 minutes'
+  WHERE id = v_ld_id;
+
+  v_res := public.tao_hang_doi_nhac_lich_60_phut();
+  IF COALESCE((v_res ->> 'so_da_huy_cu')::integer, 0) < 1 OR COALESCE((v_res ->> 'so_hang_doi_moi')::integer, 0) < 1 THEN
+    RAISE EXCEPTION 'C8 không hủy nhắc lịch cũ hoặc không tạo nhắc lịch mới sau khi dời lịch: %', v_res;
+  END IF;
+
+  -- Khách tắt dong_y_nhac_lich -> nhắc lịch đang chờ phải bị hủy thành da_huy
+  UPDATE public.khach_hang SET dong_y_nhac_lich = false WHERE id = v_kh1_id;
+  v_res := public.tao_hang_doi_nhac_lich_60_phut();
+  IF COALESCE((v_res ->> 'so_da_huy_cu')::integer, 0) < 1 THEN
+    RAISE EXCEPTION 'C8 không hủy nhắc lịch đang chờ khi khách tắt dong_y_nhac_lich: %', v_res;
+  END IF;
+
+  -- Bật lại dong_y_nhac_lich, dời sang +45 phút để xếp hàng mới rồi hủy lượt đặt -> nhắc lịch phải bị da_huy
+  UPDATE public.khach_hang SET dong_y_nhac_lich = true WHERE id = v_kh1_id;
+  UPDATE public.luot_dat
+  SET bat_dau = now() + interval '45 minutes',
+      ket_thuc = now() + interval '105 minutes'
+  WHERE id = v_ld_id;
+  PERFORM public.tao_hang_doi_nhac_lich_60_phut();
+
+  UPDATE public.luot_dat SET trang_thai = 'da_huy' WHERE id = v_ld_id;
+  v_res := public.tao_hang_doi_nhac_lich_60_phut();
+  IF COALESCE((v_res ->> 'so_da_huy_cu')::integer, 0) < 1 THEN
+    RAISE EXCEPTION 'C8 không hủy nhắc lịch đang chờ khi lượt đặt bị hủy: %', v_res;
+  END IF;
+
+  -- Kiểm tra hàm tổng hợp cho pg_cron chạy an toàn và job se100_nhac_lich_60_phut đang bật
+  v_res := public.chay_tac_vu_nhac_lich_60_phut();
+  IF COALESCE((v_res ->> 'ok')::boolean, false) IS NOT TRUE THEN
+    RAISE EXCEPTION 'C8 chay_tac_vu_nhac_lich_60_phut lỗi: %', v_res;
+  END IF;
+
+  -- Khôi phục trạng thái cho bước 11 (F4)
+  UPDATE public.luot_dat SET trang_thai = 'da_xac_nhan' WHERE id = v_ld_id;
 
   -- 11) #45 F4/F5: Đánh giá chỉ cho lượt hoàn thành
   PERFORM set_config('request.jwt.claim.sub', v_kh1_uid::text, true);
