@@ -34,6 +34,11 @@ export interface RoleDashboardData {
   readonly loiTaiDuLieu: string | null;
 }
 
+/** Lỗi đầu tiên trong các truy vấn song song — không nuốt lỗi lệch lược đồ. */
+function loiDauTien(...ketQua: readonly { error: { message: string } | null }[]): string | null {
+  return ketQua.find((kq) => kq.error)?.error?.message ?? null;
+}
+
 function demTrangThaiSan(sanRows: readonly { trang_thai: string }[]) {
   const tongSan = sanRows.length;
   const sanTrong = sanRows.filter((s) => s.trang_thai === "trong").length;
@@ -68,21 +73,22 @@ export async function layDuLieuDashboardTheoVaiTro(
       supabase
         .from("su_co")
         .select("id, ma_ticket, muc_do, mo_ta, san:san_id(ma_san)")
-        .in("trang_thai", ["moi_tiep_nhan", "dang_xu_ly"])
+        .in("trang_thai", ["moi", "dang_xu_ly"])
         .order("created_at", { ascending: false })
         .limit(5),
       supabase
-        .from("giao_dich_thanh_toan")
-        .select("loai_giao_dich, so_tien")
+        .from("thanh_toan")
+        .select("loai, so_tien")
         .eq("trang_thai", "thanh_cong")
-        .gte("thoi_diem", batDauNgayIso)
-        .lt("thoi_diem", ketThucNgayIso),
+        .gte("created_at", batDauNgayIso)
+        .lt("created_at", ketThucNgayIso),
     ]);
 
     const sanStats = demTrangThaiSan((sanRes.data ?? []) as { trang_thai: string }[]);
-    const doanhThuHomNay = (
-      (gdRes.data ?? []) as { loai_giao_dich: string; so_tien: number }[]
-    ).reduce((tong, gd) => tong + (gd.loai_giao_dich === "hoan" ? -gd.so_tien : gd.so_tien), 0);
+    const doanhThuHomNay = ((gdRes.data ?? []) as { loai: string; so_tien: number }[]).reduce(
+      (tong, gd) => tong + (gd.loai === "hoan" ? -gd.so_tien : gd.so_tien),
+      0,
+    );
     const suCoDangMo = (suCoRes.data ?? []) as unknown as {
       id: string;
       ma_ticket: string;
@@ -157,7 +163,7 @@ export async function layDuLieuDashboardTheoVaiTro(
       tieuDeDanhSach: "Sự cố & Lượt đặt nổi bật hôm nay",
       linkTatCa: "/ke-toan",
       nhanLinkTatCa: "Xem báo cáo tài chính →",
-      loiTaiDuLieu: sanRes.error ? sanRes.error.message : null,
+      loiTaiDuLieu: loiDauTien(sanRes, luotRes, choHoanRes, suCoRes, gdRes),
     };
   }
 
@@ -259,19 +265,19 @@ export async function layDuLieuDashboardTheoVaiTro(
       tieuDeDanhSach: "Lượt check-in & thu tiền sắp tới",
       linkTatCa: "/le-tan/hom-nay",
       nhanLinkTatCa: "Mở lịch hôm nay →",
-      loiTaiDuLieu: sanRes.error ? sanRes.error.message : null,
+      loiTaiDuLieu: loiDauTien(sanRes, caRes, luotRes, tbRes),
     };
   }
 
   if (vaiTro === "ke_toan") {
     const [gdRes, congNoRes, choHoanRes, caChoDoiSoatRes] = await Promise.all([
       supabase
-        .from("giao_dich_thanh_toan")
-        .select("id, ma_giao_dich, loai_giao_dich, so_tien, thoi_diem")
+        .from("thanh_toan")
+        .select("id, ma_giao_dich, loai, so_tien, created_at")
         .eq("trang_thai", "thanh_cong")
-        .order("thoi_diem", { ascending: false })
+        .order("created_at", { ascending: false })
         .limit(20),
-      supabase.rpc("cong_no_khach_co_dinh"),
+      supabase.rpc("bao_cao_cong_no_khach_co_dinh"),
       supabase
         .from("luot_dat")
         .select("id", { count: "exact", head: true })
@@ -279,22 +285,34 @@ export async function layDuLieuDashboardTheoVaiTro(
       supabase
         .from("ca_lam")
         .select("id", { count: "exact", head: true })
-        .eq("trang_thai", "da_dong"),
+        .eq("trang_thai", "da_chot"),
     ]);
 
     const gdList = (gdRes.data ?? []) as {
       id: string;
       ma_giao_dich: string;
-      loai_giao_dich: string;
+      loai: string;
       so_tien: number;
-      thoi_diem: string;
+      created_at: string;
     }[];
+    const batDauMs = Date.parse(batDauNgayIso);
+    const ketThucMs = Date.parse(ketThucNgayIso);
     const thuHomNay = gdList
-      .filter((g) => g.thoi_diem >= batDauNgayIso && g.thoi_diem < ketThucNgayIso)
-      .reduce((t, g) => t + (g.loai_giao_dich === "hoan" ? -g.so_tien : g.so_tien), 0);
+      .filter((g) => {
+        const t = Date.parse(g.created_at);
+        return t >= batDauMs && t < ketThucMs;
+      })
+      .reduce((t, g) => t + (g.loai === "hoan" ? -g.so_tien : g.so_tien), 0);
 
-    const congNoObj = (congNoRes.data ?? {}) as { tong_cong_no?: number; so_luot?: number };
-    const tongCongNo = Number(congNoObj.tong_cong_no ?? 0);
+    const congNoObj = (congNoRes.data ?? {}) as {
+      tong_con_no?: number;
+      danh_sach?: { so_luot_chua_tat_toan?: number }[];
+    };
+    const tongCongNo = Number(congNoObj.tong_con_no ?? 0);
+    const soLuotNo = (congNoObj.danh_sach ?? []).reduce(
+      (t, kh) => t + Number(kh.so_luot_chua_tat_toan ?? 0),
+      0,
+    );
 
     return {
       tieuDeChinh: "Tổng quan tài chính & đối soát",
@@ -310,7 +328,7 @@ export async function layDuLieuDashboardTheoVaiTro(
         {
           label: "Công nợ khách cố định",
           value: dinhDangTienVnd(tongCongNo),
-          detail: `${Number(congNoObj.so_luot ?? 0)} lượt chưa thu đủ`,
+          detail: `${soLuotNo} lượt chưa tất toán`,
           accent: tongCongNo > 0 ? "amber" : "default",
         },
         {
@@ -329,15 +347,15 @@ export async function layDuLieuDashboardTheoVaiTro(
       nhiemVuUuTien: gdList.slice(0, 6).map((g) => ({
         id: g.id,
         title: g.ma_giao_dich,
-        subtitle: dinhDangGioVN(g.thoi_diem),
-        badge: `${g.loai_giao_dich === "hoan" ? "-" : "+"}${dinhDangTienVnd(g.so_tien)}`,
-        tone: g.loai_giao_dich === "hoan" ? "crimson" : "emerald",
+        subtitle: dinhDangGioVN(g.created_at),
+        badge: `${g.loai === "hoan" ? "-" : "+"}${dinhDangTienVnd(g.so_tien)}`,
+        tone: g.loai === "hoan" ? "crimson" : "emerald",
         href: "/ke-toan?tab=so-cai",
       })),
       tieuDeDanhSach: "Giao dịch sổ cái gần nhất",
       linkTatCa: "/ke-toan",
       nhanLinkTatCa: "Mở báo cáo kế toán →",
-      loiTaiDuLieu: gdRes.error ? gdRes.error.message : null,
+      loiTaiDuLieu: loiDauTien(gdRes, congNoRes, choHoanRes, caChoDoiSoatRes),
     };
   }
 
@@ -415,7 +433,7 @@ export async function layDuLieuDashboardTheoVaiTro(
       tieuDeDanhSach: "Mặt hàng cần ưu tiên bổ sung",
       linkTatCa: "/vat-tu",
       nhanLinkTatCa: "Mở quản lý kho & vật tư →",
-      loiTaiDuLieu: hhRes.error ? hhRes.error.message : null,
+      loiTaiDuLieu: loiDauTien(hhRes, thueRes, boSungRes),
     };
   }
 
@@ -425,7 +443,7 @@ export async function layDuLieuDashboardTheoVaiTro(
     supabase
       .from("nhiem_vu_ve_sinh")
       .select("id, san_id, khung_gio_du_kien, chi_thi, trang_thai")
-      .in("trang_thai", ["chua_lam", "dang_lam"])
+      .in("trang_thai", ["moi", "dang_lam"])
       .order("created_at", { ascending: false })
       .limit(6),
   ]);
@@ -490,6 +508,6 @@ export async function layDuLieuDashboardTheoVaiTro(
     tieuDeDanhSach: "Nhiệm vụ vệ sinh được giao",
     linkTatCa: "/ve-sinh",
     nhanLinkTatCa: "Mở bảng lịch vệ sinh →",
-    loiTaiDuLieu: sanRes.error ? sanRes.error.message : null,
+    loiTaiDuLieu: loiDauTien(sanRes, nvRes),
   };
 }

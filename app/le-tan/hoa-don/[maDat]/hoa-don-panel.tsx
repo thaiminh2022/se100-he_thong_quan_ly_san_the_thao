@@ -154,6 +154,17 @@ export function HoaDonPanel({
     });
   }, [luotDat.tien_san, chiTiet, phieuThue, giaoDich]);
 
+  // Sổ thanh toán chỉ thêm: đồng bộ ghi dòng "<mã>-SYNC" mới, dòng gốc vẫn "cho_xu_ly".
+  const maGiaoDichDaDongBo = useMemo(
+    () =>
+      new Set(
+        giaoDich
+          .filter((gd) => gd.ma_giao_dich.endsWith("-SYNC"))
+          .map((gd) => gd.ma_giao_dich.slice(0, -"-SYNC".length)),
+      ),
+    [giaoDich],
+  );
+
   // State thu tiền tại quầy
   const [soTienThu, setSoTienThu] = useState(() => Math.max(0, hoaDon.conPhaiThu));
   const [phuongThuc, setPhuongThuc] = useState<"tien_mat" | "pos_gia_lap" | "qr_tinh_gia_lap">(
@@ -250,15 +261,14 @@ export function HoaDonPanel({
     });
   }
 
-  function handleNhanTra(phieuThueId: string, tinhTrangTra: "da_tra" | "hu_hong" | "mat") {
+  function handleNhanTra(phieuThueId: string) {
     setLoi(null);
     setThongBao(null);
     startTransition(async () => {
       const kq = await nhanTraDungCuAction({
         phieuThueId,
         maDat: luotDat.ma_dat,
-        tinhTrangTra,
-        hoanCoc: tinhTrangTra === "da_tra",
+        hoanCoc: true,
       });
       if (!kq.ok) {
         setLoi(kq.thongBao);
@@ -821,19 +831,15 @@ export function HoaDonPanel({
                           <button
                             type="button"
                             disabled={isPending}
-                            onClick={() => handleNhanTra(pt.id, "da_tra")}
+                            onClick={() => handleNhanTra(pt.id)}
                             className={buttonClasses({ variant: "accent", size: "sm" })}
                           >
                             Trả đủ
                           </button>
-                          <button
-                            type="button"
-                            disabled={isPending}
-                            onClick={() => handleNhanTra(pt.id, "hu_hong")}
-                            className={buttonClasses({ variant: "danger", size: "sm" })}
-                          >
-                            Hư hỏng/Mất
-                          </button>
+                          {/* E5: hư/mất phải qua đề xuất khấu hao + xác nhận tại /vat-tu */}
+                          <span className="block text-xs text-[var(--ink-muted)]">
+                            Hư hỏng/mất: báo Quản lý vật tư xử lý đền bù
+                          </span>
                         </>
                       ) : (
                         <span className="text-xs text-[var(--ink-muted)]">Đã xử lý</span>
@@ -913,7 +919,8 @@ export function HoaDonPanel({
                         {dinhDangNgayGioVN(gd.created_at)}
                       </td>
                       <td className="px-4 py-2 text-right">
-                        {gd.trang_thai === "cho_xu_ly" ? (
+                        {gd.trang_thai === "cho_xu_ly" &&
+                        !maGiaoDichDaDongBo.has(gd.ma_giao_dich) ? (
                           <button
                             type="button"
                             disabled={isPending}

@@ -132,4 +132,17 @@ describe("/api/cron/nhac-lich", () => {
     expect(resLeTan.status).toBe(200);
     expect(mockXuLyHangDoiNhacLich).toHaveBeenCalledTimes(2);
   });
+
+  it("GET không chấp nhận phiên cookie (chống CSRF qua liên kết điều hướng)", async () => {
+    mockLayNguoiDungHienTai.mockResolvedValue({
+      loai: "nhan_vien",
+      vaiTro: "chu_trung_tam",
+      id: "nv-chu",
+    });
+    const res = await GET(
+      new NextRequest("http://localhost:3000/api/cron/nhac-lich", { method: "GET" }),
+    );
+    expect(res.status).toBe(401);
+    expect(mockXuLyHangDoiNhacLich).not.toHaveBeenCalled();
+  });
 });

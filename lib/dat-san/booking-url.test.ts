@@ -24,6 +24,14 @@ describe("chuanHoaDuongDanAnToan", () => {
     expect(chuanHoaDuongDanAnToan("/lich-trong\r\nSet-Cookie:a=1")).toBeUndefined();
     expect(chuanHoaDuongDanAnToan(null)).toBeUndefined();
   });
+
+  it("chặn tab/ký tự điều khiển mà trình duyệt bỏ qua khi phân giải URL (open redirect)", () => {
+    // Trình duyệt xóa \t trước khi phân giải: "/\t/evil.com" thành "//evil.com".
+    expect(chuanHoaDuongDanAnToan("/\t/evil.com")).toBeUndefined();
+    expect(chuanHoaDuongDanAnToan("/\t\\evil.com")).toBeUndefined();
+    expect(chuanHoaDuongDanAnToan("/\u007f/evil.com")).toBeUndefined();
+    expect(chuanHoaDuongDanAnToan("/quan-ly\\..\\evil")).toBeUndefined();
+  });
 });
 
 describe("docMonHopLe & docLuaChonLichTuSearchParams", () => {

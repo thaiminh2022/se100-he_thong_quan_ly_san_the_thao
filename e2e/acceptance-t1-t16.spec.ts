@@ -741,6 +741,8 @@ test.describe("Nghiệm thu Đặc tả P1 (T9, T15)", () => {
       await staffPage.goto(`/le-tan/hoa-don/${encodeURIComponent(maDatTreo)}`);
       await staffPage.getByRole("button", { name: "Đồng bộ giao dịch" }).click();
       await expect(staffPage.getByText(/Đã đồng bộ giao dịch/i)).toBeVisible();
+      // Sau đồng bộ, dòng gốc vẫn "cho_xu_ly" (sổ chỉ thêm) nhưng nút không còn hiện.
+      await expect(staffPage.getByRole("button", { name: "Đồng bộ giao dịch" })).toHaveCount(0);
 
       // Phần B: Tạo lượt đặt thứ 2 -> bật mô phỏng cổng lỗi -> ẩn online -> giữ chỗ & thu tiền mặt tại quầy
       await page.goto(`/lich-trong?ngay=${ngay}`);

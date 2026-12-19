@@ -11,22 +11,26 @@ export interface LuaChonLichTuUrl {
 
 const CAC_MON_HOP_LE: ReadonlySet<string> = new Set<LoaiMon>(["cau_long", "pickleball", "tennis"]);
 
+const GOC_NOI_BO = "https://noi-bo.invalid";
+
 /**
  * Chỉ chấp nhận đường dẫn tương đối nội bộ bắt đầu bằng một dấu `/`,
- * chặn `//evil.com`, `/\evil.com` hoặc URL có scheme.
+ * chặn `//evil.com`, `/\evil.com`, URL có scheme, mọi ký tự điều khiển (trình duyệt bỏ qua
+ * tab/xuống dòng khi phân giải URL) và dấu `\` ở bất kỳ vị trí nào.
  */
 export function chuanHoaDuongDanAnToan(raw: unknown): string | undefined {
   if (typeof raw !== "string") {
     return undefined;
   }
   const trimmed = raw.trim();
-  if (!trimmed.startsWith("/")) {
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) {
     return undefined;
   }
-  if (trimmed.startsWith("//") || trimmed.startsWith("/\\")) {
+  if (/[\x00-\x1f\x7f\\]/.test(trimmed)) {
     return undefined;
   }
-  if (/[\r\n\0]/.test(trimmed)) {
+  // Lớp bảo vệ cuối: phân giải như trình duyệt và yêu cầu vẫn cùng gốc.
+  if (new URL(trimmed, GOC_NOI_BO).origin !== GOC_NOI_BO) {
     return undefined;
   }
   return trimmed;
