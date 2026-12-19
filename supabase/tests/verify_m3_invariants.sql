@@ -206,6 +206,20 @@ BEGIN
     RAISE EXCEPTION 'E5 nhan_tra_dung_cu vẫn nhận hu_hong: %', v_res;
   END IF;
 
+  -- R11 F2/D3: không áp voucher/giảm giá trên lượt đã hủy (không đốt lượt voucher)
+  v_res := public.ap_dung_voucher_hoa_don(
+    (SELECT id FROM public.luot_dat WHERE trang_thai = 'da_huy' LIMIT 1), 'BAT-KY'
+  );
+  IF COALESCE((v_res ->> 'ok')::boolean, true) IS NOT FALSE OR (v_res ->> 'ma_loi') <> 'TRANG_THAI_KHONG_HOP_LE' THEN
+    RAISE EXCEPTION 'F2 voucher vẫn áp được trên lượt da_huy: %', v_res;
+  END IF;
+  v_res := public.ap_dung_giam_gia_hoa_don(
+    (SELECT id FROM public.luot_dat WHERE trang_thai = 'vang_mat' LIMIT 1), 'Giảm tay', 10000, NULL, NULL
+  );
+  IF COALESCE((v_res ->> 'ok')::boolean, true) IS NOT FALSE OR (v_res ->> 'ma_loi') <> 'TRANG_THAI_KHONG_HOP_LE' THEN
+    RAISE EXCEPTION 'D3 giảm giá vẫn áp được trên lượt vang_mat: %', v_res;
+  END IF;
+
   -- R11 F2: không còn chính sách INSERT trực tiếp trên khach_hang (chống giả mạo hạng/điểm)
   IF EXISTS (
     SELECT 1 FROM pg_policies

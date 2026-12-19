@@ -435,8 +435,8 @@ export function CaLamPanel({
                 const tongLech = ca.chenh_lech_tien_mat + ca.chenh_lech_pos + ca.chenh_lech_qr;
                 const tongThucTe =
                   (ca.thuc_te_tien_mat ?? 0) + (ca.thuc_te_pos ?? 0) + (ca.thuc_te_qr ?? 0);
-                const tongDuKien =
-                  ca.tien_mat_dau_ca + ca.du_kien_tien_mat + ca.du_kien_pos + ca.du_kien_qr;
+                // Dự kiến ròng (đã trừ tiền hoàn trong ca) = thực tế − chênh lệch do máy chủ tính.
+                const tongDuKien = tongThucTe - tongLech;
                 const xl = NHAN_TRANG_THAI_XL[ca.trang_thai_xu_ly];
 
                 return (

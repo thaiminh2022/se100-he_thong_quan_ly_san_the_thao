@@ -69,6 +69,8 @@ DECLARE
   v_res jsonb;
   v_ld_id uuid;
   v_ld_conflict_id uuid;
+  v_ld_het_han_id uuid;
+  v_ld_vang_mat_id uuid;
   v_ca_id uuid;
   v_yc_id uuid;
   v_pt_id uuid;
@@ -152,6 +154,20 @@ BEGIN
   v_res := public.chot_ca_lam(v_ca_id, 540000, 0, 0, 'Lech 8k test T11', v_le_tan_id, NULL);
   IF NOT COALESCE((v_res ->> 'ok')::boolean, false) OR (v_res ->> 'trang_thai_xu_ly') <> 'cho_xu_ly' THEN
     RAISE EXCEPTION 'T11 chot ca co chenh lech that bai: %', v_res;
+  END IF;
+
+  -- 4b. R11 D5: tiền mặt hoàn cho khách trong ca được trừ khỏi số dự kiến trong két
+  v_res := public.mo_ca_lam(500000, 'Ca probe hoan tien');
+  v_ca_id := (v_res ->> 'ca_lam_id')::uuid;
+  INSERT INTO public.thanh_toan (ma_giao_dich, luot_dat_id, loai, so_tien, phuong_thuc, trang_thai, ca_lam_id)
+  VALUES
+    ('GD-M2-PROBE-CA-THU', v_ld_id, 'thu', 100000, 'tien_mat', 'thanh_cong', v_ca_id),
+    ('GD-M2-PROBE-CA-HOAN', v_ld_id, 'hoan', 100000, 'tien_mat', 'thanh_cong', v_ca_id);
+  -- Thu rồi hoàn lại đủ (số ròng của lượt không đổi, không ảnh hưởng ca T6 phía sau).
+  -- Két thực tế = 500.000 đầu ca + 100.000 thu − 100.000 hoàn = 500.000 → không chênh lệch
+  v_res := public.chot_ca_lam(v_ca_id, 500000, 0, 0, NULL, NULL, NULL);
+  IF NOT COALESCE((v_res ->> 'ok')::boolean, false) OR (v_res ->> 'trang_thai_xu_ly') <> 'khong_chenh_lech' THEN
+    RAISE EXCEPTION 'D5 chot ca khong tru tien mat da hoan trong ca: %', v_res;
   END IF;
 
   -- 5. T13: Dời lịch sang slot đã có người -> XUNG_DOT và giữ nguyên lịch cũ
@@ -270,6 +286,53 @@ BEGIN
   v_res := public.cap_nhat_ticket_su_co(v_sc2_id, 'da_khac_phuc', 'Đã thay đèn', 50000);
   IF (v_res ->> 'san_trang_thai') <> 'trong' THEN
     RAISE EXCEPTION 'T10 that bai: san khong mo lai khi da khac phuc het ticket: %', v_res;
+  END IF;
+
+  -- R11 P1: tác vụ hẹn giờ phải đồng bộ trạng thái thanh toán (mục 6.4)
+  -- a) Giữ chỗ hết hạn sau khi đã trả một phần cọc -> cho_hoan
+  INSERT INTO public.luot_dat (
+    ma_dat, khach_hang_id, san_id, kenh_dat, bat_dau, ket_thuc,
+    tien_san, tien_coc_yeu_cau, tong_du_kien, het_han_giu_cho,
+    trang_thai, trang_thai_thanh_toan, phien_ban_dieu_khoan
+  )
+  VALUES (
+    'LD-M2-PROBE-HH', v_khach_id, v_san_2, 'online',
+    ((current_date + 400)::timestamp + interval '8 hours') AT TIME ZONE 'Asia/Ho_Chi_Minh',
+    ((current_date + 400)::timestamp + interval '9 hours') AT TIME ZONE 'Asia/Ho_Chi_Minh',
+    160000, 48000, 160000, now() - interval '1 minute',
+    'cho_coc', 'thu_mot_phan', 'v1.0-2026-12-01'
+  )
+  RETURNING id INTO v_ld_het_han_id;
+  INSERT INTO public.thanh_toan (ma_giao_dich, luot_dat_id, loai, so_tien, phuong_thuc, trang_thai)
+  VALUES ('GD-M2-PROBE-HH', v_ld_het_han_id, 'thu', 20000, 'cong_online_gia_lap', 'thanh_cong');
+
+  -- b) Vắng mặt sau khi đã trả đủ 100% -> chỉ mất cọc, phần dư cho_hoan
+  INSERT INTO public.luot_dat (
+    ma_dat, khach_hang_id, san_id, kenh_dat, bat_dau, ket_thuc,
+    tien_san, tien_coc_yeu_cau, tong_du_kien,
+    trang_thai, trang_thai_thanh_toan, phien_ban_dieu_khoan
+  )
+  VALUES (
+    'LD-M2-PROBE-VM', v_khach_id, v_san_2, 'online',
+    ((current_date - 3)::timestamp + interval '7 hours') AT TIME ZONE 'Asia/Ho_Chi_Minh',
+    ((current_date - 3)::timestamp + interval '8 hours') AT TIME ZONE 'Asia/Ho_Chi_Minh',
+    160000, 48000, 160000,
+    'da_xac_nhan', 'da_thu_du', 'v1.0-2026-12-01'
+  )
+  RETURNING id INTO v_ld_vang_mat_id;
+  INSERT INTO public.thanh_toan (ma_giao_dich, luot_dat_id, loai, so_tien, phuong_thuc, trang_thai)
+  VALUES ('GD-M2-PROBE-VM', v_ld_vang_mat_id, 'thu', 160000, 'cong_online_gia_lap', 'thanh_cong');
+
+  PERFORM public.xu_ly_het_han_giu_cho();
+  PERFORM public.xu_ly_vang_mat_tu_dong();
+
+  IF (SELECT trang_thai::text || '/' || trang_thai_thanh_toan::text FROM public.luot_dat WHERE id = v_ld_het_han_id) <> 'het_han/cho_hoan' THEN
+    RAISE EXCEPTION 'R11 het han giu cho khong dong bo thanh toan: %',
+      (SELECT trang_thai::text || '/' || trang_thai_thanh_toan::text FROM public.luot_dat WHERE id = v_ld_het_han_id);
+  END IF;
+  IF (SELECT trang_thai::text || '/' || trang_thai_thanh_toan::text FROM public.luot_dat WHERE id = v_ld_vang_mat_id) <> 'vang_mat/cho_hoan' THEN
+    RAISE EXCEPTION 'R11 vang mat khong dong bo thanh toan: %',
+      (SELECT trang_thai::text || '/' || trang_thai_thanh_toan::text FROM public.luot_dat WHERE id = v_ld_vang_mat_id);
   END IF;
 
   RAISE NOTICE 'PHAN 2 DAT: Tat ca bat bien va ca kiem thu Milestone 2 hoat dong chinh xac.';
