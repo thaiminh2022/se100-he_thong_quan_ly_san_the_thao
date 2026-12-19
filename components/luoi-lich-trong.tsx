@@ -250,7 +250,9 @@ export function LuoiLichTrong({
     const ketThucIso = taoMocThoiGianVN(ngayCanTai, 24 * 60).toISOString();
     const { data, error } = await supabase
       .from("lich_giu_cho")
-      .select("id, san_id, bat_dau, ket_thuc, trang_thai, het_han_giu_cho")
+      .select(
+        "id, san_id, bat_dau, ket_thuc, trang_thai, het_han_giu_cho, loai_nguon, dem_ve_sinh_phut",
+      )
       .lt("bat_dau", ketThucIso)
       .gt("ket_thuc", batDauIso)
       .order("bat_dau", { ascending: true });
@@ -309,7 +311,9 @@ export function LuoiLichTrong({
             const deletedId = payload.old.id;
             setLichGiuCho((prev) => prev.filter((item) => item.id !== deletedId));
           }
-          void taiLichGiuChoTheoNgay(ngayRef.current);
+          // Cấp số thứ tự mới để phản hồi cũ (Realtime dồn dập hoặc đổi ngày) không ghi đè dữ liệu mới.
+          requestSeqRef.current += 1;
+          void taiLichGiuChoTheoNgay(ngayRef.current, requestSeqRef.current);
         },
       )
       .on("postgres_changes", { event: "*", schema: "public", table: "san" }, () => {
@@ -332,6 +336,7 @@ export function LuoiLichTrong({
     if (!ngayMoi || ngayMoi < homNay || ngayMoi > ngayToiDa) return;
     const seq = requestSeqRef.current + 1;
     requestSeqRef.current = seq;
+    ngayRef.current = ngayMoi;
     setNgay(ngayMoi);
     setSanIdChon("");
     setTuPhutChon(null);
@@ -344,7 +349,7 @@ export function LuoiLichTrong({
     try {
       await taiLichGiuChoTheoNgay(ngayMoi, seq);
     } finally {
-      if (seq === requestSeqRef.current) {
+      if (ngayRef.current === ngayMoi) {
         setDangTaiNgay(false);
       }
     }
