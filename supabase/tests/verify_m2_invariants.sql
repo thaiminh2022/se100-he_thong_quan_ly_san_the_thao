@@ -71,6 +71,9 @@ DECLARE
   v_ld_conflict_id uuid;
   v_ld_het_han_id uuid;
   v_ld_vang_mat_id uuid;
+  v_ld_c4_gan_id uuid;
+  v_ld_c4_coc_id uuid;
+  v_san_trong uuid;
   v_ca_id uuid;
   v_yc_id uuid;
   v_pt_id uuid;
@@ -333,6 +336,82 @@ BEGIN
   IF (SELECT trang_thai::text || '/' || trang_thai_thanh_toan::text FROM public.luot_dat WHERE id = v_ld_vang_mat_id) <> 'vang_mat/cho_hoan' THEN
     RAISE EXCEPTION 'R11 vang mat khong dong bo thanh toan: %',
       (SELECT trang_thai::text || '/' || trang_thai_thanh_toan::text FROM public.luot_dat WHERE id = v_ld_vang_mat_id);
+  END IF;
+
+  -- R11 C4: khách không tự dời lịch để né phí hủy / cọc tối thiểu (nhân viên quầy được miễn)
+  SELECT s.id INTO v_san_trong
+  FROM public.san s
+  WHERE NOT EXISTS (
+    SELECT 1 FROM public.luot_dat ld
+    WHERE ld.san_id = s.id AND ld.bat_dau < now() + interval '5 hours' AND ld.ket_thuc > now()
+  )
+  ORDER BY s.ma_san
+  LIMIT 1;
+  INSERT INTO public.luot_dat (
+    ma_dat, khach_hang_id, san_id, kenh_dat, bat_dau, ket_thuc,
+    tien_san, tien_coc_yeu_cau, tong_du_kien,
+    trang_thai, trang_thai_thanh_toan, phien_ban_dieu_khoan
+  )
+  VALUES (
+    'LD-M2-PROBE-C4A', v_khach_id, v_san_trong, 'online',
+    date_trunc('hour', now()) + interval '2 hours', date_trunc('hour', now()) + interval '3 hours',
+    160000, 48000, 160000,
+    'da_xac_nhan', 'thu_mot_phan', 'v1.0-2026-12-01'
+  )
+  RETURNING id INTO v_ld_c4_gan_id;
+
+  INSERT INTO public.luot_dat (
+    ma_dat, khach_hang_id, san_id, kenh_dat, bat_dau, ket_thuc,
+    tien_san, tien_coc_yeu_cau, tong_du_kien,
+    trang_thai, trang_thai_thanh_toan, phien_ban_dieu_khoan
+  )
+  VALUES (
+    'LD-M2-PROBE-C4B', v_khach_id, v_san_2, 'online',
+    ((v_probe_ngay + 3)::timestamp + time '08:00') AT TIME ZONE 'Asia/Ho_Chi_Minh',
+    ((v_probe_ngay + 3)::timestamp + time '09:00') AT TIME ZONE 'Asia/Ho_Chi_Minh',
+    160000, 48000, 160000,
+    'da_xac_nhan', 'thu_mot_phan', 'v1.0-2026-12-01'
+  )
+  RETURNING id INTO v_ld_c4_coc_id;
+  INSERT INTO public.thanh_toan (ma_giao_dich, luot_dat_id, loai, so_tien, phuong_thuc, trang_thai)
+  VALUES ('GD-M2-PROBE-C4B', v_ld_c4_coc_id, 'thu', 48000, 'cong_online_gia_lap', 'thanh_cong');
+
+  PERFORM set_config('request.jwt.claim.sub', v_khach_uid::text, true);
+  v_res := public.doi_lich_dat_san(
+    v_ld_c4_gan_id, v_san_2,
+    ((v_probe_ngay + 3)::timestamp + time '14:00') AT TIME ZONE 'Asia/Ho_Chi_Minh',
+    ((v_probe_ngay + 3)::timestamp + time '15:00') AT TIME ZONE 'Asia/Ho_Chi_Minh', NULL
+  );
+  IF COALESCE((v_res ->> 'ok')::boolean, true) OR (v_res ->> 'ma_loi') <> 'QUA_HAN_DOI_LICH' THEN
+    RAISE EXCEPTION 'R11 C4 khach van tu doi lich trong khung huy muon: %', v_res;
+  END IF;
+
+  v_res := public.doi_lich_dat_san(
+    v_ld_c4_coc_id, v_san_2,
+    ((v_probe_ngay + 3)::timestamp + time '08:00') AT TIME ZONE 'Asia/Ho_Chi_Minh',
+    ((v_probe_ngay + 3)::timestamp + time '11:00') AT TIME ZONE 'Asia/Ho_Chi_Minh', NULL
+  );
+  IF COALESCE((v_res ->> 'ok')::boolean, true) OR (v_res ->> 'ma_loi') <> 'THIEU_COC_DOI_LICH' THEN
+    RAISE EXCEPTION 'R11 C4 khach doi sang khung coc lon hon so da tra: %', v_res;
+  END IF;
+
+  v_res := public.doi_lich_dat_san(
+    v_ld_c4_coc_id, v_san_1,
+    ((v_probe_ngay + 3)::timestamp + time '08:00') AT TIME ZONE 'Asia/Ho_Chi_Minh',
+    ((v_probe_ngay + 3)::timestamp + time '09:00') AT TIME ZONE 'Asia/Ho_Chi_Minh', NULL
+  );
+  IF NOT COALESCE((v_res ->> 'ok')::boolean, false) THEN
+    RAISE EXCEPTION 'R11 C4 chan nham khach doi lich hop le (cung coc): %', v_res;
+  END IF;
+
+  PERFORM set_config('request.jwt.claim.sub', v_le_tan_uid::text, true);
+  v_res := public.doi_lich_dat_san(
+    v_ld_c4_gan_id, v_san_2,
+    ((v_probe_ngay + 3)::timestamp + time '14:00') AT TIME ZONE 'Asia/Ho_Chi_Minh',
+    ((v_probe_ngay + 3)::timestamp + time '15:00') AT TIME ZONE 'Asia/Ho_Chi_Minh', NULL
+  );
+  IF NOT COALESCE((v_res ->> 'ok')::boolean, false) THEN
+    RAISE EXCEPTION 'R11 C4 le tan bi chan doi lich tai quay: %', v_res;
   END IF;
 
   RAISE NOTICE 'PHAN 2 DAT: Tat ca bat bien va ca kiem thu Milestone 2 hoat dong chinh xac.';
