@@ -460,3 +460,67 @@ $$;
 
 REVOKE ALL ON FUNCTION public.xu_ly_vang_mat_tu_dong() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.xu_ly_vang_mat_tu_dong() TO service_role;
+
+-- R11 P1: hủy chuỗi lịch lặp lại (C7) đồng bộ trạng thái thanh toán từng lượt bị hủy.
+-- Bản cũ cập nhật thô 'da_huy' nên tuần đã trả trước vẫn 'da_thu_du' và không vào hàng đợi hoàn.
+CREATE OR REPLACE FUNCTION public.huy_chuoi_lich_lap_lai(
+  p_lich_lap_lai_id uuid,
+  p_ly_do text DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_nv_id uuid;
+  v_so_luot_huy integer := 0;
+  v_id uuid;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RETURN jsonb_build_object('ok', false, 'ma_loi', 'CHUA_DANG_NHAP', 'thong_bao', 'Vui lòng đăng nhập.');
+  END IF;
+
+  SELECT nv.id INTO v_nv_id
+  FROM public.nhan_vien nv
+  WHERE nv.user_id = auth.uid() AND nv.trang_thai = 'hoat_dong' AND nv.vai_tro IN ('chu_trung_tam', 'le_tan')
+  LIMIT 1;
+
+  IF v_nv_id IS NULL THEN
+    RETURN jsonb_build_object('ok', false, 'ma_loi', 'KHONG_CO_QUYEN', 'thong_bao', 'Chỉ Chủ trung tâm hoặc Lễ tân mới được hủy chuỗi lịch lặp lại.');
+  END IF;
+
+  UPDATE public.lich_lap_lai
+  SET trang_thai = 'da_huy',
+      updated_at = now()
+  WHERE id = p_lich_lap_lai_id;
+
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object('ok', false, 'ma_loi', 'KHONG_TIM_THAY', 'thong_bao', 'Không tìm thấy chuỗi lịch lặp lại.');
+  END IF;
+
+  FOR v_id IN
+    SELECT ld.id
+    FROM public.luot_dat ld
+    WHERE ld.lich_lap_lai_id = p_lich_lap_lai_id
+      AND ld.trang_thai IN ('cho_coc', 'da_xac_nhan')
+      AND ld.bat_dau > now()
+    FOR UPDATE
+  LOOP
+    UPDATE public.luot_dat
+    SET trang_thai = 'da_huy',
+        ly_do_huy = COALESCE(NULLIF(trim(COALESCE(p_ly_do, '')), ''), 'Hủy chuỗi lịch lặp lại'),
+        updated_at = now()
+    WHERE id = v_id;
+
+    -- Tuần đã trả trước chuyển 'cho_hoan' để vào hàng đợi hoàn tiền (mục 6.4).
+    PERFORM private.dong_bo_trang_thai_thanh_toan(v_id);
+    v_so_luot_huy := v_so_luot_huy + 1;
+  END LOOP;
+
+  RETURN jsonb_build_object('ok', true, 'lich_lap_lai_id', p_lich_lap_lai_id, 'so_luot_da_huy', v_so_luot_huy);
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.huy_chuoi_lich_lap_lai(uuid, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.huy_chuoi_lich_lap_lai(uuid, text) TO authenticated;
