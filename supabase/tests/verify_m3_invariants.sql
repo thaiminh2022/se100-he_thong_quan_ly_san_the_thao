@@ -190,6 +190,30 @@ BEGIN
     RAISE EXCEPTION 'D6 đồng bộ lặp không trả về idempotent_duplicate: %', v_res;
   END IF;
 
+  -- R11: giao dịch thất bại không được "đồng bộ" thành thành công
+  PERFORM public.xac_nhan_thanh_toan_webhook('GD-FAIL-M3-01', v_ma_dat, 50000, 'that_bai', '{}'::jsonb);
+  v_res := public.dong_bo_giao_dich_treo('GD-FAIL-M3-01');
+  IF COALESCE((v_res ->> 'ok')::boolean, true) IS NOT FALSE OR (v_res ->> 'ma_loi') <> 'KHONG_HOP_LE' THEN
+    RAISE EXCEPTION 'D6 đồng bộ giao dịch that_bai không bị chặn: %', v_res;
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.thanh_toan WHERE ma_giao_dich = 'GD-FAIL-M3-01-SYNC') THEN
+    RAISE EXCEPTION 'D6 đã ghi dòng -SYNC cho giao dịch that_bai';
+  END IF;
+
+  -- R11 E5: nhan_tra_dung_cu không còn nhận 'hu_hong'/'mat' (phải qua xu_ly_hu_hong_dung_cu)
+  v_res := public.nhan_tra_dung_cu(gen_random_uuid(), 'hu_hong', false, NULL);
+  IF COALESCE((v_res ->> 'ok')::boolean, true) IS NOT FALSE OR (v_res ->> 'ma_loi') <> 'KHONG_HOP_LE' THEN
+    RAISE EXCEPTION 'E5 nhan_tra_dung_cu vẫn nhận hu_hong: %', v_res;
+  END IF;
+
+  -- R11 F2: không còn chính sách INSERT trực tiếp trên khach_hang (chống giả mạo hạng/điểm)
+  IF EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'khach_hang' AND cmd = 'INSERT'
+  ) THEN
+    RAISE EXCEPTION 'F2 khach_hang vẫn còn chính sách INSERT trực tiếp';
+  END IF;
+
   -- 5) #37 F6: Công nợ khách cố định & chặn phân quyền 42501
   PERFORM set_config('request.jwt.claim.sub', v_ke_toan_uid::text, true);
   v_res := public.bao_cao_cong_no_khach_co_dinh();

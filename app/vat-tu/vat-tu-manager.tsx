@@ -165,15 +165,14 @@ export function VatTuManager({
     });
   }
 
-  function handleNhanTra(phieuThueId: string, maDat: string, tinhTrangTra: "da_tra" | "hu_hong") {
+  function handleNhanTra(phieuThueId: string, maDat: string) {
     setLoi(null);
     setThongBao(null);
     startTransition(async () => {
       const kq = await nhanTraDungCuAction({
         phieuThueId,
         maDat,
-        tinhTrangTra,
-        hoanCoc: tinhTrangTra === "da_tra",
+        hoanCoc: true,
       });
       if (!kq.ok) {
         setLoi(kq.thongBao);
@@ -735,7 +734,7 @@ export function VatTuManager({
                       <button
                         type="button"
                         disabled={isPending}
-                        onClick={() => handleNhanTra(pt.id, pt.ma_dat, "da_tra")}
+                        onClick={() => handleNhanTra(pt.id, pt.ma_dat)}
                         className={buttonClasses({ variant: "accent", size: "sm" })}
                       >
                         Nhận trả

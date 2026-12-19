@@ -173,10 +173,10 @@ export async function choThueDungCuAction(input: {
   return kq;
 }
 
+/** Chỉ nhận trả nguyên vẹn; hư/mất đi qua E5 (`xuLyHuHongDungCuAction`). */
 export async function nhanTraDungCuAction(input: {
   readonly phieuThueId: string;
   readonly maDat: string;
-  readonly tinhTrangTra: "da_tra" | "hu_hong" | "mat";
   readonly hoanCoc: boolean;
   readonly ghiChu?: string;
 }): Promise<KetQuaHoaDon> {
@@ -188,7 +188,7 @@ export async function nhanTraDungCuAction(input: {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("nhan_tra_dung_cu", {
     p_phieu_thue_id: input.phieuThueId,
-    p_tinh_trang_tra: input.tinhTrangTra,
+    p_tinh_trang_tra: "da_tra",
     p_hoan_coc: input.hoanCoc,
     p_ghi_chu: input.ghiChu?.trim() || null,
   });
