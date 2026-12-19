@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PortalShell } from "@/components/portal-shell";
+import { CaLam } from "@/domain/ca-lam";
 import { Panel } from "@/components/ui/panel";
 import { yeuCauVaiTro } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -45,6 +46,7 @@ async function CaLamNoiDung() {
 
   const caDangMo = (caMoRes.data as CaLamRow | null) ?? null;
 
+  // Số dự kiến của ca đang mở do lớp miền CaLam tính (đã trừ tiền hoàn theo kênh, khớp chot_ca_lam).
   const duKienCaMo = { tienMat: 0, pos: 0, qr: 0, hoan: 0 };
   if (caDangMo) {
     const { data: gdCa } = await supabase
@@ -53,15 +55,20 @@ async function CaLamNoiDung() {
       .eq("ca_lam_id", caDangMo.id)
       .eq("trang_thai", "thanh_cong");
 
+    const ca = new CaLam({
+      maCa: caDangMo.ma_ca,
+      nhanVienId: caDangMo.nhan_vien_id,
+      tienMatDauCa: caDangMo.tien_mat_dau_ca,
+    });
     for (const gd of gdCa ?? []) {
-      if (gd.loai === "hoan") {
-        duKienCaMo.hoan += gd.so_tien;
-      } else if (gd.loai === "thu") {
-        if (gd.phuong_thuc === "tien_mat") duKienCaMo.tienMat += gd.so_tien;
-        if (gd.phuong_thuc === "pos_gia_lap") duKienCaMo.pos += gd.so_tien;
-        if (gd.phuong_thuc === "qr_tinh_gia_lap") duKienCaMo.qr += gd.so_tien;
+      if (gd.loai === "thu" || gd.loai === "hoan") {
+        ca.ghiNhanGiaoDich({ loai: gd.loai, phuongThuc: gd.phuong_thuc, soTien: gd.so_tien });
       }
     }
+    duKienCaMo.tienMat = ca.tongTienMatDuKienTrongKet - caDangMo.tien_mat_dau_ca;
+    duKienCaMo.pos = ca.duKienPosSauHoan;
+    duKienCaMo.qr = ca.duKienQrSauHoan;
+    duKienCaMo.hoan = ca.duKienHoanTien;
   }
 
   const lichSuCa = ((lichSuRes.data ?? []) as unknown as CaLamRow[]).map((row) => ({

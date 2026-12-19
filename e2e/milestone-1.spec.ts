@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { restDelete } from "./helpers/local-supabase";
+import { coDuLieuMau, restDelete } from "./helpers/local-supabase";
 
 const isLocalSupabase = /^https?:\/\/(127\.0\.0\.1|localhost):54321/.test(
   process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
@@ -139,10 +139,7 @@ test.describe("Nhóm 1 — Kiểm thử công khai, bảo mật webhook và RBAC
 
 test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local", () => {
   test.describe.configure({ mode: "serial" });
-  test.skip(
-    !isLocalSupabase,
-    "Chỉ chạy luồng ghi E2E trên Supabase local (127.0.0.1:54321) để bảo vệ DB cloud.",
-  );
+  test.skip(!coDuLieuMau, "Cần Supabase local hoặc URL demo đã nạp dữ liệu mẫu.");
 
   test("A1, A2, T12: Lễ tân đăng nhập thấy menu đúng vai trò và bị chặn tại /ke-toan, /quan-ly/san", async ({
     page,

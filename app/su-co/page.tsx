@@ -35,7 +35,7 @@ async function SuCoNoiDung() {
       .select(
         `
         id, ma_ticket, san_id, vi_tri_chi_tiet, muc_do, chan_dat_san, mo_ta,
-        trang_thai, nguoi_bao_ten, chi_phi, ket_qua_xu_ly, created_at,
+        trang_thai, nguoi_bao_ten, nguoi_bao_vai_tro, chi_phi, ket_qua_xu_ly, created_at,
         san:san_id ( ma_san, ten_san )
       `,
       )
@@ -94,8 +94,9 @@ async function SuCoNoiDung() {
           Ticket sự cố sân &amp; Xử lý lượt đặt bị ảnh hưởng
         </h1>
         <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-          Ticket có tùy chọn chặn đặt sân sẽ tự động chuyển sân sang Bảo trì cho đến khi toàn bộ
-          ticket mở trên sân được khắc phục.
+          Ticket nhân viên có tùy chọn chặn đặt sân sẽ chuyển sân sang Bảo trì ngay; ticket do khách
+          báo chặn sân sau khi Lễ tân hoặc Chủ trung tâm xác nhận. Sân mở lại khi toàn bộ ticket mở
+          trên sân được khắc phục.
         </p>
       </Panel>
 

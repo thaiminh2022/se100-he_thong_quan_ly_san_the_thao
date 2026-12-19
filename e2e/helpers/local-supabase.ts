@@ -4,6 +4,11 @@ export const isLocalSupabase = /^https?:\/\/(127\.0\.0\.1|localhost):54321/.test
   process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
 );
 
+// Có bộ dữ liệu mẫu (supabase/seed.sql) để chạy ca chỉ đọc cần đăng nhập: Supabase local, hoặc
+// URL demo deployed (PLAYWRIGHT_BASE_URL) đã nạp seed. Ca ghi dữ liệu vẫn chỉ chạy local qua tag
+// @local-destructive (xem playwright.config.ts).
+export const coDuLieuMau = isLocalSupabase || Boolean(process.env.PLAYWRIGHT_BASE_URL);
+
 export const MAT_KHAU_MAU = "MatKhau123!";
 
 function getLocalCreds() {

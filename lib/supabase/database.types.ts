@@ -2780,6 +2780,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      xac_nhan_ticket_su_co: { Args: { p_su_co_id: string }; Returns: Json };
       xu_ly_het_han_giu_cho: { Args: Record<PropertyKey, never>; Returns: Json };
       xu_ly_hu_hong_dung_cu: {
         Args: {

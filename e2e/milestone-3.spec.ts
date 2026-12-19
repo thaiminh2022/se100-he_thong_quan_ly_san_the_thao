@@ -1,8 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-
-const isLocalSupabase = /^https?:\/\/(127\.0\.0\.1|localhost):54321/.test(
-  process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-);
+import { coDuLieuMau, restGet } from "./helpers/local-supabase";
 
 const MAT_KHAU_MAU = "MatKhau123!";
 
@@ -45,7 +42,7 @@ test.describe("Milestone 3 — Phân quyền & Giao diện không tràn ngang", 
 });
 
 test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase local", () => {
-  test.skip(!isLocalSupabase, "Yêu cầu Supabase local đang chạy.");
+  test.skip(!coDuLieuMau, "Cần Supabase local hoặc URL demo đã nạp dữ liệu mẫu.");
 
   test("F5, F2, W6: Khách hàng truy cập Tài khoản, tùy chọn nhắc lịch/quảng bá độc lập", async ({
     page,
@@ -209,5 +206,54 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
 
     await page.goto("/ke-toan");
     await expect(page).toHaveURL(/\/khong-co-quyen/);
+  });
+
+  test("@local-destructive G2: Ticket khách báo chờ Lễ tân xác nhận rồi mới chuyển sân Bảo trì", async ({
+    page,
+    browser,
+  }, testInfo) => {
+    test.setTimeout(90_000);
+    const maSan = "TN-04";
+    const moTa = `Khách báo lưới rách ${testInfo.project.name} ${Date.now()}`;
+    const [san] = await restGet<{ id: string }>(`san?ma_san=eq.${maSan}&select=id`);
+    expect(san, `Thiếu sân ${maSan} trong seed`).toBeTruthy();
+    const trangThaiSan = async () =>
+      (await restGet<{ trang_thai: string }>(`san?ma_san=eq.${maSan}&select=trang_thai`))[0]
+        ?.trang_thai;
+
+    await dangNhapTaiKhoan(page, "khach01@test.local");
+    await page.waitForURL(/\/$/);
+    await page.goto("/su-co");
+    await expect(page.getByLabel(/Chuyển sân sang Bảo trì/i)).toHaveCount(0);
+    await page.locator("#sanSuCo").selectOption(san!.id);
+    await page.locator("#viTriSuCo").fill("Lưới giữa");
+    await page.locator("#moTaSuCo").fill(moTa);
+    await page.getByRole("button", { name: "Gửi ticket sự cố" }).click();
+    await expect(
+      page.getByText(/Lễ tân sẽ kiểm tra và xác nhận trước khi sân/i).last(),
+    ).toBeVisible();
+    expect(await trangThaiSan()).toBe("trong");
+
+    const ctxLeTan = await browser.newContext();
+    const leTan = await ctxLeTan.newPage();
+    try {
+      await dangNhapTaiKhoan(leTan, "letan@test.local");
+      await leTan.waitForURL(/\/quan-ly/);
+      await leTan.goto("/su-co");
+      const dong = leTan.getByRole("row").filter({ hasText: moTa });
+      await expect(dong.getByText("Chờ xác nhận chặn sân")).toBeVisible();
+      await dong.getByRole("button", { name: "Xác nhận & chặn sân" }).click();
+      await expect(leTan.getByText(/Đã xác nhận ticket, sân chuyển sang Bảo trì/i)).toBeVisible();
+      await expect.poll(trangThaiSan).toBe("bao_tri");
+
+      await leTan
+        .getByRole("row")
+        .filter({ hasText: moTa })
+        .getByRole("button", { name: "Đã khắc phục" })
+        .click();
+      await expect.poll(trangThaiSan).toBe("trong");
+    } finally {
+      await ctxLeTan.close();
+    }
   });
 });

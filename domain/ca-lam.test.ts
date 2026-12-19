@@ -81,4 +81,21 @@ describe("CaLam", () => {
       /đã được chốt/i,
     );
   });
+
+  it("hoàn tiền trong ca trừ vào số dự kiến đúng kênh (tiền mặt hoàn ra khỏi két)", () => {
+    const ca = new CaLam({ maCa: "CA-20261219-01", nhanVienId: "NV-002", tienMatDauCa: 500_000 });
+
+    ca.ghiNhanGiaoDich({ loai: "thu", phuongThuc: "tien_mat", soTien: 300_000 });
+    ca.ghiNhanGiaoDich({ loai: "thu", phuongThuc: "pos_gia_lap", soTien: 200_000 });
+    ca.ghiNhanGiaoDich({ loai: "hoan", phuongThuc: "tien_mat", soTien: 100_000 });
+    ca.ghiNhanGiaoDich({ loai: "hoan", phuongThuc: "pos_gia_lap", soTien: 50_000 });
+
+    expect(ca.tongTienMatDuKienTrongKet).toBe(700_000);
+    expect(ca.duKienPos).toBe(200_000); // số thu gộp; hoàn trừ khi đối soát
+    expect(ca.duKienHoanTien).toBe(150_000);
+
+    const ketQua = ca.chotCa({ thucTeTienMat: 700_000, thucTePos: 150_000, thucTeQr: 0 });
+    expect(ketQua.tongChenhLech).toBe(0);
+    expect(ketQua.trangThaiXuLy).toBe("khong_chenh_lech");
+  });
 });

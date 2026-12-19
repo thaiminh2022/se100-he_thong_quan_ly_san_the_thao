@@ -9,6 +9,7 @@ import { dinhDangNgayGioVN, type SanItem } from "@/lib/dat-san/types";
 import {
   capNhatTicketSuCoAction,
   taoTicketSuCoAction,
+  xacNhanTicketSuCoAction,
   xuLyLuotBiAnhHuongAction,
 } from "@/lib/su-co/actions";
 
@@ -22,6 +23,7 @@ export interface SuCoRow {
   readonly mo_ta: string;
   readonly trang_thai: "moi" | "dang_xu_ly" | "da_khac_phuc";
   readonly nguoi_bao_ten: string;
+  readonly nguoi_bao_vai_tro: string;
   readonly chi_phi: number;
   readonly ket_qua_xu_ly: string | null;
   readonly created_at: string;
@@ -101,8 +103,11 @@ export function SuCoPanel({
         setLoi(kq.thongBao);
         return;
       }
+      const maTicket = String(kq.duLieu["ma_ticket"] ?? "");
       setThongBao(
-        `Đã tạo ticket ${String(kq.duLieu["ma_ticket"] ?? "")}. Số lượt tương lai bị ảnh hưởng: ${String(kq.duLieu["so_luot_anh_huong"] ?? 0)}.`,
+        kq.duLieu["cho_xac_nhan"] === true
+          ? `Đã gửi ticket ${maTicket}. Lễ tân sẽ kiểm tra và xác nhận trước khi sân chuyển sang Bảo trì.`
+          : `Đã tạo ticket ${maTicket}. Số lượt tương lai bị ảnh hưởng: ${String(kq.duLieu["so_luot_anh_huong"] ?? 0)}.`,
       );
       setViTriChiTiet("");
       setMoTa("");
@@ -124,6 +129,22 @@ export function SuCoPanel({
         return;
       }
       setThongBao("Đã cập nhật trạng thái ticket sự cố.");
+      router.refresh();
+    });
+  }
+
+  function handleXacNhanTicket(suCoId: string) {
+    setLoi(null);
+    setThongBao(null);
+    startTransition(async () => {
+      const kq = await xacNhanTicketSuCoAction(suCoId);
+      if (!kq.ok) {
+        setLoi(kq.thongBao);
+        return;
+      }
+      setThongBao(
+        `Đã xác nhận ticket, sân chuyển sang Bảo trì. Số lượt tương lai bị ảnh hưởng: ${String(kq.duLieu["so_luot_anh_huong"] ?? 0)}.`,
+      );
       router.refresh();
     });
   }
@@ -240,15 +261,21 @@ export function SuCoPanel({
           </div>
 
           <div className="flex items-end pb-2">
-            <label className="inline-flex items-center gap-2 text-sm text-[var(--ink-secondary)] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={chanDatSan}
-                onChange={(e) => setChanDatSan(e.target.checked)}
-                className="h-4 w-4 rounded border-[var(--border-control)] text-[var(--emerald-accent)]"
-              />
-              Chuyển sân sang Bảo trì &amp; chặn đặt mới
-            </label>
+            {laNhanVien ? (
+              <label className="inline-flex items-center gap-2 text-sm text-[var(--ink-secondary)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={chanDatSan}
+                  onChange={(e) => setChanDatSan(e.target.checked)}
+                  className="h-4 w-4 rounded border-[var(--border-control)] text-[var(--emerald-accent)]"
+                />
+                Chuyển sân sang Bảo trì &amp; chặn đặt mới
+              </label>
+            ) : (
+              <p className="text-xs text-[var(--ink-secondary)]">
+                Lễ tân sẽ kiểm tra và xác nhận trước khi sân chuyển sang Bảo trì.
+              </p>
+            )}
           </div>
 
           <div className="sm:col-span-2">
@@ -410,6 +437,10 @@ export function SuCoPanel({
               {danhSachTicket.map((sc) => {
                 const md = NHAN_MUC_DO[sc.muc_do];
                 const tt = NHAN_TRANG_THAI[sc.trang_thai];
+                const choXacNhan =
+                  sc.nguoi_bao_vai_tro === "khach_hang" &&
+                  !sc.chan_dat_san &&
+                  sc.trang_thai !== "da_khac_phuc";
                 return (
                   <tr key={sc.id} className="hover:bg-[var(--bg-subtle)]/40 transition-colors">
                     <td className="px-4 py-2.5">
@@ -431,10 +462,13 @@ export function SuCoPanel({
                         {md.label}
                       </StatusBadge>
                     </td>
-                    <td className="px-4 py-2.5 text-xs">
+                    <td className="px-4 py-2.5 text-xs space-y-1">
                       <StatusBadge tone={tt.tone} dot>
                         {tt.label}
                       </StatusBadge>
+                      {choXacNhan ? (
+                        <p className="text-[var(--status-amber)]">Chờ xác nhận chặn sân</p>
+                      ) : null}
                     </td>
                     <td className="px-4 py-2.5 text-xs text-[var(--ink-secondary)]">
                       <p>{sc.nguoi_bao_ten}</p>
@@ -452,6 +486,16 @@ export function SuCoPanel({
                             className={buttonClasses({ variant: "secondary", size: "sm" })}
                           >
                             Tiếp nhận
+                          </button>
+                        ) : null}
+                        {laQuanLyQuay && choXacNhan ? (
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() => handleXacNhanTicket(sc.id)}
+                            className={buttonClasses({ variant: "danger", size: "sm" })}
+                          >
+                            Xác nhận &amp; chặn sân
                           </button>
                         ) : null}
                         {laQuanLyQuay && sc.trang_thai !== "da_khac_phuc" ? (

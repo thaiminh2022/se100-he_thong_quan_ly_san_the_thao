@@ -111,6 +111,28 @@ export async function capNhatTicketSuCoAction(input: {
   return kq;
 }
 
+export async function xacNhanTicketSuCoAction(suCoId: string): Promise<KetQuaSuCo> {
+  const auth = await kiemTraVaiTroAction(["chu_trung_tam", "le_tan"]);
+  if (!auth.ok) {
+    return { ok: false, maLoi: "KHONG_CO_QUYEN", thongBao: auth.thongBao };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("xac_nhan_ticket_su_co", { p_su_co_id: suCoId });
+
+  if (error) {
+    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+  }
+
+  const kq = phanTichRpc(data, "Không thể xác nhận ticket sự cố.");
+  if (kq.ok) {
+    revalidatePath("/su-co");
+    revalidatePath("/lich-trong");
+    revalidatePath("/quan-ly/san");
+  }
+  return kq;
+}
+
 export async function xuLyLuotBiAnhHuongAction(input: {
   readonly sanId: string;
   readonly suCoId?: string;
