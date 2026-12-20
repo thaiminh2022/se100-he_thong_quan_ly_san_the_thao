@@ -1,7 +1,7 @@
 # Hướng dẫn cho Quản lý vật tư / Canteen
 
-Bạn **làm được:** lập phiếu nhập / xuất / báo hỏng kho, theo dõi dụng cụ đang cho thuê, xử lý dụng cụ
-hư hỏng / mất, nhận cảnh báo tồn và tạo yêu cầu bổ sung kho, báo sự cố sân.
+Bạn **làm được:** lập phiếu nhập / xuất / báo hỏng kho, bán F&B và cho thuê dụng cụ gắn vào lượt đặt, theo
+dõi dụng cụ đang cho thuê, xử lý dụng cụ hư hỏng / mất, nhận cảnh báo tồn và tạo yêu cầu bổ sung kho, báo sự cố sân.
 Bạn **không được:** xem báo cáo doanh thu, đổi giá sân.
 
 Tài khoản mẫu: `vattu@test.local`, mật khẩu `MatKhau123!`.
@@ -36,10 +36,22 @@ Kéo xuống trên cùng trang **Kho & vật tư**:
   hao, bạn xác nhận mức cuối. Khoản đền bù được cộng vào hóa đơn của lượt.
 - **Cảnh báo tồn tối thiểu & Yêu cầu bổ sung kho**: tạo yêu cầu nhập thêm cho mặt hàng sắp hết.
 
-> **Lưu ý:** việc bán F&B và cho thuê dụng cụ **gắn vào một lượt đặt** hiện thao tác trên trang hóa đơn
-> của lễ tân (`/le-tan/hoa-don/<mã đặt>`), trang này chưa mở cho vai trò Quản lý vật tư.
+## 4. Quầy F&B và cho thuê dụng cụ
 
-## 4. Không có quyền xem doanh thu
+Menu **Quầy F&B & thuê dụng cụ** (`/vat-tu/quay`):
+
+1. Cột trái liệt kê các lượt **Đã xác nhận** và **Đang sử dụng** trong hôm nay theo sân và giờ. Danh sách
+   chỉ có mã đặt, sân, giờ: không có tên, số điện thoại hay số tiền của khách.
+2. Bấm vào lượt của khách đang đứng ở quầy.
+3. **Bán nước / F&B (E1):** chọn món, nhập số lượng, bấm **Thêm vào hóa đơn**. Tồn kho giảm ngay.
+4. **Cho thuê dụng cụ (E2):** chọn dụng cụ, nhập số lượng, bấm **Lập phiếu thuê**. Tồn khả dụng giảm;
+   phiếu thuê hiện ở mục **Dụng cụ đang cho thuê** trên trang Kho & vật tư.
+
+Món bán và phí thuê được cộng vào hóa đơn gộp của lượt; lễ tân thu tiền khi khách check-out.
+
+![Quầy F&B và cho thuê dụng cụ](../images/huong-dan/vat-tu-4-quay-fnb-thue.jpg)
+
+## 5. Không có quyền xem doanh thu
 
 Mở **Kế toán & doanh thu** bằng tài khoản vật tư sẽ ra màn hình không có quyền.
 

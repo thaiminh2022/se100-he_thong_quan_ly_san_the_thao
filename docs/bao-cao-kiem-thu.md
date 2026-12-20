@@ -4,7 +4,7 @@ Tài liệu này tổng hợp kết quả kiểm thử tự động cho dự án
 
 - **Ngày cập nhật:** `21/12/2026` (lập lần đầu `18/12/2026`)
 - **Mã nguồn kiểm thử:** nhánh `dev` sau khi hợp nhất R11 (PR `#71`, nội dung giống `main`).
-- **Môi trường local:** `Next.js 16.4.6` (bản build production, `npm start`), `Supabase Local 127.0.0.1:54321`, `24/24` migration + `supabase/seed.sql`, nạp lại bằng `npm run db:reset` ngay trước khi chạy.
+- **Môi trường local:** `Next.js 16.4.6` (`next start` cho lượt trước R12, `next dev` cho lượt sau R12), `Supabase Local 127.0.0.1:54321`, `25/25` migration + `supabase/seed.sql`, nạp lại bằng `npm run db:reset` ngay trước khi chạy.
 - **Môi trường demo:** <https://se100-he-thong-quan-ly-san-the-thao.vercel.app> + Supabase Cloud (`hxgziijehasqraxsvjww`), chỉ chạy nhóm ca an toàn (không ghi dữ liệu).
 - **Bảo vệ dữ liệu Cloud:** Helper ghi DB (`e2e/helpers/local-supabase.ts`) chặn cứng nếu `NEXT_PUBLIC_SUPABASE_URL` không trỏ về `127.0.0.1:54321`/`localhost:54321` hoặc khi đặt `PLAYWRIGHT_BASE_URL`; các ca ghi dữ liệu mang thẻ `@local-destructive` và không chạy trên URL demo.
 
@@ -12,26 +12,27 @@ Tài liệu này tổng hợp kết quả kiểm thử tự động cho dự án
 
 ## 1. Tổng hợp Kết quả Thực thi
 
-| Hạng mục kiểm chứng                 | Lệnh thực thi                                                | Kết quả | Chi tiết thực tế                                                              |
-| :---------------------------------- | :----------------------------------------------------------- | :-----: | :---------------------------------------------------------------------------- |
-| Lint, typecheck, unit test          | `npm run check`                                              | **ĐẠT** | `0` lỗi lint/typecheck; Vitest `17/17` tệp, **`135/135` đạt**                 |
-| Build production                    | `npm run build`                                              | **ĐẠT** | `43/43` route biên dịch thành công                                            |
-| Bất biến SQL Milestone 1            | `supabase/tests/verify_m1_invariants.sql`                    | **ĐẠT** | `PHAN 1 DAT` (số liệu T16 khớp) + `PHAN 2 DAT`, tự `ROLLBACK`                 |
-| Bất biến SQL Milestone 2            | `supabase/tests/verify_m2_invariants.sql`                    | **ĐẠT** | `PHAN 1 DAT` + `PHAN 2 DAT`, tự `ROLLBACK`                                    |
-| Bất biến SQL Milestone 3            | `supabase/tests/verify_m3_invariants.sql`                    | **ĐẠT** | `PHAN 1 DAT` + `PHAN 2 DAT`, tự `ROLLBACK`                                    |
-| Playwright E2E local (21/12/2026)   | `npm run db:reset` → `npx playwright test`                   | **ĐẠT** | **`70/70` đạt** (`0` lỗi, `0` bỏ qua) — `2.3 phút`                            |
-| Playwright E2E local (19/12/2026)   | `npm run db:reset` → `npm run e2e`, 2 lượt (PR `#71`)        | **ĐẠT** | `70/70` và `70/70`                                                            |
-| Playwright trên URL demo (19/12)    | `PLAYWRIGHT_BASE_URL=<URL demo> npm run e2e:safe` (PR `#71`) | **ĐẠT** | **`34/34` đạt**, `0` bỏ qua                                                   |
-| Chạy thử kịch bản demo (21/12/2026) | Playwright theo `docs/kich-ban-demo.md`                      | **ĐẠT** | `26` bước, hệ thống cho đúng kết quả mong đợi (chi tiết ở mục 4 của kịch bản) |
+| Hạng mục kiểm chứng                        | Lệnh thực thi                                                | Kết quả | Chi tiết thực tế                                                              |
+| :----------------------------------------- | :----------------------------------------------------------- | :-----: | :---------------------------------------------------------------------------- |
+| Lint, typecheck, unit test                 | `npm run check`                                              | **ĐẠT** | `0` lỗi lint/typecheck; Vitest `17/17` tệp, **`135/135` đạt**                 |
+| Build production                           | `npm run build`                                              | **ĐẠT** | `44/44` route biên dịch thành công (thêm `/vat-tu/quay`)                      |
+| Bất biến SQL Milestone 1                   | `supabase/tests/verify_m1_invariants.sql`                    | **ĐẠT** | `PHAN 1 DAT` (số liệu T16 khớp) + `PHAN 2 DAT`, tự `ROLLBACK`                 |
+| Bất biến SQL Milestone 2                   | `supabase/tests/verify_m2_invariants.sql`                    | **ĐẠT** | `PHAN 1 DAT` + `PHAN 2 DAT`, tự `ROLLBACK`                                    |
+| Bất biến SQL R12 (quầy vật tư)             | `supabase/tests/verify_r12_invariants.sql`                   | **ĐẠT** | `R12 DAT`, tự `ROLLBACK`                                                      |
+| Bất biến SQL Milestone 3                   | `supabase/tests/verify_m3_invariants.sql`                    | **ĐẠT** | `PHAN 1 DAT` + `PHAN 2 DAT`, tự `ROLLBACK`                                    |
+| Playwright E2E local (21/12/2026, sau R12) | `npm run db:reset` → `npx playwright test`                   | **ĐẠT** | **`76/76` đạt** (`0` lỗi, `0` bỏ qua) — `4.1 phút`                            |
+| Playwright E2E local (19/12/2026)          | `npm run db:reset` → `npm run e2e`, 2 lượt (PR `#71`)        | **ĐẠT** | `70/70` và `70/70`                                                            |
+| Playwright trên URL demo (19/12)           | `PLAYWRIGHT_BASE_URL=<URL demo> npm run e2e:safe` (PR `#71`) | **ĐẠT** | **`34/34` đạt**, `0` bỏ qua                                                   |
+| Chạy thử kịch bản demo (21/12/2026)        | Playwright theo `docs/kich-ban-demo.md`                      | **ĐẠT** | `26` bước, hệ thống cho đúng kết quả mong đợi (chi tiết ở mục 4 của kịch bản) |
 
-Phân bổ `70` ca Playwright theo project:
+Phân bổ `76` ca Playwright theo project:
 
-- `desktop` (nhóm an toàn, `Desktop Chrome`): `17` ca
-- `mobile` (nhóm an toàn, `Pixel 7 390px`): `17` ca
-- `desktop-local` (`@local-destructive`, chạy sau `desktop` & `mobile`): `18` ca
-- `mobile-local` (`@local-destructive`, chạy sau `desktop-local` để tránh tranh chấp trạng thái toàn cục): `18` ca
+- `desktop` (nhóm an toàn, `Desktop Chrome`): `19` ca
+- `mobile` (nhóm an toàn, `Pixel 7 390px`): `19` ca
+- `desktop-local` (`@local-destructive`, chạy sau `desktop` & `mobile`): `19` ca
+- `mobile-local` (`@local-destructive`, chạy sau `desktop-local` để tránh tranh chấp trạng thái toàn cục): `19` ca
 
-Nhóm an toàn (`desktop` + `mobile` = `34` ca) là nhóm chạy được trên URL demo; nó phủ T7 (phần chữ ký HMAC), T12 và T16. Các ca còn lại của T1–T16 cần tạo, sửa dữ liệu nên chỉ chạy trên Supabase local.
+Nhóm an toàn (`desktop` + `mobile` = `38` ca, trước R12 là `34`) là nhóm chạy được trên URL demo; nó phủ T7 (phần chữ ký HMAC), T12 và T16. Các ca còn lại của T1–T16 cần tạo, sửa dữ liệu nên chỉ chạy trên Supabase local.
 
 ---
 
@@ -73,12 +74,13 @@ Nhóm an toàn (`desktop` + `mobile` = `34` ca) là nhóm chạy được trên 
 
 ## 4. Hạng mục Còn Tồn & Điều kiện Đóng Issue `#48`
 
-- **Đã đạt:** 16/16 ca T1–T16 có E2E Playwright và đạt trên Supabase local sạch; nhóm ca an toàn đạt `34/34` trên URL demo công khai; `N8` đo trên bản build production đạt (tải lưới 20 sân × 30 ngày dưới 400 ms, xem `docs/trang-thai-milestone-4.md`).
+- **Đã đạt:** 16/16 ca T1–T16 có E2E Playwright và đạt trên Supabase local sạch; nhóm ca an toàn đạt `34/34` trên URL demo công khai (trước R12); `N8` đo trên bản build production đạt (tải lưới 20 sân × 30 ngày dưới 400 ms, xem `docs/trang-thai-milestone-4.md`).
+- **Đã sửa ở R12** (phát hiện khi viết tài liệu bàn giao, test ở `e2e/r12-ban-giao.spec.ts` và `supabase/tests/verify_r12_invariants.sql`):
+  - Quản lý vật tư có trang **Quầy F&B & thuê dụng cụ** (`/vat-tu/quay`, E1, E2). Lượt đặt lấy qua RPC `danh_sach_luot_dat_quay_vat_tu()` (migration `20261220184848_r12_vat_tu_quay_ban_thue`): chỉ mã đặt, sân, giờ, trạng thái của lượt hôm nay; RLS của `luot_dat` giữ nguyên.
+  - Khách hàng có liên kết **Báo sự cố** trên thanh điều hướng (từ 1280 px), menu di động và chân trang.
+  - Cảnh báo `Date.now()` khi prerender trên mọi trang đã đăng nhập: do Partial Prefetching dựng sẵn nội dung phụ thuộc cookie, trong khi `supabase.auth.getUser()` so `Date.now()` với hạn token. `createClient()` phía máy chủ gọi `connection()` trước khi đọc cookie; đã kiểm tra lớp phủ `next dev` sạch trên toàn bộ route của 7 vai trò.
+  - Lượt Chờ cọc trong dữ liệu mẫu giữ chỗ đúng 10 phút sau khi nạp (trước đây bị dời hạn theo ngày nạp thành vài ngày); `verify_m1_invariants.sql` chấp nhận các lượt này đã chuyển `het_han`.
+  - Thanh điều hướng công khai không còn tràn ở bề rộng 1024–1279 px khi khách đăng nhập.
 - **Việc vận hành còn lại (không chặn đóng `#48`, theo dõi ở `#53`):**
-  1. Áp migration `20261219170000_r11_g2_xac_nhan_ticket_khach` lên Supabase Cloud (PR `#71` ghi là chưa áp).
-  2. Nạp lại dữ liệu mẫu trên Cloud sáng ngày demo rồi chạy lại `e2e:safe` trên URL demo (checklist ở `docs/tong-duyet-demo.md`).
-- **Nợ kỹ thuật nhỏ, không chặn phát hành:**
-  - Cảnh báo `Next.js encountered the unstable value Date.now() while prerendering` hiện ở lớp phủ của `next dev` trên mọi route (`cacheComponents: true`); không xuất hiện ở `next build` / `next start`.
-  - Vai trò `quan_ly_vat_tu` được RPC cho phép bán F&B và cho thuê dụng cụ, nhưng hai thao tác này chỉ có trên trang hóa đơn của lễ tân mà vai trò này không mở được.
-  - Trang `/su-co` của khách chưa có liên kết trên menu.
-  - Dữ liệu mẫu đặt `het_han_giu_cho` của các lượt Chờ cọc (`LD-SEED-096`–`100`) cách vài ngày, nên đồng hồ đếm ngược khác thực tế 10 phút.
+  1. Áp 2 migration lên Supabase Cloud: `20261219170000_r11_g2_xac_nhan_ticket_khach` (PR `#71` ghi là chưa áp) và `20261220184848_r12_vat_tu_quay_ban_thue`.
+  2. Nạp lại dữ liệu mẫu trên Cloud sáng ngày demo rồi chạy lại `e2e:safe` trên URL demo, kỳ vọng `38/38` (checklist ở `docs/tong-duyet-demo.md`).

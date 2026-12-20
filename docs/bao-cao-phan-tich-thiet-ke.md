@@ -14,7 +14,7 @@ Mermaid, GitHub hiển thị trực tiếp; muốn xuất ảnh cho báo cáo Wo
 | ------------------------------------------------ | --- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Biểu đồ lớp khớp `domain/`                       | §3  | Mỗi lớp/kiểu trong biểu đồ là một `export` trong `domain/*.ts` (bảng §3.3 ghi file nguồn); thuộc tính riêng `#x` ghi `-x`                   |
 | Biểu đồ trình tự cho luồng đặt sân và thanh toán | §5  | Tên server action / RPC trong biểu đồ trùng tên hàm trong `lib/` và `supabase/migrations/`                                                  |
-| Sơ đồ dữ liệu khớp migration                     | §6  | Quan hệ sinh tự động từ khóa ngoại trong `lib/supabase/database.types.ts` (do `npm run db:types` sinh từ 24 migration); cách tái tạo ở §6.6 |
+| Sơ đồ dữ liệu khớp migration                     | §6  | Quan hệ sinh tự động từ khóa ngoại trong `lib/supabase/database.types.ts` (do `npm run db:types` sinh từ 25 migration); cách tái tạo ở §6.6 |
 
 ---
 
@@ -30,7 +30,7 @@ Theo đặc tả mục 4: 7 loại người dùng (5 vai trò nhân viên + khá
 | Chủ trung tâm             | `chu_trung_tam`                               | `/quan-ly`, `/quan-ly/*`, `/ke-toan` + toàn bộ quyền lễ tân         |
 | Lễ tân                    | `le_tan`                                      | `/le-tan/*`, `/su-co`, `/lich-trong`                                |
 | Kế toán                   | `ke_toan`                                     | `/ke-toan`, `/le-tan/ca-lam` (đối soát), `/quan-ly/hoan-tien` (xem) |
-| Quản lý vật tư / Canteen  | `quan_ly_vat_tu`                              | `/vat-tu`, `/su-co`                                                 |
+| Quản lý vật tư / Canteen  | `quan_ly_vat_tu`                              | `/vat-tu`, `/vat-tu/quay`, `/su-co`                                 |
 | Nhân viên vệ sinh         | `nhan_vien_ve_sinh`                           | `/ve-sinh`, `/su-co`                                                |
 | Khách có tài khoản        | bảng `khach_hang` (gắn `auth.users`)          | `/dat-san`, `/lich-su-dat-san`, `/tai-khoan`, `/su-co`              |
 | Khách vãng lai            | không đăng nhập                               | `/`, `/san`, `/bang-gia`, `/lich-trong`, `/giai-dau`                |
@@ -647,8 +647,8 @@ sequenceDiagram
 ## 6. Sơ đồ dữ liệu (khớp migration)
 
 CSDL có **38 bảng** trong schema `public` (ngoài `auth.users` của Supabase), 25 kiểu `enum`, tạo bởi
-24 file trong `supabase/migrations/` (từ `20261201150732_init_extensions` đến
-`20261219170000_r11_g2_xac_nhan_ticket_khach`). Sơ đồ được chia theo mảng để dễ đọc; mỗi quan hệ
+25 file trong `supabase/migrations/` (từ `20261201150732_init_extensions` đến
+`20261220184848_r12_vat_tu_quay_ban_thue`; migration cuối chỉ thêm hàm, không thêm bảng). Sơ đồ được chia theo mảng để dễ đọc; mỗi quan hệ
 tương ứng một khóa ngoại. Ký hiệu: `||--o{` khóa ngoại bắt buộc (1–n), `|o--o{` khóa ngoại cho phép
 `NULL` (0..1–n). Chỉ ghi các cột khóa và cột nghiệp vụ chính; danh sách cột đầy đủ xem migration hoặc
 `lib/supabase/database.types.ts`.
@@ -1117,7 +1117,7 @@ erDiagram
 ### 6.6 Tái tạo và kiểm chứng sơ đồ
 
 ```bash
-npm run db:reset      # chạy lại 24 migration + seed trên Supabase local
+npm run db:reset      # chạy lại 25 migration + seed trên Supabase local
 npm run db:types      # sinh lib/supabase/database.types.ts từ schema thật
 ```
 

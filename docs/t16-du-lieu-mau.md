@@ -140,16 +140,16 @@ Tạo qua chính các RPC nghiệp vụ nên chiếm chỗ sân, tồn kho, thô
 
 #### Phân bố trạng thái lượt đặt (`100` lượt)
 
-| `trang_thai`   | Số lượt | Ghi chú                                                                   |
-| -------------- | ------: | ------------------------------------------------------------------------- |
-| `hoan_thanh`   |      60 | Đã thu đủ (`da_thu_du`: 60)                                               |
-| `da_huy`       |      10 | 5 hủy sớm hoàn cọc (`da_hoan`: 5), 5 hủy muộn giữ cọc (`thu_mot_phan`: 5) |
-| `vang_mat`     |       7 | Giữ cọc phạt (`thu_mot_phan`: 7)                                          |
-| `het_han`      |       8 | Chưa thu (`chua_thu`: 8)                                                  |
-| `da_xac_nhan`  |       8 | 4 đã thu đủ (`da_thu_du`), 4 mới cọc (`thu_mot_phan`)                     |
-| `dang_su_dung` |       2 | Đã thu cọc (`thu_mot_phan`: 2)                                            |
-| `cho_coc`      |       5 | Chưa thu (`chua_thu`: 5)                                                  |
-| **Tổng**       | **100** | `da_thu_du`: 64, `thu_mot_phan`: 18, `chua_thu`: 13, `da_hoan`: 5         |
+| `trang_thai`   | Số lượt | Ghi chú                                                                                              |
+| -------------- | ------: | ---------------------------------------------------------------------------------------------------- |
+| `hoan_thanh`   |      60 | Đã thu đủ (`da_thu_du`: 60)                                                                          |
+| `da_huy`       |      10 | 5 hủy sớm hoàn cọc (`da_hoan`: 5), 5 hủy muộn giữ cọc (`thu_mot_phan`: 5)                            |
+| `vang_mat`     |       7 | Giữ cọc phạt (`thu_mot_phan`: 7)                                                                     |
+| `het_han`      |       8 | Chưa thu (`chua_thu`: 8)                                                                             |
+| `da_xac_nhan`  |       8 | 4 đã thu đủ (`da_thu_du`), 4 mới cọc (`thu_mot_phan`)                                                |
+| `dang_su_dung` |       2 | Đã thu cọc (`thu_mot_phan`: 2)                                                                       |
+| `cho_coc`      |       5 | Chưa thu (`chua_thu`: 5); giữ chỗ 10 phút kể từ lúc nạp, quá hạn thì `pg_cron` chuyển sang `het_han` |
+| **Tổng**       | **100** | `da_thu_du`: 64, `thu_mot_phan`: 18, `chua_thu`: 13, `da_hoan`: 5                                    |
 
 #### Tổng thu – hoàn – thực thu ròng (`public.thanh_toan`)
 

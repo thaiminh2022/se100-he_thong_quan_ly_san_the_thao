@@ -11,8 +11,9 @@ lên Supabase Cloud, quay video, cả nhóm cùng xem), nên chưa được đá
 
 Dữ liệu mẫu tính ngày theo ngày nạp (N, N+1, N+3…), nên phải nạp lại **trong ngày demo**, không nạp từ hôm trước.
 
-- [ ] Kiểm tra migration trên cloud đủ `24/24`, đặc biệt `20261219170000_r11_g2_xac_nhan_ticket_khach`
-      (PR `#71` ghi là chưa áp):
+- [ ] Kiểm tra migration trên cloud đủ `25/25`, đặc biệt `20261219170000_r11_g2_xac_nhan_ticket_khach`
+      (PR `#71` ghi là chưa áp) và `20261220184848_r12_vat_tu_quay_ban_thue` (quầy vật tư). Nếu thiếu,
+      trưởng nhóm áp bằng `npx supabase db push`:
 
   ```bash
   npx supabase migration list --remote
@@ -43,7 +44,7 @@ Dữ liệu mẫu tính ngày theo ngày nạp (N, N+1, N+3…), nên phải n�
 
   Có `se100_het_han_giu_cho` và `se100_vang_mat_tu_dong` (mỗi phút) và job nhắc lịch.
 
-- [ ] Chạy nhóm ca an toàn trên URL demo, phải đạt `34/34`:
+- [ ] Chạy nhóm ca an toàn trên URL demo, phải đạt `38/38`:
 
   ```bash
   PLAYWRIGHT_BASE_URL=https://se100-he-thong-quan-ly-san-the-thao.vercel.app npm run e2e:safe

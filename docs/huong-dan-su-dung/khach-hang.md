@@ -68,7 +68,7 @@ Bấm tên của bạn trên thanh trên cùng để mở **Tài khoản của t
 
 ## 6. Báo sự cố sân
 
-Mở địa chỉ `/su-co` (menu khách hàng chưa có liên kết tới trang này): chọn sân, mức độ, mô tả, bấm **Gửi ticket sự cố**. Ticket của khách chờ Lễ tân hoặc Chủ
+Bấm **Báo sự cố** trên thanh điều hướng (trên điện thoại: mở menu ☰) hoặc ở chân trang: chọn sân, mức độ, mô tả, bấm **Gửi ticket sự cố**. Ticket của khách chờ Lễ tân hoặc Chủ
 trung tâm xác nhận rồi mới chuyển sân sang Bảo trì.
 
 ![Báo sự cố](../images/huong-dan/khach-hang-6-bao-su-co.jpg)

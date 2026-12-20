@@ -83,16 +83,16 @@ hẹn giờ tự đánh dấu **Vắng mặt**, giải phóng sân và cộng 1 
 
 ### Luồng 4 – Thanh toán (4 phút)
 
-| Bước | Cửa sổ | Thao tác                                                                             | Kết quả cần chỉ ra                                                                              |
-| ---- | ------ | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| 4.1  | B      | Trên hóa đơn, **Áp dụng mã Voucher đã duyệt**: `CHAOMUNG10`                          | Tổng phải trả = sân + dịch vụ − giảm; còn phải thu đã trừ cọc online (T8, công thức mục 6.3)    |
-| 4.2  | B      | **Thu tiền tại quầy**: tiền mặt, nhập tiền khách đưa lớn hơn số phải thu             | Tiền thối; thanh toán **Đã thu đủ**                                                             |
-| 4.3  | B      | Về **Lịch hôm nay**, bấm **Check-out & Chốt**                                        | Lượt **Hoàn thành**: đi hết vòng đời                                                            |
-| 4.4  | A      | **Lịch sử đặt** → `LD-SEED-086` (ngày N+3) → **Hủy lượt đặt**                        | Hủy trước 24 giờ: hoàn toàn bộ cọc, tạo yêu cầu hoàn **Chờ duyệt** (T6)                         |
-| 4.5  | B      | Mở **Yêu cầu hoàn tiền**                                                             | Lễ tân không có nút duyệt                                                                       |
-| 4.6  | C      | (Chủ) **Duyệt hoàn tiền** → **Duyệt**, nhập mã chứng từ                              | Giao dịch **hoàn** mới; không sửa giao dịch thu cũ                                              |
-| 4.7  | B      | **Chốt ca**: nhập thực tế tiền mặt **thiếu 20.000**                                  | Bắt buộc **lý do** và người phụ trách (T11)                                                     |
-| 4.8  | B      | Mở trang thanh toán của lượt Chờ cọc `LD-SEED-097` → **Bật mô phỏng cổng lỗi (T15)** | Hiện lựa chọn **Giữ chỗ & trả tiền mặt tại quầy** (T15); xong bấm **Khôi phục cổng thanh toán** |
+| Bước | Cửa sổ | Thao tác                                                                                                                                                                                      | Kết quả cần chỉ ra                                                                                           |
+| ---- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 4.1  | B      | Trên hóa đơn, **Áp dụng mã Voucher đã duyệt**: `CHAOMUNG10`                                                                                                                                   | Tổng phải trả = sân + dịch vụ − giảm; còn phải thu đã trừ cọc online (T8, công thức mục 6.3)                 |
+| 4.2  | B      | **Thu tiền tại quầy**: tiền mặt, nhập tiền khách đưa lớn hơn số phải thu                                                                                                                      | Tiền thối; thanh toán **Đã thu đủ**                                                                          |
+| 4.3  | B      | Về **Lịch hôm nay**, bấm **Check-out & Chốt**                                                                                                                                                 | Lượt **Hoàn thành**: đi hết vòng đời                                                                         |
+| 4.4  | A      | **Lịch sử đặt** → `LD-SEED-086` (ngày N+3) → **Hủy lượt đặt**                                                                                                                                 | Hủy trước 24 giờ: hoàn toàn bộ cọc, tạo yêu cầu hoàn **Chờ duyệt** (T6)                                      |
+| 4.5  | B      | Mở **Yêu cầu hoàn tiền**                                                                                                                                                                      | Lễ tân không có nút duyệt                                                                                    |
+| 4.6  | C      | (Chủ) **Duyệt hoàn tiền** → **Duyệt**, nhập mã chứng từ                                                                                                                                       | Giao dịch **hoàn** mới; không sửa giao dịch thu cũ                                                           |
+| 4.7  | B      | **Chốt ca**: nhập thực tế tiền mặt **thiếu 20.000**                                                                                                                                           | Bắt buộc **lý do** và người phụ trách (T11)                                                                  |
+| 4.8  | B      | **Đặt tại quầy**: ô trống bất kỳ của **Ngày mai**, khách vãng lai "Khách demo T15" → **Tạo lượt đặt tại quầy** → **Thanh toán cọc (Thanh toán thử nghiệm)** → **Bật mô phỏng cổng lỗi (T15)** | Ẩn thanh toán online, hiện **Giữ chỗ & trả tiền mặt tại quầy** (T15); xong bấm **Khôi phục cổng thanh toán** |
 
 Lời dẫn ở 4.4: "Hủy muộn dưới 24 giờ thì mất cọc; chính sách lấy theo **bản chụp lúc đặt**, nên đổi chính
 sách sau đó không ảnh hưởng lượt cũ (giống T14 cho bảng giá)." Voucher phải áp **trước** check-out: hệ thống
@@ -140,3 +140,5 @@ Lưu ý rút ra khi chạy thử:
 - Khách **không tự dời** được lượt còn dưới 24 giờ (C4), nên bước T4 / T13 làm ở cửa sổ lễ tân (2.8).
 - Bước 2.8 phải làm **trước** bước 4.4: hủy `LD-SEED-086` sẽ giải phóng khung dùng để minh họa xung đột.
 - Voucher phải áp **trước** check-out (4.1 trước 4.3).
+- Bước 4.8 tạo một lượt tại quầy mới: 5 lượt Chờ cọc của dữ liệu mẫu chỉ giữ chỗ 10 phút sau khi nạp nên
+  đã hết hạn lúc demo. Bước này đã chạy lại riêng sau khi sửa (R12).
