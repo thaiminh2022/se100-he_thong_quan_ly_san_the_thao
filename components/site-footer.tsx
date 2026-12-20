@@ -79,6 +79,11 @@ export function SiteFooter() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/su-co" className="hover:text-[var(--bg-surface)] hover:underline">
+                    Báo sự cố sân
+                  </Link>
+                </li>
+                <li>
                   <Link
                     href="/tai-khoan"
                     className="hover:text-[var(--bg-surface)] hover:underline"

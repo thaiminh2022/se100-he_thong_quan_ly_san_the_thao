@@ -358,6 +358,11 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
       moTa: "Danh mục hàng hóa, dụng cụ và cảnh báo tồn tối thiểu",
     },
     {
+      href: "/vat-tu/quay",
+      nhan: "Quầy F&B & thuê dụng cụ",
+      moTa: "Bán nước, đồ ăn và cho thuê dụng cụ gắn vào lượt đặt hôm nay",
+    },
+    {
       href: "/su-co",
       nhan: "Báo sự cố sân",
       moTa: "Ghi nhận và theo dõi ticket sự cố cơ sở vật chất",

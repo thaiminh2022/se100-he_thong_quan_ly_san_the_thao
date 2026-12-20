@@ -2,9 +2,16 @@ interface BrandMarkProps {
   readonly tone?: "light" | "dark";
   readonly subtitle?: string;
   readonly compact?: boolean;
+  /** Lớp thêm cho phần chữ, ví dụ ẩn chữ ở khoảng màn hình chật. */
+  readonly labelClassName?: string;
 }
 
-export function BrandMark({ tone = "light", subtitle, compact = false }: BrandMarkProps) {
+export function BrandMark({
+  tone = "light",
+  subtitle,
+  compact = false,
+  labelClassName = "",
+}: BrandMarkProps) {
   const isDark = tone === "dark";
 
   return (
@@ -37,7 +44,7 @@ export function BrandMark({ tone = "light", subtitle, compact = false }: BrandMa
           />
         </svg>
       </span>
-      <span className="flex flex-col leading-none">
+      <span className={`flex flex-col leading-none ${labelClassName}`}>
         <span
           className={`font-semibold tracking-tight whitespace-nowrap ${
             compact ? "text-sm" : "text-[15px] sm:text-base"
