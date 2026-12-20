@@ -75,8 +75,11 @@ BEGIN
   FROM public.luot_dat
   WHERE ma_dat LIKE 'LD-SEED-%';
 
+  -- 5 lượt Chờ cọc giữ chỗ đúng 10 phút sau khi nạp seed; quá hạn thì pg_cron chuyển sang Hết hạn,
+  -- nên chỉ kiểm tổng Chờ cọc + Hết hạn = 13 (8 lượt hết hạn sẵn + 5 lượt giữ chỗ).
   IF v_hoan_thanh <> 60 OR v_da_huy <> 10 OR v_vang_mat <> 7
-     OR v_het_han <> 8 OR v_da_xac_nhan <> 8 OR v_dang_su_dung <> 2 OR v_cho_coc <> 5 THEN
+     OR v_het_han < 8 OR v_het_han + v_cho_coc <> 13
+     OR v_da_xac_nhan <> 8 OR v_dang_su_dung <> 2 THEN
     RAISE EXCEPTION
       'Phân bố 7 trạng thái lượt đặt không khớp docs/t16-du-lieu-mau.md: hoan_thanh=%, da_huy=%, vang_mat=%, het_han=%, da_xac_nhan=%, dang_su_dung=%, cho_coc=%',
       v_hoan_thanh, v_da_huy, v_vang_mat, v_het_han, v_da_xac_nhan, v_dang_su_dung, v_cho_coc;

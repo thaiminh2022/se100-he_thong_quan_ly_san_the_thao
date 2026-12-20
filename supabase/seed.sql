@@ -502,10 +502,15 @@ DECLARE
   v_lech_tuong_lai integer := GREATEST(0, v_hom_nay - DATE '2026-12-17');
   v_lech_dang_dung integer := GREATEST(0, v_hom_nay - DATE '2026-12-13');
 BEGIN
+  -- Lượt Chờ cọc (096–100) đã có het_han_giu_cho = now() + 10 phút: giữ nguyên để đếm ngược
+  -- và tác vụ hết hạn (C5) chạy như thật; các lượt khác dời hạn giữ chỗ theo giờ chơi.
   UPDATE public.luot_dat
   SET bat_dau = bat_dau + make_interval(days => v_lech_tuong_lai),
       ket_thuc = ket_thuc + make_interval(days => v_lech_tuong_lai),
-      het_han_giu_cho = het_han_giu_cho + make_interval(days => v_lech_tuong_lai)
+      het_han_giu_cho = CASE
+        WHEN trang_thai = 'cho_coc' THEN het_han_giu_cho
+        ELSE het_han_giu_cho + make_interval(days => v_lech_tuong_lai)
+      END
   WHERE v_lech_tuong_lai > 0
     AND ma_dat IN (SELECT 'LD-SEED-' || lpad(n::text, 3, '0') FROM generate_series(86, 100) n WHERE n NOT IN (94, 95));
 
