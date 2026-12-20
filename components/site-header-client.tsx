@@ -82,9 +82,11 @@ export function SiteHeaderClient({
         <Link
           href="/"
           onClick={() => setOpenedPathname(null)}
+          aria-label="Sân Thể thao SE100 – Trang chủ"
           className="shrink-0 rounded-[var(--radius-control)] focus-visible:outline-2"
         >
-          <BrandMark tone="light" />
+          {/* 1024–1279px: ẩn chữ thương hiệu để thanh điều hướng của khách không tràn. */}
+          <BrandMark tone="light" labelClassName="lg:max-xl:hidden" />
         </Link>
 
         <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 lg:flex">
@@ -120,6 +122,17 @@ export function SiteHeaderClient({
                 }`}
               >
                 Lịch sử đặt
+              </Link>
+              <Link
+                href="/su-co"
+                aria-current={isActiveRoute(pathname, "/su-co") ? "page" : undefined}
+                className={`hidden xl:inline-block rounded-[var(--radius-control)] px-2.5 py-2 text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
+                  isActiveRoute(pathname, "/su-co")
+                    ? "bg-[var(--bg-subtle)] text-[var(--ink-primary)] font-semibold"
+                    : "text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
+                }`}
+              >
+                Báo sự cố
               </Link>
               <Link
                 href="/tai-khoan"
@@ -241,6 +254,17 @@ export function SiteHeaderClient({
                   })}
                 >
                   Lịch sử đặt sân
+                </Link>
+                <Link
+                  href="/su-co"
+                  onClick={() => setOpenedPathname(null)}
+                  className={buttonClasses({
+                    variant: "secondary",
+                    size: "md",
+                    className: "w-full",
+                  })}
+                >
+                  Báo sự cố
                 </Link>
                 <Link
                   href="/tai-khoan"

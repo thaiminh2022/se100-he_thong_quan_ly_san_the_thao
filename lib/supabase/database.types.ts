@@ -2563,6 +2563,18 @@ export type Database = {
         Returns: Json;
       };
       danh_dau_da_doc_thong_bao: { Args: { p_thong_bao_id: string }; Returns: Json };
+      danh_sach_luot_dat_quay_vat_tu: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          bat_dau: string;
+          ket_thuc: string;
+          luot_dat_id: string;
+          ma_dat: string;
+          ma_san: string;
+          ten_san: string;
+          trang_thai: Database["public"]["Enums"]["trang_thai_luot_dat"];
+        }[];
+      };
       dat_san: {
         Args: {
           p_bat_dau: string;

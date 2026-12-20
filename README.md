@@ -7,17 +7,25 @@ Website quản lý một trung tâm thể thao đa sân, đa môn (cầu lông, 
 
 Thành viên: Huỳnh Đăng Khoa (trưởng nhóm), Nguyễn Văn Sỹ, Hồ Quốc Thái, Nguyễn Phúc Thịnh, Huỳnh Đăng Hiệp.
 
+**Bản demo:** <https://se100-he-thong-quan-ly-san-the-thao.vercel.app> (tài khoản ở mục
+[Tài khoản thử nghiệm](#tài-khoản-thử-nghiệm--dữ-liệu-mẫu)).
+
 ## Tài liệu
 
-| Tài liệu                                                         | Nội dung                                                                                |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| [docs/dac-ta.md](docs/dac-ta.md)                                 | Đặc tả: phạm vi, yêu cầu P0/P1/P2, quy tắc nghiệp vụ, ca kiểm thử, điều kiện hoàn thành |
-| [docs/ke-hoach.md](docs/ke-hoach.md)                             | Kế hoạch 3 tuần, phân công, danh sách issue                                             |
-| [docs/t16-du-lieu-mau.md](docs/t16-du-lieu-mau.md)               | Tài khoản thử nghiệm, quy mô dữ liệu mẫu và số liệu đối chiếu tính tay cho T16          |
-| [docs/trang-thai-milestone-1.md](docs/trang-thai-milestone-1.md) | Bảng theo dõi hoàn thành từng issue `#1`–`#16` (Milestone 1) và ranh giới phạm vi       |
-| [docs/bao-cao/](docs/bao-cao/)                                   | Báo cáo lần 1 (bản gốc)                                                                 |
-| [CONTRIBUTING.md](CONTRIBUTING.md)                               | Quy trình issue → nhánh → PR → merge                                                    |
-| [AGENTS.md](AGENTS.md)                                           | Quy tắc cho AI (Claude, Copilot, Codex…) khi viết mã trong repo                         |
+| Tài liệu                                                                 | Nội dung                                                                                |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| [docs/dac-ta.md](docs/dac-ta.md)                                         | Đặc tả: phạm vi, yêu cầu P0/P1/P2, quy tắc nghiệp vụ, ca kiểm thử, điều kiện hoàn thành |
+| [docs/ke-hoach.md](docs/ke-hoach.md)                                     | Kế hoạch 3 tuần, phân công, danh sách issue                                             |
+| [docs/bao-cao-phan-tich-thiet-ke.md](docs/bao-cao-phan-tich-thiet-ke.md) | Báo cáo phân tích thiết kế: use case, biểu đồ lớp, trạng thái, trình tự, sơ đồ dữ liệu  |
+| [docs/huong-dan-su-dung/](docs/huong-dan-su-dung/README.md)              | Hướng dẫn sử dụng, mỗi vai trò một trang, có ảnh chụp màn hình                          |
+| [docs/bao-cao-kiem-thu.md](docs/bao-cao-kiem-thu.md)                     | Báo cáo kiểm thử: kết quả T1–T16 và các cổng kiểm chứng                                 |
+| [docs/kich-ban-demo.md](docs/kich-ban-demo.md)                           | Kịch bản demo 20 phút theo 6 luồng; slide ở [docs/slide/](docs/slide/)                  |
+| [docs/tong-duyet-demo.md](docs/tong-duyet-demo.md)                       | Danh sách kiểm tra tổng duyệt demo và quay video dự phòng                               |
+| [docs/t16-du-lieu-mau.md](docs/t16-du-lieu-mau.md)                       | Tài khoản thử nghiệm, quy mô dữ liệu mẫu và số liệu đối chiếu tính tay cho T16          |
+| [docs/trang-thai-milestone-4.md](docs/trang-thai-milestone-4.md)         | Cổng sẵn sàng phát hành Milestone 4 (milestone 1–3: `docs/trang-thai-milestone-*.md`)   |
+| [docs/bao-cao/](docs/bao-cao/)                                           | Báo cáo lần 1 (bản gốc)                                                                 |
+| [CONTRIBUTING.md](CONTRIBUTING.md)                                       | Quy trình issue → nhánh → PR → merge                                                    |
+| [AGENTS.md](AGENTS.md)                                                   | Quy tắc cho AI (Claude, Copilot, Codex…) khi viết mã trong repo                         |
 
 Bản đặc tả và kế hoạch gốc (luôn mới nhất) nằm trên Claude; file trong `docs/` là bản sao.
 
@@ -42,7 +50,19 @@ proxy.ts        Proxy Next.js 16 (thay middleware): làm mới phiên đăng nh�
 
 ## Chạy trên máy (< 10 phút, N10)
 
-Yêu cầu: **Node.js 22+**, **npm**, và **Docker Desktop** đang chạy (nếu dùng Cách A).
+Yêu cầu: **Node.js 22+**, **npm**, **Git**, và **Docker Desktop** đang chạy (nếu dùng Cách A).
+Supabase CLI đã nằm trong `devDependencies`, không cần cài riêng (gọi bằng `npx supabase` hoặc các lệnh `npm run db:*`).
+
+Kiểm tra nhanh trước khi bắt đầu:
+
+```bash
+node -v        # >= v22
+docker info    # phải in thông tin máy chủ, không báo "cannot connect"
+```
+
+Thời gian đo được trên máy đã có sẵn ảnh Docker: `npm run db:start` ≈ 25 giây, `npm run db:reset` ≈ 20 giây.
+Lần đầu trên máy sạch, `db:start` phải tải ảnh Docker của Supabase (vài GB): đây là bước tốn thời gian nhất,
+nên chạy nó trước, rồi làm `npm install` trong lúc chờ.
 
 ### Cách A – Supabase local (khuyên dùng khi phát triển & chạy test)
 
@@ -63,6 +83,7 @@ Mở `.env.local` và điền các giá trị lấy từ `npm run db:start` / `n
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: `anon` / publishable key local
 - `SUPABASE_SERVICE_ROLE_KEY`: `service_role` / secret key local _(chỉ chạy phía máy chủ)_
 - `PAYMENT_WEBHOOK_SECRET`: chuỗi bí mật bất kỳ dùng cho chữ ký HMAC-SHA256 webhook giả lập trên máy (ví dụ sinh bằng `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)
+- Tùy chọn trên máy: `RESEND_API_KEY`, `EMAIL_FROM` (gửi email thật; để trống thì email được ghi vào `nhat_ky_thong_bao` ở trạng thái `cho_gui`, không gửi đi), `CRON_SECRET` (gọi tay `/api/cron/nhac-lich`), `NEXT_PUBLIC_SITE_URL` (mặc định `http://localhost:3000`)
 
 Sau khi điền `.env.local`, nạp schema + dữ liệu mẫu và sinh kiểu TypeScript:
 
@@ -118,14 +139,17 @@ Xin trưởng nhóm cấu hình `.env.local` (hoặc chạy `npx vercel env pull
 
 ### 1. Biến môi trường trên Vercel (`W1`, `W5`)
 
-Trong **Vercel → Project Settings → Environment Variables**, khai báo 4 biến (tuyệt đối **không** lưu giá trị khóa thật vào Git hoặc tài liệu):
+Trong **Vercel → Project Settings → Environment Variables**, khai báo các biến sau (tuyệt đối **không** lưu giá trị khóa thật vào Git hoặc tài liệu):
 
-| Biến                            | Phạm vi              | Lưu ý bảo mật (`W5`)                                                                                    |
-| ------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | Browser & Server     | URL dự án Supabase cloud (`https://<project-ref>.supabase.co`)                                          |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser & Server     | Anon/Publishable key công khai (được bảo vệ bởi RLS)                                                    |
-| `SUPABASE_SERVICE_ROLE_KEY`     | **Chỉ phía máy chủ** | **Không** thêm tiền tố `NEXT_PUBLIC_`; chỉ đọc trong `lib/supabase/admin.ts` (`server-only`)            |
-| `PAYMENT_WEBHOOK_SECRET`        | **Chỉ phía máy chủ** | **Không** thêm tiền tố `NEXT_PUBLIC_`; dùng ký/xác thực HMAC-SHA256 webhook (`/api/thanh-toan/webhook`) |
+| Biến                            | Phạm vi              | Lưu ý bảo mật (`W5`)                                                                                      |
+| ------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Browser & Server     | URL dự án Supabase cloud (`https://<project-ref>.supabase.co`)                                            |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser & Server     | Anon/Publishable key công khai (được bảo vệ bởi RLS)                                                      |
+| `SUPABASE_SERVICE_ROLE_KEY`     | **Chỉ phía máy chủ** | **Không** thêm tiền tố `NEXT_PUBLIC_`; chỉ đọc trong `lib/supabase/admin.ts` (`server-only`)              |
+| `PAYMENT_WEBHOOK_SECRET`        | **Chỉ phía máy chủ** | **Không** thêm tiền tố `NEXT_PUBLIC_`; dùng ký/xác thực HMAC-SHA256 webhook (`/api/thanh-toan/webhook`)   |
+| `CRON_SECRET`                   | **Chỉ phía máy chủ** | Xác thực Bearer khi `pg_cron` gọi `/api/cron/nhac-lich` (C8); khớp secret `se100_cron_secret` trong Vault |
+| `RESEND_API_KEY`, `EMAIL_FROM`  | **Chỉ phía máy chủ** | Gửi email xác nhận / nhắc lịch thật qua Resend (W3)                                                       |
+| `NEXT_PUBLIC_SITE_URL`          | Browser & Server     | URL production, dùng tạo liên kết trong email                                                             |
 
 Mỗi PR gửi vào nhánh `dev` tự động tạo bản **Vercel Preview** để kiểm thử trước khi duyệt merge.
 
@@ -167,9 +191,21 @@ npm run db:reset
 npx playwright install chromium   # chỉ cần chạy lần đầu
 npm run e2e
 
-# Kiểm tra E2E trên URL Vercel / Production
-PLAYWRIGHT_BASE_URL=https://<ten-du-an>.vercel.app npm run e2e
+# Kiểm tra E2E chỉ đọc trên URL Vercel / Production (không ghi dữ liệu)
+PLAYWRIGHT_BASE_URL=https://<ten-du-an>.vercel.app npm run e2e:safe
 ```
+
+## Khắc phục sự cố thường gặp
+
+| Hiện tượng                                                            | Cách xử lý                                                                                                           |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `npm run db:start` báo `failed to connect to the docker API`          | Mở Docker Desktop, đợi biểu tượng chuyển sang "running" rồi chạy lại                                                 |
+| `db:start` báo cổng `54321`/`54322` đã bị dùng                        | Một dự án Supabase khác đang chạy: `npx supabase stop --project-id <ten>` hoặc tắt container cũ trong Docker Desktop |
+| Trang báo lỗi thiếu `NEXT_PUBLIC_SUPABASE_URL` / không đăng nhập được | Kiểm tra `.env.local` đủ 4 biến bắt buộc, khóa lấy từ `npx supabase status`; khởi động lại `npm run dev`             |
+| Đăng nhập tài khoản mẫu báo sai mật khẩu                              | Dữ liệu mẫu chưa nạp: chạy `npm run db:reset`                                                                        |
+| Thanh toán giả lập báo thiếu `PAYMENT_WEBHOOK_SECRET`                 | Điền chuỗi bí mật bất kỳ vào `.env.local` rồi khởi động lại `npm run dev`                                            |
+| `npm run e2e` báo thiếu trình duyệt                                   | `npx playwright install chromium`                                                                                    |
+| Typecheck lỗi kiểu bảng/RPC sau khi kéo migration mới                 | `npm run db:reset && npm run db:types`                                                                               |
 
 ## Thiết lập GitHub (làm một lần)
 
