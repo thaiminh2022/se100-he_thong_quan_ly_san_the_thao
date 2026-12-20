@@ -31,7 +31,7 @@ Với dữ liệu mẫu, kỳ **Tuần mẫu** cho doanh thu **17.420.000 đ** v
 
 Các thẻ khác:
 
-- **Công nợ & Ca**: công nợ khách cố định (lịch lặp lại chưa thu đủ) và tổng hợp ca.
+- **Công nợ & Ca**: công nợ khách cố định (lịch lặp lại chưa thu đủ) và thu / hoàn theo từng nhân viên thu ngân.
 - **Chi phí & Kho**: **Nhập chi phí vận hành** (điện nước, bảo trì, khác) và biên lợi nhuận.
 - **Sổ cái**: toàn bộ giao dịch thu / hoàn / điều chỉnh, chỉ đọc.
 
