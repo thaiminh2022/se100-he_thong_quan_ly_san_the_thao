@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+import { layNgayHienTaiVN } from "@/lib/dat-san/types";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -61,7 +63,7 @@ function formatNgay(isoDate: string): string {
   return `${day}/${month}/${year}`;
 }
 
-async function fetchBangGia(): Promise<{
+async function fetchBangGia(ngay: string): Promise<{
   rows: readonly BangGiaRow[];
   errorMessage: string | null;
 }> {
@@ -72,6 +74,7 @@ async function fetchBangGia(): Promise<{
       .select(
         "id, ma_bang_gia, loai_mon, loai_ngay, tu_phut, den_phut, don_gia_gio, hieu_luc_tu, het_han_tu",
       )
+      .or(`het_han_tu.is.null,het_han_tu.gt.${ngay}`)
       .order("tu_phut", { ascending: true });
 
     if (error) {
@@ -94,7 +97,9 @@ async function fetchBangGia(): Promise<{
 }
 
 async function LivePricingSection() {
-  const { rows, errorMessage } = await fetchBangGia();
+  await connection();
+  const ngay = layNgayHienTaiVN();
+  const { rows, errorMessage } = await fetchBangGia(ngay);
 
   if (errorMessage) {
     return (
@@ -102,8 +107,20 @@ async function LivePricingSection() {
         role="alert"
         className="rounded-[var(--radius-panel)] border border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] p-5 text-sm text-[var(--status-amber)]"
       >
-        <p className="font-semibold">Tạm thời chưa tải được bảng giá trực tiếp</p>
-        <p className="mt-1">{errorMessage}</p>
+        <p className="font-semibold">Chưa thể tải bảng giá</p>
+        <p className="mt-1">
+          Vui lòng thử lại hoặc{" "}
+          <a className="underline" href="tel:02837252002">
+            gọi lễ tân 028 3725 2002
+          </a>
+          .
+        </p>
+        <a
+          href="/bang-gia"
+          className="mt-3 inline-flex min-h-11 items-center rounded-[var(--radius-control)] border border-[var(--status-amber-line)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--ink-primary)]"
+        >
+          Thử tải lại
+        </a>
       </div>
     );
   }
@@ -161,6 +178,11 @@ async function LivePricingSection() {
                       <ul className="divide-y divide-[var(--border-hairline)]">
                         {dayRows.map((row) => (
                           <li key={row.id} className="py-3">
+                            {row.hieu_luc_tu > ngay && (
+                              <StatusBadge tone="amber">
+                                Sắp áp dụng từ {formatNgay(row.hieu_luc_tu)}
+                              </StatusBadge>
+                            )}
                             <div className="flex items-center justify-between gap-2">
                               <span className="font-ledger text-sm font-semibold text-[var(--ink-primary)]">
                                 {formatPhut(row.tu_phut)} – {formatPhut(row.den_phut)}

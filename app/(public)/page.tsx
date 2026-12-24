@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -5,7 +6,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { CourtZoneSchematic, type CourtSchematicItem } from "@/components/ui/court-zone-schematic";
 import { IconArrowRight } from "@/components/ui/icons";
 import { MetricStrip, type MetricItem } from "@/components/ui/panel";
-import { dinhDangTienVnd } from "@/lib/dat-san/types";
+import { dinhDangTienVnd, layNgayHienTaiVN } from "@/lib/dat-san/types";
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const metadata: Metadata = {
@@ -27,6 +28,7 @@ interface LiveStats {
   readonly sanBaoTri: number | null;
   readonly sanRows: readonly CourtSchematicItem[];
   readonly gioMoCuaText: string;
+  readonly chinhSachCoc: string;
   readonly tuCoSoDuLieu: boolean;
 }
 
@@ -37,6 +39,7 @@ const FALLBACK_STATS: LiveStats = {
   sanBaoTri: null,
   sanRows: [],
   gioMoCuaText: "06:00 – 22:00",
+  chinhSachCoc: "Xem khi đặt sân",
   tuCoSoDuLieu: false,
 };
 
@@ -49,23 +52,33 @@ function formatPhut(phut: number): string {
 async function fetchLiveStats(): Promise<LiveStats> {
   try {
     const supabase = createPublicClient();
-    const [{ data: sanRows, error: sanError }, { data: gioRows, error: gioError }] =
-      await Promise.all([
-        supabase
-          .from("san")
-          .select("ma_san, loai_mon, trang_thai")
-          .order("ma_san", { ascending: true }),
-        supabase
-          .from("gio_mo_cua")
-          .select("gio_mo_phut, gio_dong_phut, dang_mo_cua")
-          .eq("dang_mo_cua", true)
-          .limit(1),
-      ]);
+    const [
+      { data: sanRows, error: sanError },
+      { data: gioRows, error: gioError },
+      { data: thamSo },
+    ] = await Promise.all([
+      supabase
+        .from("san")
+        .select("ma_san, loai_mon, trang_thai")
+        .order("ma_san", { ascending: true }),
+      supabase
+        .from("gio_mo_cua")
+        .select("gio_mo_phut, gio_dong_phut, dang_mo_cua")
+        .eq("dang_mo_cua", true)
+        .limit(1),
+      supabase
+        .from("tham_so_he_thong")
+        .select("khoa, gia_tri")
+        .in("khoa", ["thoi_gian_giu_cho_phut", "ty_le_coc_toi_thieu"]),
+    ]);
 
     if (sanError || !sanRows || sanRows.length === 0) {
       return FALLBACK_STATS;
     }
 
+    const cauHinh = new Map(thamSo?.map((row) => [row.khoa, row.gia_tri]));
+    const phut = Number(cauHinh.get("thoi_gian_giu_cho_phut"));
+    const tyLe = Number(cauHinh.get("ty_le_coc_toi_thieu"));
     const typedSanRows = sanRows as readonly CourtSchematicItem[];
     const sanTrong = typedSanRows.filter((s) => s.trang_thai === "trong").length;
     const sanDangDung = typedSanRows.filter((s) => s.trang_thai === "dang_dung").length;
@@ -84,6 +97,7 @@ async function fetchLiveStats(): Promise<LiveStats> {
       sanBaoTri,
       sanRows: typedSanRows,
       gioMoCuaText,
+      chinhSachCoc: phut > 0 && tyLe > 0 ? `${phut} phút · ${tyLe}%` : FALLBACK_STATS.chinhSachCoc,
       tuCoSoDuLieu: true,
     };
   } catch {
@@ -114,15 +128,15 @@ async function HeroLiveDataBand() {
       accent: "emerald",
     },
     {
-      label: "Giờ mở cửa hôm nay",
+      label: "Giờ mở cửa tham khảo",
       value: stats.gioMoCuaText,
-      detail: "Hàng ngày · Giờ Việt Nam (GMT+7)",
+      detail: "Giờ Việt Nam (GMT+7)",
       accent: "default",
     },
     {
       label: "Giữ chỗ & Cọc tối thiểu",
-      value: "10 phút · 30%",
-      detail: stats.tuCoSoDuLieu ? "Đồng bộ trực tiếp từ hệ thống" : "Quy định đặt sân tiêu chuẩn",
+      value: stats.chinhSachCoc,
+      detail: "Sau khi xác nhận đặt sân",
       accent: "default",
     },
   ];
@@ -130,13 +144,13 @@ async function HeroLiveDataBand() {
   return (
     <div className="space-y-8">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-        <div className="space-y-6 lg:col-span-7">
+        <div className="space-y-4 sm:space-y-6 lg:col-span-7">
           <h1 className="text-3xl font-bold tracking-[-0.025em] text-[var(--bg-surface)] sm:text-5xl sm:leading-[1.08]">
-            Đặt sân thể thao nhanh chóng, minh bạch theo từng khung giờ
+            Tìm sân trống. Đặt giờ chơi.
           </h1>
-          <p className="max-w-xl text-base leading-7 text-[#C9DDD3]">
-            Tra cứu lịch trống thời gian thực cho Cầu lông, Pickleball và Tennis tại Linh Trung, TP.
-            Thủ Đức. Báo giá minh bạch theo khung giờ, giữ chỗ 10 phút và xác nhận cọc rõ ràng.
+          <p className="max-w-xl text-base leading-7 text-[var(--forest-text)]">
+            Cầu lông, Pickleball và Tennis tại Linh Trung, TP. Thủ Đức. Xem giá và tiền cọc trước
+            khi đặt.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center pt-1">
             <Link
@@ -216,7 +230,12 @@ async function fetchGiaTuTheoMon(): Promise<
 > {
   try {
     const supabase = createPublicClient();
-    const { data, error } = await supabase.from("bang_gia").select("loai_mon, don_gia_gio");
+    const ngay = layNgayHienTaiVN();
+    const { data, error } = await supabase
+      .from("bang_gia")
+      .select("loai_mon, don_gia_gio")
+      .lte("hieu_luc_tu", ngay)
+      .or(`het_han_tu.is.null,het_han_tu.gt.${ngay}`);
     if (error || !data) return {};
     const ketQua: Partial<Record<"cau_long" | "pickleball" | "tennis", number>> = {};
     for (const row of data as {
@@ -235,6 +254,7 @@ async function fetchGiaTuTheoMon(): Promise<
 }
 
 async function DanhSachBoMonBand() {
+  await connection();
   const giaTuTheoMon = await fetchGiaTuTheoMon();
 
   return (
@@ -302,13 +322,13 @@ const CAC_BUOC_DAT_SAN = [
   },
   {
     buoc: "Bước 2",
-    tieuDe: "Giữ chỗ 10 phút & cọc 30%",
-    moTa: "Hệ thống khóa slot độc quyền 10 phút, hiển thị đầy đủ giá sân, mức cọc và chính sách hủy trước khi xác nhận.",
+    tieuDe: "Giữ chỗ và đặt cọc",
+    moTa: "Xem chính sách hủy trước khi xác nhận và thanh toán trong thời hạn giữ chỗ.",
   },
   {
     buoc: "Bước 3",
-    tieuDe: "Check-in, dịch vụ & hóa đơn gộp",
-    moTa: "Hủy miễn phí trước 24 giờ. Hỗ trợ mua đồ uống F&B, thuê vợt – giày – bóng và thanh toán gọn tại quầy.",
+    tieuDe: "Nhận sân và thanh toán tại quầy",
+    moTa: "Bạn có thể mua đồ uống và thuê dụng cụ khi đến sân.",
   },
 ] as const;
 
@@ -329,11 +349,10 @@ export default function HomePage() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="text-2xl font-bold tracking-[-0.02em] text-[var(--ink-primary)] sm:text-[28px]">
-              Hệ thống 3 bộ môn thể thao
+              Chọn môn thể thao
             </h2>
             <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[var(--ink-secondary)]">
-              Cơ sở vật chất tách khu rõ ràng theo từng bộ môn, cập nhật trạng thái bảo trì và lịch
-              trống trên cùng một hệ thống điều phối.
+              Xem khu vực, giá thuê và lịch trống theo môn.
             </p>
           </div>
           <Link

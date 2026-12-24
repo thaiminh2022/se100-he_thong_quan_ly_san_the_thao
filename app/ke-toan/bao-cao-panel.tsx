@@ -295,9 +295,9 @@ export function BaoCaoPanel({
           <div className="grid gap-6 lg:grid-cols-2">
             <Panel className="overflow-hidden">
               <PanelHeader title="Doanh thu theo môn thể thao" />
-              <div className="overflow-x-auto">
+              <div tabIndex={0} className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-[var(--border-hairline)] text-sm">
-                  <thead className="bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+                  <thead className="bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                     <tr>
                       <th scope="col" className="px-4 py-2.5 text-left">
                         Môn
@@ -373,9 +373,9 @@ export function BaoCaoPanel({
 
             <Panel className="overflow-hidden">
               <PanelHeader title="Dòng tiền theo phương thức thanh toán" />
-              <div className="overflow-x-auto">
+              <div tabIndex={0} className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-[var(--border-hairline)] text-sm">
-                  <thead className="bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+                  <thead className="bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                     <tr>
                       <th className="px-4 py-2.5 text-left">Phương thức</th>
                       <th className="px-4 py-2.5 text-right">Thu</th>
@@ -436,9 +436,9 @@ export function BaoCaoPanel({
           <div className="grid gap-6">
             <Panel className="overflow-hidden">
               <PanelHeader title={`Doanh thu theo kỳ (${baoCao.loai_ky})`} />
-              <div className="overflow-x-auto">
+              <div tabIndex={0} className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-[var(--border-hairline)] text-sm">
-                  <thead className="bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+                  <thead className="bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                     <tr>
                       <th className="px-4 py-2.5 text-left">Kỳ</th>
                       <th className="px-4 py-2.5 text-right">Lượt</th>
@@ -497,9 +497,9 @@ export function BaoCaoPanel({
                 title="Doanh thu theo từng sân"
                 description="Phân bổ lượt hoàn thành, số giờ bán và doanh thu theo từng mã sân trong kỳ."
               />
-              <div className="overflow-x-auto">
+              <div tabIndex={0} className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-[var(--border-hairline)] text-sm">
-                  <thead className="bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+                  <thead className="bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                     <tr>
                       <th scope="col" className="px-4 py-2.5 text-left">
                         Mã &amp; Tên sân
@@ -589,9 +589,9 @@ export function BaoCaoPanel({
         <>
           <Panel className="overflow-hidden">
             <PanelHeader title="Thu chi theo nhân viên" />
-            <div className="overflow-x-auto">
+            <div tabIndex={0} className="overflow-x-auto">
               <table className="min-w-full divide-y divide-[var(--border-hairline)] text-sm">
-                <thead className="bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+                <thead className="bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                   <tr>
                     <th className="px-4 py-2.5 text-left">Nhân viên</th>
                     <th className="px-4 py-2.5 text-right">Tổng thu</th>
@@ -634,9 +634,9 @@ export function BaoCaoPanel({
           {baoCao.doi_soat_ca.length > 0 ? (
             <Panel className="overflow-hidden">
               <PanelHeader title="Đối soát ca làm trong kỳ" />
-              <div className="overflow-x-auto">
+              <div tabIndex={0} className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-[var(--border-hairline)] text-sm">
-                  <thead className="bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+                  <thead className="bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                     <tr>
                       <th className="px-4 py-2.5 text-left">Mã ca &amp; Nhân viên</th>
                       <th className="px-4 py-2.5 text-left">Mở ca</th>

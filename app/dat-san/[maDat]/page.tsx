@@ -128,7 +128,7 @@ async function ChiTietDatSanNoiDung({
 
           <div className="flex flex-wrap gap-3">
             <div className="text-left sm:text-right">
-              <p className="text-[11px] font-medium text-[var(--ink-muted)]">Trạng thái lượt đặt</p>
+              <p className="text-xs font-medium text-[var(--ink-muted)]">Trạng thái lượt đặt</p>
               <span data-testid="trang-thai-luot-dat" className="mt-0.5 inline-flex">
                 <StatusBadge tone={trangThaiDat.tone} dot>
                   {trangThaiDat.label}
@@ -136,9 +136,7 @@ async function ChiTietDatSanNoiDung({
               </span>
             </div>
             <div className="text-left sm:text-right">
-              <p className="text-[11px] font-medium text-[var(--ink-muted)]">
-                Trạng thái thanh toán
-              </p>
+              <p className="text-xs font-medium text-[var(--ink-muted)]">Trạng thái thanh toán</p>
               <span data-testid="trang-thai-thanh-toan" className="mt-0.5 inline-flex">
                 <StatusBadge tone={trangThaiThanhToan.tone} dot>
                   {trangThaiThanhToan.label}
@@ -158,12 +156,13 @@ async function ChiTietDatSanNoiDung({
 
         {/* Nút chuyển sang trang Thanh toán thử nghiệm */}
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          {chiTiet.trang_thai === "cho_coc" ||
-          chiTiet.trang_thai_thanh_toan === "chua_thu" ||
-          chiTiet.trang_thai_thanh_toan === "thu_mot_phan" ? (
+          {chiTiet.trang_thai === "cho_coc" ? (
             <Link
               href={`/thanh-toan/gia-lap?maDat=${encodeURIComponent(chiTiet.ma_dat)}`}
-              className={buttonClasses({ variant: "accent" })}
+              className={buttonClasses({
+                variant: "accent",
+                className: "max-w-full whitespace-normal! text-center",
+              })}
             >
               Thanh toán cọc (Thanh toán thử nghiệm) →
             </Link>
@@ -287,7 +286,7 @@ async function ChiTietDatSanNoiDung({
               </div>
             </dl>
 
-            <div className="space-y-1 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5 text-xs leading-5 text-[var(--ink-secondary)]">
+            <div className="space-y-1 border-l-2 border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5 text-xs leading-5 text-[var(--ink-secondary)]">
               <p className="font-semibold text-[var(--ink-primary)]">
                 Chính sách hủy lưu kèm đơn (
                 <span className="font-ledger">{chiTiet.phien_ban_dieu_khoan}</span>):
@@ -338,7 +337,7 @@ async function ChiTietDatSanNoiDung({
           <PanelHeader
             title={`Giao dịch thanh toán đã ghi nhận (${chiTiet.giao_dich_thanh_toan.length})`}
           />
-          <div className="overflow-x-auto">
+          <div tabIndex={0} className="overflow-x-auto">
             <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
               <thead className="bg-[var(--bg-subtle)] text-xs font-semibold uppercase text-[var(--ink-muted)]">
                 <tr>

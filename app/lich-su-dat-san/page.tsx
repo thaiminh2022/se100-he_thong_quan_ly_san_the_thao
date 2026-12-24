@@ -123,11 +123,11 @@ async function LichSuDatSanNoiDung() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3 text-xs">
-            <div className="rounded-[var(--radius-control)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] px-3.5 py-2">
+            <div className="border-l-2 border-[var(--emerald-line)] bg-[var(--emerald-tint)] px-3.5 py-2">
               <span className="text-[var(--emerald-ink)]">Điểm tích lũy: </span>
               <strong className="font-ledger text-[var(--emerald-ink)]">{diemTichLuy}</strong>
             </div>
-            <div className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-2">
+            <div className="border-l-2 border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-2">
               <span className="text-[var(--ink-secondary)]">Điểm phạt no-show: </span>
               <strong
                 className={`font-ledger ${
@@ -141,7 +141,7 @@ async function LichSuDatSanNoiDung() {
         </div>
 
         {diemPhat > 3 ? (
-          <div className="rounded-[var(--radius-control)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-3.5 text-xs text-[var(--status-crimson)]">
+          <div className="border-l-2 border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-3.5 text-xs text-[var(--status-crimson)]">
             Lưu ý (F3): Tài khoản của bạn hiện có{" "}
             <strong className="font-ledger">{diemPhat} điểm phạt vắng mặt</strong> (&gt; 3 điểm), hệ
             thống bắt buộc thanh toán đặt cọc khi đặt sân trực tuyến.

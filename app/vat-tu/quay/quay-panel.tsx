@@ -163,7 +163,12 @@ export function QuayPanel({
         <Panel className="p-5 space-y-3">
           <h3 className="text-sm font-bold text-[var(--ink-primary)]">Bán nước / F&amp;B (E1)</h3>
           <form onSubmit={(e) => ghiNhan("ban", fbId, fbSoLuong, e)} className="space-y-3">
-            <select value={fbId} onChange={(e) => setFbId(e.target.value)} className={oNhap}>
+            <select
+              aria-label="Mặt hàng"
+              value={fbId}
+              onChange={(e) => setFbId(e.target.value)}
+              className={oNhap}
+            >
               {hangBan.map((h) => (
                 <option key={h.id} value={h.id}>
                   {h.ten_hang} ({dinhDangTienVnd(h.gia_ban)} · còn {h.so_luong_kha_dung} {h.don_vi})
@@ -173,6 +178,7 @@ export function QuayPanel({
             <input
               type="number"
               min={1}
+              aria-label="Số lượng bán"
               value={fbSoLuong}
               onChange={(e) => setFbSoLuong(Number(e.target.value))}
               className={`${oNhap} font-ledger`}
@@ -190,7 +196,12 @@ export function QuayPanel({
         <Panel className="p-5 space-y-3">
           <h3 className="text-sm font-bold text-[var(--ink-primary)]">Cho thuê dụng cụ (E2)</h3>
           <form onSubmit={(e) => ghiNhan("thue", thueId, thueSoLuong, e)} className="space-y-3">
-            <select value={thueId} onChange={(e) => setThueId(e.target.value)} className={oNhap}>
+            <select
+              aria-label="Dụng cụ"
+              value={thueId}
+              onChange={(e) => setThueId(e.target.value)}
+              className={oNhap}
+            >
               {hangThue.map((h) => (
                 <option key={h.id} value={h.id}>
                   {h.ten_hang} (thuê {dinhDangTienVnd(h.gia_thue)} · còn {h.so_luong_kha_dung}{" "}
@@ -201,6 +212,7 @@ export function QuayPanel({
             <input
               type="number"
               min={1}
+              aria-label="Số lượng thuê"
               value={thueSoLuong}
               onChange={(e) => setThueSoLuong(Number(e.target.value))}
               className={`${oNhap} font-ledger`}

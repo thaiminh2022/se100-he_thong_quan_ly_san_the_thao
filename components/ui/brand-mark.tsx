@@ -35,7 +35,7 @@ export function BrandMark({
             strokeOpacity="0.88"
             strokeWidth="1.5"
           />
-          <path d="M12 4v16" stroke="#10B981" strokeWidth="1.75" />
+          <path d="M12 4v16" stroke="var(--emerald-bright)" strokeWidth="1.75" />
           <path
             d="M2.5 12h19M6.5 4v16M17.5 4v16"
             stroke="currentColor"
@@ -47,15 +47,15 @@ export function BrandMark({
       <span className={`flex flex-col leading-none ${labelClassName}`}>
         <span
           className={`font-semibold tracking-tight whitespace-nowrap ${
-            compact ? "text-sm" : "text-[15px] sm:text-base"
+            compact ? "text-sm" : "text-base"
           } ${isDark ? "text-[var(--bg-surface)]" : "text-[var(--ink-primary)]"}`}
         >
           Sân Thể thao SE100
         </span>
         {subtitle ? (
           <span
-            className={`mt-1 text-[11px] font-medium whitespace-nowrap ${
-              isDark ? "text-[#A7C4B7]" : "text-[var(--ink-muted)]"
+            className={`mt-1 text-xs font-medium whitespace-nowrap ${
+              isDark ? "text-[var(--forest-muted)]" : "text-[var(--ink-muted)]"
             }`}
           >
             {subtitle}

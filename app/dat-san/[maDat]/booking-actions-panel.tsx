@@ -191,9 +191,9 @@ export function BookingActionsPanel({
       className="overflow-hidden rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
     >
       <PanelHeader
-        title="Thao tác lượt đặt (C4)"
+        title="Thao tác lượt đặt"
         action={
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 max-sm:[&>button]:min-h-11">
             {choDoiLich ? (
               <button
                 type="button"

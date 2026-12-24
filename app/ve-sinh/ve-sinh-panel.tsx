@@ -141,7 +141,7 @@ export function VeSinhPanel({
                 <div
                   key={nv.id}
                   data-testid="nhiem-vu-ve-sinh-item"
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-control)] border border-[var(--border-hairline)] p-4 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] py-4 last:border-0 text-sm"
                 >
                   <div>
                     <p className="font-semibold text-[var(--ink-primary)]">

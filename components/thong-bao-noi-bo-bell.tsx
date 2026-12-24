@@ -201,7 +201,7 @@ export function ThongBaoNoiBoBell({ vaiTro }: { readonly vaiTro: VaiTroNhanVien 
         <IconBell size={14} className="text-[var(--forest-primary)]" />
         <span className="hidden sm:inline">Thông báo</span>
         {soChuaDoc > 0 ? (
-          <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--status-crimson)] px-1 font-ledger text-[10px] font-bold text-white">
+          <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--status-crimson)] px-1 font-ledger text-xs font-bold text-white">
             {soChuaDoc}
           </span>
         ) : null}
@@ -275,14 +275,14 @@ export function ThongBaoNoiBoBell({ vaiTro }: { readonly vaiTro: VaiTroNhanVien 
                         type="button"
                         disabled={isPending}
                         onClick={() => handleDanhDauDaDoc(tb.id)}
-                        className="shrink-0 text-[11px] font-semibold text-[var(--emerald-ink)] underline cursor-pointer"
+                        className="shrink-0 text-xs font-semibold text-[var(--emerald-ink)] underline cursor-pointer"
                       >
                         Đã đọc
                       </button>
                     ) : null}
                   </div>
                   <p className="mt-1 text-[var(--ink-secondary)]">{tb.noi_dung}</p>
-                  <p className="mt-1 font-ledger text-[11px] text-[var(--ink-muted)]">
+                  <p className="mt-1 font-ledger text-xs text-[var(--ink-muted)]">
                     {dinhDangNgayGioVN(tb.created_at)}
                   </p>
                 </li>
