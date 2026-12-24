@@ -50,7 +50,7 @@ export function PortalShell({
         Bỏ qua điều hướng, đi tới nội dung chính
       </a>
       {/* Architectural Deep Forest Navigation Rail (Desktop) */}
-      <aside className="hidden md:flex md:w-64 md:shrink-0 md:flex-col border-r border-[var(--forest-deep)] bg-[var(--forest-primary)] text-[#D6E5DD]">
+      <aside className="hidden md:flex md:w-64 md:shrink-0 md:flex-col border-r border-[var(--forest-deep)] bg-[var(--forest-primary)] text-[var(--forest-text)]">
         <div className="flex h-16 items-center border-b border-white/12 px-5">
           <Link href="/quan-ly" className="focus-visible:outline-2 rounded-[var(--radius-control)]">
             <BrandMark tone="dark" subtitle="Cổng vận hành" compact />
@@ -62,7 +62,7 @@ export function PortalShell({
         <div className="border-t border-white/12 p-3">
           <Link
             href="/"
-            className="flex items-center gap-2 rounded-[var(--radius-control)] px-3 py-2 text-xs font-medium text-[#A8C2B5] transition-colors hover:bg-white/8 hover:text-[var(--bg-surface)]"
+            className="flex items-center gap-2 rounded-[var(--radius-control)] px-3 py-2 text-xs font-medium text-[var(--forest-muted)] transition-colors hover:bg-white/8 hover:text-[var(--bg-surface)]"
           >
             <IconArrowLeft size={14} />
             <span>Về trang công khai</span>
@@ -75,7 +75,7 @@ export function PortalShell({
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Link href="/quan-ly" className="md:hidden shrink-0">
-              <BrandMark tone="light" compact />
+              <BrandMark tone="light" compact labelClassName="max-[390px]:sr-only" />
             </Link>
             <PortalBreadcrumb
               menu={menu}
@@ -91,9 +91,7 @@ export function PortalShell({
               <div className="text-right leading-tight">
                 <p className="text-sm font-semibold text-[var(--ink-primary)]">{nguoiDung.hoTen}</p>
                 {nguoiDung.email ? (
-                  <p className="font-ledger text-[11px] text-[var(--ink-muted)]">
-                    {nguoiDung.email}
-                  </p>
+                  <p className="font-ledger text-xs text-[var(--ink-muted)]">{nguoiDung.email}</p>
                 ) : null}
               </div>
               <StatusBadge tone={toneVaiTro}>{nhanVaiTro}</StatusBadge>

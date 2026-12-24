@@ -101,6 +101,8 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
       // Tạo lượt đặt hợp lệ 21:00 - 22:00 (sát giờ đóng cửa 22:00)
       await page.goto(`/lich-trong?ngay=${ngay}`);
       await page.getByTestId(`slot-${maSan}-21:00`).click();
+      if (await page.locator("#chon-thoi-luong").isHidden())
+        await page.getByRole("button", { name: "Chọn sân và giờ" }).click();
       await page.locator("#chon-thoi-luong").selectOption("60");
       await page.getByRole("checkbox").check();
       await page.getByRole("button", { name: /Xác nhận đặt sân/i }).click();
@@ -301,6 +303,8 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
       await expect(page).toHaveURL(/\/$/);
       await page.goto(`/lich-trong?ngay=${ngayThuong}`);
       await page.getByTestId(`slot-${maSan}-09:00`).click();
+      if (await page.locator("#chon-thoi-luong").isHidden())
+        await page.getByRole("button", { name: "Chọn sân và giờ" }).click();
       await page.locator("#chon-thoi-luong").selectOption("60");
       await page.getByRole("checkbox").check();
       await page.getByRole("button", { name: /Xác nhận đặt sân/i }).click();
@@ -560,6 +564,8 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
       // Lượt 1 đặt trước khi đổi giá (đơn giá Tennis ngày thường 200.000đ/giờ -> 1 giờ = 200.000đ)
       await page.goto(`/lich-trong?ngay=${ngayThuong}&mon=tennis`);
       await page.getByTestId(`slot-${maSan}-09:00`).click();
+      if (await page.locator("#chon-thoi-luong").isHidden())
+        await page.getByRole("button", { name: "Chọn sân và giờ" }).click();
       await page.locator("#chon-thoi-luong").selectOption("60");
       await page.getByRole("checkbox").check();
       await page.getByRole("button", { name: /Xác nhận đặt sân/i }).click();
@@ -585,6 +591,8 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
       // Lượt 2 đặt sau khi đổi giá -> phải tính 240.000đ/giờ
       await page.goto(`/lich-trong?ngay=${ngayThuong}&mon=tennis`);
       await page.getByTestId(`slot-${maSan}-11:00`).click();
+      if (await page.locator("#chon-thoi-luong").isHidden())
+        await page.getByRole("button", { name: "Chọn sân và giờ" }).click();
       await page.locator("#chon-thoi-luong").selectOption("60");
       await page.getByRole("checkbox").check();
       await page.getByRole("button", { name: /Xác nhận đặt sân/i }).click();

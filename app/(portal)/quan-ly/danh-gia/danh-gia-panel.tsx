@@ -68,7 +68,7 @@ export function DanhGiaPanel({
               {danhSachDanhGia.map((dg) => (
                 <div
                   key={dg.id}
-                  className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 space-y-2 text-sm"
+                  className="border-b border-[var(--border-hairline)] py-4 last:border-0 space-y-2 text-sm"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -92,7 +92,7 @@ export function DanhGiaPanel({
                   </div>
                   <p className="text-[var(--ink-primary)]">{dg.noi_dung}</p>
                   {dg.phan_hoi_quan_ly ? (
-                    <p className="rounded-[var(--radius-control)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] p-2.5 text-xs text-[var(--emerald-ink)]">
+                    <p className="border-l-2 border-[var(--emerald-line)] bg-[var(--emerald-tint)] p-2.5 text-xs text-[var(--emerald-ink)]">
                       <strong>Phản hồi của trung tâm:</strong> {dg.phan_hoi_quan_ly}
                     </p>
                   ) : (
@@ -144,7 +144,7 @@ export function DanhGiaPanel({
                 {danhSachYeuCau.map((yc) => (
                   <div
                     key={yc.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-control)] border border-[var(--border-hairline)] p-3 text-sm"
+                    className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] py-3 last:border-0 text-sm"
                   >
                     <div>
                       <p className="font-semibold text-[var(--ink-primary)]">

@@ -253,7 +253,7 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
                           {yc.luot_dat.ma_dat}
                         </Link>
                       ) : null}
-                      <p className="font-ledger text-[11px] text-[var(--ink-muted)]">
+                      <p className="font-ledger text-xs text-[var(--ink-muted)]">
                         {dinhDangNgayGioVN(yc.created_at)}
                       </p>
                     </td>

@@ -154,7 +154,7 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
             </div>
           </div>
 
-          <div className="space-y-2 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4">
+          <div className="space-y-2 border-l-2 border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4">
             <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[var(--ink-secondary)]">
               <input
                 type="checkbox"
@@ -204,8 +204,9 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
               type="text"
               value={lyDoXoa}
               onChange={(e) => setLyDoXoa(e.target.value)}
+              aria-label="Lý do yêu cầu xóa tài khoản"
               placeholder="Lý do yêu cầu (tùy chọn)"
-              className="min-w-[220px] flex-1 rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+              className="min-w-0 w-full sm:w-auto sm:flex-1 rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
             />
             <button
               type="button"

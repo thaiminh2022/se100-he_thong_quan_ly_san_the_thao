@@ -29,7 +29,7 @@ export function SignupForm({ redirectTo }: { redirectTo?: string }) {
       {state.success ? (
         <div
           role="status"
-          className="rounded-[var(--radius-control)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] px-3.5 py-2.5 text-sm text-[var(--emerald-ink)]"
+          className="border-l-2 border-[var(--emerald-line)] bg-[var(--emerald-tint)] px-3.5 py-2.5 text-sm text-[var(--emerald-ink)]"
         >
           {state.success}
         </div>
@@ -99,7 +99,7 @@ export function SignupForm({ redirectTo }: { redirectTo?: string }) {
         />
       </div>
 
-      <div className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3 text-xs text-[var(--ink-secondary)]">
+      <div className="border-l-2 border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3 text-xs text-[var(--ink-secondary)]">
         <p className="font-semibold text-[var(--ink-primary)]">
           Thông báo thu thập dữ liệu tối thiểu
         </p>

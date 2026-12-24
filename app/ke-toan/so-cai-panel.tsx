@@ -63,7 +63,7 @@ export function SoCaiPanel({ giaoDich }: { readonly giaoDich: readonly GiaoDichS
         <div>
           <label
             htmlFor="loc-ma-giao-dich"
-            className="block text-[11px] font-semibold text-[var(--ink-secondary)]"
+            className="block text-xs font-semibold text-[var(--ink-secondary)]"
           >
             Tìm mã giao dịch
           </label>
@@ -79,7 +79,7 @@ export function SoCaiPanel({ giaoDich }: { readonly giaoDich: readonly GiaoDichS
         <div>
           <label
             htmlFor="loc-loai-gd"
-            className="block text-[11px] font-semibold text-[var(--ink-secondary)]"
+            className="block text-xs font-semibold text-[var(--ink-secondary)]"
           >
             Loại giao dịch
           </label>
@@ -98,7 +98,7 @@ export function SoCaiPanel({ giaoDich }: { readonly giaoDich: readonly GiaoDichS
         <div>
           <label
             htmlFor="loc-trang-thai-gd"
-            className="block text-[11px] font-semibold text-[var(--ink-secondary)]"
+            className="block text-xs font-semibold text-[var(--ink-secondary)]"
           >
             Trạng thái
           </label>
@@ -116,9 +116,9 @@ export function SoCaiPanel({ giaoDich }: { readonly giaoDich: readonly GiaoDichS
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div tabIndex={0} className="overflow-x-auto">
         <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
-          <thead className="bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+          <thead className="bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
             <tr>
               <th scope="col" className="px-4 py-3">
                 Mã giao dịch

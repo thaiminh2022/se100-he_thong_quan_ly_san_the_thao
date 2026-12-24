@@ -65,7 +65,7 @@ export async function moPhongThanhToanAction(input: {
 
   const { data: luotDat, error } = await supabase
     .from("luot_dat")
-    .select("id, ma_dat, khach_hang_id, tien_coc_yeu_cau, tong_du_kien")
+    .select("id, ma_dat, khach_hang_id, tien_coc_yeu_cau, tong_du_kien, trang_thai")
     .eq("ma_dat", maDat)
     .maybeSingle();
 
@@ -89,6 +89,19 @@ export async function moPhongThanhToanAction(input: {
       ok: false,
       thongBao: "Bạn không có quyền thực hiện thanh toán thử nghiệm cho lượt đặt này.",
     };
+  }
+
+  // Sau khi kết thúc giữ chỗ, khách chỉ được gửi lại giao dịch đã ghi nhận.
+  if (laChuDon && luotDat.trang_thai !== "cho_coc") {
+    const { data: giaoDich } = await supabase
+      .from("thanh_toan")
+      .select("id")
+      .eq("luot_dat_id", luotDat.id)
+      .eq("ma_giao_dich", maGiaoDich)
+      .maybeSingle();
+    if (!giaoDich) {
+      return { ok: false, thongBao: "Lượt đặt này không còn chờ đặt cọc." };
+    }
   }
 
   const tienCoc = Number(luotDat.tien_coc_yeu_cau);
@@ -126,7 +139,7 @@ export async function moPhongThanhToanAction(input: {
   revalidatePath(`/dat-san/${maDat}`);
 
   const thongBao = ketQua.idempotentDuplicate
-    ? `Webhook trùng mã ${maGiaoDich} (T7): hệ thống bỏ qua ghi tiền lặp, trạng thái lượt đặt giữ nguyên.`
+    ? "Giao dịch đã được ghi nhận. Hệ thống không ghi tiền lần 2."
     : input.ketQua === "thanh_cong"
       ? `Đã ghi nhận thanh toán thành công (${maGiaoDich}).`
       : input.ketQua === "that_bai"

@@ -315,7 +315,7 @@ export function VatTuManager({
       {/* Bảng tồn kho hiện tại */}
       <Panel className="overflow-hidden">
         <PanelHeader title="Tồn kho hàng hóa & dụng cụ" />
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
             <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
               <tr>
@@ -540,6 +540,7 @@ export function VatTuManager({
 
           <div className="grid gap-3 sm:grid-cols-4">
             <select
+              aria-label="Mặt hàng cần bổ sung"
               value={bsHangHoaId}
               onChange={(e) => setBsHangHoaId(e.target.value)}
               className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
@@ -553,6 +554,7 @@ export function VatTuManager({
             <input
               type="number"
               min={1}
+              aria-label="Số lượng bổ sung"
               value={bsSoLuong}
               onChange={(e) => setBsSoLuong(Number(e.target.value))}
               placeholder="Số lượng đề xuất"
@@ -560,6 +562,7 @@ export function VatTuManager({
             />
             <input
               type="text"
+              aria-label="Ghi chú bổ sung"
               value={bsGhiChu}
               onChange={(e) => setBsGhiChu(e.target.value)}
               placeholder="Ghi chú đề xuất"
@@ -593,7 +596,7 @@ export function VatTuManager({
           </div>
 
           {yeuCauBoSung.length > 0 ? (
-            <ul className="divide-y divide-[var(--border-hairline)] rounded-[var(--radius-control)] border border-[var(--border-hairline)] text-xs">
+            <ul className="divide-y divide-[var(--border-hairline)] text-xs">
               {yeuCauBoSung.map((yc) => (
                 <li key={yc.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
                   <span>
@@ -634,7 +637,7 @@ export function VatTuManager({
       {phieuBaoHong.length > 0 ? (
         <Panel className="overflow-hidden">
           <PanelHeader title="Phiếu báo hỏng tài sản (E5)" />
-          <div className="overflow-x-auto">
+          <div tabIndex={0} className="overflow-x-auto">
             <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-xs">
               <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                 <tr>
@@ -690,7 +693,7 @@ export function VatTuManager({
       {dangThue.length > 0 ? (
         <Panel className="overflow-hidden">
           <PanelHeader title="Dụng cụ đang cho thuê (E2)" />
-          <div className="overflow-x-auto">
+          <div tabIndex={0} className="overflow-x-auto">
             <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
               <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                 <tr>
@@ -773,7 +776,7 @@ export function VatTuManager({
       {/* Lịch sử phiếu biến động kho */}
       <Panel className="overflow-hidden">
         <PanelHeader title="Nhật ký phiếu biến động kho gần nhất" />
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
             <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
               <tr>

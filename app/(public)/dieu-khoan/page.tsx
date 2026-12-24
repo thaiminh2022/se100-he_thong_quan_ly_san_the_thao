@@ -13,7 +13,7 @@ const PHIEN_BAN_DIEU_KHOAN = "v1.0-2026-12-01";
 
 export default function DieuKhoanPage() {
   return (
-    <div className="mx-auto max-w-4xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-2xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
       <header className="space-y-3 border-b border-[var(--border-hairline)] pb-6">
         <div className="flex flex-wrap items-center gap-3">
           <StatusBadge tone="emerald" className="font-ledger">

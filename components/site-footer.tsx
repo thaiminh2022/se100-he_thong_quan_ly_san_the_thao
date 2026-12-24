@@ -3,43 +3,42 @@ import { BrandMark } from "@/components/ui/brand-mark";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-[var(--forest-elevated)] bg-[var(--forest-deep)] text-[#D6E5DD]">
+    <footer className="border-t border-[var(--forest-elevated)] bg-[var(--forest-deep)] text-[var(--forest-text)]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="space-y-4 md:col-span-4">
             <BrandMark tone="dark" subtitle="Trung tâm Đa sân · 20 Sân Thi đấu" />
-            <p className="max-w-sm text-sm leading-6 text-[#A8C2B5]">
-              Hệ thống điều phối và đặt sân trực tuyến cho 10 sân Cầu lông, 6 sân Pickleball có mái
-              che và 4 sân Tennis ngoài trời.
+            <p className="max-w-sm text-sm leading-6 text-[var(--forest-muted)]">
+              10 sân Cầu lông, 6 sân Pickleball có mái che và 4 sân Tennis ngoài trời.
             </p>
           </div>
 
           <div className="space-y-2.5 text-sm md:col-span-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#6EE7B7]">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-highlight)]">
               Địa chỉ &amp; Vận hành
             </h2>
-            <p className="text-[#D6E5DD]">
+            <p className="text-[var(--forest-text)]">
               Khu phố 6, phường Linh Trung, TP. Thủ Đức, TP. Hồ Chí Minh
             </p>
-            <p className="text-[#A8C2B5]">
+            <p className="text-[var(--forest-muted)]">
               Giờ mở cửa:{" "}
               <span className="font-ledger font-semibold text-[var(--bg-surface)]">
                 06:00 – 22:00
               </span>{" "}
               (Thứ 2 – Chủ nhật)
             </p>
-            <p className="text-[#A8C2B5]">
+            <p className="text-[var(--forest-muted)]">
               Lễ tân:{" "}
               <a
                 href="tel:02837252002"
-                className="font-ledger font-semibold text-[var(--bg-surface)] hover:text-[#6EE7B7] hover:underline"
+                className="font-ledger font-semibold text-[var(--bg-surface)] hover:text-[var(--emerald-highlight)] hover:underline"
               >
                 028 3725 2002
               </a>{" "}
               ·{" "}
               <a
                 href="mailto:lienhe@trungtamthethao.vn"
-                className="text-[#D6E5DD] hover:text-[#6EE7B7] hover:underline"
+                className="text-[var(--forest-text)] hover:text-[var(--emerald-highlight)] hover:underline"
               >
                 lienhe@trungtamthethao.vn
               </a>
@@ -48,10 +47,10 @@ export function SiteFooter() {
 
           <div className="grid grid-cols-2 gap-6 text-sm md:col-span-4">
             <div className="space-y-2.5">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#6EE7B7]">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-highlight)]">
                 Đặt sân &amp; Tài khoản
               </h2>
-              <ul className="space-y-2 text-[#C2D6CC]">
+              <ul className="sm:space-y-2 text-[var(--forest-text)] [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center sm:[&_a]:min-h-0">
                 <li>
                   <Link
                     href="/lich-trong"
@@ -95,10 +94,10 @@ export function SiteFooter() {
             </div>
 
             <div className="space-y-2.5">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#6EE7B7]">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-highlight)]">
                 Quy định &amp; Pháp lý
               </h2>
-              <ul className="space-y-2 text-[#C2D6CC]">
+              <ul className="sm:space-y-2 text-[var(--forest-text)] [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center sm:[&_a]:min-h-0">
                 <li>
                   <Link
                     href="/gioi-thieu"
@@ -133,12 +132,14 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-white/12 pt-6 text-xs text-[#91B0A1] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-2 border-t border-white/12 pt-6 text-xs text-[var(--forest-muted)] sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Nhóm 8 · SE100.R11 – Hệ thống Quản lý Sân Thể thao.</p>
           <p>
             Điều khoản hiện hành:{" "}
-            <span className="font-ledger font-semibold text-[#D6E5DD]">v1.0-2026-12-01</span> · Múi
-            giờ: Asia/Ho_Chi_Minh
+            <span className="font-ledger font-semibold text-[var(--forest-text)]">
+              v1.0-2026-12-01
+            </span>{" "}
+            · Múi giờ: Asia/Ho_Chi_Minh
           </p>
         </div>
       </div>

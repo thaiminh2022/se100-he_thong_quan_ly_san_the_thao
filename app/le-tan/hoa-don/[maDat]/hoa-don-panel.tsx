@@ -345,9 +345,9 @@ export function HoaDonPanel({
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
           <div>
             <StatusBadge tone="amber">Thanh toán thử nghiệm</StatusBadge>
-            <h2 className="mt-2 text-xl font-bold tracking-tight text-[var(--ink-primary)]">
+            <h1 className="mt-2 text-xl font-bold tracking-tight text-[var(--ink-primary)]">
               Phiếu thanh toán nội bộ · <span className="font-ledger">{luotDat.ma_dat}</span>
-            </h2>
+            </h1>
             <p className="text-xs text-[var(--ink-secondary)]">
               Sân: {luotDat.san_ten} ·{" "}
               <span className="font-ledger">
@@ -390,7 +390,7 @@ export function HoaDonPanel({
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[var(--border-hairline)] text-sm">
             <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
               <tr>
@@ -459,7 +459,7 @@ export function HoaDonPanel({
                 {dinhDangTienVnd(hoaDon.cocDungCu)}
               </strong>
             </p>
-            <p className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2 text-[11px] text-[var(--ink-secondary)]">
+            <p className="border-l-2 border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2 text-xs text-[var(--ink-secondary)]">
               Lưu ý pháp lý (D7): Chứng từ này là <strong>phiếu thanh toán nội bộ</strong>, không
               phải hóa đơn điện tử hợp pháp.
             </p>
@@ -570,7 +570,7 @@ export function HoaDonPanel({
                   />
                 </div>
                 <div className="flex items-end">
-                  <div className="w-full rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--ink-secondary)]">
+                  <div className="w-full border-l-2 border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--ink-secondary)]">
                     Tiền trả lại khách:{" "}
                     <strong className="font-ledger text-[var(--ink-primary)]">
                       {dinhDangTienVnd(tienTraLai)}
@@ -617,6 +617,7 @@ export function HoaDonPanel({
           <h3 className="text-sm font-bold text-[var(--ink-primary)]">Bán nước / F&amp;B (E1)</h3>
           <form onSubmit={handleBanFb} className="space-y-3">
             <select
+              aria-label="Mặt hàng"
               value={fbId}
               onChange={(e) => setFbId(e.target.value)}
               className="w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
@@ -630,6 +631,7 @@ export function HoaDonPanel({
             <input
               type="number"
               min={1}
+              aria-label="Số lượng bán"
               value={fbSoLuong}
               onChange={(e) => setFbSoLuong(Number(e.target.value))}
               className="w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
@@ -648,6 +650,7 @@ export function HoaDonPanel({
           <h3 className="text-sm font-bold text-[var(--ink-primary)]">Cho thuê dụng cụ (E2)</h3>
           <form onSubmit={handleChoThue} className="space-y-3">
             <select
+              aria-label="Dụng cụ"
               value={thueId}
               onChange={(e) => setThueId(e.target.value)}
               className="w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
@@ -661,6 +664,7 @@ export function HoaDonPanel({
             <input
               type="number"
               min={1}
+              aria-label="Số lượng thuê"
               value={thueSoLuong}
               onChange={(e) => setThueSoLuong(Number(e.target.value))}
               className="w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
@@ -796,7 +800,7 @@ export function HoaDonPanel({
       {phieuThue.length > 0 ? (
         <Panel className="overflow-hidden print:hidden">
           <PanelHeader title="Phiếu thuê dụng cụ" />
-          <div className="overflow-x-auto">
+          <div tabIndex={0} className="overflow-x-auto">
             <table className="min-w-full divide-y divide-[var(--border-hairline)] text-sm">
               <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                 <tr>
@@ -865,7 +869,7 @@ export function HoaDonPanel({
       {giaoDich.length > 0 ? (
         <Panel className="overflow-hidden print:hidden">
           <PanelHeader title="Giao dịch thanh toán bất biến" />
-          <div className="overflow-x-auto">
+          <div tabIndex={0} className="overflow-x-auto">
             <table className="min-w-full divide-y divide-[var(--border-hairline)] text-sm">
               <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                 <tr>

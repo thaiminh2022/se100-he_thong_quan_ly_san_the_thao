@@ -373,7 +373,7 @@ export function BaoCaoNangCaoPanel({
                   <div>
                     <label
                       htmlFor="chi-phi-ngay"
-                      className="block text-[11px] font-semibold text-[var(--ink-secondary)]"
+                      className="block text-xs font-semibold text-[var(--ink-secondary)]"
                     >
                       Ngày chi
                     </label>
@@ -389,7 +389,7 @@ export function BaoCaoNangCaoPanel({
                   <div>
                     <label
                       htmlFor="chi-phi-loai"
-                      className="block text-[11px] font-semibold text-[var(--ink-secondary)]"
+                      className="block text-xs font-semibold text-[var(--ink-secondary)]"
                     >
                       Nhóm chi phí
                     </label>
@@ -409,7 +409,7 @@ export function BaoCaoNangCaoPanel({
                   <div>
                     <label
                       htmlFor="chi-phi-so-tien"
-                      className="block text-[11px] font-semibold text-[var(--ink-secondary)]"
+                      className="block text-xs font-semibold text-[var(--ink-secondary)]"
                     >
                       Số tiền (VNĐ)
                     </label>
@@ -423,7 +423,7 @@ export function BaoCaoNangCaoPanel({
                       required
                       className={`${COMPACT_INPUT} font-ledger`}
                     />
-                    <p className="mt-1 font-ledger text-[11px] font-semibold text-[var(--emerald-ink)]">
+                    <p className="mt-1 font-ledger text-xs font-semibold text-[var(--emerald-ink)]">
                       Hiển thị:{" "}
                       {Number.isFinite(soTien) && soTien > 0 ? dinhDangTienVnd(soTien) : "0 đ"}
                     </p>
@@ -431,7 +431,7 @@ export function BaoCaoNangCaoPanel({
                   <div>
                     <label
                       htmlFor="chi-phi-mo-ta"
-                      className="block text-[11px] font-semibold text-[var(--ink-secondary)]"
+                      className="block text-xs font-semibold text-[var(--ink-secondary)]"
                     >
                       Mô tả chứng từ
                     </label>
@@ -500,9 +500,9 @@ export function BaoCaoNangCaoPanel({
                     <p className="text-xs font-semibold text-[var(--ink-secondary)]">
                       Tình trạng dụng cụ cho thuê:
                     </p>
-                    <div className="overflow-x-auto">
+                    <div tabIndex={0} className="overflow-x-auto">
                       <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-xs">
-                        <thead className="bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+                        <thead className="bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                           <tr>
                             <th className="px-2.5 py-1.5">Mã</th>
                             <th className="px-2.5 py-1.5">Dụng cụ</th>
@@ -655,13 +655,16 @@ export function BaoCaoNangCaoPanel({
             title="Phân tích khách quen / khách mới & Hiệu quả khuyến mãi"
             description="Khách quen là khách đã có lượt đặt hợp lệ trước ngày bắt đầu kỳ báo cáo."
           />
-          <div className="space-y-5 p-5">
+          <div className="space-y-5 p-5 [&>div:first-child]:rounded-none [&>div:first-child]:border-0">
             <MetricStrip items={crmMetrics} tone="surface" columns={4} />
 
             {khachHangKm.theo_chien_dich.length > 0 ? (
-              <div className="overflow-x-auto border-t border-[var(--border-hairline)] pt-2">
+              <div
+                tabIndex={0}
+                className="overflow-x-auto border-t border-[var(--border-hairline)] pt-2"
+              >
                 <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-xs">
-                  <thead className="bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+                  <thead className="bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                     <tr>
                       <th className="px-4 py-2.5">Mã voucher</th>
                       <th className="px-4 py-2.5">Chiến dịch</th>

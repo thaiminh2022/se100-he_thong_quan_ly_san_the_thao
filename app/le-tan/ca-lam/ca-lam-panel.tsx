@@ -231,25 +231,25 @@ export function CaLamPanel({
           />
           <div className="space-y-5 p-5">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3">
+              <div className="border-l-2 border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3">
                 <p className="text-xs text-[var(--ink-muted)]">Tiền mặt đầu ca</p>
                 <p className="mt-1 font-ledger font-bold text-[var(--ink-primary)]">
                   {dinhDangTienVnd(caDangMo.tien_mat_dau_ca)}
                 </p>
               </div>
-              <div className="rounded-[var(--radius-control)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] p-3">
+              <div className="border-l-2 border-[var(--emerald-line)] bg-[var(--emerald-tint)] p-3">
                 <p className="text-xs text-[var(--emerald-ink)]">Dự kiến tiền mặt trong két</p>
                 <p className="mt-1 font-ledger font-bold text-[var(--emerald-ink)]">
                   {dinhDangTienVnd(tongTienMatDuKien)}
                 </p>
               </div>
-              <div className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3">
+              <div className="border-l-2 border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3">
                 <p className="text-xs text-[var(--ink-muted)]">Dự kiến POS</p>
                 <p className="mt-1 font-ledger font-bold text-[var(--ink-primary)]">
                   {dinhDangTienVnd(duKienCaMo.pos)}
                 </p>
               </div>
-              <div className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3">
+              <div className="border-l-2 border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3">
                 <p className="text-xs text-[var(--ink-muted)]">Dự kiến QR tĩnh</p>
                 <p className="mt-1 font-ledger font-bold text-[var(--ink-primary)]">
                   {dinhDangTienVnd(duKienCaMo.qr)}
@@ -403,7 +403,7 @@ export function CaLamPanel({
 
       <Panel className="overflow-hidden">
         <PanelHeader title="Lịch sử ca làm & Đối soát" />
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
             <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
               <tr>
