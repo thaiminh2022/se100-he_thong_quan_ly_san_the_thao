@@ -166,12 +166,20 @@ export function HoaDonPanel({
   );
 
   // State thu tiền tại quầy
-  const [soTienThu, setSoTienThu] = useState(() => Math.max(0, hoaDon.conPhaiThu));
+  const soDu = Math.max(0, hoaDon.conPhaiThu);
+  const [soDuTruoc, setSoDuTruoc] = useState(soDu);
+  const [soTienThu, setSoTienThu] = useState(soDu);
   const [phuongThuc, setPhuongThuc] = useState<"tien_mat" | "pos_gia_lap" | "qr_tinh_gia_lap">(
     "tien_mat",
   );
-  const [tienKhachDua, setTienKhachDua] = useState(() => Math.max(0, hoaDon.conPhaiThu));
+  const [tienKhachDua, setTienKhachDua] = useState(soDu);
   const [maThamChieu, setMaThamChieu] = useState("");
+
+  if (soDu !== soDuTruoc) {
+    setSoDuTruoc(soDu);
+    setSoTienThu(soDu);
+    setTienKhachDua(soDu);
+  }
 
   // State bán F&B
   const hangBanDut = danhMucHang.filter((h) => h.loai === "ban_dut" && h.so_luong_kha_dung > 0);

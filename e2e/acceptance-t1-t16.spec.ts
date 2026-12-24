@@ -339,6 +339,7 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
         staffPage.getByText(/Đã lập phiếu cho thuê dụng cụ và cộng phí thuê vào hóa đơn/i),
       ).toBeVisible();
 
+      await expect(staffPage.locator("#soTienThu")).toHaveValue("116000");
       await staffPage.getByPlaceholder("Nhập mã voucher...").fill(maVoucher);
       await staffPage.getByRole("button", { name: "Áp dụng", exact: true }).click();
       await expect(staffPage.getByText(/Đã áp dụng voucher hợp lệ vào hóa đơn/i)).toBeVisible();
@@ -352,6 +353,10 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
         staffPage.locator("div", { hasText: /^Đã thu thành công/ }).locator("dd"),
       ).toContainText("24.000 đ");
       await expect(staffPage.getByTestId("con-phai-thu")).toContainText("101.000 đ");
+      await expect(staffPage.locator("#soTienThu")).toHaveValue("101000");
+      await expect(staffPage.locator("#tienKhachDua")).toHaveValue("101000");
+      await staffPage.locator("#tienKhachDua").fill("150000");
+      await expect(staffPage.getByText(/Tiền trả lại khách:/)).toContainText("49.000 đ");
     } finally {
       await staffCtx.close();
       await giaiPhongLuotDatTest([maDat]);
