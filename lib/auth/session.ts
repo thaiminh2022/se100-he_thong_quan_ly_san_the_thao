@@ -259,7 +259,12 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
     {
       href: "/ke-toan",
       nhan: "Kế toán & doanh thu",
-      moTa: "Theo dõi giao dịch thu và nhật ký kiểm toán",
+      moTa: "Theo dõi giao dịch thu và báo cáo tài chính",
+    },
+    {
+      href: "/quan-ly/nhat-ky",
+      nhan: "Nhật ký thao tác",
+      moTa: "Tra cứu lịch sử sửa đổi tiền, lịch và quyền (bất biến)",
     },
     {
       href: "/vat-tu",
@@ -338,7 +343,12 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
     {
       href: "/ke-toan",
       nhan: "Kế toán & doanh thu",
-      moTa: "Báo cáo giao dịch thanh toán và nhật ký thao tác",
+      moTa: "Báo cáo giao dịch thanh toán và doanh thu",
+    },
+    {
+      href: "/quan-ly/nhat-ky",
+      nhan: "Nhật ký thao tác",
+      moTa: "Tra cứu lịch sử sửa đổi tiền, lịch và quyền (bất biến)",
     },
     {
       href: "/le-tan/ca-lam",
