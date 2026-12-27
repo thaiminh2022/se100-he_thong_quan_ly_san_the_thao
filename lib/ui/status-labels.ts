@@ -120,6 +120,17 @@ export function nhanMucDoSuCo(raw: string): HienThiTrangThai {
   return MUC_DO_SU_CO_LABELS[raw] ?? { label: raw, tone: "neutral" };
 }
 
+const PHIEU_THUE_LABELS: Record<string, HienThiTrangThai> = {
+  dang_thue: { label: "Đang thuê", tone: "cobalt" },
+  da_tra: { label: "Đã trả", tone: "emerald" },
+  hu_hong: { label: "Hư hỏng", tone: "crimson" },
+  mat: { label: "Thất lạc", tone: "crimson" },
+};
+
+export function nhanTrangThaiPhieuThue(raw: string): HienThiTrangThai {
+  return PHIEU_THUE_LABELS[raw] ?? { label: raw, tone: "neutral" };
+}
+
 export function nhanTrangThaiSuCo(raw: string): HienThiTrangThai {
   return TRANG_THAI_SU_CO_LABELS[raw] ?? { label: raw, tone: "neutral" };
 }
