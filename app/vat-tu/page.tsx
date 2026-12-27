@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { PortalShell } from "@/components/portal-shell";
 import { Panel } from "@/components/ui/panel";
 import { yeuCauVaiTro } from "@/lib/auth/session";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 import {
   type HangHoaKhoRow,
@@ -168,8 +169,11 @@ async function VatTuNoiDung() {
         </Panel>
 
         {hhRes.error ? (
-          <div className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-4 text-sm text-[var(--status-crimson)]">
-            Không thể tải danh mục vật tư: {hhRes.error.message}
+          <div
+            role="alert"
+            className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-4 text-sm text-[var(--status-crimson)]"
+          >
+            {chuanHoaLoiCSDL(hhRes.error, "Không thể tải danh mục vật tư.")}
           </div>
         ) : (
           <VatTuManager

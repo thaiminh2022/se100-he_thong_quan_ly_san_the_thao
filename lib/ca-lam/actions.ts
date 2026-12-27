@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { kiemTraVaiTroAction } from "@/lib/auth/session";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 
 export type KetQuaCaLam =
@@ -50,7 +51,11 @@ export async function moCaLamAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(error, "Không thể mở ca làm."),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể mở ca làm.");
@@ -87,7 +92,11 @@ export async function chotCaLamAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(error, "Không thể chốt ca làm."),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể chốt ca làm.");
@@ -116,7 +125,11 @@ export async function capNhatXuLyChenhLechAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(error, "Không thể cập nhật trạng thái xử lý chênh lệch."),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể cập nhật trạng thái xử lý chênh lệch.");

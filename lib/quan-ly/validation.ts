@@ -1,4 +1,5 @@
 import { BangGia, type DongGia, type LoaiNgay } from "@/domain/bang-gia";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 
 export const LOAI_MON_THE_THAO = ["cau_long", "pickleball", "tennis"] as const;
 export type LoaiMonTheThao = (typeof LOAI_MON_THE_THAO)[number];
@@ -450,5 +451,5 @@ export function phanTichLoiPostgresQuanLy(
     return "Bạn không có quyền thực hiện thao tác quản trị này.";
   }
 
-  return error.message;
+  return chuanHoaLoiCSDL(error, "Không thể lưu thay đổi. Vui lòng kiểm tra dữ liệu và thử lại.");
 }

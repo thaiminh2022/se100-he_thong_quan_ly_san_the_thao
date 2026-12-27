@@ -4,6 +4,7 @@ import { PortalShell } from "@/components/portal-shell";
 import { Panel } from "@/components/ui/panel";
 import { yeuCauVaiTro } from "@/lib/auth/session";
 import { laNgayHopLeYYYYMMDD, layNgayHienTaiVN, taoMocThoiGianVN } from "@/lib/dat-san/types";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 import { DailyBookingsPanel, type LuotDatTrongNgayItem } from "./daily-bookings-panel";
 
@@ -74,8 +75,11 @@ async function LichHomNayNoiDung({
         </Panel>
 
         {error ? (
-          <div className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-4 text-sm text-[var(--status-crimson)]">
-            Không thể tải danh sách lượt đặt: {error.message}
+          <div
+            role="alert"
+            className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-4 text-sm text-[var(--status-crimson)]"
+          >
+            {chuanHoaLoiCSDL(error, "Không thể tải danh sách lượt đặt.")}
           </div>
         ) : (
           <DailyBookingsPanel ngay={ngay} danhSach={danhSach} />
