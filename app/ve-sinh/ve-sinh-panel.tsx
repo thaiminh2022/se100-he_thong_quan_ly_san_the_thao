@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { Input, Select } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { dinhDangNgayGioVN } from "@/lib/dat-san/types";
 import { capNhatNhiemVuVeSinhAction, taoNhiemVuVeSinhAction } from "@/lib/ve-sinh/actions";
@@ -91,31 +92,31 @@ export function VeSinhPanel({
             }}
             className="grid gap-3 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 sm:grid-cols-4"
           >
-            <select
+            <Select
+              aria-label="Chọn sân cần vệ sinh"
               value={sanId}
               onChange={(e) => setSanId(e.target.value)}
-              className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
             >
               {cacSan.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.ma_san} - {s.ten_san}
                 </option>
               ))}
-            </select>
-            <input
+            </Select>
+            <Input
               type="text"
+              aria-label="Khung giờ dự kiến"
               value={khungGio}
               onChange={(e) => setKhungGio(e.target.value)}
               placeholder="Khung giờ dự kiến"
-              className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
             />
-            <input
+            <Input
               type="text"
+              aria-label="Nội dung chỉ thị vệ sinh"
               required
               value={chiThi}
               onChange={(e) => setChiThi(e.target.value)}
               placeholder="Nội dung chỉ thị vệ sinh…"
-              className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
             />
             <button
               type="submit"
