@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { FieldLabel, Input, Select } from "@/components/ui/field";
 import { MetricStrip, Panel, PanelHeader, type MetricItem } from "@/components/ui/panel";
 import {
   NHAN_MON,
@@ -10,6 +11,7 @@ import {
   layNgayHienTaiVN,
 } from "@/lib/dat-san/types";
 import { nhanPhuongThucThanhToan, nhanXuLyCa } from "@/lib/ui/status-labels";
+import { BieuDoDoanhThu } from "./bieu-do-doanh-thu";
 
 export interface BaoCaoTongHopData {
   readonly tu_ngay: string;
@@ -86,9 +88,6 @@ export interface BaoCaoTongHopData {
   }[];
 }
 
-const FILTER_INPUT_CLASS =
-  "mt-1 block rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 font-ledger text-sm text-[var(--ink-primary)] focus:border-[var(--emerald-accent)] focus:outline-none";
-
 export function BaoCaoPanel({
   baoCao,
   tab = "doanh-thu",
@@ -163,52 +162,45 @@ export function BaoCaoPanel({
           <form method="get" className="flex flex-wrap items-end gap-3">
             <input type="hidden" name="tab" value={tab} />
             <div>
-              <label
-                htmlFor="tuNgay"
-                className="block text-xs font-semibold text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="tuNgay" className="sm:text-xs">
                 Từ ngày
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="tuNgay"
                 name="tuNgay"
                 type="date"
+                mono
                 defaultValue={baoCao.tu_ngay}
-                className={FILTER_INPUT_CLASS}
+                className="mt-1 w-auto"
               />
             </div>
             <div>
-              <label
-                htmlFor="denNgay"
-                className="block text-xs font-semibold text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="denNgay" className="sm:text-xs">
                 Đến ngày
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="denNgay"
                 name="denNgay"
                 type="date"
+                mono
                 defaultValue={baoCao.den_ngay}
-                className={FILTER_INPUT_CLASS}
+                className="mt-1 w-auto"
               />
             </div>
             <div>
-              <label
-                htmlFor="loaiKy"
-                className="block text-xs font-semibold text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="loaiKy" className="sm:text-xs">
                 Nhóm theo
-              </label>
-              <select
+              </FieldLabel>
+              <Select
                 id="loaiKy"
                 name="loaiKy"
                 defaultValue={baoCao.loai_ky}
-                className="mt-1 block rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--ink-primary)] focus:border-[var(--emerald-accent)] focus:outline-none"
+                className="mt-1 w-auto"
               >
                 <option value="ngay">Ngày</option>
                 <option value="tuan">Tuần</option>
                 <option value="thang">Tháng</option>
-              </select>
+              </Select>
             </div>
             <button type="submit" className={buttonClasses({ variant: "forest", size: "md" })}>
               Xem báo cáo
@@ -295,6 +287,16 @@ export function BaoCaoPanel({
           <div className="grid gap-6 lg:grid-cols-2">
             <Panel className="overflow-hidden">
               <PanelHeader title="Doanh thu theo môn thể thao" />
+              <BieuDoDoanhThu
+                tieuDe="Biểu đồ doanh thu theo môn thể thao"
+                tone="emerald"
+                height={170}
+                duLieu={baoCao.theo_mon.map((m) => ({
+                  nhan: NHAN_MON[m.loai_mon as keyof typeof NHAN_MON] ?? m.loai_mon,
+                  giaTri: m.doanh_thu_san,
+                  phuDe: `${m.so_luot} lượt · ${m.gio_ban}h`,
+                }))}
+              />
               <div tabIndex={0} className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-[var(--border-hairline)] text-sm">
                   <thead className="bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
@@ -436,6 +438,16 @@ export function BaoCaoPanel({
           <div className="grid gap-6">
             <Panel className="overflow-hidden">
               <PanelHeader title={`Doanh thu theo kỳ (${baoCao.loai_ky})`} />
+              <BieuDoDoanhThu
+                tieuDe={`Biểu đồ doanh thu theo kỳ (${baoCao.loai_ky})`}
+                tone="forest"
+                height={200}
+                duLieu={baoCao.theo_ky.map((k) => ({
+                  nhan: k.ky,
+                  giaTri: k.doanh_thu_san,
+                  phuDe: `${k.so_luot} lượt · ${k.gio_ban}h`,
+                }))}
+              />
               <div tabIndex={0} className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-[var(--border-hairline)] text-sm">
                   <thead className="bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
