@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { FieldLabel, Input } from "@/components/ui/field";
+import { IconEye, IconEyeOff } from "@/components/ui/icons";
 import { dangNhapAction, type TrangThaiDangNhap } from "./actions";
 
 const TRANG_THAI_BAN_DAU: TrangThaiDangNhap = {};
 
 export function LoginForm({ redirectTo }: { redirectTo?: string }) {
   const [state, formAction, isPending] = useActionState(dangNhapAction, TRANG_THAI_BAN_DAU);
+  const [hienMatKhau, setHienMatKhau] = useState(false);
 
   return (
     <form action={formAction} className="space-y-4">
@@ -39,15 +41,26 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
 
       <div>
         <FieldLabel htmlFor="password">Mật khẩu</FieldLabel>
-        <Input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          placeholder="••••••••"
-          className="mt-1"
-        />
+        <div className="relative mt-1">
+          <Input
+            id="password"
+            name="password"
+            type={hienMatKhau ? "text" : "password"}
+            autoComplete="current-password"
+            required
+            placeholder="••••••••"
+            className="pr-12"
+          />
+          <button
+            type="button"
+            onClick={() => setHienMatKhau((prev) => !prev)}
+            aria-label={hienMatKhau ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+            aria-pressed={hienMatKhau}
+            className="absolute inset-y-0 right-0 flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-r-[var(--radius-control)] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--forest-primary)] sm:min-h-9 sm:min-w-10"
+          >
+            {hienMatKhau ? <IconEyeOff size={18} /> : <IconEye size={18} />}
+          </button>
+        </div>
       </div>
 
       <button
@@ -58,22 +71,31 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
         {isPending ? "Đang đăng nhập…" : "Đăng nhập"}
       </button>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-sm text-[var(--ink-secondary)]">
-        <Link
-          href={redirectTo ? `/dang-ky?redirectTo=${encodeURIComponent(redirectTo)}` : "/dang-ky"}
-          className="font-semibold text-[var(--forest-primary)] hover:underline"
-        >
-          Chưa có tài khoản? Đăng ký
-        </Link>
-        <Link
-          href="/quen-mat-khau"
-          className="font-medium text-[var(--ink-secondary)] hover:underline"
-        >
-          Quên mật khẩu?
-        </Link>
-        <Link href="/" className="hover:underline">
-          Về trang chủ
-        </Link>
+      <div className="space-y-3 pt-2 text-sm text-[var(--ink-secondary)]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[var(--ink-muted)]">
+            Chưa có tài khoản?{" "}
+            <Link
+              href={
+                redirectTo ? `/dang-ky?redirectTo=${encodeURIComponent(redirectTo)}` : "/dang-ky"
+              }
+              className="font-semibold text-[var(--forest-primary)] hover:underline"
+            >
+              Đăng ký
+            </Link>
+          </p>
+          <Link
+            href="/quen-mat-khau"
+            className="font-medium text-[var(--ink-secondary)] hover:underline"
+          >
+            Quên mật khẩu?
+          </Link>
+        </div>
+        <div className="border-t border-[var(--border-hairline)] pt-3 text-center">
+          <Link href="/" className="text-xs font-medium text-[var(--ink-muted)] hover:underline">
+            ← Về trang chủ
+          </Link>
+        </div>
       </div>
     </form>
   );

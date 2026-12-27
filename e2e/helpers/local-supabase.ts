@@ -157,9 +157,11 @@ export async function datSanVaThanhToanCocUI(
   if (opts.dungNgayMai) {
     await page.getByRole("button", { name: "Ngày mai" }).click();
   }
+  await expect(page.getByText(/Cập nhật trực tiếp/i)).toBeVisible({ timeout: 15_000 });
   const slot = page.getByTestId(`slot-${opts.maSan}-${opts.gioBatDau}`);
   await expect(slot).toHaveAttribute("data-trang-thai", "trong", { timeout: 15_000 });
   await slot.click();
+  await expect(slot).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: /Xác nhận đặt sân/i }).click();
   await expect(page).toHaveURL(/\/dat-san\/LD-/);
@@ -169,7 +171,7 @@ export async function datSanVaThanhToanCocUI(
   await page.getByRole("link", { name: /Thanh toán cọc \(Thanh toán thử nghiệm\)/i }).click();
   await expect(page).toHaveURL(/\/thanh-toan\/gia-lap\?maDat=/);
   await page.getByRole("button", { name: "Thanh toán thành công" }).click();
-  await expect(page.getByText("Lượt đặt: Đã xác nhận")).toBeVisible();
+  await expect(page.getByText("Lượt đặt: Đã xác nhận", { exact: true })).toBeVisible();
   return maDat;
 }
 
