@@ -62,7 +62,7 @@ async function LichHomNayNoiDung({
       <div className="space-y-6">
         <Panel className="p-6">
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
-            Vận hành quầy lễ tân · C6
+            Vận hành quầy lễ tân
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
             Danh sách lượt đặt trong ngày
@@ -94,7 +94,7 @@ export default function LichHomNayPage({
     <Suspense
       fallback={
         <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
-          Đang tải danh sách lịch trong ngày...
+          Đang tải danh sách lịch trong ngày…
         </div>
       }
     >

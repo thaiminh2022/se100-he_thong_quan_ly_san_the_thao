@@ -91,7 +91,7 @@ function DongQuyTacGia({ dong }: { dong: DongBangGia }) {
                     "border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] text-[var(--status-crimson)] hover:bg-[var(--status-crimson-tint)]",
                 })}
               >
-                {deletePending ? "Đang xóa..." : "Xóa"}
+                {deletePending ? "Đang xóa…" : "Xóa"}
               </button>
             </form>
           </div>
@@ -231,7 +231,7 @@ function DongQuyTacGia({ dong }: { dong: DongBangGia }) {
                   disabled={editPending}
                   className={buttonClasses({ variant: "forest", size: "sm" })}
                 >
-                  {editPending ? "Đang lưu..." : "Lưu quy tắc giá"}
+                  {editPending ? "Đang lưu…" : "Lưu quy tắc giá"}
                 </button>
               </div>
             </form>
@@ -261,7 +261,7 @@ export function BangGiaManager({ danhSach }: { danhSach: readonly DongBangGia[] 
             Hệ thống kiểm tra chống chồng khung giờ cùng môn, loại ngày và ngày hiệu lực qua lớp
             miền <code className="font-ledger text-xs">BangGia</code> và ràng buộc{" "}
             <code className="font-ledger text-xs">23P01</code>. Các lượt đặt đã xác nhận giữ nguyên
-            bản chụp giá cũ (T14).
+            bản chụp giá cũ.
           </p>
 
           {createState.error ? (
@@ -441,7 +441,7 @@ export function BangGiaManager({ danhSach }: { danhSach: readonly DongBangGia[] 
                 disabled={createPending}
                 className={buttonClasses({ variant: "forest", size: "md" })}
               >
-                {createPending ? "Đang thêm..." : "Thêm quy tắc giá"}
+                {createPending ? "Đang thêm…" : "Thêm quy tắc giá"}
               </button>
             </div>
           </form>

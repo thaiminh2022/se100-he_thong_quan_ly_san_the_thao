@@ -85,8 +85,8 @@ export function SiteHeaderClient({
           aria-label="Sân Thể thao SE100 – Trang chủ"
           className="shrink-0 rounded-[var(--radius-control)] focus-visible:outline-2"
         >
-          {/* 1024–1279px: ẩn chữ thương hiệu để thanh điều hướng của khách không tràn. */}
-          <BrandMark tone="light" labelClassName="lg:max-xl:hidden" />
+          {/* 1024–1279px: hiện nhãn rút gọn SE100 để thanh điều hướng không tràn và vẫn giữ nhận diện. */}
+          <BrandMark tone="light" shortLabel="SE100" />
         </Link>
 
         <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 lg:flex">

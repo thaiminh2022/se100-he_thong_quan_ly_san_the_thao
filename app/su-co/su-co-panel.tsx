@@ -200,7 +200,7 @@ export function SuCoPanel({
 
       {/* Form báo sự cố (G2) */}
       <Panel className="overflow-hidden">
-        <PanelHeader title="Báo cáo sự cố sân (G2)" />
+        <PanelHeader title="Báo cáo sự cố sân" />
         <form onSubmit={handleTaoTicket} className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
           <div>
             <label
@@ -291,7 +291,7 @@ export function SuCoPanel({
               value={moTa}
               onChange={(e) => setMoTa(e.target.value)}
               required
-              placeholder="Mô tả tình trạng hư hỏng..."
+              placeholder="Mô tả tình trạng hư hỏng…"
               className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
             />
           </div>
@@ -302,7 +302,7 @@ export function SuCoPanel({
               disabled={isPending}
               className={buttonClasses({ variant: "danger", size: "md" })}
             >
-              {isPending ? "Đang gửi..." : "Gửi ticket sự cố"}
+              {isPending ? "Đang gửi…" : "Gửi ticket sự cố"}
             </button>
           </div>
         </form>
@@ -313,7 +313,7 @@ export function SuCoPanel({
         <Panel className="overflow-hidden border-[var(--status-amber-line)]">
           <div className="border-b border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] px-6 py-3.5">
             <h2 className="text-base font-bold text-[var(--status-amber)]">
-              Lượt đặt tương lai trên sân Bảo trì cần xử lý ({luotAnhHuong.length}) · G3, T10
+              Lượt đặt tương lai trên sân Bảo trì cần xử lý ({luotAnhHuong.length})
             </h2>
           </div>
           <div className="overflow-x-auto">

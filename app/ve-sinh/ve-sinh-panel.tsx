@@ -51,7 +51,7 @@ export function VeSinhPanel({
   return (
     <Panel className="overflow-hidden">
       <PanelHeader
-        title="Chỉ thị & Nhiệm vụ vệ sinh sân (G5)"
+        title="Chỉ thị & Nhiệm vụ vệ sinh sân"
         action={
           <span className="font-ledger text-xs text-[var(--ink-muted)]">
             {danhSachNhiemVu.length} nhiệm vụ
@@ -114,7 +114,7 @@ export function VeSinhPanel({
               required
               value={chiThi}
               onChange={(e) => setChiThi(e.target.value)}
-              placeholder="Nội dung chỉ thị vệ sinh..."
+              placeholder="Nội dung chỉ thị vệ sinh…"
               className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
             />
             <button

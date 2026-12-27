@@ -29,7 +29,7 @@ export default function QuanLyGioMoCuaPage() {
     <div className="space-y-6">
       <Panel className="p-6">
         <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
-          Vận hành trung tâm (B3, T4) · Chỉ Chủ trung tâm
+          Vận hành trung tâm · Chỉ Chủ trung tâm
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
           Quản lý giờ mở cửa
@@ -41,7 +41,7 @@ export default function QuanLyGioMoCuaPage() {
 
       <Suspense
         fallback={
-          <Panel className="p-6 text-sm text-[var(--ink-muted)]">Đang tải lịch mở cửa...</Panel>
+          <Panel className="p-6 text-sm text-[var(--ink-muted)]">Đang tải lịch mở cửa…</Panel>
         }
       >
         <GioMoCuaPageNoiDung />

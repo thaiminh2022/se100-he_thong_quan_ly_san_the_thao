@@ -72,7 +72,7 @@ export function SoCaiPanel({ giaoDich }: { readonly giaoDich: readonly GiaoDichS
             type="search"
             value={tuKhoa}
             onChange={(e) => setTuKhoa(e.target.value)}
-            placeholder="Ví dụ: GD-..."
+            placeholder="Ví dụ: GD-…"
             className="mt-1 block rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--ink-primary)] focus:border-[var(--emerald-accent)] focus:outline-none"
           />
         </div>

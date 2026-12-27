@@ -314,7 +314,7 @@ export function HoaDonPanel({
       {!caDangMo && coTheThu ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-panel)] border border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] p-4 text-sm text-[var(--status-amber)] print:hidden">
           <p>
-            <strong>Chưa mở ca làm:</strong> Bạn cần mở ca trước khi thu tiền tại quầy (G1).
+            <strong>Chưa mở ca làm:</strong> Bạn cần mở ca trước khi thu tiền tại quầy.
           </p>
           <Link href="/le-tan/ca-lam" className={buttonClasses({ variant: "forest", size: "sm" })}>
             Mở ca ngay →
@@ -460,8 +460,8 @@ export function HoaDonPanel({
               </strong>
             </p>
             <p className="border-l-2 border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2 text-xs text-[var(--ink-secondary)]">
-              Lưu ý pháp lý (D7): Chứng từ này là <strong>phiếu thanh toán nội bộ</strong>, không
-              phải hóa đơn điện tử hợp pháp.
+              Lưu ý pháp lý: Chứng từ này là <strong>phiếu thanh toán nội bộ</strong>, không phải
+              hóa đơn điện tử hợp pháp.
             </p>
           </div>
           <dl className="space-y-1.5 text-sm">
@@ -507,7 +507,7 @@ export function HoaDonPanel({
       {/* Thu tiền tại quầy (D2) */}
       {coTheThu ? (
         <Panel className="overflow-hidden print:hidden">
-          <PanelHeader title={`Thu tiền tại quầy (D2 · Ca ${caDangMo?.ma_ca ?? "chưa mở"})`} />
+          <PanelHeader title={`Thu tiền tại quầy (Ca ${caDangMo?.ma_ca ?? "chưa mở"})`} />
           <form onSubmit={handleThuTien} className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
             <div>
               <label
@@ -604,7 +604,7 @@ export function HoaDonPanel({
                 disabled={isPending || !caDangMo || soTienThu <= 0}
                 className={buttonClasses({ variant: "accent", size: "md" })}
               >
-                {isPending ? "Đang ghi nhận..." : "Xác nhận thu tiền"}
+                {isPending ? "Đang ghi nhận…" : "Xác nhận thu tiền"}
               </button>
             </div>
           </form>
@@ -614,7 +614,7 @@ export function HoaDonPanel({
       {/* Bán F&B, Thuê dụng cụ, Giảm giá */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 print:hidden">
         <Panel className="p-5 space-y-3">
-          <h3 className="text-sm font-bold text-[var(--ink-primary)]">Bán nước / F&amp;B (E1)</h3>
+          <h3 className="text-sm font-bold text-[var(--ink-primary)]">Bán nước / F&amp;B</h3>
           <form onSubmit={handleBanFb} className="space-y-3">
             <select
               aria-label="Mặt hàng"
@@ -647,7 +647,7 @@ export function HoaDonPanel({
         </Panel>
 
         <Panel className="p-5 space-y-3">
-          <h3 className="text-sm font-bold text-[var(--ink-primary)]">Cho thuê dụng cụ (E2)</h3>
+          <h3 className="text-sm font-bold text-[var(--ink-primary)]">Cho thuê dụng cụ</h3>
           <form onSubmit={handleChoThue} className="space-y-3">
             <select
               aria-label="Dụng cụ"
@@ -681,7 +681,7 @@ export function HoaDonPanel({
 
         {coTheThu ? (
           <Panel className="p-5 space-y-3">
-            <h3 className="text-sm font-bold text-[var(--ink-primary)]">Áp dụng giảm giá (D3)</h3>
+            <h3 className="text-sm font-bold text-[var(--ink-primary)]">Áp dụng giảm giá</h3>
             <form onSubmit={handleGiamGia} className="space-y-3">
               <input
                 type="text"
@@ -719,14 +719,14 @@ export function HoaDonPanel({
 
             <div className="mt-4 border-t border-[var(--border-hairline)] pt-3 space-y-2">
               <p className="text-xs font-semibold text-[var(--ink-secondary)]">
-                Áp dụng mã Voucher đã duyệt (F2)
+                Áp dụng mã Voucher đã duyệt
               </p>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={maVoucherInput}
                   onChange={(e) => setMaVoucherInput(e.target.value)}
-                  placeholder="Nhập mã voucher..."
+                  placeholder="Nhập mã voucher…"
                   className="flex-1 rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm font-ledger uppercase text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
                 />
                 <button
@@ -788,7 +788,7 @@ export function HoaDonPanel({
                     className: "w-full",
                   })}
                 >
-                  Chốt tích điểm hội viên (F2)
+                  Chốt tích điểm hội viên
                 </button>
               </div>
             ) : null}

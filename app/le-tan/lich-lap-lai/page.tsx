@@ -48,7 +48,7 @@ async function LichLapLaiNoiDung() {
       <div className="space-y-6">
         <Panel className="p-6">
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
-            Khách cố định (C7) · Chủ trung tâm & Lễ tân
+            Khách cố định · Chủ trung tâm & Lễ tân
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
             Đặt lịch lặp lại theo tháng / quý
@@ -75,7 +75,7 @@ export default function LichLapLaiPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
-          Đang tải quản lý lịch lặp lại...
+          Đang tải quản lý lịch lặp lại…
         </div>
       }
     >

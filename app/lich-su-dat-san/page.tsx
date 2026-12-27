@@ -142,7 +142,7 @@ async function LichSuDatSanNoiDung() {
 
         {diemPhat > 3 ? (
           <div className="border-l-2 border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-3.5 text-xs text-[var(--status-crimson)]">
-            Lưu ý (F3): Tài khoản của bạn hiện có{" "}
+            Lưu ý: Tài khoản của bạn hiện có{" "}
             <strong className="font-ledger">{diemPhat} điểm phạt vắng mặt</strong> (&gt; 3 điểm), hệ
             thống bắt buộc thanh toán đặt cọc khi đặt sân trực tuyến.
           </div>
@@ -250,7 +250,7 @@ export default function LichSuDatSanPage() {
         <Suspense
           fallback={
             <div className="mx-auto max-w-5xl text-sm text-[var(--ink-muted)]">
-              Đang tải lịch sử đặt sân...
+              Đang tải lịch sử đặt sân…
             </div>
           }
         >

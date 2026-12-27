@@ -276,7 +276,7 @@ export function KhuyenMaiPanel({
                 disabled={isPending}
                 className={buttonClasses({ variant: "forest", size: "md", className: "w-full" })}
               >
-                {isPending ? "Đang lưu..." : "Tạo voucher"}
+                {isPending ? "Đang lưu…" : "Tạo voucher"}
               </button>
             </div>
           </form>

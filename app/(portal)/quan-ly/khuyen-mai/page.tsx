@@ -36,7 +36,7 @@ export default function QuanLyKhuyenMaiPage() {
     <div className="space-y-6">
       <Panel className="p-6">
         <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
-          Khuyến mãi & Hội viên (F2) · Chủ trung tâm phê duyệt
+          Khuyến mãi & Hội viên · Chủ trung tâm phê duyệt
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
           Quản lý Voucher & Khuyến mãi
@@ -49,9 +49,7 @@ export default function QuanLyKhuyenMaiPage() {
 
       <Suspense
         fallback={
-          <Panel className="p-6 text-sm text-[var(--ink-muted)]">
-            Đang tải danh sách voucher...
-          </Panel>
+          <Panel className="p-6 text-sm text-[var(--ink-muted)]">Đang tải danh sách voucher…</Panel>
         }
       >
         <KhuyenMaiNoiDung />

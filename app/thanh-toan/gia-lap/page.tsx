@@ -210,7 +210,7 @@ export default function ThanhToanGiaLapPage({
         <Suspense
           fallback={
             <div className="rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 text-sm text-[var(--ink-muted)]">
-              Đang tải cổng thanh toán thử nghiệm...
+              Đang tải cổng thanh toán thử nghiệm…
             </div>
           }
         >

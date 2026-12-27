@@ -81,7 +81,7 @@ export default function TaiKhoanPage() {
         <Suspense
           fallback={
             <div className="rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 text-sm text-[var(--ink-muted)]">
-              Đang tải thông tin tài khoản...
+              Đang tải thông tin tài khoản…
             </div>
           }
         >

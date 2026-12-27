@@ -76,7 +76,7 @@ export default function QuenMatKhauPage() {
               disabled={isPending}
               className={buttonClasses({ variant: "forest", size: "lg", className: "w-full" })}
             >
-              {isPending ? "Đang gửi..." : "Gửi liên kết đặt lại mật khẩu"}
+              {isPending ? "Đang gửi…" : "Gửi liên kết đặt lại mật khẩu"}
             </button>
           </form>
 

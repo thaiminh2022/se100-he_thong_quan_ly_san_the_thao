@@ -294,7 +294,7 @@ export function LichLapLaiPanel({
                 disabled={isPending}
                 className={buttonClasses({ variant: "forest", size: "md" })}
               >
-                {isPending ? "Đang xử lý..." : "Tạo chuỗi lịch lặp lại"}
+                {isPending ? "Đang xử lý…" : "Tạo chuỗi lịch lặp lại"}
               </button>
             </div>
           </form>

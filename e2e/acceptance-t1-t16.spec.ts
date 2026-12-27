@@ -344,7 +344,7 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
       ).toBeVisible();
 
       await expect(staffPage.locator("#soTienThu")).toHaveValue("116000");
-      await staffPage.getByPlaceholder("Nhập mã voucher...").fill(maVoucher);
+      await staffPage.getByPlaceholder("Nhập mã voucher…").fill(maVoucher);
       await staffPage.getByRole("button", { name: "Áp dụng", exact: true }).click();
       await expect(staffPage.getByText(/Đã áp dụng voucher hợp lệ vào hóa đơn/i)).toBeVisible();
 
@@ -677,7 +677,7 @@ test.describe("Nghiệm thu Đặc tả P1 (T9, T15)", () => {
       await expect(dongThue).toBeVisible();
       await dongThue.getByRole("button", { name: "Hư hỏng / Mất" }).click();
 
-      await expect(vatTuPage.getByText(/Xử lý dụng cụ hư hỏng \/ mất \(E5, T9\)/i)).toBeVisible();
+      await expect(vatTuPage.getByText(/Xử lý dụng cụ hư hỏng \/ mất/i)).toBeVisible();
 
       // Nút xác nhận phải bị vô hiệu hóa khi chưa nhập lý do và chưa tích xác nhận đền bù
       const nutXacNhan = vatTuPage.getByRole("button", {
@@ -767,7 +767,7 @@ test.describe("Nghiệm thu Đặc tả P1 (T9, T15)", () => {
 
       // Lễ tân bật mô phỏng cổng lỗi (T15)
       await staffPage.goto(`/thanh-toan/gia-lap?maDat=${encodeURIComponent(maDatLoi)}`);
-      await staffPage.getByRole("button", { name: /Bật mô phỏng cổng lỗi \(T15\)/i }).click();
+      await staffPage.getByRole("button", { name: /Bật mô phỏng cổng lỗi/i }).click();
       await expect(staffPage.getByText(/Cổng thanh toán online tạm thời gặp sự cố/i)).toBeVisible();
 
       // Khách mở trang thanh toán -> phương thức online bị ẩn, được giữ chỗ để trả tiền mặt tại quầy

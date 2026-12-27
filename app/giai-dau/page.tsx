@@ -59,9 +59,7 @@ export default function GiaiDauPage() {
         className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6"
       >
         <header>
-          <p className="text-sm font-semibold text-[var(--emerald-ink)]">
-            Mở rộng P2 · Giải đấu (H2)
-          </p>
+          <p className="text-sm font-semibold text-[var(--emerald-ink)]">Giải đấu & Sự kiện</p>
           <h1 className="text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
             Giải đấu thể thao &amp; Đăng ký tham gia
           </h1>
@@ -74,7 +72,7 @@ export default function GiaiDauPage() {
         <Suspense
           fallback={
             <div className="rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 text-sm text-[var(--ink-muted)]">
-              Đang tải danh sách giải đấu...
+              Đang tải danh sách giải đấu…
             </div>
           }
         >

@@ -87,7 +87,7 @@ export default function QuanLyDanhGiaPage() {
     <div className="space-y-6">
       <Panel className="p-6">
         <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
-          Chăm sóc khách hàng (F4, F5)
+          Chăm sóc khách hàng
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
           Đánh giá lượt chơi & Yêu cầu dữ liệu cá nhân
@@ -97,7 +97,7 @@ export default function QuanLyDanhGiaPage() {
       <Suspense
         fallback={
           <Panel className="p-6 text-sm text-[var(--ink-muted)]">
-            Đang tải danh sách đánh giá...
+            Đang tải danh sách đánh giá…
           </Panel>
         }
       >

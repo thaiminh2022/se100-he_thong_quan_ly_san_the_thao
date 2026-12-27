@@ -45,7 +45,7 @@ export default function QuanLyBaoTriPage() {
     <div className="space-y-6">
       <Panel className="p-6">
         <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
-          Bảo trì định kỳ (G6) · Chủ trung tâm & Lễ tân
+          Bảo trì định kỳ · Chủ trung tâm & Lễ tân
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
           Lịch bảo trì sân định kỳ
@@ -58,7 +58,7 @@ export default function QuanLyBaoTriPage() {
 
       <Suspense
         fallback={
-          <Panel className="p-6 text-sm text-[var(--ink-muted)]">Đang tải lịch bảo trì...</Panel>
+          <Panel className="p-6 text-sm text-[var(--ink-muted)]">Đang tải lịch bảo trì…</Panel>
         }
       >
         <BaoTriNoiDung />

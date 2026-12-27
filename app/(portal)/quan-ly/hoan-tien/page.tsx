@@ -72,9 +72,7 @@ export default function HoanTienPage() {
   return (
     <Suspense
       fallback={
-        <Panel className="p-6 text-sm text-[var(--ink-muted)]">
-          Đang tải danh sách hoàn tiền...
-        </Panel>
+        <Panel className="p-6 text-sm text-[var(--ink-muted)]">Đang tải danh sách hoàn tiền…</Panel>
       }
     >
       <HoanTienNoiDung />

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { kiemTraVaiTroAction } from "@/lib/auth/session";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 
 export type KetQuaHoaDon =
@@ -61,7 +62,14 @@ export async function thuTienTaiQuayAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(
+        error,
+        "Không thể xử lý yêu cầu hóa đơn lúc này. Vui lòng thử lại.",
+      ),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể thu tiền tại quầy.");
@@ -97,7 +105,14 @@ export async function apDungGiamGiaAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(
+        error,
+        "Không thể xử lý yêu cầu hóa đơn lúc này. Vui lòng thử lại.",
+      ),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể áp dụng giảm giá.");
@@ -128,7 +143,14 @@ export async function banHangGanLuotDatAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(
+        error,
+        "Không thể xử lý yêu cầu hóa đơn lúc này. Vui lòng thử lại.",
+      ),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể bán hàng gắn hóa đơn.");
@@ -162,7 +184,14 @@ export async function choThueDungCuAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(
+        error,
+        "Không thể xử lý yêu cầu hóa đơn lúc này. Vui lòng thử lại.",
+      ),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể cho thuê dụng cụ.");
@@ -194,7 +223,14 @@ export async function nhanTraDungCuAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(
+        error,
+        "Không thể xử lý yêu cầu hóa đơn lúc này. Vui lòng thử lại.",
+      ),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể nhận trả dụng cụ.");
@@ -220,7 +256,14 @@ export async function dongBoGiaoDichAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(
+        error,
+        "Không thể xử lý yêu cầu hóa đơn lúc này. Vui lòng thử lại.",
+      ),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể đồng bộ giao dịch treo.");
@@ -249,7 +292,14 @@ export async function apDungVoucherAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(
+        error,
+        "Không thể xử lý yêu cầu hóa đơn lúc này. Vui lòng thử lại.",
+      ),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể áp dụng voucher.");
@@ -274,7 +324,14 @@ export async function tichDiemLuotDatAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(
+        error,
+        "Không thể xử lý yêu cầu hóa đơn lúc này. Vui lòng thử lại.",
+      ),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể tích điểm hội viên.");

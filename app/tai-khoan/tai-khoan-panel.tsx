@@ -118,7 +118,7 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
       </section>
 
       <Panel className="overflow-hidden">
-        <PanelHeader title="Thông tin cá nhân & Tùy chọn liên lạc (F5, C8)" />
+        <PanelHeader title="Thông tin cá nhân & Tùy chọn liên lạc" />
         <form onSubmit={handleLuuThongTin} className="space-y-4 p-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -163,8 +163,8 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
                 className="mt-0.5 h-4 w-4 rounded border-[var(--border-control)] text-[var(--emerald-accent)]"
               />
               <span>
-                <strong>Đồng ý nhận nhắc lịch chơi sân trước 60 phút (C8):</strong> Email thông báo
-                giao dịch &amp; nhắc giờ chơi. Độc lập hoàn toàn với tin quảng bá.
+                <strong>Đồng ý nhận nhắc lịch chơi sân trước 60 phút:</strong> Email thông báo giao
+                dịch &amp; nhắc giờ chơi. Độc lập hoàn toàn với tin quảng bá.
               </span>
             </label>
             <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[var(--ink-secondary)]">
@@ -175,8 +175,8 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
                 className="mt-0.5 h-4 w-4 rounded border-[var(--border-control)] text-[var(--emerald-accent)]"
               />
               <span>
-                <strong>Đồng ý nhận tin khuyến mãi / quảng bá (F5):</strong> Khi bỏ chọn, hệ thống
-                từ chối gửi tin khuyến mãi nhưng vẫn giữ nhắc lịch nếu bạn bật ở trên.
+                <strong>Đồng ý nhận tin khuyến mãi / quảng bá:</strong> Khi bỏ chọn, hệ thống từ
+                chối gửi tin khuyến mãi nhưng vẫn giữ nhắc lịch nếu bạn bật ở trên.
               </span>
             </label>
           </div>
@@ -186,13 +186,13 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
             disabled={isPending}
             className={buttonClasses({ variant: "forest" })}
           >
-            {isPending ? "Đang lưu..." : "Lưu thay đổi"}
+            {isPending ? "Đang lưu…" : "Lưu thay đổi"}
           </button>
         </form>
       </Panel>
 
       <Panel className="overflow-hidden">
-        <PanelHeader title="Quyền dữ liệu cá nhân & Yêu cầu xóa dữ liệu (F5)" />
+        <PanelHeader title="Quyền dữ liệu cá nhân & Yêu cầu xóa dữ liệu" />
         <div className="space-y-4 p-6">
           <p className="text-xs text-[var(--ink-secondary)]">
             Theo quy định lưu trữ kế toán, giao dịch thanh toán và nhật ký kiểm toán bất biến được

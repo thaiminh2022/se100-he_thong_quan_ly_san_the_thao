@@ -38,7 +38,7 @@ async function QuayNoiDung() {
       <div className="space-y-6">
         <Panel className="p-6">
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--status-plum)]">
-            Quầy canteen · E1, E2
+            Quầy canteen
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
             Bán F&amp;B và cho thuê dụng cụ theo lượt đặt
@@ -70,7 +70,7 @@ export default function QuayVatTuPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
-          Đang kiểm tra quyền truy cập quầy vật tư...
+          Đang kiểm tra quyền truy cập quầy vật tư…
         </div>
       }
     >

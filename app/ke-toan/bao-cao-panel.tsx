@@ -250,7 +250,7 @@ export function BaoCaoPanel({
           </Link>
           <Link
             href={`/ke-toan?tab=${tab}&tuNgay=2026-11-16&denNgay=2026-11-22&loaiKy=ngay`}
-            title="Kỳ kiểm thử đối chiếu T16"
+            title="Tuần đối chiếu mẫu (16–22/11/2026)"
             className={`rounded-[var(--radius-control)] border px-3 py-1 font-semibold transition-colors ${
               isT16Week
                 ? "border-[var(--forest-primary)] bg-[var(--forest-primary)] text-[var(--bg-surface)]"
@@ -261,7 +261,7 @@ export function BaoCaoPanel({
           </Link>
           <Link
             href={`/ke-toan?tab=${tab}&tuNgay=2026-09-02&denNgay=2026-09-02&loaiKy=ngay`}
-            title="Kỳ lễ mẫu T16"
+            title="Ngày lễ mẫu (02/09/2026)"
             className={`rounded-[var(--radius-control)] border px-3 py-1 font-semibold transition-colors ${
               isT16Holiday
                 ? "border-[var(--forest-primary)] bg-[var(--forest-primary)] text-[var(--bg-surface)]"

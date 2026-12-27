@@ -4,6 +4,8 @@ interface BrandMarkProps {
   readonly compact?: boolean;
   /** Lớp thêm cho phần chữ, ví dụ ẩn chữ ở khoảng màn hình chật. */
   readonly labelClassName?: string;
+  /** Nhãn rút gọn hiển thị ở khung màn hình 1024–1279px thay vì ẩn hoàn toàn tên thương hiệu. */
+  readonly shortLabel?: string;
 }
 
 export function BrandMark({
@@ -11,6 +13,7 @@ export function BrandMark({
   subtitle,
   compact = false,
   labelClassName = "",
+  shortLabel,
 }: BrandMarkProps) {
   const isDark = tone === "dark";
 
@@ -50,7 +53,14 @@ export function BrandMark({
             compact ? "text-sm" : "text-base"
           } ${isDark ? "text-[var(--bg-surface)]" : "text-[var(--ink-primary)]"}`}
         >
-          Sân Thể thao SE100
+          {shortLabel ? (
+            <>
+              <span className="lg:max-xl:hidden">Sân Thể thao SE100</span>
+              <span className="hidden lg:max-xl:inline">{shortLabel}</span>
+            </>
+          ) : (
+            "Sân Thể thao SE100"
+          )}
         </span>
         {subtitle ? (
           <span

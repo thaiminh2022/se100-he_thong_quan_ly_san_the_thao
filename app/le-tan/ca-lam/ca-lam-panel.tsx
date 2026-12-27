@@ -167,7 +167,7 @@ export function CaLamPanel({
       {!caDangMo && coTheMoCa ? (
         <Panel className="overflow-hidden">
           <PanelHeader
-            title="Mở ca làm mới (G1)"
+            title="Mở ca làm mới"
             description="Bạn cần mở ca trước khi thực hiện thu tiền mặt, POS hoặc QR tĩnh tại quầy."
           />
           <form onSubmit={handleMoCa} className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
@@ -210,7 +210,7 @@ export function CaLamPanel({
                 disabled={isPending}
                 className={buttonClasses({ variant: "accent", size: "md" })}
               >
-                {isPending ? "Đang mở ca..." : "Mở ca làm"}
+                {isPending ? "Đang mở ca…" : "Mở ca làm"}
               </button>
             </div>
           </form>
@@ -262,7 +262,7 @@ export function CaLamPanel({
               className="space-y-4 border-t border-[var(--border-hairline)] pt-4"
             >
               <h3 className="text-sm font-bold text-[var(--ink-primary)]">
-                Chốt ca &amp; Đối soát (D5, T11)
+                Chốt ca &amp; Đối soát
               </h3>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
@@ -393,7 +393,7 @@ export function CaLamPanel({
                   disabled={isPending}
                   className={buttonClasses({ variant: "forest", size: "md" })}
                 >
-                  {isPending ? "Đang chốt ca..." : "Xác nhận chốt ca"}
+                  {isPending ? "Đang chốt ca…" : "Xác nhận chốt ca"}
                 </button>
               </div>
             </form>

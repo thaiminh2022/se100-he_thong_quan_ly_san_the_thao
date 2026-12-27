@@ -440,7 +440,7 @@ export function BaoCaoNangCaoPanel({
                       type="text"
                       value={moTa}
                       onChange={(e) => setMoTa(e.target.value)}
-                      placeholder="Mô tả chi phí..."
+                      placeholder="Mô tả chi phí…"
                       required
                       className={COMPACT_INPUT}
                     />
@@ -454,7 +454,7 @@ export function BaoCaoNangCaoPanel({
                       className: "sm:col-span-2 w-full",
                     })}
                   >
-                    {isPending ? "Đang lưu..." : "Nhập chi phí vận hành"}
+                    {isPending ? "Đang lưu…" : "Nhập chi phí vận hành"}
                   </button>
                 </form>
               </div>
