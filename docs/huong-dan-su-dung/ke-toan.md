@@ -31,9 +31,13 @@ Với dữ liệu mẫu, kỳ **Tuần mẫu** cho doanh thu **17.420.000 đ** v
 
 Các thẻ khác:
 
-- **Công nợ & Ca**: công nợ khách cố định (lịch lặp lại chưa thu đủ) và thu / hoàn theo từng nhân viên thu ngân.
+- **Công nợ & Ca**: công nợ khách cố định (lịch lặp lại chưa thu đủ) và thu / hoàn theo từng nhân viên thu ngân;
+  hỗ trợ nút **Xuất CSV công nợ**.
 - **Chi phí & Kho**: **Nhập chi phí vận hành** (điện nước, bảo trì, khác) và biên lợi nhuận.
-- **Sổ cái**: toàn bộ giao dịch thu / hoàn / điều chỉnh, chỉ đọc.
+- **Sổ cái**: toàn bộ giao dịch thu / hoàn / điều chỉnh, chỉ đọc; hỗ trợ **Xuất CSV** theo bộ lọc hiện tại (tối đa 5.000 dòng).
+
+Ở thẻ **Doanh thu**, bấm **Xuất CSV** cạnh nút **Xem báo cáo** để tải số liệu kỳ đang chọn. Kế toán cũng có thể
+mở **Nhật ký thao tác** (`/quan-ly/nhat-ky`, chỉ đọc) để đối chiếu lịch sử chỉnh sửa dữ liệu.
 
 ## 3. Đối soát ca
 
