@@ -41,11 +41,12 @@ import {
   BookingConfirmPanel,
   type ThongTinNguoiDungLuoi,
 } from "./lich-trong/booking-confirm-panel";
+import { CourtAgendaList } from "./lich-trong/court-agenda-list";
 import { FilterToolbar } from "./lich-trong/filter-toolbar";
 import { MAU_SLOT } from "./lich-trong/helpers";
 import { MobileSelectionBar } from "./lich-trong/mobile-selection-bar";
 import { QuickPickPanel } from "./lich-trong/quick-pick-panel";
-import { SlotMatrixTable } from "./lich-trong/slot-matrix-table";
+import { type CheDoXemLich, SlotMatrixTable } from "./lich-trong/slot-matrix-table";
 
 export type { ThongTinNguoiDungLuoi };
 
@@ -94,6 +95,7 @@ export function LuoiLichTrong({
   const [cacSan, setCacSan] = useState<readonly SanItem[]>(initialCacSan);
   const [ngay, setNgay] = useState<string>(initialNgay);
   const [moChonNhanh, setMoChonNhanh] = useState(false);
+  const [cheDoXem, setCheDoXem] = useState<CheDoXemLich>("luoi");
   const [monLoc, setMonLoc] = useState<LoaiMon | "tat_ca">(initialMon);
   const [lichGiuCho, setLichGiuCho] = useState<readonly LichGiuChoItem[]>(initialLichGiuCho);
   const [nowMs, setNowMs] = useState<number>(() => new Date(initialNowIso).getTime());
@@ -751,13 +753,14 @@ export function LuoiLichTrong({
   ]);
 
   useEffect(() => {
+    if (cheDoXem !== "luoi") return;
     const luoi = luoiRef.current;
     if (!luoi || luoi.querySelector('button[tabindex="0"]')) return;
     const nut =
       luoi.querySelector<HTMLButtonElement>('button[aria-pressed="true"]') ??
       luoi.querySelector<HTMLButtonElement>("tbody button");
     if (nut) nut.tabIndex = 0;
-  }, [hangLich, loiTaiLich]);
+  }, [hangLich, loiTaiLich, cheDoXem]);
 
   function cuonToiCot(luoi: HTMLDivElement, cot: number) {
     const hang = luoi.querySelector("tr");
@@ -767,6 +770,7 @@ export function LuoiLichTrong({
   }
 
   useEffect(() => {
+    if (cheDoXem !== "luoi") return;
     const luoi = luoiRef.current;
     if (!luoi || dangTaiNgay) return;
     const chon = luoi.querySelector('button[aria-pressed="true"]')?.closest("td");
@@ -781,7 +785,7 @@ export function LuoiLichTrong({
           )
         : 1);
     cuonToiCot(luoi, Number.isFinite(cot) ? cot : 1);
-  }, [ngay, homNay, monLoc, dangTaiNgay, loiTaiLich]);
+  }, [ngay, homNay, monLoc, dangTaiNgay, loiTaiLich, cheDoXem]);
 
   useEffect(() => {
     const bang = bangXacNhanRef.current;
@@ -862,6 +866,22 @@ export function LuoiLichTrong({
           ngayMoCuaGanNhat={ngayMoCuaGanNhat}
           luoiRef={luoiRef}
           hangLich={hangLich}
+          cheDoXem={cheDoXem}
+          onChangeCheDoXem={setCheDoXem}
+          agendaContent={
+            <CourtAgendaList
+              ngay={ngay}
+              sanLoc={sanLoc}
+              cacMocPhut={cacMocPhut}
+              buocPhut={thamSo.buocThoiGianPhut}
+              lichTheoSan={lichTheoSan}
+              nowMs={nowMs}
+              sanIdChon={sanIdChon}
+              tuPhutChon={tuPhutChon}
+              denPhutChon={denPhutChon}
+              onChonSlot={chonSlot}
+            />
+          }
           onDoiNgay={(ngayMoi) => {
             void doiNgay(ngayMoi);
           }}

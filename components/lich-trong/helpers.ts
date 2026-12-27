@@ -35,12 +35,41 @@ export function dinhDangThoiLuong(tongPhut: number): string {
   return `${gio} giờ ${phut} phút`;
 }
 
+export interface NhomBuoi {
+  readonly id: "sang" | "chieu" | "toi";
+  readonly nhan: string;
+  readonly cacMoc: readonly number[];
+}
+
+export function nhomMocTheoBuoi(cacMocPhut: readonly number[]): readonly NhomBuoi[] {
+  const sang = cacMocPhut.filter((p) => p < 720);
+  const chieu = cacMocPhut.filter((p) => p >= 720 && p < 1050);
+  const toi = cacMocPhut.filter((p) => p >= 1050);
+
+  return [
+    { id: "sang" as const, nhan: "Sáng (trước 12:00)", cacMoc: sang },
+    { id: "chieu" as const, nhan: "Chiều (12:00 – 17:30)", cacMoc: chieu },
+    { id: "toi" as const, nhan: "Tối (từ 17:30)", cacMoc: toi },
+  ].filter((n) => n.cacMoc.length > 0);
+}
+
 export function dieuHuongLich(event: KeyboardEvent<HTMLTableElement>) {
   const nut = event.target;
   if (!(nut instanceof HTMLButtonElement)) return;
   const o = nut.closest("td");
   const hang = o?.closest("tr");
   if (!o || !hang) return;
+
+  if (event.key === "Home" || event.key === "End") {
+    const buttons = hang.querySelectorAll<HTMLButtonElement>("td button");
+    const target = event.key === "Home" ? buttons[0] : buttons[buttons.length - 1];
+    if (target) {
+      event.preventDefault();
+      target.focus();
+    }
+    return;
+  }
+
   const dx = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
   const dy = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
   if (!dx && !dy) return;

@@ -153,4 +153,44 @@ test.describe("Hồi quy Thiết kế lại UI & F1–F23", () => {
       expect(overflow, `Tràn ngang 390px tại ${route}`).toBe(false);
     }
   });
+
+  test("C1: phím Home/End trên ma trận lịch và chế độ xem Theo sân không tràn ngang trên mobile", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/lich-trong");
+    await page.getByRole("button", { name: "Ngày mai" }).click();
+    const table = page.locator("table");
+    await expect(table.locator("..")).toHaveAttribute("aria-busy", "false");
+
+    const active = table.locator('button[tabindex="0"]');
+    await active.focus();
+    const rowButtons = table
+      .locator("tbody tr")
+      .filter({ has: page.locator('button[tabindex="0"]') })
+      .locator("td button");
+    const firstId = await rowButtons.first().getAttribute("data-testid");
+    const lastId = await rowButtons.last().getAttribute("data-testid");
+    await page.keyboard.press("End");
+    await expect(active).toHaveAttribute("data-testid", lastId!);
+    await page.keyboard.press("Home");
+    await expect(active).toHaveAttribute("data-testid", firstId!);
+
+    const toggleGroup = page.getByRole("group", { name: "Chế độ xem lịch" });
+    await toggleGroup.getByRole("button", { name: "Theo sân" }).click();
+    await expect(table).toHaveCount(0);
+    const firstAgendaSlot = page.locator('[data-testid^="agenda-slot-"]').first();
+    await expect(firstAgendaSlot).toBeVisible();
+    await firstAgendaSlot.click();
+    await expect(firstAgendaSlot).toHaveAttribute("aria-pressed", "true");
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflow, "Tràn ngang 390px ở chế độ Theo sân").toBe(false);
+
+    await toggleGroup.getByRole("button", { name: "Lưới" }).click();
+    await expect(table).toBeVisible();
+    await expect(table.locator('[aria-pressed="true"]').first()).toBeVisible();
+  });
 });
