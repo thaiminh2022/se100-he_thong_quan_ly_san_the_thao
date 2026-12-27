@@ -205,6 +205,13 @@ export function BaoCaoPanel({
             <button type="submit" className={buttonClasses({ variant: "forest", size: "md" })}>
               Xem báo cáo
             </button>
+            <a
+              href={`/api/xuat-bao-cao/doanh-thu?tuNgay=${encodeURIComponent(baoCao.tu_ngay)}&denNgay=${encodeURIComponent(baoCao.den_ngay)}&loaiKy=${encodeURIComponent(baoCao.loai_ky)}`}
+              download
+              className={buttonClasses({ variant: "secondary", size: "md" })}
+            >
+              Xuất CSV
+            </a>
           </form>
         </div>
 
