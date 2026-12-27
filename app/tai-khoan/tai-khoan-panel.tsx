@@ -3,10 +3,18 @@
 import { useState, useTransition } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { FieldLabel, Input } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { NHAN_HANG_HOI_VIEN, type HangHoiVien } from "@/domain/hoi-vien";
 import { dinhDangNgayGioVN } from "@/lib/dat-san/types";
 import { capNhatRiengTuAction, taoYeuCauXoaDuLieuAction } from "@/lib/tai-khoan/actions";
+
+const NHAN_TRANG_THAI_YEU_CAU: Record<string, string> = {
+  cho_xu_ly: "Chờ xử lý",
+  dang_xu_ly: "Đang xử lý",
+  da_hoan_thanh: "Đã hoàn thành",
+  tu_choi: "Từ chối",
+};
 
 export interface HoSoKhachHangPanelProps {
   readonly khachHang: {
@@ -122,34 +130,29 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
         <form onSubmit={handleLuuThongTin} className="space-y-4 p-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label
-                htmlFor="tk-hoten"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="tk-hoten" className="sm:text-xs">
                 Họ tên
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="tk-hoten"
                 type="text"
                 required
                 value={hoTen}
                 onChange={(e) => setHoTen(e.target.value)}
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+                className="mt-1"
               />
             </div>
             <div>
-              <label
-                htmlFor="tk-sdt"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="tk-sdt" className="sm:text-xs">
                 Số điện thoại
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="tk-sdt"
                 type="text"
+                mono
                 value={soDienThoai}
                 onChange={(e) => setSoDienThoai(e.target.value)}
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 font-ledger text-sm text-[var(--ink-primary)]"
+                className="mt-1"
               />
             </div>
           </div>
@@ -200,13 +203,13 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
             xóa.
           </p>
           <div className="flex flex-wrap gap-3">
-            <input
+            <Input
               type="text"
               value={lyDoXoa}
               onChange={(e) => setLyDoXoa(e.target.value)}
               aria-label="Lý do yêu cầu xóa tài khoản"
               placeholder="Lý do yêu cầu (tùy chọn)"
-              className="min-w-0 w-full sm:w-auto sm:flex-1 rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+              className="min-w-0 w-full sm:w-auto sm:flex-1"
             />
             <button
               type="button"
@@ -233,7 +236,9 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
                     {yc.ly_do ? ` — ${yc.ly_do}` : ""} (
                     <span className="font-ledger">{dinhDangNgayGioVN(yc.created_at)}</span>)
                   </span>
-                  <StatusBadge tone="neutral">{yc.trang_thai}</StatusBadge>
+                  <StatusBadge tone="neutral">
+                    {NHAN_TRANG_THAI_YEU_CAU[yc.trang_thai] ?? yc.trang_thai}
+                  </StatusBadge>
                 </li>
               ))}
             </ul>

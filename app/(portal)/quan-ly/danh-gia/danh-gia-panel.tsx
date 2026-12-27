@@ -3,9 +3,17 @@
 import { useState, useTransition } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { Input } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { dinhDangNgayGioVN } from "@/lib/dat-san/types";
 import { phanHoiDanhGiaAction, xuLyYeuCauDuLieuAction } from "@/lib/tai-khoan/actions";
+
+const NHAN_TRANG_THAI_YEU_CAU: Record<string, string> = {
+  cho_xu_ly: "Chờ xử lý",
+  dang_xu_ly: "Đang xử lý",
+  da_hoan_thanh: "Đã hoàn thành",
+  tu_choi: "Từ chối",
+};
 
 export interface DanhGiaQuanLyItem {
   readonly id: string;
@@ -97,14 +105,16 @@ export function DanhGiaPanel({
                     </p>
                   ) : (
                     <div className="flex gap-2 pt-1">
-                      <input
+                      <Input
                         type="text"
+                        controlSize="sm"
+                        aria-label={`Phản hồi cho đánh giá của ${dg.khach_hang_ten}`}
                         value={phanHoiMap[dg.id] ?? ""}
                         onChange={(e) =>
                           setPhanHoiMap((prev) => ({ ...prev, [dg.id]: e.target.value }))
                         }
                         placeholder="Nhập phản hồi của quản lý…"
-                        className="flex-1 rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                        className="flex-1"
                       />
                       <button
                         type="button"
@@ -157,7 +167,7 @@ export function DanhGiaPanel({
                     </div>
                     <div className="flex items-center gap-2">
                       <StatusBadge tone="neutral" shape="tag">
-                        {yc.trang_thai}
+                        {NHAN_TRANG_THAI_YEU_CAU[yc.trang_thai] ?? yc.trang_thai}
                       </StatusBadge>
                       {yc.trang_thai === "cho_xu_ly" || yc.trang_thai === "dang_xu_ly" ? (
                         <>
