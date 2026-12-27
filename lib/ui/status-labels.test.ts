@@ -6,6 +6,7 @@ import {
   nhanTinhTrangDungCu,
   nhanTrangThaiGiaoDich,
   nhanTrangThaiLuotDat,
+  nhanTrangThaiPhieuThue,
   nhanTrangThaiThanhToan,
   nhanXuLyCa,
 } from "./status-labels";
@@ -18,12 +19,14 @@ describe("lib/ui/status-labels", () => {
     expect(nhanTrangThaiThanhToan("cho_hoan").tone).toBe("amber");
   });
 
-  it("dịch giao dịch, phương thức, ca làm và dụng cụ", () => {
+  it("dịch giao dịch, phương thức, ca làm, phiếu thuê và dụng cụ", () => {
     expect(nhanLoaiGiaoDich("hoan")).toEqual({ label: "Hoàn", tone: "crimson" });
     expect(nhanTrangThaiGiaoDich("thanh_cong").label).toBe("Thành công");
     expect(nhanPhuongThucThanhToan("cong_online_gia_lap")).toBe("Cổng online (thử nghiệm)");
     expect(nhanXuLyCa("khop").label).toBe("Khớp sổ");
     expect(nhanTinhTrangDungCu("hu_hong")).toBe("Hư hỏng");
+    expect(nhanTrangThaiPhieuThue("dang_thue")).toEqual({ label: "Đang thuê", tone: "cobalt" });
+    expect(nhanTrangThaiPhieuThue("da_tra")).toEqual({ label: "Đã trả", tone: "emerald" });
     expect(nhanHangHoiVien("kim_cuong").label).toBe("Hạng Kim cương");
   });
 
