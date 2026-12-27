@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { layNguoiDungHienTai } from "@/lib/auth/session";
 import { layChiTietLuotDat } from "@/lib/dat-san/queries";
@@ -116,10 +117,13 @@ async function ChiTietDatSanNoiDung({
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--emerald-ink)]">
               {NHAN_KENH_DAT[chiTiet.kenh_dat]}
             </p>
-            <h1 className="mt-1 text-2xl font-bold text-[var(--ink-primary)]">
-              Lượt đặt{" "}
-              <span className="font-ledger text-[var(--emerald-ink)]">{chiTiet.ma_dat}</span>
-            </h1>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-bold text-[var(--ink-primary)]">
+                Lượt đặt{" "}
+                <span className="font-ledger text-[var(--emerald-ink)]">{chiTiet.ma_dat}</span>
+              </h1>
+              <CopyButton value={chiTiet.ma_dat} label="Sao chép mã" />
+            </div>
             <p className="mt-1 text-xs text-[var(--ink-muted)]">
               Tạo lúc: <span className="font-ledger">{dinhDangNgayGioVN(chiTiet.created_at)}</span>{" "}
               (Asia/Ho_Chi_Minh)
