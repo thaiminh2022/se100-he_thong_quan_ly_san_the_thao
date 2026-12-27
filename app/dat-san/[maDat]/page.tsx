@@ -189,6 +189,16 @@ async function ChiTietDatSanNoiDung({
               Lịch sử đặt sân của tôi
             </Link>
           )}
+
+          {nguoiDung.loai === "nhan_vien" &&
+          (nguoiDung.vaiTro === "chu_trung_tam" || nguoiDung.vaiTro === "ke_toan") ? (
+            <Link
+              href={`/quan-ly/nhat-ky?bang=luot_dat&banGhiId=${encodeURIComponent(chiTiet.id)}`}
+              className={buttonClasses({ variant: "secondary" })}
+            >
+              Tra nhật ký thao tác
+            </Link>
+          ) : null}
         </div>
       </Panel>
 
