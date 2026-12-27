@@ -1,10 +1,12 @@
 "use client";
 
-import type { ReactNode, RefObject } from "react";
+import { type ReactNode, type RefObject, useEffect, useState } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { type GioMoCuaItem, type SanItem, dinhDangNgayVN, dinhDangPhut } from "@/lib/dat-san/types";
 import { dieuHuongLich } from "./helpers";
+
+export type CheDoXemLich = "luoi" | "agenda";
 
 export function SlotMatrixTable({
   ngay,
@@ -23,6 +25,9 @@ export function SlotMatrixTable({
   ngayMoCuaGanNhat,
   luoiRef,
   hangLich,
+  cheDoXem,
+  onChangeCheDoXem,
+  agendaContent,
   onDoiNgay,
   onTaiDanhSachSan,
   onCuonToiBuoi,
@@ -43,10 +48,35 @@ export function SlotMatrixTable({
   readonly ngayMoCuaGanNhat: string | null;
   readonly luoiRef: RefObject<HTMLDivElement | null>;
   readonly hangLich: ReactNode;
+  readonly cheDoXem: CheDoXemLich;
+  readonly onChangeCheDoXem: (mode: CheDoXemLich) => void;
+  readonly agendaContent: ReactNode;
   readonly onDoiNgay: (ngayMoi: string) => void;
   readonly onTaiDanhSachSan: () => void;
   readonly onCuonToiBuoi: (phut: number) => void;
 }) {
+  const [coCuonPhai, setCoCuonPhai] = useState(false);
+
+  useEffect(() => {
+    const luoi = luoiRef.current;
+    if (cheDoXem !== "luoi" || !luoi) return;
+
+    const capNhatCuonPhai = () => {
+      setCoCuonPhai(luoi.scrollWidth - luoi.clientWidth - luoi.scrollLeft > 4);
+    };
+
+    const rafId = requestAnimationFrame(capNhatCuonPhai);
+    luoi.addEventListener("scroll", capNhatCuonPhai, { passive: true });
+    const observer =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(capNhatCuonPhai) : null;
+    observer?.observe(luoi);
+    return () => {
+      cancelAnimationFrame(rafId);
+      luoi.removeEventListener("scroll", capNhatCuonPhai);
+      observer?.disconnect();
+    };
+  }, [cheDoXem, luoiRef, cacMocPhut.length, sanLoc.length, dangTaiNgay]);
+
   return (
     <section className="min-w-0 xl:col-span-8 xl:row-span-2 xl:row-start-1">
       <a
@@ -62,12 +92,48 @@ export function SlotMatrixTable({
             cacSan.length === 0
               ? "Chưa có dữ liệu sân khả dụng trong hệ thống"
               : gioMoNgay && gioMoNgay.dang_mo_cua
-                ? `${dinhDangPhut(gioMoNgay.gio_mo_phut)}–${dinhDangPhut(gioMoNgay.gio_dong_phut)} · Chọn thêm ô để kéo dài.`
+                ? `${dinhDangPhut(gioMoNgay.gio_mo_phut)}–${dinhDangPhut(gioMoNgay.gio_dong_phut)} · ${
+                    cheDoXem === "agenda"
+                      ? "Chọn khung giờ trống theo từng sân."
+                      : "Chọn thêm ô để kéo dài."
+                  }`
                 : "Trung tâm đóng cửa trong ngày này"
           }
           action={
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
               {coLichMoCua && cacMocPhut.length > 0 ? (
+                <div
+                  role="group"
+                  aria-label="Chế độ xem lịch"
+                  className="inline-flex overflow-hidden rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)]"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={cheDoXem === "luoi"}
+                    onClick={() => onChangeCheDoXem("luoi")}
+                    className={`min-h-11 sm:min-h-8 whitespace-nowrap cursor-pointer px-2.5 py-1 text-xs font-semibold transition-colors ${
+                      cheDoXem === "luoi"
+                        ? "bg-[var(--forest-primary)] text-[var(--bg-surface)]"
+                        : "text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)]"
+                    }`}
+                  >
+                    Lưới
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={cheDoXem === "agenda"}
+                    onClick={() => onChangeCheDoXem("agenda")}
+                    className={`min-h-11 sm:min-h-8 whitespace-nowrap cursor-pointer border-l border-[var(--border-control)] px-2.5 py-1 text-xs font-semibold transition-colors ${
+                      cheDoXem === "agenda"
+                        ? "bg-[var(--forest-primary)] text-[var(--bg-surface)]"
+                        : "text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)]"
+                    }`}
+                  >
+                    Theo sân
+                  </button>
+                </div>
+              ) : null}
+              {cheDoXem === "luoi" && coLichMoCua && cacMocPhut.length > 0 ? (
                 <div
                   role="group"
                   aria-label="Nhảy nhanh tới buổi"
@@ -168,51 +234,68 @@ export function SlotMatrixTable({
           <div className="px-5 py-8 text-sm text-[var(--ink-secondary)]">
             Không có sân nào phù hợp với bộ lọc môn đã chọn.
           </div>
-        ) : (
+        ) : cheDoXem === "agenda" ? (
           <div
-            ref={luoiRef}
             aria-busy={dangTaiNgay}
             inert={dangTaiNgay}
-            className={`[container-type:inline-size] max-h-[58dvh] overflow-auto scroll-pl-[84px] scroll-pt-10 transition-opacity sm:scroll-pl-[144px] ${dangTaiNgay ? "pointer-events-none opacity-50" : ""}`}
+            className={`transition-opacity ${dangTaiNgay ? "pointer-events-none opacity-50" : ""}`}
           >
-            <table
-              aria-describedby="huong-dan-ban-phim"
-              onKeyDown={dieuHuongLich}
-              onFocus={(event) => {
-                const nut = event.target;
-                if (!(nut instanceof HTMLButtonElement) || nut.tabIndex === 0) return;
-                const cu =
-                  event.currentTarget.querySelector<HTMLButtonElement>('button[tabindex="0"]');
-                if (cu) cu.tabIndex = -1;
-                nut.tabIndex = 0;
-              }}
-              aria-label={`Lịch sân ${dinhDangNgayVN(ngay)} (giờ Việt Nam)`}
-              className="min-w-full border-separate border-spacing-0 text-xs [&_td]:border-b [&_th]:border-b"
+            {agendaContent}
+          </div>
+        ) : (
+          <div className="relative">
+            <div
+              ref={luoiRef}
+              aria-busy={dangTaiNgay}
+              inert={dangTaiNgay}
+              className={`[container-type:inline-size] max-h-[58dvh] overflow-auto scroll-pl-[84px] scroll-pt-10 transition-opacity sm:scroll-pl-[144px] ${dangTaiNgay ? "pointer-events-none opacity-50" : ""}`}
             >
-              <caption id="huong-dan-ban-phim" className="sr-only">
-                Dùng các phím mũi tên để chuyển giữa các ô trống, nhấn Enter để chọn.
-              </caption>
-              <thead className="sticky top-0 z-20">
-                <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                  <th
-                    scope="col"
-                    className="sticky left-0 z-10 min-w-[84px] border-r border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)] sm:min-w-[144px]"
-                  >
-                    Sân
-                  </th>
-                  {cacMocPhut.map((phut) => (
+              <table
+                aria-describedby="huong-dan-ban-phim"
+                onKeyDown={dieuHuongLich}
+                onFocus={(event) => {
+                  const nut = event.target;
+                  if (!(nut instanceof HTMLButtonElement) || nut.tabIndex === 0) return;
+                  const cu =
+                    event.currentTarget.querySelector<HTMLButtonElement>('button[tabindex="0"]');
+                  if (cu) cu.tabIndex = -1;
+                  nut.tabIndex = 0;
+                }}
+                aria-label={`Lịch sân ${dinhDangNgayVN(ngay)} (giờ Việt Nam)`}
+                className="min-w-full border-separate border-spacing-0 text-xs [&_td]:border-b [&_th]:border-b"
+              >
+                <caption id="huong-dan-ban-phim" className="sr-only">
+                  Dùng các phím mũi tên để chuyển giữa các ô trống, phím Home hoặc End để nhảy về
+                  đầu hoặc cuối hàng, nhấn Enter để chọn.
+                </caption>
+                <thead className="sticky top-0 z-20">
+                  <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
                     <th
-                      key={phut}
                       scope="col"
-                      className="min-w-[max(54px,calc((100cqw-84px)/4))] min-[390px]:min-w-[calc((100cqw-84px)/5)] border-r border-[var(--border-hairline)] px-1.5 py-2.5 text-center font-ledger text-xs font-semibold text-[var(--ink-secondary)] sm:min-w-[54px]"
+                      className="sticky left-0 z-10 min-w-[84px] border-r border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)] sm:min-w-[144px]"
                     >
-                      {dinhDangPhut(phut)}
+                      Sân
                     </th>
-                  ))}
-                </tr>
-              </thead>
-              {hangLich}
-            </table>
+                    {cacMocPhut.map((phut) => (
+                      <th
+                        key={phut}
+                        scope="col"
+                        className="min-w-[max(54px,calc((100cqw-84px)/4))] min-[390px]:min-w-[calc((100cqw-84px)/5)] border-r border-[var(--border-hairline)] px-1.5 py-2.5 text-center font-ledger text-xs font-semibold text-[var(--ink-secondary)] sm:min-w-[54px]"
+                      >
+                        {dinhDangPhut(phut)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                {hangLich}
+              </table>
+            </div>
+            {coCuonPhai ? (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 z-30 w-8 bg-gradient-to-l from-[var(--bg-surface)] to-transparent"
+              />
+            ) : null}
           </div>
         )}
       </Panel>
