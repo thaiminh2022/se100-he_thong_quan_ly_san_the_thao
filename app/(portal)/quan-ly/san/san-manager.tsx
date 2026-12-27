@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { FieldLabel, Input, Select } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import {
   LOAI_MON_THE_THAO,
@@ -72,18 +73,19 @@ function DongSan({ san }: { san: HoSoSan }) {
         <td className="px-4 py-2.5 text-sm">
           <form action={statusAction} className="flex flex-wrap items-center gap-2">
             <input type="hidden" name="san_id" value={san.id} />
-            <select
+            <Select
               name="trang_thai"
+              controlSize="sm"
               defaultValue={san.trangThai}
               aria-label={`Đổi trạng thái ${san.maSan}`}
-              className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-primary)]"
+              className="w-auto font-medium"
             >
               {TRANG_THAI_SAN.map((tt) => (
                 <option key={tt} value={tt}>
                   {NHAN_TRANG_THAI_SAN[tt]}
                 </option>
               ))}
-            </select>
+            </Select>
             <button
               type="submit"
               disabled={statusPending}
@@ -111,130 +113,124 @@ function DongSan({ san }: { san: HoSoSan }) {
               <input type="hidden" name="san_id" value={san.id} />
 
               <div>
-                <label className="block text-xs font-medium text-[var(--ink-secondary)]">
-                  Mã sân
-                </label>
-                <input
+                <FieldLabel className="sm:text-xs">Mã sân</FieldLabel>
+                <Input
                   name="ma_san"
                   type="text"
+                  controlSize="sm"
+                  mono
                   required
                   defaultValue={san.maSan}
-                  className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm font-ledger text-[var(--ink-primary)]"
+                  className="mt-1"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--ink-secondary)]">
-                  Tên sân
-                </label>
-                <input
+                <FieldLabel className="sm:text-xs">Tên sân</FieldLabel>
+                <Input
                   name="ten_san"
                   type="text"
+                  controlSize="sm"
                   required
                   defaultValue={san.tenSan}
-                  className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--ink-primary)]"
+                  className="mt-1"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--ink-secondary)]">
-                  Loại môn
-                </label>
-                <select
+                <FieldLabel className="sm:text-xs">Loại môn</FieldLabel>
+                <Select
                   name="loai_mon"
+                  controlSize="sm"
                   defaultValue={san.loaiMon}
-                  className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--ink-primary)]"
+                  className="mt-1"
                 >
                   {LOAI_MON_THE_THAO.map((mon) => (
                     <option key={mon} value={mon}>
                       {NHAN_MON[mon]}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--ink-secondary)]">
-                  Sức chứa
-                </label>
-                <input
+                <FieldLabel className="sm:text-xs">Sức chứa</FieldLabel>
+                <Input
                   name="suc_chua"
                   type="number"
+                  controlSize="sm"
+                  mono
                   min={1}
                   max={100}
                   required
                   defaultValue={san.sucChua}
-                  className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm font-ledger text-[var(--ink-primary)]"
+                  className="mt-1"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--ink-secondary)]">
-                  Vị trí
-                </label>
-                <input
+                <FieldLabel className="sm:text-xs">Vị trí</FieldLabel>
+                <Input
                   name="vi_tri"
                   type="text"
+                  controlSize="sm"
                   required
                   defaultValue={san.viTri}
-                  className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--ink-primary)]"
+                  className="mt-1"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--ink-secondary)]">
-                  Trạng thái
-                </label>
-                <select
+                <FieldLabel className="sm:text-xs">Trạng thái</FieldLabel>
+                <Select
                   name="trang_thai"
+                  controlSize="sm"
                   defaultValue={san.trangThai}
-                  className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--ink-primary)]"
+                  className="mt-1"
                 >
                   {TRANG_THAI_SAN.map((tt) => (
                     <option key={tt} value={tt}>
                       {NHAN_TRANG_THAI_SAN[tt]}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--ink-secondary)]">
-                  Đệm vệ sinh (phút)
-                </label>
-                <input
+                <FieldLabel className="sm:text-xs">Đệm vệ sinh (phút)</FieldLabel>
+                <Input
                   name="dem_ve_sinh_phut"
                   type="number"
+                  controlSize="sm"
+                  mono
                   min={0}
                   max={120}
                   defaultValue={san.demVeSinhPhut}
-                  className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm font-ledger text-[var(--ink-primary)]"
+                  className="mt-1"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--ink-secondary)]">
-                  URL ảnh (tùy chọn)
-                </label>
-                <input
+                <FieldLabel className="sm:text-xs">URL ảnh (tùy chọn)</FieldLabel>
+                <Input
                   name="anh_url"
                   type="text"
+                  controlSize="sm"
                   defaultValue={san.anhUrl ?? ""}
                   placeholder="https://example.com/anh-san.jpg"
-                  className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--ink-primary)]"
+                  className="mt-1"
                 />
               </div>
 
               <div className="sm:col-span-2 lg:col-span-3">
-                <label className="block text-xs font-medium text-[var(--ink-secondary)]">
-                  Ghi chú
-                </label>
-                <input
+                <FieldLabel className="sm:text-xs">Ghi chú</FieldLabel>
+                <Input
                   name="ghi_chu"
                   type="text"
+                  controlSize="sm"
                   defaultValue={san.ghiChu ?? ""}
                   placeholder="Thông tin bảo trì hoặc mô tả thêm"
-                  className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--ink-primary)]"
+                  className="mt-1"
                 />
               </div>
 
@@ -289,164 +285,130 @@ export function SanManager({ danhSach }: { danhSach: readonly HoSoSan[] }) {
 
           <form action={createAction} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <label
-                htmlFor="ma_san"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="ma_san" className="sm:text-xs">
                 Mã sân
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="ma_san"
                 name="ma_san"
                 type="text"
+                mono
                 required
                 placeholder="CL-11"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="ten_san"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="ten_san" className="sm:text-xs">
                 Tên sân
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="ten_san"
                 name="ten_san"
                 type="text"
                 required
                 placeholder="Sân Cầu lông 11"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="loai_mon"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="loai_mon" className="sm:text-xs">
                 Loại môn
-              </label>
-              <select
-                id="loai_mon"
-                name="loai_mon"
-                defaultValue="cau_long"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
-              >
+              </FieldLabel>
+              <Select id="loai_mon" name="loai_mon" defaultValue="cau_long" className="mt-1">
                 {LOAI_MON_THE_THAO.map((mon) => (
                   <option key={mon} value={mon}>
                     {NHAN_MON[mon]}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
-              <label
-                htmlFor="suc_chua"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="suc_chua" className="sm:text-xs">
                 Sức chứa
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="suc_chua"
                 name="suc_chua"
                 type="number"
+                mono
                 min={1}
                 max={100}
                 required
                 defaultValue={4}
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="vi_tri"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="vi_tri" className="sm:text-xs">
                 Vị trí
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="vi_tri"
                 name="vi_tri"
                 type="text"
                 required
                 placeholder="Nhà A - Tầng 2"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="trang_thai"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="trang_thai" className="sm:text-xs">
                 Trạng thái ban đầu
-              </label>
-              <select
-                id="trang_thai"
-                name="trang_thai"
-                defaultValue="trong"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
-              >
+              </FieldLabel>
+              <Select id="trang_thai" name="trang_thai" defaultValue="trong" className="mt-1">
                 {TRANG_THAI_SAN.map((tt) => (
                   <option key={tt} value={tt}>
                     {NHAN_TRANG_THAI_SAN[tt]}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
-              <label
-                htmlFor="dem_ve_sinh_phut"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="dem_ve_sinh_phut" className="sm:text-xs">
                 Đệm vệ sinh (phút)
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="dem_ve_sinh_phut"
                 name="dem_ve_sinh_phut"
                 type="number"
+                mono
                 min={0}
                 max={120}
                 defaultValue={0}
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="anh_url"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="anh_url" className="sm:text-xs">
                 URL ảnh (tùy chọn)
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="anh_url"
                 name="anh_url"
                 type="text"
                 placeholder="/images/san-cl.jpg"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                className="mt-1"
               />
             </div>
 
             <div className="sm:col-span-2 lg:col-span-3">
-              <label
-                htmlFor="ghi_chu"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="ghi_chu" className="sm:text-xs">
                 Ghi chú (tùy chọn)
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="ghi_chu"
                 name="ghi_chu"
                 type="text"
                 placeholder="Ghi chú vận hành hoặc bảo trì"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                className="mt-1"
               />
             </div>
 
@@ -473,7 +435,7 @@ export function SanManager({ danhSach }: { danhSach: readonly HoSoSan[] }) {
           description="Sân ở trạng thái Bảo trì sẽ tự động bị từ chối khi khách hoặc lễ tân đặt mới."
         />
 
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left">
             <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
               <tr>

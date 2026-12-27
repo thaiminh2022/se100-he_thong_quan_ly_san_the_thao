@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { FieldLabel, Input, Select } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import type { TrangThaiNhanVien, VaiTroNhanVien } from "@/lib/auth/session";
 import {
@@ -99,18 +100,19 @@ function DongNhanVien({ nv, laBanThan }: { nv: HoSoNhanVienItem; laBanThan: bool
       <td className="px-4 py-2.5 text-sm">
         <form action={roleAction} className="flex flex-wrap items-center gap-2">
           <input type="hidden" name="nhan_vien_id" value={nv.id} />
-          <select
+          <Select
             name="vai_tro"
+            controlSize="sm"
             defaultValue={nv.vaiTro}
             aria-label={`Vai trò của ${nv.hoTen}`}
-            className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-primary)]"
+            className="w-auto font-medium"
           >
             {LUA_CHON_VAI_TRO.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
             ))}
-          </select>
+          </Select>
           <button
             type="submit"
             disabled={rolePending}
@@ -232,147 +234,122 @@ export function NhanVienManager({
 
           <form action={createAction} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <label
-                htmlFor="ma_nhan_vien"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="ma_nhan_vien" className="sm:text-xs">
                 Mã nhân viên
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="ma_nhan_vien"
                 name="ma_nhan_vien"
                 type="text"
+                mono
                 required
                 placeholder="NV-006"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="ho_ten"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="ho_ten" className="sm:text-xs">
                 Họ và tên
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="ho_ten"
                 name="ho_ten"
                 type="text"
                 required
                 placeholder="Nguyễn Thị Lan"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="so_dien_thoai"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="so_dien_thoai" className="sm:text-xs">
                 Số điện thoại
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="so_dien_thoai"
                 name="so_dien_thoai"
                 type="tel"
+                mono
                 required
                 placeholder="0909000006"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="cccd"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="cccd" className="sm:text-xs">
                 CCCD / CMND
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="cccd"
                 name="cccd"
                 type="text"
+                mono
                 required
                 placeholder="079096000006"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="ten_dang_nhap"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="ten_dang_nhap" className="sm:text-xs">
                 Tên đăng nhập
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="ten_dang_nhap"
                 name="ten_dang_nhap"
                 type="text"
+                mono
                 required
                 placeholder="letan2"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="nv_email"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="nv_email" className="sm:text-xs">
                 Email đăng nhập
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="nv_email"
                 name="email"
                 type="email"
                 required
                 placeholder="letan2@test.local"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="nv_password"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="nv_password" className="sm:text-xs">
                 Mật khẩu tạm
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="nv_password"
                 name="password"
                 type="password"
                 minLength={6}
                 required
                 placeholder="Tối thiểu 6 ký tự"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="vai_tro"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="vai_tro" className="sm:text-xs">
                 Vai trò
-              </label>
-              <select
-                id="vai_tro"
-                name="vai_tro"
-                defaultValue="le_tan"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
-              >
+              </FieldLabel>
+              <Select id="vai_tro" name="vai_tro" defaultValue="le_tan" className="mt-1">
                 {LUA_CHON_VAI_TRO.map((opt) => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
-            <div className="sm:col-span-2 lg:col-span-4 flex justify-end">
+            <div className="flex justify-end sm:col-span-2 lg:col-span-4">
               <button
                 type="submit"
                 disabled={createPending}
@@ -391,7 +368,7 @@ export function NhanVienManager({
           description="Thu hồi quyền sẽ khóa đăng nhập, xóa ngay các phiên đang mở và giữ nguyên tên người thao tác trong nhật ký cũ."
         />
 
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left">
             <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
               <tr>
