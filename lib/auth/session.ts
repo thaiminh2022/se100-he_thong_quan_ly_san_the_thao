@@ -197,6 +197,11 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
       moTa: "Thiết lập khung giờ hoạt động theo thứ",
     },
     {
+      href: "/quan-ly/cau-hinh",
+      nhan: "Cấu hình tham số",
+      moTa: "Điều chỉnh quy tắc đặt sân, hủy cọc, hội viên và khấu hao",
+    },
+    {
       href: "/quan-ly/nhan-vien",
       nhan: "Nhân viên & phân quyền",
       moTa: "Tạo tài khoản, đổi vai trò, thu hồi quyền",
