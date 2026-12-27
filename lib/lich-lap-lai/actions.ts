@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { kiemTraVaiTroAction } from "@/lib/auth/session";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 
 export interface TuanTrungItem {
@@ -55,7 +56,7 @@ export async function taoLichLapLaiAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return { ok: false, thongBao: chuanHoaLoiCSDL(error, "Không thể tạo chuỗi lịch lặp lại.") };
   }
 
   const res = data as {
@@ -103,7 +104,7 @@ export async function huyChuoiLichLapLaiAction(
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return { ok: false, thongBao: chuanHoaLoiCSDL(error, "Không thể hủy chuỗi lịch lặp lại.") };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string; so_luot_da_huy?: number } | null;

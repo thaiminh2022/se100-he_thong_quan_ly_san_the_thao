@@ -7,6 +7,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { yeuCauDangNhap } from "@/lib/auth/session";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import {
   NHAN_MON,
   type LoaiMon,
@@ -150,8 +151,11 @@ async function LichSuDatSanNoiDung() {
       </Panel>
 
       {ldRes.error ? (
-        <div className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-4 text-sm text-[var(--status-crimson)]">
-          Không thể tải lịch sử đặt sân: {ldRes.error.message}
+        <div
+          role="alert"
+          className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-4 text-sm text-[var(--status-crimson)]"
+        >
+          {chuanHoaLoiCSDL(ldRes.error, "Không thể tải lịch sử đặt sân.")}
         </div>
       ) : cacLuot.length === 0 ? (
         <Panel className="space-y-3 p-8 text-center">

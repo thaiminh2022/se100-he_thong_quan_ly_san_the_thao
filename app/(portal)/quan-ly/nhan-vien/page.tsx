@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Panel } from "@/components/ui/panel";
 import { type TrangThaiNhanVien, type VaiTroNhanVien, yeuCauVaiTro } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 import { NhanVienManager, type HoSoNhanVienItem } from "./nhan-vien-manager";
 
@@ -23,8 +24,11 @@ async function NhanVienPageNoiDung() {
 
   if (error) {
     return (
-      <div className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-6 text-sm text-[var(--status-crimson)]">
-        Không thể tải danh sách nhân viên: {error.message}
+      <div
+        role="alert"
+        className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-6 text-sm text-[var(--status-crimson)]"
+      >
+        {chuanHoaLoiCSDL(error, "Không thể tải danh sách nhân viên.")}
       </div>
     );
   }

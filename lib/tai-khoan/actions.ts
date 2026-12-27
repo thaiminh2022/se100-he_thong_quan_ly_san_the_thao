@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { kiemTraVaiTroAction, layNguoiDungHienTai } from "@/lib/auth/session";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 
 export async function guiDanhGiaAction(input: {
@@ -22,7 +23,7 @@ export async function guiDanhGiaAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return { ok: false, thongBao: chuanHoaLoiCSDL(error, "Không thể gửi đánh giá.") };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string } | null;
@@ -51,7 +52,7 @@ export async function phanHoiDanhGiaAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return { ok: false, thongBao: chuanHoaLoiCSDL(error, "Không thể phản hồi đánh giá.") };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string } | null;
@@ -84,7 +85,7 @@ export async function capNhatRiengTuAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return { ok: false, thongBao: chuanHoaLoiCSDL(error, "Không thể cập nhật tùy chọn.") };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string } | null;
@@ -112,7 +113,10 @@ export async function taoYeuCauXoaDuLieuAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return {
+      ok: false,
+      thongBao: chuanHoaLoiCSDL(error, "Không thể gửi yêu cầu dữ liệu cá nhân."),
+    };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string } | null;
@@ -143,7 +147,10 @@ export async function xuLyYeuCauDuLieuAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return {
+      ok: false,
+      thongBao: chuanHoaLoiCSDL(error, "Không thể xử lý yêu cầu dữ liệu cá nhân."),
+    };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string } | null;

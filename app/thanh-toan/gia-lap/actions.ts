@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { layNguoiDungHienTai } from "@/lib/auth/session";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 import {
   kyVaXuLyThanhToanGiaLap,
@@ -168,7 +169,10 @@ export async function batTatLoiCongAction(dangLoi: boolean): Promise<{
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return {
+      ok: false,
+      thongBao: chuanHoaLoiCSDL(error, "Không thể đổi trạng thái cổng thanh toán."),
+    };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string } | null;
@@ -198,7 +202,10 @@ export async function chuyenGiuChoTraQuayAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return {
+      ok: false,
+      thongBao: chuanHoaLoiCSDL(error, "Không thể chuyển giữ chỗ trả tại quầy."),
+    };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string } | null;

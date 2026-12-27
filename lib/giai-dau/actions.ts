@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { kiemTraVaiTroAction, layNguoiDungHienTai } from "@/lib/auth/session";
 import type { LoaiMon } from "@/lib/dat-san/types";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 
 export async function taoGiaiDauAction(input: {
@@ -31,7 +32,7 @@ export async function taoGiaiDauAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return { ok: false, thongBao: chuanHoaLoiCSDL(error, "Không thể tạo giải đấu.") };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string; ma_giai?: string } | null;
@@ -66,7 +67,7 @@ export async function ganLichSanGiaiDauAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return { ok: false, thongBao: chuanHoaLoiCSDL(error, "Không thể gán lịch sân giải đấu.") };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string } | null;
@@ -98,7 +99,7 @@ export async function dangKyGiaiDauAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return { ok: false, thongBao: chuanHoaLoiCSDL(error, "Không thể đăng ký giải đấu.") };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string } | null;
@@ -126,7 +127,10 @@ export async function thuLePhiGiaiDauGiaLapAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return {
+      ok: false,
+      thongBao: chuanHoaLoiCSDL(error, "Không thể thanh toán lệ phí giải đấu."),
+    };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string } | null;

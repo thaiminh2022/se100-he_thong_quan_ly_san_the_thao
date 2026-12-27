@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { kiemTraVaiTroAction } from "@/lib/auth/session";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 
 export type KetQuaCheckInOut =
@@ -54,7 +55,11 @@ export async function checkInLuotDatAction(
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(error, "Không thể check-in lượt đặt."),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể check-in lượt đặt.");
@@ -81,7 +86,11 @@ export async function checkOutLuotDatAction(
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(error, "Không thể check-out lượt đặt."),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể check-out lượt đặt.");

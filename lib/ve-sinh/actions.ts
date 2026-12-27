@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { kiemTraVaiTroAction } from "@/lib/auth/session";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 
 export async function taoNhiemVuVeSinhAction(input: {
@@ -22,7 +23,7 @@ export async function taoNhiemVuVeSinhAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return { ok: false, thongBao: chuanHoaLoiCSDL(error, "Không thể giao chỉ thị vệ sinh.") };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string } | null;
@@ -52,7 +53,10 @@ export async function capNhatNhiemVuVeSinhAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return {
+      ok: false,
+      thongBao: chuanHoaLoiCSDL(error, "Không thể cập nhật nhiệm vụ vệ sinh."),
+    };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string } | null;
