@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import type { KetQuaGiaoDichWebhook } from "@/lib/thanh-toan/webhook-processor";
 import {
@@ -133,9 +134,12 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
               Mã lượt đặt
             </p>
-            <h1 className="mt-1 font-ledger text-2xl font-bold text-[var(--ink-primary)]">
-              {thongTin.maDat}
-            </h1>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <h1 className="font-ledger text-2xl font-bold text-[var(--ink-primary)]">
+                {thongTin.maDat}
+              </h1>
+              <CopyButton value={thongTin.maDat} label="Sao chép mã" />
+            </div>
             <p className="mt-1 text-sm text-[var(--ink-secondary)]">
               Khách hàng:{" "}
               <span className="font-medium text-[var(--ink-primary)]">{thongTin.tenKhachHang}</span>
@@ -245,12 +249,19 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
             ) : null}
           </div>
 
-          <p className="text-xs text-[var(--ink-secondary)]">
-            Số tiền sẽ gửi qua webhook thử nghiệm:{" "}
-            <strong className="font-ledger text-[var(--ink-primary)]">
-              {DINH_DANG_VND.format(soTienSeThanhToan)} đ
-            </strong>
-          </p>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-secondary)]">
+            <p>
+              Số tiền sẽ gửi qua webhook thử nghiệm:{" "}
+              <strong className="font-ledger text-[var(--ink-primary)]">
+                {DINH_DANG_VND.format(soTienSeThanhToan)} đ
+              </strong>
+            </p>
+            <CopyButton
+              value={String(soTienSeThanhToan)}
+              label="Sao chép số tiền"
+              ariaLabel={`Sao chép số tiền ${DINH_DANG_VND.format(soTienSeThanhToan)} đồng`}
+            />
+          </div>
         </div>
 
         <div className="space-y-3">
