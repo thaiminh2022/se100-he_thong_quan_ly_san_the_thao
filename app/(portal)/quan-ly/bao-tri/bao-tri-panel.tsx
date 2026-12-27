@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { FieldLabel, Input, Select } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import {
   capNhatTrangThaiBaoTriAction,
@@ -135,153 +136,134 @@ export function BaoTriPanel({
 
           <form onSubmit={handleTao} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <label
-                htmlFor="bt-san"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="bt-san" className="sm:text-xs">
                 Sân
-              </label>
-              <select
+              </FieldLabel>
+              <Select
                 id="bt-san"
                 value={sanId}
                 onChange={(e) => setSanId(e.target.value)}
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+                className="mt-1"
               >
                 {cacSan.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.ma_san} - {s.ten_san}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
-              <label
-                htmlFor="bt-ngay"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="bt-ngay" className="sm:text-xs">
                 Ngày bảo trì
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="bt-ngay"
                 type="date"
+                mono
                 value={ngay}
                 onChange={(e) => setNgay(e.target.value)}
                 required
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="bt-bd"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="bt-bd" className="sm:text-xs">
                 Giờ bắt đầu
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="bt-bd"
                 type="time"
+                mono
                 value={gioBatDau}
                 onChange={(e) => setGioBatDau(e.target.value)}
                 required
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="bt-kt"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="bt-kt" className="sm:text-xs">
                 Giờ kết thúc
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="bt-kt"
                 type="time"
+                mono
                 value={gioKetThuc}
                 onChange={(e) => setGioKetThuc(e.target.value)}
                 required
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
+                className="mt-1"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label
-                htmlFor="bt-mota"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="bt-mota" className="sm:text-xs">
                 Mô tả bảo trì
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="bt-mota"
                 type="text"
                 value={moTa}
                 onChange={(e) => setMoTa(e.target.value)}
                 required
                 placeholder="Ví dụ: Thay lưới và kiểm tra đèn sân"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="bt-nv"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="bt-nv" className="sm:text-xs">
                 Nhân viên phụ trách
-              </label>
-              <select
+              </FieldLabel>
+              <Select
                 id="bt-nv"
                 value={nhanVienId}
                 onChange={(e) => setNhanVienId(e.target.value)}
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+                className="mt-1"
               >
                 {cacNhanVien.map((nv) => (
                   <option key={nv.id} value={nv.id}>
                     {nv.ho_ten}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
-              <label
-                htmlFor="bt-lap"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="bt-lap" className="sm:text-xs">
                 Số tuần lặp (1 = không lặp)
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="bt-lap"
                 type="number"
+                mono
                 min={1}
                 max={12}
                 value={soTuanLap}
                 onChange={(e) => setSoTuanLap(Number(e.target.value))}
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="bt-chiphi"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="bt-chiphi" className="sm:text-xs">
                 Chi phí dự kiến (VNĐ)
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="bt-chiphi"
                 type="number"
+                mono
                 min={0}
                 step={1000}
                 value={chiPhi}
                 onChange={(e) => setChiPhi(Number(e.target.value))}
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
+                className="mt-1"
               />
             </div>
 
-            <div className="sm:col-span-2 lg:col-span-3 flex items-end justify-end">
+            <div className="flex items-end justify-end sm:col-span-2 lg:col-span-3">
               <button
                 type="submit"
                 disabled={isPending}
@@ -296,7 +278,7 @@ export function BaoTriPanel({
 
       <Panel className="overflow-hidden">
         <PanelHeader title={`Danh sách lịch bảo trì (${danhSach.length})`} />
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
             <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
               <tr>
