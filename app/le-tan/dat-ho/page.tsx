@@ -91,7 +91,7 @@ export default function DatHoPage({ searchParams }: PageProps<"/le-tan/dat-ho">)
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] p-6 text-sm text-[var(--ink-muted)]">
-          Đang tải giao diện đặt sân tại quầy...
+          Đang tải giao diện đặt sân tại quầy…
         </div>
       }
     >

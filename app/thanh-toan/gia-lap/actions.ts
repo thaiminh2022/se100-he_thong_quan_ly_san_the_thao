@@ -180,7 +180,7 @@ export async function batTatLoiCongAction(dangLoi: boolean): Promise<{
   return {
     ok: true,
     thongBao: dangLoi
-      ? "Đã bật chế độ mô phỏng cổng thanh toán LỖI (T15)."
+      ? "Đã bật chế độ mô phỏng cổng thanh toán lỗi."
       : "Đã khôi phục cổng thanh toán hoạt động bình thường.",
   };
 }

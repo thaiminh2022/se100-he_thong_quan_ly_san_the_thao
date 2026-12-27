@@ -96,7 +96,7 @@ export function DanhGiaForm({
             required
             value={noiDung}
             onChange={(e) => setNoiDung(e.target.value)}
-            placeholder="Nhận xét về mặt sân, đèn, dịch vụ..."
+            placeholder="Nhận xét về mặt sân, đèn, dịch vụ…"
             className="w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[var(--ink-primary)]"
           />
           {ketQua ? (
@@ -110,7 +110,7 @@ export function DanhGiaForm({
               disabled={isPending}
               className={buttonClasses({ variant: "forest", size: "sm" })}
             >
-              {isPending ? "Đang gửi..." : "Gửi đánh giá"}
+              {isPending ? "Đang gửi…" : "Gửi đánh giá"}
             </button>
             <button
               type="button"

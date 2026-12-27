@@ -88,7 +88,7 @@ function DongGioMoCua({ item }: { item: CauHinhGioMoCua }) {
                     "border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] text-[var(--status-crimson)] hover:bg-[var(--status-crimson-tint)]",
                 })}
               >
-                {deletePending ? "Đang xóa..." : "Xóa"}
+                {deletePending ? "Đang xóa…" : "Xóa"}
               </button>
             </form>
           </div>
@@ -210,7 +210,7 @@ function DongGioMoCua({ item }: { item: CauHinhGioMoCua }) {
                   disabled={editPending}
                   className={buttonClasses({ variant: "forest", size: "sm" })}
                 >
-                  {editPending ? "Đang lưu..." : "Lưu giờ mở cửa"}
+                  {editPending ? "Đang lưu…" : "Lưu giờ mở cửa"}
                 </button>
               </div>
             </form>
@@ -235,7 +235,7 @@ export function GioMoCuaManager({ danhSach }: { danhSach: readonly CauHinhGioMoC
           <p className="text-sm text-[var(--ink-secondary)]">
             Mỗi thứ trong tuần không được chồng khoảng ngày hiệu lực với cấu hình khác (ràng buộc{" "}
             <code className="font-ledger text-xs">23P01</code>). Đặt sân ngoài giờ mở cửa sẽ bị từ
-            chối tự động (B3, T4).
+            chối tự động.
           </p>
 
           {createState.error ? (
@@ -398,7 +398,7 @@ export function GioMoCuaManager({ danhSach }: { danhSach: readonly CauHinhGioMoC
                   className: "w-full sm:w-auto",
                 })}
               >
-                {createPending ? "Đang thêm..." : "Thêm lịch mở cửa"}
+                {createPending ? "Đang thêm…" : "Thêm lịch mở cửa"}
               </button>
             </div>
           </form>

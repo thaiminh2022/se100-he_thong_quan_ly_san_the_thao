@@ -157,7 +157,7 @@ async function VatTuNoiDung() {
       <div className="space-y-6">
         <Panel className="p-6">
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--status-plum)]">
-            Quản lý kho &amp; dụng cụ · E2, E3
+            Quản lý kho &amp; dụng cụ
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
             Nhập, xuất kho &amp; Theo dõi dụng cụ cho thuê
@@ -190,7 +190,7 @@ export default function VatTuPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
-          Đang kiểm tra quyền truy cập kho vật tư...
+          Đang kiểm tra quyền truy cập kho vật tư…
         </div>
       }
     >

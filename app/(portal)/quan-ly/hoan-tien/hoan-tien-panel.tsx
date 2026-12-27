@@ -141,7 +141,7 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
       ) : null}
 
       <Panel className="overflow-hidden">
-        <PanelHeader title="Tạo yêu cầu hoàn tiền mới (D4)" />
+        <PanelHeader title="Tạo yêu cầu hoàn tiền mới" />
         <form onSubmit={handleTao} className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3">
           <div>
             <label

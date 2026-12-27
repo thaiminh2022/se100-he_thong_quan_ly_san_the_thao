@@ -78,7 +78,7 @@ export function GiaiDauManager({
       ) : null}
 
       <Panel className="overflow-hidden">
-        <PanelHeader title="Tạo giải đấu mới (H2)" />
+        <PanelHeader title="Tạo giải đấu mới" />
         <form
           onSubmit={(e) => {
             e.preventDefault();

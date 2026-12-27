@@ -368,7 +368,7 @@ export function BookingActionsPanel({
                 disabled={isPending}
                 className={buttonClasses({ variant: "forest" })}
               >
-                {isPending ? "Đang xử lý..." : "Xác nhận dời lịch"}
+                {isPending ? "Đang xử lý…" : "Xác nhận dời lịch"}
               </button>
             </div>
           </form>
@@ -420,7 +420,7 @@ export function BookingActionsPanel({
                 disabled={isPending}
                 className={buttonClasses({ variant: "forest" })}
               >
-                {isPending ? "Đang kiểm tra trống..." : "Xác nhận gia hạn"}
+                {isPending ? "Đang kiểm tra trống…" : "Xác nhận gia hạn"}
               </button>
             </div>
           </form>
@@ -463,7 +463,7 @@ export function BookingActionsPanel({
                 disabled={isPending}
                 className={buttonClasses({ variant: "danger" })}
               >
-                {isPending ? "Đang hủy..." : "Xác nhận hủy lượt đặt"}
+                {isPending ? "Đang hủy…" : "Xác nhận hủy lượt đặt"}
               </button>
             </div>
           </form>

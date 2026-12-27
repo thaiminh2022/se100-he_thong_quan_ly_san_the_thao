@@ -238,7 +238,7 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
     },
     {
       href: "/quan-ly/giai-dau",
-      nhan: "Giải đấu (P2)",
+      nhan: "Giải đấu",
       moTa: "Tổ chức giải đấu và gán lịch chiếm sân",
     },
     {

@@ -161,7 +161,7 @@ export function QuayPanel({
         ) : null}
 
         <Panel className="p-5 space-y-3">
-          <h3 className="text-sm font-bold text-[var(--ink-primary)]">Bán nước / F&amp;B (E1)</h3>
+          <h3 className="text-sm font-bold text-[var(--ink-primary)]">Bán nước / F&amp;B</h3>
           <form onSubmit={(e) => ghiNhan("ban", fbId, fbSoLuong, e)} className="space-y-3">
             <select
               aria-label="Mặt hàng"
@@ -194,7 +194,7 @@ export function QuayPanel({
         </Panel>
 
         <Panel className="p-5 space-y-3">
-          <h3 className="text-sm font-bold text-[var(--ink-primary)]">Cho thuê dụng cụ (E2)</h3>
+          <h3 className="text-sm font-bold text-[var(--ink-primary)]">Cho thuê dụng cụ</h3>
           <form onSubmit={(e) => ghiNhan("thue", thueId, thueSoLuong, e)} className="space-y-3">
             <select
               aria-label="Dụng cụ"

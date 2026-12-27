@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { kiemTraVaiTroAction, layNguoiDungHienTai } from "@/lib/auth/session";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 import {
   type GoiYDatSan,
@@ -139,7 +140,7 @@ export async function datSanOnlineAction(input: DauVaoDatSanOnline): Promise<Ket
     return {
       ok: false,
       maLoi: "LOI_CSDL",
-      thongBao: `Không thể đặt sân: ${error.message}`,
+      thongBao: chuanHoaLoiCSDL(error, "Không thể đặt sân lúc này. Vui lòng thử lại."),
     };
   }
 
@@ -214,7 +215,7 @@ export async function datSanTaiQuayAction(input: DauVaoDatSanTaiQuay): Promise<K
     return {
       ok: false,
       maLoi: "LOI_CSDL",
-      thongBao: `Không thể đặt sân tại quầy: ${error.message}`,
+      thongBao: chuanHoaLoiCSDL(error, "Không thể đặt sân tại quầy lúc này. Vui lòng thử lại."),
     };
   }
 
@@ -283,7 +284,11 @@ export async function doiLichDatSanAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(error, "Không thể dời lịch lượt đặt lúc này. Vui lòng thử lại."),
+    };
   }
 
   const kq = phanTichKetQuaChung(data, "Không thể dời lịch lượt đặt.");
@@ -319,7 +324,11 @@ export async function giaHanLuotDatAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(error, "Không thể gia hạn lượt đặt lúc này. Vui lòng thử lại."),
+    };
   }
 
   const kq = phanTichKetQuaChung(data, "Không thể gia hạn lượt đặt.");
@@ -353,7 +362,11 @@ export async function huyLuotDatAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(error, "Không thể hủy lượt đặt lúc này. Vui lòng thử lại."),
+    };
   }
 
   const kq = phanTichKetQuaChung(data, "Không thể hủy lượt đặt.");

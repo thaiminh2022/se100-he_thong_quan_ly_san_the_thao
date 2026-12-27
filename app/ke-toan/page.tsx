@@ -212,7 +212,7 @@ export default function KeToanPage({
     <Suspense
       fallback={
         <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
-          Đang kiểm tra quyền truy cập kế toán...
+          Đang kiểm tra quyền truy cập kế toán…
         </div>
       }
     >

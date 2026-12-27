@@ -287,7 +287,7 @@ export function BaoTriPanel({
                 disabled={isPending}
                 className={buttonClasses({ variant: "forest", size: "md" })}
               >
-                {isPending ? "Đang lưu..." : "Lên lịch bảo trì"}
+                {isPending ? "Đang lưu…" : "Lên lịch bảo trì"}
               </button>
             </div>
           </form>

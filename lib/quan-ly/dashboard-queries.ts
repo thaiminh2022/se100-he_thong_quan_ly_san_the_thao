@@ -56,7 +56,7 @@ export async function layDuLieuDashboardTheoVaiTro(
   const ketThucNgayIso = taoMocThoiGianVN(homNay, 24 * 60).toISOString();
 
   if (vaiTro === "chu_trung_tam") {
-    const [sanRes, luotRes, choHoanRes, suCoRes, gdRes] = await Promise.all([
+    const [sanRes, luotRes, choHoanRes, suCoRes, suCoCountRes, gdRes] = await Promise.all([
       supabase.from("san").select("id, trang_thai"),
       supabase
         .from("luot_dat")
@@ -76,6 +76,10 @@ export async function layDuLieuDashboardTheoVaiTro(
         .in("trang_thai", ["moi", "dang_xu_ly"])
         .order("created_at", { ascending: false })
         .limit(5),
+      supabase
+        .from("su_co")
+        .select("id", { count: "exact", head: true })
+        .in("trang_thai", ["moi", "dang_xu_ly"]),
       supabase
         .from("thanh_toan")
         .select("loai, so_tien")
@@ -129,6 +133,8 @@ export async function layDuLieuDashboardTheoVaiTro(
       }),
     ];
 
+    const soSuCoDangMo = suCoCountRes.count ?? suCoDangMo.length;
+
     return {
       tieuDeChinh: "Tổng quan điều hành trung tâm",
       moTaVaiTro:
@@ -154,21 +160,21 @@ export async function layDuLieuDashboardTheoVaiTro(
         },
         {
           label: "Sự cố đang mở",
-          value: String(suCoDangMo.length),
+          value: String(soSuCoDangMo),
           detail: "Ticket chờ kỹ thuật / đóng sân",
-          accent: suCoDangMo.length > 0 ? "crimson" : "default",
+          accent: soSuCoDangMo > 0 ? "crimson" : "default",
         },
       ],
       nhiemVuUuTien: nhiemVu,
       tieuDeDanhSach: "Sự cố & Lượt đặt nổi bật hôm nay",
       linkTatCa: "/ke-toan",
       nhanLinkTatCa: "Xem báo cáo tài chính →",
-      loiTaiDuLieu: loiDauTien(sanRes, luotRes, choHoanRes, suCoRes, gdRes),
+      loiTaiDuLieu: loiDauTien(sanRes, luotRes, choHoanRes, suCoRes, suCoCountRes, gdRes),
     };
   }
 
   if (vaiTro === "le_tan") {
-    const [sanRes, caRes, luotRes, tbRes] = await Promise.all([
+    const [sanRes, caRes, luotRes, luotCountRes, choThuCountRes, tbRes] = await Promise.all([
       supabase.from("san").select("id, trang_thai"),
       supabase
         .from("ca_lam")
@@ -187,6 +193,19 @@ export async function layDuLieuDashboardTheoVaiTro(
         .order("bat_dau", { ascending: true })
         .limit(8),
       supabase
+        .from("luot_dat")
+        .select("id", { count: "exact", head: true })
+        .gte("bat_dau", batDauNgayIso)
+        .lt("bat_dau", ketThucNgayIso)
+        .in("trang_thai", ["cho_coc", "da_xac_nhan", "dang_su_dung"]),
+      supabase
+        .from("luot_dat")
+        .select("id", { count: "exact", head: true })
+        .gte("bat_dau", batDauNgayIso)
+        .lt("bat_dau", ketThucNgayIso)
+        .in("trang_thai", ["cho_coc", "da_xac_nhan", "dang_su_dung"])
+        .in("trang_thai_thanh_toan", ["chua_thu", "thu_mot_phan"]),
+      supabase
         .from("thong_bao_noi_bo")
         .select("id", { count: "exact", head: true })
         .eq("vai_tro_nhan", "le_tan")
@@ -204,9 +223,12 @@ export async function layDuLieuDashboardTheoVaiTro(
       san: { ma_san: string } | { ma_san: string }[] | null;
       khach_hang: { ho_ten: string } | { ho_ten: string }[] | null;
     }[];
-    const choThanhToan = luotHomNay.filter(
-      (l) => l.trang_thai_thanh_toan === "chua_thu" || l.trang_thai_thanh_toan === "thu_mot_phan",
-    ).length;
+    const tongLuotCho = luotCountRes.count ?? luotHomNay.length;
+    const choThanhToan =
+      choThuCountRes.count ??
+      luotHomNay.filter(
+        (l) => l.trang_thai_thanh_toan === "chua_thu" || l.trang_thai_thanh_toan === "thu_mot_phan",
+      ).length;
 
     return {
       tieuDeChinh: "Bảng điều phối quầy lễ tân",
@@ -223,7 +245,7 @@ export async function layDuLieuDashboardTheoVaiTro(
         },
         {
           label: "Lượt đặt đang chờ",
-          value: String(luotHomNay.length),
+          value: String(tongLuotCho),
           detail: `${sanStats.sanTrong}/${sanStats.tongSan} sân đang trống`,
           accent: "cobalt",
         },
@@ -265,18 +287,24 @@ export async function layDuLieuDashboardTheoVaiTro(
       tieuDeDanhSach: "Lượt check-in & thu tiền sắp tới",
       linkTatCa: "/le-tan/hom-nay",
       nhanLinkTatCa: "Mở lịch hôm nay →",
-      loiTaiDuLieu: loiDauTien(sanRes, caRes, luotRes, tbRes),
+      loiTaiDuLieu: loiDauTien(sanRes, caRes, luotRes, luotCountRes, choThuCountRes, tbRes),
     };
   }
 
   if (vaiTro === "ke_toan") {
-    const [gdRes, congNoRes, choHoanRes, caChoDoiSoatRes] = await Promise.all([
+    const [gdRes, gdHomNayRes, congNoRes, choHoanRes, caChoDoiSoatRes] = await Promise.all([
       supabase
         .from("thanh_toan")
         .select("id, ma_giao_dich, loai, so_tien, created_at")
         .eq("trang_thai", "thanh_cong")
         .order("created_at", { ascending: false })
         .limit(20),
+      supabase
+        .from("thanh_toan")
+        .select("loai, so_tien")
+        .eq("trang_thai", "thanh_cong")
+        .gte("created_at", batDauNgayIso)
+        .lt("created_at", ketThucNgayIso),
       supabase.rpc("bao_cao_cong_no_khach_co_dinh"),
       supabase
         .from("luot_dat")
@@ -295,14 +323,10 @@ export async function layDuLieuDashboardTheoVaiTro(
       so_tien: number;
       created_at: string;
     }[];
-    const batDauMs = Date.parse(batDauNgayIso);
-    const ketThucMs = Date.parse(ketThucNgayIso);
-    const thuHomNay = gdList
-      .filter((g) => {
-        const t = Date.parse(g.created_at);
-        return t >= batDauMs && t < ketThucMs;
-      })
-      .reduce((t, g) => t + (g.loai === "hoan" ? -g.so_tien : g.so_tien), 0);
+    const thuHomNay = ((gdHomNayRes.data ?? []) as { loai: string; so_tien: number }[]).reduce(
+      (t, g) => t + (g.loai === "hoan" ? -g.so_tien : g.so_tien),
+      0,
+    );
 
     const congNoObj = (congNoRes.data ?? {}) as {
       tong_con_no?: number;
@@ -355,12 +379,12 @@ export async function layDuLieuDashboardTheoVaiTro(
       tieuDeDanhSach: "Giao dịch sổ cái gần nhất",
       linkTatCa: "/ke-toan",
       nhanLinkTatCa: "Mở báo cáo kế toán →",
-      loiTaiDuLieu: loiDauTien(gdRes, congNoRes, choHoanRes, caChoDoiSoatRes),
+      loiTaiDuLieu: loiDauTien(gdRes, gdHomNayRes, congNoRes, choHoanRes, caChoDoiSoatRes),
     };
   }
 
   if (vaiTro === "quan_ly_vat_tu") {
-    const [hhRes, thueRes, boSungRes] = await Promise.all([
+    const [hhRes, thueRes, boSungCountRes] = await Promise.all([
       supabase
         .from("hang_hoa_dung_cu")
         .select("id, ma_hang, ten_hang, ton_kho, muc_canh_bao")
@@ -371,10 +395,8 @@ export async function layDuLieuDashboardTheoVaiTro(
         .eq("trang_thai", "dang_thue"),
       supabase
         .from("yeu_cau_bo_sung_kho")
-        .select("id, ma_yeu_cau, so_luong_de_xuat, trang_thai")
-        .eq("trang_thai", "cho_duyet")
-        .order("created_at", { ascending: false })
-        .limit(5),
+        .select("id", { count: "exact", head: true })
+        .eq("trang_thai", "cho_duyet"),
     ]);
 
     const hangHoa = (hhRes.data ?? []) as {
@@ -385,12 +407,7 @@ export async function layDuLieuDashboardTheoVaiTro(
       muc_canh_bao: number;
     }[];
     const sapHet = hangHoa.filter((h) => h.ton_kho <= h.muc_canh_bao);
-    const yeuCauCho = (boSungRes.data ?? []) as {
-      id: string;
-      ma_yeu_cau: string;
-      so_luong_de_xuat: number;
-      trang_thai: string;
-    }[];
+    const soYeuCauCho = boSungCountRes.count ?? 0;
 
     return {
       tieuDeChinh: "Tổng quan kho & dụng cụ thể thao",
@@ -411,9 +428,9 @@ export async function layDuLieuDashboardTheoVaiTro(
         },
         {
           label: "Đề xuất nhập kho",
-          value: String(yeuCauCho.length),
+          value: String(soYeuCauCho),
           detail: "Phiếu bổ sung đang chờ duyệt",
-          accent: yeuCauCho.length > 0 ? "amber" : "default",
+          accent: soYeuCauCho > 0 ? "amber" : "default",
         },
         {
           label: "Tổng danh mục kho",
@@ -433,12 +450,12 @@ export async function layDuLieuDashboardTheoVaiTro(
       tieuDeDanhSach: "Mặt hàng cần ưu tiên bổ sung",
       linkTatCa: "/vat-tu",
       nhanLinkTatCa: "Mở quản lý kho & vật tư →",
-      loiTaiDuLieu: loiDauTien(hhRes, thueRes, boSungRes),
+      loiTaiDuLieu: loiDauTien(hhRes, thueRes, boSungCountRes),
     };
   }
 
   // nhan_vien_ve_sinh: chỉ truy vấn san, lich_giu_cho, nhiem_vu_ve_sinh (không có PII/tài chính)
-  const [sanRes, nvRes] = await Promise.all([
+  const [sanRes, nvRes, nvCountRes] = await Promise.all([
     supabase.from("san").select("id, ma_san, ten_san, trang_thai"),
     supabase
       .from("nhiem_vu_ve_sinh")
@@ -446,6 +463,10 @@ export async function layDuLieuDashboardTheoVaiTro(
       .in("trang_thai", ["moi", "dang_lam"])
       .order("created_at", { ascending: false })
       .limit(6),
+    supabase
+      .from("nhiem_vu_ve_sinh")
+      .select("id", { count: "exact", head: true })
+      .in("trang_thai", ["moi", "dang_lam"]),
   ]);
 
   const sanList = (sanRes.data ?? []) as {
@@ -463,6 +484,7 @@ export async function layDuLieuDashboardTheoVaiTro(
     chi_thi: string;
     trang_thai: string;
   }[];
+  const soNhiemVuCho = nvCountRes.count ?? nhiemVuList.length;
 
   return {
     tieuDeChinh: "Bảng điều phối vệ sinh & bảo trì",
@@ -471,9 +493,9 @@ export async function layDuLieuDashboardTheoVaiTro(
     metrics: [
       {
         label: "Nhiệm vụ đang chờ",
-        value: String(nhiemVuList.length),
+        value: String(soNhiemVuCho),
         detail: "Chưa làm hoặc đang thực hiện",
-        accent: nhiemVuList.length > 0 ? "amber" : "emerald",
+        accent: soNhiemVuCho > 0 ? "amber" : "emerald",
       },
       {
         label: "Sân sẵn sàng",
@@ -508,6 +530,6 @@ export async function layDuLieuDashboardTheoVaiTro(
     tieuDeDanhSach: "Nhiệm vụ vệ sinh được giao",
     linkTatCa: "/ve-sinh",
     nhanLinkTatCa: "Mở bảng lịch vệ sinh →",
-    loiTaiDuLieu: loiDauTien(sanRes, nvRes),
+    loiTaiDuLieu: loiDauTien(sanRes, nvRes, nvCountRes),
   };
 }

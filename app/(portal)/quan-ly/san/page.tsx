@@ -29,7 +29,7 @@ export default function QuanLySanPage() {
     <div className="space-y-6">
       <Panel className="p-6">
         <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
-          Danh mục sân (B1) · Chỉ Chủ trung tâm
+          Danh mục sân · Chỉ Chủ trung tâm
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
           Quản lý sân thể thao
@@ -42,7 +42,7 @@ export default function QuanLySanPage() {
 
       <Suspense
         fallback={
-          <Panel className="p-6 text-sm text-[var(--ink-muted)]">Đang tải danh sách sân...</Panel>
+          <Panel className="p-6 text-sm text-[var(--ink-muted)]">Đang tải danh sách sân…</Panel>
         }
       >
         <SanPageNoiDung />

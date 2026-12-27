@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Panel, PanelHeader } from "@/components/ui/panel";
@@ -43,6 +43,7 @@ const NHAN_TRANG_THAI: Record<TrangThaiNhanVien, { label: string; tone: BadgeTon
 const TRANG_THAI_BAN_DAU: KetQuaHanhDongNhanVien = {};
 
 function DongNhanVien({ nv, laBanThan }: { nv: HoSoNhanVienItem; laBanThan: boolean }) {
+  const [dangXacNhanThuHoi, setDangXacNhanThuHoi] = useState(false);
   const [roleState, roleAction, rolePending] = useActionState(
     doiVaiTroNhanVienAction,
     TRANG_THAI_BAN_DAU,
@@ -86,6 +87,7 @@ function DongNhanVien({ nv, laBanThan }: { nv: HoSoNhanVienItem; laBanThan: bool
         </p>
         {thongBao ? (
           <p
+            aria-live="polite"
             className={`mt-1.5 text-xs font-medium ${
               coLoi ? "text-[var(--status-crimson)]" : "text-[var(--emerald-ink)]"
             }`}
@@ -114,7 +116,7 @@ function DongNhanVien({ nv, laBanThan }: { nv: HoSoNhanVienItem; laBanThan: bool
             disabled={rolePending}
             className={buttonClasses({ variant: "secondary", size: "sm" })}
           >
-            {rolePending ? "Đang lưu..." : "Đổi vai trò"}
+            {rolePending ? "Đang lưu…" : "Đổi vai trò"}
           </button>
         </form>
       </td>
@@ -125,11 +127,44 @@ function DongNhanVien({ nv, laBanThan }: { nv: HoSoNhanVienItem; laBanThan: bool
       </td>
       <td className="px-4 py-2.5 text-sm whitespace-nowrap">
         {nv.trangThai === "hoat_dong" ? (
-          <form action={revokeAction}>
-            <input type="hidden" name="nhan_vien_id" value={nv.id} />
+          dangXacNhanThuHoi ? (
+            <div
+              role="group"
+              aria-label={`Xác nhận thu hồi quyền của ${nv.hoTen}`}
+              className="flex flex-col gap-2 rounded-[var(--radius-control)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-2.5 whitespace-normal"
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && !revokePending) setDangXacNhanThuHoi(false);
+              }}
+            >
+              <p className="text-xs font-medium text-[var(--status-crimson)]">
+                Khóa đăng nhập và hủy mọi phiên của <strong>{nv.hoTen}</strong>?
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <form action={revokeAction}>
+                  <input type="hidden" name="nhan_vien_id" value={nv.id} />
+                  <button
+                    type="submit"
+                    disabled={revokePending || laBanThan}
+                    className={buttonClasses({ variant: "danger", size: "sm" })}
+                  >
+                    {revokePending ? "Đang thu hồi…" : "Xác nhận thu hồi"}
+                  </button>
+                </form>
+                <button
+                  type="button"
+                  disabled={revokePending}
+                  onClick={() => setDangXacNhanThuHoi(false)}
+                  className={buttonClasses({ variant: "secondary", size: "sm" })}
+                >
+                  Hủy
+                </button>
+              </div>
+            </div>
+          ) : (
             <button
-              type="submit"
+              type="button"
               disabled={revokePending || laBanThan}
+              onClick={() => setDangXacNhanThuHoi(true)}
               className={buttonClasses({
                 variant: "secondary",
                 size: "sm",
@@ -137,9 +172,9 @@ function DongNhanVien({ nv, laBanThan }: { nv: HoSoNhanVienItem; laBanThan: bool
                   "border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] text-[var(--status-crimson)] hover:bg-[var(--status-crimson-tint)]",
               })}
             >
-              {revokePending ? "Đang thu hồi..." : "Thu hồi quyền"}
+              Thu hồi quyền
             </button>
-          </form>
+          )
         ) : (
           <form action={restoreAction}>
             <input type="hidden" name="nhan_vien_id" value={nv.id} />
@@ -148,7 +183,7 @@ function DongNhanVien({ nv, laBanThan }: { nv: HoSoNhanVienItem; laBanThan: bool
               disabled={restorePending}
               className={buttonClasses({ variant: "accent", size: "sm" })}
             >
-              {restorePending ? "Đang khôi phục..." : "Khôi phục quyền"}
+              {restorePending ? "Đang khôi phục…" : "Khôi phục quyền"}
             </button>
           </form>
         )}
@@ -343,7 +378,7 @@ export function NhanVienManager({
                 disabled={createPending}
                 className={buttonClasses({ variant: "forest", size: "md" })}
               >
-                {createPending ? "Đang tạo nhân viên..." : "Tạo nhân viên"}
+                {createPending ? "Đang tạo nhân viên…" : "Tạo nhân viên"}
               </button>
             </div>
           </form>

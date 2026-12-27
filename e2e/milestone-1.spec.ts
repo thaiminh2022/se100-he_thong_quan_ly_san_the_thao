@@ -209,6 +209,7 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
     const row = page.locator("tr", { hasText: maNv });
     await expect(row).toBeVisible();
     await row.getByRole("button", { name: "Thu hồi quyền" }).click();
+    await row.getByRole("button", { name: "Xác nhận thu hồi" }).click();
     await expect(row).toContainText("Đã thu hồi");
 
     // Kiểm tra ở context mới rằng nhân viên đã thu hồi không thể đăng nhập

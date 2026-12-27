@@ -103,7 +103,7 @@ export function DanhGiaPanel({
                         onChange={(e) =>
                           setPhanHoiMap((prev) => ({ ...prev, [dg.id]: e.target.value }))
                         }
-                        placeholder="Nhập phản hồi của quản lý..."
+                        placeholder="Nhập phản hồi của quản lý…"
                         className="flex-1 rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
                       />
                       <button
@@ -133,9 +133,7 @@ export function DanhGiaPanel({
 
       {laChuTrungTam ? (
         <Panel className="overflow-hidden">
-          <PanelHeader
-            title={`Yêu cầu dữ liệu cá nhân / xóa dữ liệu (F5) (${danhSachYeuCau.length})`}
-          />
+          <PanelHeader title={`Yêu cầu dữ liệu cá nhân / xóa dữ liệu (${danhSachYeuCau.length})`} />
           <div className="p-5">
             {danhSachYeuCau.length === 0 ? (
               <p className="text-sm text-[var(--ink-muted)]">Chưa có yêu cầu nào.</p>

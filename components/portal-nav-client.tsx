@@ -129,7 +129,7 @@ export function PortalDesktopNav({
             type="search"
             value={tuKhoaLoc}
             onChange={(e) => setTuKhoaLoc(e.target.value)}
-            placeholder="Tìm nhanh phân hệ..."
+            placeholder="Tìm nhanh phân hệ…"
             className="w-full rounded-[var(--radius-control)] border border-white/15 bg-white/8 px-2.5 py-1.5 text-xs text-[var(--bg-surface)] placeholder:text-[var(--forest-muted)] focus:border-[var(--emerald-bright)] focus:outline-none"
           />
         </div>

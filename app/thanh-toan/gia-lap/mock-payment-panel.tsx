@@ -274,7 +274,7 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
                   size: "sm",
                 })}
               >
-                {thongTin.congDangLoi ? "Khôi phục cổng thanh toán" : "Bật mô phỏng cổng lỗi (T15)"}
+                {thongTin.congDangLoi ? "Khôi phục cổng thanh toán" : "Bật mô phỏng cổng lỗi"}
               </button>
             ) : null}
           </div>
@@ -304,7 +304,7 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
                   }}
                   className={buttonClasses({ variant: "forest" })}
                 >
-                  {isPending ? "Đang xử lý..." : "Giữ chỗ & trả tiền mặt tại quầy"}
+                  {isPending ? "Đang xử lý…" : "Giữ chỗ & trả tiền mặt tại quầy"}
                 </button>
               ) : null}
             </div>
@@ -318,7 +318,7 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
                     onClick={() => guiMoPhong("thanh_cong", false)}
                     className={buttonClasses({ variant: "forest" })}
                   >
-                    {isPending ? "Đang xử lý..." : "Thanh toán thành công"}
+                    {isPending ? "Đang xử lý…" : "Thanh toán thành công"}
                   </button>
 
                   <button

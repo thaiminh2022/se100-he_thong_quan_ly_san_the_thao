@@ -854,7 +854,7 @@ export function LuoiLichTrong({
                   : "Đang kết nối…"}
             </StatusBadge>
             {dangTaiNgay ? (
-              <span className="text-xs font-medium text-[var(--ink-muted)]">Đang tải lịch...</span>
+              <span className="text-xs font-medium text-[var(--ink-muted)]">Đang tải lịch…</span>
             ) : null}
           </div>
         </div>
@@ -1465,7 +1465,7 @@ export function LuoiLichTrong({
                             type="text"
                             value={timKhach}
                             onChange={(e) => setTimKhach(e.target.value)}
-                            placeholder="Tìm theo tên, mã KH, SĐT, email..."
+                            placeholder="Tìm theo tên, mã KH, SĐT, email…"
                             aria-label="Tìm khách hàng có tài khoản"
                             className={INPUT_CLASS}
                           />
@@ -1738,7 +1738,7 @@ export function LuoiLichTrong({
                       })}
                     >
                       {isPending
-                        ? "Đang giữ chỗ và kiểm tra xung đột..."
+                        ? "Đang giữ chỗ và kiểm tra xung đột…"
                         : cheDo === "tai_quay"
                           ? "Tạo lượt đặt tại quầy"
                           : `Xác nhận đặt sân (giữ chỗ ${thamSo.thoiGianGiuChoPhut} phút)`}

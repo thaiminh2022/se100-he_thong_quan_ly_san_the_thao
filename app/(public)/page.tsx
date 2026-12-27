@@ -6,7 +6,12 @@ import { buttonClasses } from "@/components/ui/button";
 import { CourtZoneSchematic, type CourtSchematicItem } from "@/components/ui/court-zone-schematic";
 import { IconArrowRight } from "@/components/ui/icons";
 import { MetricStrip, type MetricItem } from "@/components/ui/panel";
-import { dinhDangTienVnd, layNgayHienTaiVN } from "@/lib/dat-san/types";
+import {
+  dinhDangPhut,
+  dinhDangTienVnd,
+  layNgayHienTaiVN,
+  layThuTrongTuanVN,
+} from "@/lib/dat-san/types";
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const metadata: Metadata = {
@@ -43,14 +48,11 @@ const FALLBACK_STATS: LiveStats = {
   tuCoSoDuLieu: false,
 };
 
-function formatPhut(phut: number): string {
-  const gio = Math.floor(phut / 60);
-  const ph = phut % 60;
-  return `${String(gio).padStart(2, "0")}:${String(ph).padStart(2, "0")}`;
-}
-
 async function fetchLiveStats(): Promise<LiveStats> {
+  await connection();
   try {
+    const homNay = layNgayHienTaiVN();
+    const thuHomNay = layThuTrongTuanVN(homNay);
     const supabase = createPublicClient();
     const [
       { data: sanRows, error: sanError },
@@ -64,7 +66,10 @@ async function fetchLiveStats(): Promise<LiveStats> {
       supabase
         .from("gio_mo_cua")
         .select("gio_mo_phut, gio_dong_phut, dang_mo_cua")
-        .eq("dang_mo_cua", true)
+        .eq("thu_trong_tuan", thuHomNay)
+        .lte("hieu_luc_tu", homNay)
+        .or(`het_han_tu.is.null,het_han_tu.gt.${homNay}`)
+        .order("hieu_luc_tu", { ascending: false })
         .limit(1),
       supabase
         .from("tham_so_he_thong")
@@ -86,8 +91,10 @@ async function fetchLiveStats(): Promise<LiveStats> {
 
     let gioMoCuaText = FALLBACK_STATS.gioMoCuaText;
     if (!gioError && gioRows && gioRows.length > 0) {
-      const firstHours = gioRows[0] as GioMoCuaSummaryRow;
-      gioMoCuaText = `${formatPhut(firstHours.gio_mo_phut)} – ${formatPhut(firstHours.gio_dong_phut)}`;
+      const todayHours = gioRows[0] as GioMoCuaSummaryRow;
+      gioMoCuaText = todayHours.dang_mo_cua
+        ? `${dinhDangPhut(todayHours.gio_mo_phut)} – ${dinhDangPhut(todayHours.gio_dong_phut)}`
+        : "Đóng cửa hôm nay";
     }
 
     return {
@@ -128,7 +135,7 @@ async function HeroLiveDataBand() {
       accent: "emerald",
     },
     {
-      label: "Giờ mở cửa tham khảo",
+      label: "Giờ mở cửa hôm nay",
       value: stats.gioMoCuaText,
       detail: "Giờ Việt Nam (GMT+7)",
       accent: "default",

@@ -95,7 +95,7 @@ export default function DatLaiMatKhauPage() {
               disabled={isPending}
               className={buttonClasses({ variant: "forest", size: "lg", className: "w-full" })}
             >
-              {isPending ? "Đang cập nhật..." : "Lưu mật khẩu mới"}
+              {isPending ? "Đang cập nhật…" : "Lưu mật khẩu mới"}
             </button>
           </form>
 

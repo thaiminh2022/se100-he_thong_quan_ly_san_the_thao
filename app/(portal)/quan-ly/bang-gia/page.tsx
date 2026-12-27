@@ -29,7 +29,7 @@ export default function QuanLyBangGiaPage() {
     <div className="space-y-6">
       <Panel className="p-6">
         <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
-          Biểu phí & chính sách giá (B2, T14) · Chỉ Chủ trung tâm
+          Biểu phí & chính sách giá · Chỉ Chủ trung tâm
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
           Quản lý bảng giá
@@ -41,9 +41,7 @@ export default function QuanLyBangGiaPage() {
       </Panel>
 
       <Suspense
-        fallback={
-          <Panel className="p-6 text-sm text-[var(--ink-muted)]">Đang tải bảng giá...</Panel>
-        }
+        fallback={<Panel className="p-6 text-sm text-[var(--ink-muted)]">Đang tải bảng giá…</Panel>}
       >
         <BangGiaPageNoiDung />
       </Suspense>

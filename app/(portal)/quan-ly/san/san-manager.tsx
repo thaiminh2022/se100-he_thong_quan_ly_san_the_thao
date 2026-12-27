@@ -89,7 +89,7 @@ function DongSan({ san }: { san: HoSoSan }) {
               disabled={statusPending}
               className={buttonClasses({ variant: "secondary", size: "sm" })}
             >
-              {statusPending ? "Đang lưu..." : "Đổi trạng thái"}
+              {statusPending ? "Đang lưu…" : "Đổi trạng thái"}
             </button>
           </form>
         </td>
@@ -220,7 +220,7 @@ function DongSan({ san }: { san: HoSoSan }) {
                   name="anh_url"
                   type="text"
                   defaultValue={san.anhUrl ?? ""}
-                  placeholder="https://..."
+                  placeholder="https://example.com/anh-san.jpg"
                   className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--ink-primary)]"
                 />
               </div>
@@ -244,7 +244,7 @@ function DongSan({ san }: { san: HoSoSan }) {
                   disabled={editPending}
                   className={buttonClasses({ variant: "forest", size: "sm" })}
                 >
-                  {editPending ? "Đang lưu..." : "Lưu thay đổi"}
+                  {editPending ? "Đang lưu…" : "Lưu thay đổi"}
                 </button>
               </div>
             </form>
@@ -460,7 +460,7 @@ export function SanManager({ danhSach }: { danhSach: readonly HoSoSan[] }) {
                   className: "w-full sm:w-auto",
                 })}
               >
-                {createPending ? "Đang thêm..." : "Thêm sân"}
+                {createPending ? "Đang thêm…" : "Thêm sân"}
               </button>
             </div>
           </form>

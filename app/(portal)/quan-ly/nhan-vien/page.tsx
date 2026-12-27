@@ -79,7 +79,7 @@ export default function NhanVienPage() {
       <Suspense
         fallback={
           <Panel className="p-6 text-sm text-[var(--ink-muted)]">
-            Đang tải danh sách nhân viên...
+            Đang tải danh sách nhân viên…
           </Panel>
         }
       >

@@ -61,7 +61,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
         disabled={isPending}
         className={buttonClasses({ variant: "forest", size: "lg", className: "w-full" })}
       >
-        {isPending ? "Đang đăng nhập..." : "Đăng nhập"}
+        {isPending ? "Đang đăng nhập…" : "Đăng nhập"}
       </button>
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-sm text-[var(--ink-secondary)]">

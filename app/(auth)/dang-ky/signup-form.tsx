@@ -141,7 +141,7 @@ export function SignupForm({ redirectTo }: { redirectTo?: string }) {
         disabled={isPending}
         className={buttonClasses({ variant: "forest", size: "lg", className: "w-full" })}
       >
-        {isPending ? "Đang tạo tài khoản..." : "Đăng ký tài khoản"}
+        {isPending ? "Đang tạo tài khoản…" : "Đăng ký tài khoản"}
       </button>
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-sm text-[var(--ink-secondary)]">

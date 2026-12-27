@@ -306,7 +306,7 @@ export function VatTuManager({
               disabled={isPending || matHang.length === 0}
               className={buttonClasses({ variant: "forest", size: "md", className: "w-full" })}
             >
-              {isPending ? "Đang lưu..." : "Ghi nhận phiếu kho"}
+              {isPending ? "Đang lưu…" : "Ghi nhận phiếu kho"}
             </button>
           </div>
         </form>
@@ -394,7 +394,7 @@ export function VatTuManager({
         <Panel className="border-2 border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-[var(--status-crimson)]">
-              Xử lý dụng cụ hư hỏng / mất (E5, T9):{" "}
+              Xử lý dụng cụ hư hỏng / mất:{" "}
               <span className="font-ledger">{huHongTarget.ma_phieu_thue}</span> ·{" "}
               {huHongTarget.ten_hang}
             </h2>
@@ -508,7 +508,7 @@ export function VatTuManager({
             }}
             className={buttonClasses({ variant: "danger", size: "md" })}
           >
-            {isPending ? "Đang xử lý..." : "Xác nhận lập phiếu báo hỏng & cộng hóa đơn"}
+            {isPending ? "Đang xử lý…" : "Xác nhận lập phiếu báo hỏng & cộng hóa đơn"}
           </button>
         </Panel>
       ) : null}
@@ -516,7 +516,7 @@ export function VatTuManager({
       {/* Cảnh báo tồn tối thiểu & Yêu cầu bổ sung kho (E4) */}
       <Panel className="overflow-hidden">
         <PanelHeader
-          title="Cảnh báo tồn tối thiểu & Yêu cầu bổ sung kho (E4)"
+          title="Cảnh báo tồn tối thiểu & Yêu cầu bổ sung kho"
           action={
             matHangThap.length > 0 ? (
               <StatusBadge tone="amber" dot>
@@ -636,7 +636,7 @@ export function VatTuManager({
       {/* Phiếu báo hỏng tài sản (E5) */}
       {phieuBaoHong.length > 0 ? (
         <Panel className="overflow-hidden">
-          <PanelHeader title="Phiếu báo hỏng tài sản (E5)" />
+          <PanelHeader title="Phiếu báo hỏng tài sản" />
           <div tabIndex={0} className="overflow-x-auto">
             <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-xs">
               <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
@@ -692,7 +692,7 @@ export function VatTuManager({
       {/* Dụng cụ đang cho thuê */}
       {dangThue.length > 0 ? (
         <Panel className="overflow-hidden">
-          <PanelHeader title="Dụng cụ đang cho thuê (E2)" />
+          <PanelHeader title="Dụng cụ đang cho thuê" />
           <div tabIndex={0} className="overflow-x-auto">
             <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
               <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
