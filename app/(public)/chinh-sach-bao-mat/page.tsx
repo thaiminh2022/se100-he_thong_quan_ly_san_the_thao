@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function ChinhSachBaoMatPage() {
   return (
-    <div className="mx-auto max-w-4xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-2xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
       <header className="space-y-3 border-b border-[var(--border-hairline)] pb-6">
         <p className="text-sm font-semibold text-[var(--emerald-ink)]">Bảo vệ dữ liệu cá nhân</p>
         <h1 className="text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">

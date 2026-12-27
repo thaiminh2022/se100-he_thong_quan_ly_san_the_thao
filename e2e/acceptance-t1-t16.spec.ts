@@ -101,6 +101,8 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
       // Tạo lượt đặt hợp lệ 21:00 - 22:00 (sát giờ đóng cửa 22:00)
       await page.goto(`/lich-trong?ngay=${ngay}`);
       await page.getByTestId(`slot-${maSan}-21:00`).click();
+      if (await page.locator("#chon-thoi-luong").isHidden())
+        await page.getByRole("button", { name: "Chọn sân và giờ" }).click();
       await page.locator("#chon-thoi-luong").selectOption("60");
       await page.getByRole("checkbox").check();
       await page.getByRole("button", { name: /Xác nhận đặt sân/i }).click();
@@ -301,6 +303,8 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
       await expect(page).toHaveURL(/\/$/);
       await page.goto(`/lich-trong?ngay=${ngayThuong}`);
       await page.getByTestId(`slot-${maSan}-09:00`).click();
+      if (await page.locator("#chon-thoi-luong").isHidden())
+        await page.getByRole("button", { name: "Chọn sân và giờ" }).click();
       await page.locator("#chon-thoi-luong").selectOption("60");
       await page.getByRole("checkbox").check();
       await page.getByRole("button", { name: /Xác nhận đặt sân/i }).click();
@@ -315,6 +319,7 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
       await expect(staffPage).toHaveURL(/\/quan-ly/);
       await staffPage.goto(`/le-tan/hoa-don/${encodeURIComponent(maDat)}`);
 
+      await staffPage.getByRole("tab", { name: "F&B & Thuê" }).click();
       const fbForm = staffPage.locator("form", { hasText: "Thêm vào hóa đơn" });
       const fbSelect = fbForm.locator("select");
       const fbOption = await fbSelect
@@ -339,7 +344,11 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
         staffPage.getByText(/Đã lập phiếu cho thuê dụng cụ và cộng phí thuê vào hóa đơn/i),
       ).toBeVisible();
 
-      await staffPage.getByPlaceholder("Nhập mã voucher...").fill(maVoucher);
+      await staffPage.getByRole("tab", { name: "Thu tiền" }).click();
+      await expect(staffPage.locator("#soTienThu")).toHaveValue("116000");
+
+      await staffPage.getByRole("tab", { name: "Giảm giá & Điểm" }).click();
+      await staffPage.getByPlaceholder("Nhập mã voucher…").fill(maVoucher);
       await staffPage.getByRole("button", { name: "Áp dụng", exact: true }).click();
       await expect(staffPage.getByText(/Đã áp dụng voucher hợp lệ vào hóa đơn/i)).toBeVisible();
 
@@ -352,6 +361,12 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
         staffPage.locator("div", { hasText: /^Đã thu thành công/ }).locator("dd"),
       ).toContainText("24.000 đ");
       await expect(staffPage.getByTestId("con-phai-thu")).toContainText("101.000 đ");
+
+      await staffPage.getByRole("tab", { name: "Thu tiền" }).click();
+      await expect(staffPage.locator("#soTienThu")).toHaveValue("101000");
+      await expect(staffPage.locator("#tienKhachDua")).toHaveValue("101000");
+      await staffPage.locator("#tienKhachDua").fill("150000");
+      await expect(staffPage.getByText(/Tiền trả lại khách:/)).toContainText("49.000 đ");
     } finally {
       await staffCtx.close();
       await giaiPhongLuotDatTest([maDat]);
@@ -555,6 +570,8 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
       // Lượt 1 đặt trước khi đổi giá (đơn giá Tennis ngày thường 200.000đ/giờ -> 1 giờ = 200.000đ)
       await page.goto(`/lich-trong?ngay=${ngayThuong}&mon=tennis`);
       await page.getByTestId(`slot-${maSan}-09:00`).click();
+      if (await page.locator("#chon-thoi-luong").isHidden())
+        await page.getByRole("button", { name: "Chọn sân và giờ" }).click();
       await page.locator("#chon-thoi-luong").selectOption("60");
       await page.getByRole("checkbox").check();
       await page.getByRole("button", { name: /Xác nhận đặt sân/i }).click();
@@ -580,6 +597,8 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
       // Lượt 2 đặt sau khi đổi giá -> phải tính 240.000đ/giờ
       await page.goto(`/lich-trong?ngay=${ngayThuong}&mon=tennis`);
       await page.getByTestId(`slot-${maSan}-11:00`).click();
+      if (await page.locator("#chon-thoi-luong").isHidden())
+        await page.getByRole("button", { name: "Chọn sân và giờ" }).click();
       await page.locator("#chon-thoi-luong").selectOption("60");
       await page.getByRole("checkbox").check();
       await page.getByRole("button", { name: /Xác nhận đặt sân/i }).click();
@@ -632,6 +651,7 @@ test.describe("Nghiệm thu Đặc tả P1 (T9, T15)", () => {
       await dangNhapTaiKhoan(staffPage, "letan@test.local");
       await expect(staffPage).toHaveURL(/\/quan-ly/);
       await staffPage.goto(`/le-tan/hoa-don/${encodeURIComponent(maDat)}`);
+      await staffPage.getByRole("tab", { name: "F&B & Thuê" }).click();
 
       const thueForm = staffPage.locator("form", { hasText: "Lập phiếu thuê" });
       const thueSelect = thueForm.locator("select");
@@ -664,7 +684,7 @@ test.describe("Nghiệm thu Đặc tả P1 (T9, T15)", () => {
       await expect(dongThue).toBeVisible();
       await dongThue.getByRole("button", { name: "Hư hỏng / Mất" }).click();
 
-      await expect(vatTuPage.getByText(/Xử lý dụng cụ hư hỏng \/ mất \(E5, T9\)/i)).toBeVisible();
+      await expect(vatTuPage.getByText(/Xử lý dụng cụ hư hỏng \/ mất/i)).toBeVisible();
 
       // Nút xác nhận phải bị vô hiệu hóa khi chưa nhập lý do và chưa tích xác nhận đền bù
       const nutXacNhan = vatTuPage.getByRole("button", {
@@ -754,7 +774,7 @@ test.describe("Nghiệm thu Đặc tả P1 (T9, T15)", () => {
 
       // Lễ tân bật mô phỏng cổng lỗi (T15)
       await staffPage.goto(`/thanh-toan/gia-lap?maDat=${encodeURIComponent(maDatLoi)}`);
-      await staffPage.getByRole("button", { name: /Bật mô phỏng cổng lỗi \(T15\)/i }).click();
+      await staffPage.getByRole("button", { name: /Bật mô phỏng cổng lỗi/i }).click();
       await expect(staffPage.getByText(/Cổng thanh toán online tạm thời gặp sự cố/i)).toBeVisible();
 
       // Khách mở trang thanh toán -> phương thức online bị ẩn, được giữ chỗ để trả tiền mặt tại quầy

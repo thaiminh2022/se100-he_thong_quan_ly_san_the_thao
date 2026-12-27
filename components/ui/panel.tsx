@@ -34,7 +34,7 @@ export function PanelHeader({ title, description, action, tone = "surface" }: Pa
     >
       <div className="min-w-0">
         <h2
-          className={`text-sm font-semibold tracking-tight sm:text-[15px] ${
+          className={`text-sm font-semibold tracking-tight sm:text-base ${
             isForest ? "text-[var(--bg-surface)]" : "text-[var(--ink-primary)]"
           }`}
         >
@@ -42,13 +42,13 @@ export function PanelHeader({ title, description, action, tone = "surface" }: Pa
         </h2>
         {description ? (
           <p
-            className={`mt-0.5 text-xs ${isForest ? "text-[#B8D0C4]" : "text-[var(--ink-muted)]"}`}
+            className={`mt-0.5 text-xs ${isForest ? "text-[var(--forest-text)]" : "text-[var(--ink-muted)]"}`}
           >
             {description}
           </p>
         ) : null}
       </div>
-      {action ? <div className="shrink-0">{action}</div> : null}
+      {action ? <div className="max-w-full shrink-0">{action}</div> : null}
     </div>
   );
 }
@@ -71,10 +71,10 @@ const ACCENT_VALUE_CLASS: Record<NonNullable<MetricItem["accent"]>, string> = {
 
 const DARK_ACCENT_VALUE_CLASS: Record<NonNullable<MetricItem["accent"]>, string> = {
   default: "text-[var(--bg-surface)]",
-  emerald: "text-[#6EE7B7]",
-  cobalt: "text-[#7DD3FC]",
-  crimson: "text-[#FDA4AF]",
-  amber: "text-[#FDE68A]",
+  emerald: "text-[var(--emerald-highlight)]",
+  cobalt: "text-[var(--cobalt-on-forest)]",
+  crimson: "text-[var(--crimson-on-forest)]",
+  amber: "text-[var(--amber-on-forest)]",
 };
 
 export function MetricStrip({
@@ -106,12 +106,12 @@ export function MetricStrip({
         <div
           key={item.label}
           className={`flex flex-col justify-between px-4 py-3.5 sm:px-5 sm:py-4 ${
-            isForest ? "bg-[#0B261C]" : "bg-[var(--bg-surface)]"
+            isForest ? "bg-[var(--forest-deep)]" : "bg-[var(--bg-surface)]"
           }`}
         >
           <p
             className={`text-xs font-medium ${
-              isForest ? "text-[#B4CCC0]" : "text-[var(--ink-muted)]"
+              isForest ? "text-[var(--forest-muted)]" : "text-[var(--ink-muted)]"
             }`}
           >
             {item.label}
@@ -128,7 +128,7 @@ export function MetricStrip({
           </p>
           <p
             className={`mt-1 text-xs leading-snug ${
-              isForest ? "text-[#9AB5A8]" : "text-[var(--ink-muted)]"
+              isForest ? "text-[var(--forest-muted)]" : "text-[var(--ink-muted)]"
             }`}
           >
             {item.detail}

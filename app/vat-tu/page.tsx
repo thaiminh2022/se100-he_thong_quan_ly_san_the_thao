@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { PortalShell } from "@/components/portal-shell";
 import { Panel } from "@/components/ui/panel";
 import { yeuCauVaiTro } from "@/lib/auth/session";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 import {
   type HangHoaKhoRow,
@@ -155,21 +156,33 @@ async function VatTuNoiDung() {
       tieuDe="Kho & vật tư"
     >
       <div className="space-y-6">
-        <Panel className="p-6">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--status-plum)]">
-            Quản lý kho &amp; dụng cụ · E2, E3
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-            Nhập, xuất kho &amp; Theo dõi dụng cụ cho thuê
-          </h1>
-          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Mọi biến động tồn kho đều ghi qua phiếu truy vết và không cho phép tồn kho âm.
-          </p>
+        <Panel className="flex flex-wrap items-start justify-between gap-4 p-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--status-plum)]">
+              Quản lý kho &amp; dụng cụ
+            </p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+              Nhập, xuất kho &amp; Theo dõi dụng cụ cho thuê
+            </h1>
+            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+              Mọi biến động tồn kho đều ghi qua phiếu truy vết và không cho phép tồn kho âm.
+            </p>
+          </div>
+          <a
+            href="/api/xuat-bao-cao/vat-tu"
+            download
+            className="inline-flex min-h-11 sm:min-h-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)]"
+          >
+            Xuất CSV tồn kho
+          </a>
         </Panel>
 
         {hhRes.error ? (
-          <div className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-4 text-sm text-[var(--status-crimson)]">
-            Không thể tải danh mục vật tư: {hhRes.error.message}
+          <div
+            role="alert"
+            className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-4 text-sm text-[var(--status-crimson)]"
+          >
+            {chuanHoaLoiCSDL(hhRes.error, "Không thể tải danh mục vật tư.")}
           </div>
         ) : (
           <VatTuManager
@@ -190,7 +203,7 @@ export default function VatTuPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
-          Đang kiểm tra quyền truy cập kho vật tư...
+          Đang kiểm tra quyền truy cập kho vật tư…
         </div>
       }
     >

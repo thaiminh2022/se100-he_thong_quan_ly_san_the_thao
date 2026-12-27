@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { kiemTraVaiTroAction } from "@/lib/auth/session";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 
 export type KetQuaHoanTien =
@@ -54,7 +55,11 @@ export async function taoYeuCauHoanTienAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(error, "Không thể tạo yêu cầu hoàn tiền."),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể tạo yêu cầu hoàn tiền.");
@@ -82,7 +87,11 @@ export async function duyetYeuCauHoanTienAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(error, "Không thể duyệt yêu cầu hoàn tiền."),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể duyệt yêu cầu hoàn tiền.");
@@ -110,7 +119,11 @@ export async function xacNhanDaHoanTienAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(error, "Không thể xác nhận đã hoàn tiền."),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể xác nhận đã hoàn tiền.");

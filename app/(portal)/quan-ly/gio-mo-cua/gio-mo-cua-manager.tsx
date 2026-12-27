@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { FieldLabel, Input, Select } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import {
   TEN_THU_TRONG_TUAN,
@@ -88,7 +89,7 @@ function DongGioMoCua({ item }: { item: CauHinhGioMoCua }) {
                     "border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] text-[var(--status-crimson)] hover:bg-[var(--status-crimson-tint)]",
                 })}
               >
-                {deletePending ? "Đang xóa..." : "Xóa"}
+                {deletePending ? "Đang xóa…" : "Xóa"}
               </button>
             </form>
           </div>
@@ -102,106 +103,104 @@ function DongGioMoCua({ item }: { item: CauHinhGioMoCua }) {
               <input type="hidden" name="gio_mo_cua_id" value={item.id} />
 
               <div>
-                <label className="block text-xs font-medium text-[var(--ink-secondary)]">
-                  Thứ trong tuần
-                </label>
-                <select
+                <FieldLabel className="sm:text-xs">Thứ trong tuần</FieldLabel>
+                <Select
                   name="thu_trong_tuan"
+                  controlSize="sm"
                   defaultValue={String(item.thuTrongTuan)}
-                  className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--ink-primary)]"
+                  className="mt-1"
                 >
                   {DANH_SACH_THU.map((thu) => (
                     <option key={thu} value={thu}>
                       {TEN_THU_TRONG_TUAN[thu]}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--ink-secondary)]">
-                  Mùa / đợt áp dụng
-                </label>
-                <input
+                <FieldLabel className="sm:text-xs">Mùa / đợt áp dụng</FieldLabel>
+                <Input
                   name="mua"
                   type="text"
+                  controlSize="sm"
+                  mono
                   required
                   defaultValue={item.mua}
-                  className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm font-ledger text-[var(--ink-primary)]"
+                  className="mt-1"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--ink-secondary)]">
-                  Giờ mở cửa
-                </label>
-                <select
+                <FieldLabel className="sm:text-xs">Giờ mở cửa</FieldLabel>
+                <Select
                   name="gio_mo"
+                  controlSize="sm"
+                  mono
                   defaultValue={formatPhutSangGio(item.gioMoPhut)}
-                  className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm font-ledger text-[var(--ink-primary)]"
+                  className="mt-1"
                 >
                   {MOC_GIO_MO.map((gio) => (
                     <option key={gio} value={gio}>
                       {gio}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--ink-secondary)]">
-                  Giờ đóng cửa
-                </label>
-                <select
+                <FieldLabel className="sm:text-xs">Giờ đóng cửa</FieldLabel>
+                <Select
                   name="gio_dong"
+                  controlSize="sm"
+                  mono
                   defaultValue={formatPhutSangGio(item.gioDongPhut)}
-                  className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm font-ledger text-[var(--ink-primary)]"
+                  className="mt-1"
                 >
                   {MOC_GIO_DONG.map((gio) => (
                     <option key={gio} value={gio}>
                       {gio}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--ink-secondary)]">
-                  Hiệu lực từ
-                </label>
-                <input
+                <FieldLabel className="sm:text-xs">Hiệu lực từ</FieldLabel>
+                <Input
                   name="hieu_luc_tu"
                   type="date"
+                  controlSize="sm"
+                  mono
                   required
                   defaultValue={item.hieuLucTu}
-                  className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm font-ledger text-[var(--ink-primary)]"
+                  className="mt-1"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--ink-secondary)]">
-                  Hết hạn từ (tùy chọn)
-                </label>
-                <input
+                <FieldLabel className="sm:text-xs">Hết hạn từ (tùy chọn)</FieldLabel>
+                <Input
                   name="het_han_tu"
                   type="date"
+                  controlSize="sm"
+                  mono
                   defaultValue={item.hetHanTu ?? ""}
-                  className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm font-ledger text-[var(--ink-primary)]"
+                  className="mt-1"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--ink-secondary)]">
-                  Trạng thái
-                </label>
-                <select
+                <FieldLabel className="sm:text-xs">Trạng thái</FieldLabel>
+                <Select
                   name="dang_mo_cua"
+                  controlSize="sm"
                   defaultValue={item.dangMoCua ? "true" : "false"}
-                  className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--ink-primary)]"
+                  className="mt-1"
                 >
                   <option value="true">Đang mở cửa</option>
                   <option value="false">Đóng cửa</option>
-                </select>
+                </Select>
               </div>
 
               <div className="flex items-end justify-end">
@@ -210,7 +209,7 @@ function DongGioMoCua({ item }: { item: CauHinhGioMoCua }) {
                   disabled={editPending}
                   className={buttonClasses({ variant: "forest", size: "sm" })}
                 >
-                  {editPending ? "Đang lưu..." : "Lưu giờ mở cửa"}
+                  {editPending ? "Đang lưu…" : "Lưu giờ mở cửa"}
                 </button>
               </div>
             </form>
@@ -235,7 +234,7 @@ export function GioMoCuaManager({ danhSach }: { danhSach: readonly CauHinhGioMoC
           <p className="text-sm text-[var(--ink-secondary)]">
             Mỗi thứ trong tuần không được chồng khoảng ngày hiệu lực với cấu hình khác (ràng buộc{" "}
             <code className="font-ledger text-xs">23P01</code>). Đặt sân ngoài giờ mở cửa sẽ bị từ
-            chối tự động (B3, T4).
+            chối tự động.
           </p>
 
           {createState.error ? (
@@ -258,134 +257,90 @@ export function GioMoCuaManager({ danhSach }: { danhSach: readonly CauHinhGioMoC
 
           <form action={createAction} className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <label
-                htmlFor="thu_trong_tuan"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="thu_trong_tuan" className="sm:text-xs">
                 Thứ trong tuần
-              </label>
-              <select
-                id="thu_trong_tuan"
-                name="thu_trong_tuan"
-                defaultValue="1"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
-              >
+              </FieldLabel>
+              <Select id="thu_trong_tuan" name="thu_trong_tuan" defaultValue="1" className="mt-1">
                 {DANH_SACH_THU.map((thu) => (
                   <option key={thu} value={thu}>
                     {TEN_THU_TRONG_TUAN[thu]}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
-              <label
-                htmlFor="mua"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="mua" className="sm:text-xs">
                 Mùa / đợt áp dụng
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="mua"
                 name="mua"
                 type="text"
+                mono
                 required
                 defaultValue="mua_he_2027"
                 placeholder="mac_dinh"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="gio_mo"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="gio_mo" className="sm:text-xs">
                 Giờ mở cửa
-              </label>
-              <select
-                id="gio_mo"
-                name="gio_mo"
-                defaultValue="06:00"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
-              >
+              </FieldLabel>
+              <Select id="gio_mo" name="gio_mo" mono defaultValue="06:00" className="mt-1">
                 {MOC_GIO_MO.map((gio) => (
                   <option key={gio} value={gio}>
                     {gio}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
-              <label
-                htmlFor="gio_dong"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="gio_dong" className="sm:text-xs">
                 Giờ đóng cửa
-              </label>
-              <select
-                id="gio_dong"
-                name="gio_dong"
-                defaultValue="22:00"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
-              >
+              </FieldLabel>
+              <Select id="gio_dong" name="gio_dong" mono defaultValue="22:00" className="mt-1">
                 {MOC_GIO_DONG.map((gio) => (
                   <option key={gio} value={gio}>
                     {gio}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
-              <label
-                htmlFor="gmc_hieu_luc_tu"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="gmc_hieu_luc_tu" className="sm:text-xs">
                 Hiệu lực từ ngày
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="gmc_hieu_luc_tu"
                 name="hieu_luc_tu"
                 type="date"
+                mono
                 required
                 defaultValue="2027-01-01"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="gmc_het_han_tu"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="gmc_het_han_tu" className="sm:text-xs">
                 Hết hạn từ ngày (tùy chọn)
-              </label>
-              <input
-                id="gmc_het_han_tu"
-                name="het_han_tu"
-                type="date"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
-              />
+              </FieldLabel>
+              <Input id="gmc_het_han_tu" name="het_han_tu" type="date" mono className="mt-1" />
             </div>
 
             <div>
-              <label
-                htmlFor="dang_mo_cua"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="dang_mo_cua" className="sm:text-xs">
                 Trạng thái mở cửa
-              </label>
-              <select
-                id="dang_mo_cua"
-                name="dang_mo_cua"
-                defaultValue="true"
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
-              >
+              </FieldLabel>
+              <Select id="dang_mo_cua" name="dang_mo_cua" defaultValue="true" className="mt-1">
                 <option value="true">Đang mở cửa</option>
                 <option value="false">Đóng cửa</option>
-              </select>
+              </Select>
             </div>
 
             <div className="flex items-end justify-end">
@@ -398,7 +353,7 @@ export function GioMoCuaManager({ danhSach }: { danhSach: readonly CauHinhGioMoC
                   className: "w-full sm:w-auto",
                 })}
               >
-                {createPending ? "Đang thêm..." : "Thêm lịch mở cửa"}
+                {createPending ? "Đang thêm…" : "Thêm lịch mở cửa"}
               </button>
             </div>
           </form>
@@ -408,7 +363,7 @@ export function GioMoCuaManager({ danhSach }: { danhSach: readonly CauHinhGioMoC
       <Panel className="overflow-hidden">
         <PanelHeader title={`Cấu hình giờ mở cửa hiện tại (${danhSach.length})`} />
 
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left">
             <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
               <tr>

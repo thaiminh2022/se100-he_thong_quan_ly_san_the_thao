@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/button";
+import { FieldLabel, Input, Select } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import {
   NHAN_MON,
@@ -78,7 +79,7 @@ export function GiaiDauManager({
       ) : null}
 
       <Panel className="overflow-hidden">
-        <PanelHeader title="Tạo giải đấu mới (H2)" />
+        <PanelHeader title="Tạo giải đấu mới" />
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -103,79 +104,91 @@ export function GiaiDauManager({
           className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4"
         >
           <div className="sm:col-span-2">
-            <label className="block text-xs font-medium text-[var(--ink-secondary)]">
+            <FieldLabel htmlFor="tenGiai" className="sm:text-xs">
               Tên giải đấu
-            </label>
-            <input
+            </FieldLabel>
+            <Input
               type="text"
               required
+              id="tenGiai"
               value={tenGiai}
               onChange={(e) => setTenGiai(e.target.value)}
               placeholder="Giải Cầu lông Mở rộng SE100"
-              className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+              className="mt-1"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[var(--ink-secondary)]">
+            <FieldLabel htmlFor="loaiMon" className="sm:text-xs">
               Môn thi đấu
-            </label>
-            <select
+            </FieldLabel>
+            <Select
+              id="loaiMon"
               value={loaiMon}
               onChange={(e) => setLoaiMon(e.target.value as LoaiMon)}
-              className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+              className="mt-1"
             >
               {(["cau_long", "pickleball", "tennis"] as const).map((m) => (
                 <option key={m} value={m}>
                   {NHAN_MON[m]}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[var(--ink-secondary)]">
+            <FieldLabel htmlFor="lePhi" className="sm:text-xs">
               Lệ phí (VNĐ)
-            </label>
-            <input
+            </FieldLabel>
+            <Input
               type="number"
+              mono
               min={0}
               step={10000}
+              id="lePhi"
               value={lePhi}
               onChange={(e) => setLePhi(Number(e.target.value))}
-              className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
+              className="mt-1"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[var(--ink-secondary)]">Từ ngày</label>
-            <input
+            <FieldLabel htmlFor="ngayBatDau" className="sm:text-xs">
+              Từ ngày
+            </FieldLabel>
+            <Input
               type="date"
+              mono
               required
+              id="ngayBatDau"
               value={ngayBatDau}
               onChange={(e) => setNgayBatDau(e.target.value)}
-              className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
+              className="mt-1"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[var(--ink-secondary)]">
+            <FieldLabel htmlFor="ngayKetThuc" className="sm:text-xs">
               Đến ngày
-            </label>
-            <input
+            </FieldLabel>
+            <Input
               type="date"
+              mono
               required
+              id="ngayKetThuc"
               value={ngayKetThuc}
               onChange={(e) => setNgayKetThuc(e.target.value)}
-              className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
+              className="mt-1"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[var(--ink-secondary)]">
+            <FieldLabel htmlFor="soLuongToiDa" className="sm:text-xs">
               Số lượng tối đa
-            </label>
-            <input
+            </FieldLabel>
+            <Input
               type="number"
+              mono
               min={2}
+              id="soLuongToiDa"
               value={soLuongToiDa}
               onChange={(e) => setSoLuongToiDa(Number(e.target.value))}
-              className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
+              className="mt-1"
             />
           </div>
           <div className="flex items-end">
@@ -192,7 +205,7 @@ export function GiaiDauManager({
 
       <Panel className="overflow-hidden">
         <PanelHeader title="Gán lịch thi đấu chiếm sân (dùng chung kiểm tra xung đột)" />
-        <div className="p-5 space-y-4">
+        <div className="space-y-4 p-5">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -213,57 +226,62 @@ export function GiaiDauManager({
             }}
             className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
           >
-            <select
+            <Select
+              aria-label="Giải đấu"
               value={lichGiaiId}
               onChange={(e) => setLichGiaiId(e.target.value)}
-              className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
             >
               {danhSachGiai.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.ma_giai} - {g.ten_giai}
                 </option>
               ))}
-            </select>
-            <select
+            </Select>
+            <Select
+              aria-label="Sân thi đấu"
               value={lichSanId}
               onChange={(e) => setLichSanId(e.target.value)}
-              className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
             >
               {cacSan.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.ma_san} - {s.ten_san}
                 </option>
               ))}
-            </select>
-            <input
+            </Select>
+            <Input
               type="text"
               required
+              aria-label="Tên trận hoặc vòng đấu"
               value={tenTranDau}
               onChange={(e) => setTenTranDau(e.target.value)}
               placeholder="Tên trận / vòng đấu"
-              className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
             />
-            <input
+            <Input
               type="date"
+              mono
               required
+              aria-label="Ngày thi đấu"
               value={lichNgay}
               onChange={(e) => setLichNgay(e.target.value)}
-              className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
             />
             <div className="flex gap-2">
-              <input
+              <Input
                 type="time"
+                mono
                 required
+                aria-label="Giờ bắt đầu"
                 value={lichGioBd}
                 onChange={(e) => setLichGioBd(e.target.value)}
-                className="flex-1 rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
+                className="min-w-0 flex-1"
               />
-              <input
+              <Input
                 type="time"
+                mono
                 required
+                aria-label="Giờ kết thúc"
                 value={lichGioKt}
                 onChange={(e) => setLichGioKt(e.target.value)}
-                className="flex-1 rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
+                className="min-w-0 flex-1"
               />
             </div>
             <button
@@ -276,7 +294,7 @@ export function GiaiDauManager({
           </form>
 
           {danhSachLich.length > 0 ? (
-            <ul className="divide-y divide-[var(--border-hairline)] rounded-[var(--radius-control)] border border-[var(--border-hairline)] text-xs">
+            <ul className="divide-y divide-[var(--border-hairline)] text-xs">
               {danhSachLich.map((l) => {
                 const s = sanMap.get(l.san_id);
                 const g = giaiMap.get(l.giai_dau_id);

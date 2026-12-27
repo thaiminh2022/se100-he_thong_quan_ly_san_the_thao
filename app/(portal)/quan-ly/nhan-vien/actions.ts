@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { NHAN_VAI_TRO, kiemTraVaiTroAction, laVaiTroNhanVien } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 
 export interface KetQuaHanhDongNhanVien {
@@ -98,7 +99,9 @@ export async function taoNhanVienAction(
     if (insertError.code === "23505") {
       return { error: "Mã nhân viên hoặc tên đăng nhập đã tồn tại." };
     }
-    return { error: `Không thể lưu hồ sơ nhân viên: ${insertError.message}` };
+    return {
+      error: chuanHoaLoiCSDL(insertError, "Không thể lưu hồ sơ nhân viên. Vui lòng thử lại."),
+    };
   }
 
   revalidatePath("/quan-ly/nhan-vien");
@@ -146,7 +149,7 @@ export async function doiVaiTroNhanVienAction(
     .eq("id", nhanVienId);
 
   if (updateError) {
-    return { error: `Không thể cập nhật vai trò: ${updateError.message}` };
+    return { error: chuanHoaLoiCSDL(updateError, "Không thể cập nhật vai trò. Vui lòng thử lại.") };
   }
 
   revalidatePath("/quan-ly/nhan-vien");
@@ -190,7 +193,12 @@ export async function thuHoiNhanVienAction(
     .eq("id", nhanVienId);
 
   if (updateError) {
-    return { error: `Không thể cập nhật trạng thái nhân viên: ${updateError.message}` };
+    return {
+      error: chuanHoaLoiCSDL(
+        updateError,
+        "Không thể cập nhật trạng thái nhân viên. Vui lòng thử lại.",
+      ),
+    };
   }
 
   const admin = createAdminClient();
@@ -199,7 +207,10 @@ export async function thuHoiNhanVienAction(
   });
 
   if (banError) {
-    return { error: `Đã đổi trạng thái thu hồi nhưng khóa Auth thất bại: ${banError.message}` };
+    return {
+      error:
+        "Đã đổi trạng thái thu hồi nhưng chưa khóa được tài khoản đăng nhập. Vui lòng thử lại.",
+    };
   }
 
   const { error: rpcError } = await admin.rpc("thu_hoi_phien_nhan_vien", {
@@ -208,7 +219,8 @@ export async function thuHoiNhanVienAction(
 
   if (rpcError) {
     return {
-      error: `Đã thu hồi quyền và khóa đăng nhập nhưng xóa phiên đang mở lỗi: ${rpcError.message}`,
+      error:
+        "Đã thu hồi quyền và khóa đăng nhập nhưng chưa xóa hết phiên đang mở. Vui lòng thử lại.",
     };
   }
 
@@ -249,7 +261,7 @@ export async function khoiPhucNhanVienAction(
   });
 
   if (unbanError) {
-    return { error: `Không thể mở khóa tài khoản Auth: ${unbanError.message}` };
+    return { error: "Không thể mở khóa tài khoản đăng nhập. Vui lòng thử lại." };
   }
 
   const { error: updateError } = await supabase
@@ -258,7 +270,9 @@ export async function khoiPhucNhanVienAction(
     .eq("id", nhanVienId);
 
   if (updateError) {
-    return { error: `Không thể khôi phục hồ sơ nhân viên: ${updateError.message}` };
+    return {
+      error: chuanHoaLoiCSDL(updateError, "Không thể khôi phục hồ sơ nhân viên. Vui lòng thử lại."),
+    };
   }
 
   revalidatePath("/quan-ly/nhan-vien");

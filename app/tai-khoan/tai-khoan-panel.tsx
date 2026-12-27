@@ -3,10 +3,18 @@
 import { useState, useTransition } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { FieldLabel, Input } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { NHAN_HANG_HOI_VIEN, type HangHoiVien } from "@/domain/hoi-vien";
 import { dinhDangNgayGioVN } from "@/lib/dat-san/types";
 import { capNhatRiengTuAction, taoYeuCauXoaDuLieuAction } from "@/lib/tai-khoan/actions";
+
+const NHAN_TRANG_THAI_YEU_CAU: Record<string, string> = {
+  cho_xu_ly: "Chờ xử lý",
+  dang_xu_ly: "Đang xử lý",
+  da_hoan_thanh: "Đã hoàn thành",
+  tu_choi: "Từ chối",
+};
 
 export interface HoSoKhachHangPanelProps {
   readonly khachHang: {
@@ -118,43 +126,38 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
       </section>
 
       <Panel className="overflow-hidden">
-        <PanelHeader title="Thông tin cá nhân & Tùy chọn liên lạc (F5, C8)" />
+        <PanelHeader title="Thông tin cá nhân & Tùy chọn liên lạc" />
         <form onSubmit={handleLuuThongTin} className="space-y-4 p-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label
-                htmlFor="tk-hoten"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="tk-hoten" className="sm:text-xs">
                 Họ tên
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="tk-hoten"
                 type="text"
                 required
                 value={hoTen}
                 onChange={(e) => setHoTen(e.target.value)}
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+                className="mt-1"
               />
             </div>
             <div>
-              <label
-                htmlFor="tk-sdt"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
+              <FieldLabel htmlFor="tk-sdt" className="sm:text-xs">
                 Số điện thoại
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="tk-sdt"
                 type="text"
+                mono
                 value={soDienThoai}
                 onChange={(e) => setSoDienThoai(e.target.value)}
-                className="mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 font-ledger text-sm text-[var(--ink-primary)]"
+                className="mt-1"
               />
             </div>
           </div>
 
-          <div className="space-y-2 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4">
+          <div className="space-y-2 border-l-2 border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4">
             <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[var(--ink-secondary)]">
               <input
                 type="checkbox"
@@ -163,8 +166,8 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
                 className="mt-0.5 h-4 w-4 rounded border-[var(--border-control)] text-[var(--emerald-accent)]"
               />
               <span>
-                <strong>Đồng ý nhận nhắc lịch chơi sân trước 60 phút (C8):</strong> Email thông báo
-                giao dịch &amp; nhắc giờ chơi. Độc lập hoàn toàn với tin quảng bá.
+                <strong>Đồng ý nhận nhắc lịch chơi sân trước 60 phút:</strong> Email thông báo giao
+                dịch &amp; nhắc giờ chơi. Độc lập hoàn toàn với tin quảng bá.
               </span>
             </label>
             <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[var(--ink-secondary)]">
@@ -175,8 +178,8 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
                 className="mt-0.5 h-4 w-4 rounded border-[var(--border-control)] text-[var(--emerald-accent)]"
               />
               <span>
-                <strong>Đồng ý nhận tin khuyến mãi / quảng bá (F5):</strong> Khi bỏ chọn, hệ thống
-                từ chối gửi tin khuyến mãi nhưng vẫn giữ nhắc lịch nếu bạn bật ở trên.
+                <strong>Đồng ý nhận tin khuyến mãi / quảng bá:</strong> Khi bỏ chọn, hệ thống từ
+                chối gửi tin khuyến mãi nhưng vẫn giữ nhắc lịch nếu bạn bật ở trên.
               </span>
             </label>
           </div>
@@ -186,13 +189,13 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
             disabled={isPending}
             className={buttonClasses({ variant: "forest" })}
           >
-            {isPending ? "Đang lưu..." : "Lưu thay đổi"}
+            {isPending ? "Đang lưu…" : "Lưu thay đổi"}
           </button>
         </form>
       </Panel>
 
       <Panel className="overflow-hidden">
-        <PanelHeader title="Quyền dữ liệu cá nhân & Yêu cầu xóa dữ liệu (F5)" />
+        <PanelHeader title="Quyền dữ liệu cá nhân & Yêu cầu xóa dữ liệu" />
         <div className="space-y-4 p-6">
           <p className="text-xs text-[var(--ink-secondary)]">
             Theo quy định lưu trữ kế toán, giao dịch thanh toán và nhật ký kiểm toán bất biến được
@@ -200,12 +203,13 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
             xóa.
           </p>
           <div className="flex flex-wrap gap-3">
-            <input
+            <Input
               type="text"
               value={lyDoXoa}
               onChange={(e) => setLyDoXoa(e.target.value)}
+              aria-label="Lý do yêu cầu xóa tài khoản"
               placeholder="Lý do yêu cầu (tùy chọn)"
-              className="min-w-[220px] flex-1 rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+              className="min-w-0 w-full sm:w-auto sm:flex-1"
             />
             <button
               type="button"
@@ -232,7 +236,9 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
                     {yc.ly_do ? ` — ${yc.ly_do}` : ""} (
                     <span className="font-ledger">{dinhDangNgayGioVN(yc.created_at)}</span>)
                   </span>
-                  <StatusBadge tone="neutral">{yc.trang_thai}</StatusBadge>
+                  <StatusBadge tone="neutral">
+                    {NHAN_TRANG_THAI_YEU_CAU[yc.trang_thai] ?? yc.trang_thai}
+                  </StatusBadge>
                 </li>
               ))}
             </ul>

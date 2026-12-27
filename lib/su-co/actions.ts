@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { kiemTraVaiTroAction, layNguoiDungHienTai } from "@/lib/auth/session";
 import { guiEmailThongBaoDongSan } from "@/lib/email/mailer";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 
 export type KetQuaSuCo =
@@ -61,7 +62,11 @@ export async function taoTicketSuCoAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(error, "Không thể tạo ticket sự cố."),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể tạo ticket sự cố.");
@@ -99,7 +104,11 @@ export async function capNhatTicketSuCoAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(error, "Không thể cập nhật ticket sự cố."),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể cập nhật ticket sự cố.");
@@ -121,7 +130,11 @@ export async function xacNhanTicketSuCoAction(suCoId: string): Promise<KetQuaSuC
   const { data, error } = await supabase.rpc("xac_nhan_ticket_su_co", { p_su_co_id: suCoId });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(error, "Không thể xác nhận ticket sự cố."),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể xác nhận ticket sự cố.");
@@ -165,7 +178,11 @@ export async function xuLyLuotBiAnhHuongAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(error, "Không thể xử lý lượt đặt bị ảnh hưởng."),
+    };
   }
 
   const kq = phanTichRpc(data, "Không thể xử lý lượt đặt bị ảnh hưởng.");

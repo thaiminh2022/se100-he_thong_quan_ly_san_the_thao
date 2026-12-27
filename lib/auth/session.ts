@@ -197,6 +197,11 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
       moTa: "Thiết lập khung giờ hoạt động theo thứ",
     },
     {
+      href: "/quan-ly/cau-hinh",
+      nhan: "Cấu hình tham số",
+      moTa: "Điều chỉnh quy tắc đặt sân, hủy cọc, hội viên và khấu hao",
+    },
+    {
       href: "/quan-ly/nhan-vien",
       nhan: "Nhân viên & phân quyền",
       moTa: "Tạo tài khoản, đổi vai trò, thu hồi quyền",
@@ -238,7 +243,7 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
     },
     {
       href: "/quan-ly/giai-dau",
-      nhan: "Giải đấu (P2)",
+      nhan: "Giải đấu",
       moTa: "Tổ chức giải đấu và gán lịch chiếm sân",
     },
     {
@@ -254,7 +259,12 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
     {
       href: "/ke-toan",
       nhan: "Kế toán & doanh thu",
-      moTa: "Theo dõi giao dịch thu và nhật ký kiểm toán",
+      moTa: "Theo dõi giao dịch thu và báo cáo tài chính",
+    },
+    {
+      href: "/quan-ly/nhat-ky",
+      nhan: "Nhật ký thao tác",
+      moTa: "Tra cứu lịch sử sửa đổi tiền, lịch và quyền (bất biến)",
     },
     {
       href: "/vat-tu",
@@ -333,7 +343,12 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
     {
       href: "/ke-toan",
       nhan: "Kế toán & doanh thu",
-      moTa: "Báo cáo giao dịch thanh toán và nhật ký thao tác",
+      moTa: "Báo cáo giao dịch thanh toán và doanh thu",
+    },
+    {
+      href: "/quan-ly/nhat-ky",
+      nhan: "Nhật ký thao tác",
+      moTa: "Tra cứu lịch sử sửa đổi tiền, lịch và quyền (bất biến)",
     },
     {
       href: "/le-tan/ca-lam",

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { controlClasses } from "@/components/ui/field";
 import {
   IconAlert,
   IconArrowLeft,
@@ -129,19 +130,21 @@ export function PortalDesktopNav({
             type="search"
             value={tuKhoaLoc}
             onChange={(e) => setTuKhoaLoc(e.target.value)}
-            placeholder="Tìm nhanh phân hệ..."
-            className="w-full rounded-[var(--radius-control)] border border-white/15 bg-white/8 px-2.5 py-1.5 text-xs text-[var(--bg-surface)] placeholder:text-[#8FB3A2] focus:border-[var(--emerald-bright)] focus:outline-none"
+            placeholder="Tìm nhanh phân hệ…"
+            className={controlClasses({ tone: "on-dark", size: "sm" })}
           />
         </div>
       ) : null}
 
       {cacNhom.length === 0 ? (
-        <p className="px-3 py-2 text-xs text-[#8FB3A2]">Không tìm thấy phân hệ phù hợp.</p>
+        <p className="px-3 py-2 text-xs text-[var(--forest-muted)]">
+          Không tìm thấy phân hệ phù hợp.
+        </p>
       ) : (
         <div className="space-y-4">
           {cacNhom.map(({ nhom, items }) => (
             <div key={nhom}>
-              <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#8FB3A2]">
+              <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--forest-muted)]">
                 {nhom}
               </p>
               <ul className="flex flex-col gap-0.5">
@@ -155,12 +158,14 @@ export function PortalDesktopNav({
                         className={`flex items-center gap-2.5 rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium transition-colors duration-150 ${
                           dangChon
                             ? "bg-[var(--forest-elevated)] text-[var(--bg-surface)] font-semibold ring-1 ring-inset ring-[var(--emerald-bright)]/40"
-                            : "text-[#C2D6CC] hover:bg-white/8 hover:text-[var(--bg-surface)]"
+                            : "text-[var(--forest-text)] hover:bg-white/8 hover:text-[var(--bg-surface)]"
                         }`}
                       >
                         <span
                           className={
-                            dangChon ? "text-[#6EE7B7] shrink-0" : "text-[#8FB3A2] shrink-0"
+                            dangChon
+                              ? "text-[var(--emerald-highlight)] shrink-0"
+                              : "text-[var(--forest-muted)] shrink-0"
                           }
                         >
                           {layIconChoMenu(muc.href)}

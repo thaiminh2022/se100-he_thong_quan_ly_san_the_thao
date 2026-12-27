@@ -7,6 +7,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { yeuCauDangNhap } from "@/lib/auth/session";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import {
   NHAN_MON,
   type LoaiMon,
@@ -123,11 +124,11 @@ async function LichSuDatSanNoiDung() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3 text-xs">
-            <div className="rounded-[var(--radius-control)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] px-3.5 py-2">
+            <div className="border-l-2 border-[var(--emerald-line)] bg-[var(--emerald-tint)] px-3.5 py-2">
               <span className="text-[var(--emerald-ink)]">Điểm tích lũy: </span>
               <strong className="font-ledger text-[var(--emerald-ink)]">{diemTichLuy}</strong>
             </div>
-            <div className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-2">
+            <div className="border-l-2 border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-2">
               <span className="text-[var(--ink-secondary)]">Điểm phạt no-show: </span>
               <strong
                 className={`font-ledger ${
@@ -141,8 +142,8 @@ async function LichSuDatSanNoiDung() {
         </div>
 
         {diemPhat > 3 ? (
-          <div className="rounded-[var(--radius-control)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-3.5 text-xs text-[var(--status-crimson)]">
-            Lưu ý (F3): Tài khoản của bạn hiện có{" "}
+          <div className="border-l-2 border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-3.5 text-xs text-[var(--status-crimson)]">
+            Lưu ý: Tài khoản của bạn hiện có{" "}
             <strong className="font-ledger">{diemPhat} điểm phạt vắng mặt</strong> (&gt; 3 điểm), hệ
             thống bắt buộc thanh toán đặt cọc khi đặt sân trực tuyến.
           </div>
@@ -150,8 +151,11 @@ async function LichSuDatSanNoiDung() {
       </Panel>
 
       {ldRes.error ? (
-        <div className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-4 text-sm text-[var(--status-crimson)]">
-          Không thể tải lịch sử đặt sân: {ldRes.error.message}
+        <div
+          role="alert"
+          className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-4 text-sm text-[var(--status-crimson)]"
+        >
+          {chuanHoaLoiCSDL(ldRes.error, "Không thể tải lịch sử đặt sân.")}
         </div>
       ) : cacLuot.length === 0 ? (
         <Panel className="space-y-3 p-8 text-center">
@@ -250,7 +254,7 @@ export default function LichSuDatSanPage() {
         <Suspense
           fallback={
             <div className="mx-auto max-w-5xl text-sm text-[var(--ink-muted)]">
-              Đang tải lịch sử đặt sân...
+              Đang tải lịch sử đặt sân…
             </div>
           }
         >

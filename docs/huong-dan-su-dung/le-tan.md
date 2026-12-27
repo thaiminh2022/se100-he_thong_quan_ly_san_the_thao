@@ -44,21 +44,24 @@ Mọi khoản thu tại quầy gắn với ca đang mở; chưa mở ca thì kh�
 Menu **Lịch hôm nay & Check-in** liệt kê lượt trong ngày theo giờ, kèm trạng thái lượt và thanh toán.
 
 - Khách đến: bấm **Check-in** (lượt **Đã xác nhận** → **Đang sử dụng**).
-- Khách chơi xong: bấm **Check-out & Chốt** để mở hóa đơn gộp.
+- Khách chơi xong: bấm **Check-out & Chốt** để mở hóa đơn gộp. Nếu quá giờ kết thúc vượt ngưỡng cho phép,
+  màn hình hiện cảnh báo **đề xuất phụ phí quá giờ** để nhân viên xác nhận thủ công (hệ thống không tự cộng).
 - Quá giờ mà khách không đến, hệ thống tự đánh dấu **Vắng mặt** (mất cọc, cộng điểm phạt).
 
 ![Lịch hôm nay](../images/huong-dan/le-tan-3-lich-hom-nay-check-in.jpg)
 
 ## 4. Hóa đơn gộp và thu tiền
 
-Nút **Hóa đơn** trên lịch hôm nay mở **Phiếu thanh toán nội bộ** của lượt:
+Nút **Hóa đơn** trên lịch hôm nay mở **Phiếu thanh toán nội bộ** theo bố cục 2 cột (cột trái ghim phiếu thu
+có thể in, cột phải gồm 3 tab **Thu tiền** | **F&B & Thuê** | **Giảm giá & Điểm**):
 
 1. Thêm dịch vụ phát sinh: **Bán nước / F&B**, **Cho thuê dụng cụ** (kèm cọc dụng cụ theo dõi riêng),
    **Áp dụng giảm giá**, **Áp dụng mã Voucher đã duyệt**.
 2. Hệ thống tính **Tổng phải trả = Tiền sân + Dịch vụ + Phí phát sinh − Giảm giá** và
    **Còn phải thu = Tổng phải trả − (Đã thu − Đã hoàn)**.
 3. Ở **Thu tiền tại quầy** chọn phương thức (tiền mặt, POS, QR tĩnh), nhập số tiền. Tiền mặt nhập
-   **tiền khách đưa** để tính tiền thối; POS và QR tĩnh bắt buộc **mã tham chiếu**.
+   **tiền khách đưa** để tính tiền thối; POS và QR tĩnh bắt buộc **mã tham chiếu**. (Ở màn hình thanh toán
+   thử nghiệm và chi tiết lượt đặt có sẵn nút **Sao chép mã** / **Sao chép số tiền**.)
 4. Sau khi thu đủ, bấm **Chốt tích điểm hội viên** để cộng điểm cho khách.
 
 ![Hóa đơn gộp](../images/huong-dan/le-tan-4-hoa-don-gop.jpg)

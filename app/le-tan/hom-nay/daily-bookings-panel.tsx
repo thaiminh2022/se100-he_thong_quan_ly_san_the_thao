@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
+import type { KetQuaPhuPhiQuaGio } from "@/domain/phu-phi-qua-gio";
 import {
   type TrangThaiLuotDat,
   type TrangThaiThanhToan,
@@ -37,6 +38,7 @@ export interface LuotDatTrongNgayItem {
 interface DailyBookingsPanelProps {
   readonly ngay: string;
   readonly danhSach: readonly LuotDatTrongNgayItem[];
+  readonly canhBaoQuaGio?: Readonly<Record<string, KetQuaPhuPhiQuaGio>>;
 }
 
 function dinhDangGioVN(iso: string): string {
@@ -48,7 +50,11 @@ function dinhDangGioVN(iso: string): string {
   }).format(new Date(iso));
 }
 
-export function DailyBookingsPanel({ ngay, danhSach }: DailyBookingsPanelProps) {
+export function DailyBookingsPanel({
+  ngay,
+  danhSach,
+  canhBaoQuaGio = {},
+}: DailyBookingsPanelProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [loi, setLoi] = useState<string | null>(null);
@@ -153,10 +159,18 @@ export function DailyBookingsPanel({ ngay, danhSach }: DailyBookingsPanelProps) 
               {danhSach.map((item) => {
                 const ttLuot = nhanTrangThaiLuotDat(item.trang_thai);
                 const ttThanhToan = nhanTrangThaiThanhToan(item.trang_thai_thanh_toan);
+                const cbQuaGio = canhBaoQuaGio[item.id];
                 return (
                   <tr key={item.id} className="hover:bg-[var(--bg-subtle)]/50 transition-colors">
-                    <td className="px-4 py-2.5 font-ledger text-xs font-semibold text-[var(--ink-primary)] whitespace-nowrap">
-                      {dinhDangGioVN(item.bat_dau)} – {dinhDangGioVN(item.ket_thuc)}
+                    <td className="px-4 py-2.5">
+                      <p className="font-ledger text-xs font-semibold text-[var(--ink-primary)] whitespace-nowrap">
+                        {dinhDangGioVN(item.bat_dau)} – {dinhDangGioVN(item.ket_thuc)}
+                      </p>
+                      {cbQuaGio?.thongDiep ? (
+                        <p className="mt-1 max-w-52 rounded-[var(--radius-slot)] border border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-primary)]">
+                          {cbQuaGio.thongDiep}
+                        </p>
+                      ) : null}
                     </td>
                     <td className="px-4 py-2.5">
                       <Link

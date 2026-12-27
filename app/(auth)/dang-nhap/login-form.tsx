@@ -3,12 +3,10 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { buttonClasses } from "@/components/ui/button";
+import { FieldLabel, Input } from "@/components/ui/field";
 import { dangNhapAction, type TrangThaiDangNhap } from "./actions";
 
 const TRANG_THAI_BAN_DAU: TrangThaiDangNhap = {};
-
-const INPUT_CLASS =
-  "mt-1 block min-h-11 sm:min-h-10 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--emerald-accent)] focus:outline-none";
 
 export function LoginForm({ redirectTo }: { redirectTo?: string }) {
   const [state, formAction, isPending] = useActionState(dangNhapAction, TRANG_THAI_BAN_DAU);
@@ -27,32 +25,28 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
       ) : null}
 
       <div>
-        <label htmlFor="email" className="block text-sm font-medium text-[var(--ink-secondary)]">
-          Email
-        </label>
-        <input
+        <FieldLabel htmlFor="email">Email</FieldLabel>
+        <Input
           id="email"
           name="email"
           type="email"
           autoComplete="email"
           required
           placeholder="ten@example.com"
-          className={INPUT_CLASS}
+          className="mt-1"
         />
       </div>
 
       <div>
-        <label htmlFor="password" className="block text-sm font-medium text-[var(--ink-secondary)]">
-          Mật khẩu
-        </label>
-        <input
+        <FieldLabel htmlFor="password">Mật khẩu</FieldLabel>
+        <Input
           id="password"
           name="password"
           type="password"
           autoComplete="current-password"
           required
           placeholder="••••••••"
-          className={INPUT_CLASS}
+          className="mt-1"
         />
       </div>
 
@@ -61,7 +55,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
         disabled={isPending}
         className={buttonClasses({ variant: "forest", size: "lg", className: "w-full" })}
       >
-        {isPending ? "Đang đăng nhập..." : "Đăng nhập"}
+        {isPending ? "Đang đăng nhập…" : "Đăng nhập"}
       </button>
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-sm text-[var(--ink-secondary)]">

@@ -52,7 +52,7 @@ export default function DangNhapPage({
           </div>
 
           <Suspense
-            fallback={<div className="text-sm text-[var(--ink-muted)]">Đang tải biểu mẫu...</div>}
+            fallback={<div className="text-sm text-[var(--ink-muted)]">Đang tải biểu mẫu…</div>}
           >
             <DangNhapNoiDung searchParams={searchParams} />
           </Suspense>

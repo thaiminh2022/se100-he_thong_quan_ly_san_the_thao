@@ -24,7 +24,7 @@ export default function QuanLyLayout({ children }: { readonly children: ReactNod
     <Suspense
       fallback={
         <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
-          Đang xác thực phiên nhân viên...
+          Đang xác thực phiên nhân viên…
         </div>
       }
     >

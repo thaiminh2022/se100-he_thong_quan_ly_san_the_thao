@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { layNguoiDungHienTai } from "@/lib/auth/session";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 import {
   kyVaXuLyThanhToanGiaLap,
@@ -65,7 +66,7 @@ export async function moPhongThanhToanAction(input: {
 
   const { data: luotDat, error } = await supabase
     .from("luot_dat")
-    .select("id, ma_dat, khach_hang_id, tien_coc_yeu_cau, tong_du_kien")
+    .select("id, ma_dat, khach_hang_id, tien_coc_yeu_cau, tong_du_kien, trang_thai")
     .eq("ma_dat", maDat)
     .maybeSingle();
 
@@ -89,6 +90,19 @@ export async function moPhongThanhToanAction(input: {
       ok: false,
       thongBao: "Bạn không có quyền thực hiện thanh toán thử nghiệm cho lượt đặt này.",
     };
+  }
+
+  // Sau khi kết thúc giữ chỗ, khách chỉ được gửi lại giao dịch đã ghi nhận.
+  if (laChuDon && luotDat.trang_thai !== "cho_coc") {
+    const { data: giaoDich } = await supabase
+      .from("thanh_toan")
+      .select("id")
+      .eq("luot_dat_id", luotDat.id)
+      .eq("ma_giao_dich", maGiaoDich)
+      .maybeSingle();
+    if (!giaoDich) {
+      return { ok: false, thongBao: "Lượt đặt này không còn chờ đặt cọc." };
+    }
   }
 
   const tienCoc = Number(luotDat.tien_coc_yeu_cau);
@@ -126,7 +140,7 @@ export async function moPhongThanhToanAction(input: {
   revalidatePath(`/dat-san/${maDat}`);
 
   const thongBao = ketQua.idempotentDuplicate
-    ? `Webhook trùng mã ${maGiaoDich} (T7): hệ thống bỏ qua ghi tiền lặp, trạng thái lượt đặt giữ nguyên.`
+    ? "Giao dịch đã được ghi nhận. Hệ thống không ghi tiền lần 2."
     : input.ketQua === "thanh_cong"
       ? `Đã ghi nhận thanh toán thành công (${maGiaoDich}).`
       : input.ketQua === "that_bai"
@@ -155,7 +169,10 @@ export async function batTatLoiCongAction(dangLoi: boolean): Promise<{
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return {
+      ok: false,
+      thongBao: chuanHoaLoiCSDL(error, "Không thể đổi trạng thái cổng thanh toán."),
+    };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string } | null;
@@ -167,7 +184,7 @@ export async function batTatLoiCongAction(dangLoi: boolean): Promise<{
   return {
     ok: true,
     thongBao: dangLoi
-      ? "Đã bật chế độ mô phỏng cổng thanh toán LỖI (T15)."
+      ? "Đã bật chế độ mô phỏng cổng thanh toán lỗi."
       : "Đã khôi phục cổng thanh toán hoạt động bình thường.",
   };
 }
@@ -185,7 +202,10 @@ export async function chuyenGiuChoTraQuayAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return {
+      ok: false,
+      thongBao: chuanHoaLoiCSDL(error, "Không thể chuyển giữ chỗ trả tại quầy."),
+    };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string } | null;

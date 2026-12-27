@@ -46,7 +46,7 @@ export default function QuanLyGiaiDauPage() {
     <div className="space-y-6">
       <Panel className="p-6">
         <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
-          Mở rộng P2 (H2) · Chỉ Chủ trung tâm
+          Giải đấu & Sự kiện · Chỉ Chủ trung tâm
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
           Quản lý Giải đấu &amp; Lịch sân
@@ -54,9 +54,7 @@ export default function QuanLyGiaiDauPage() {
       </Panel>
 
       <Suspense
-        fallback={
-          <Panel className="p-6 text-sm text-[var(--ink-muted)]">Đang tải giải đấu...</Panel>
-        }
+        fallback={<Panel className="p-6 text-sm text-[var(--ink-muted)]">Đang tải giải đấu…</Panel>}
       >
         <QuanLyGiaiDauNoiDung />
       </Suspense>

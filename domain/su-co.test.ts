@@ -50,4 +50,72 @@ describe("QuanLySuCoSan", () => {
     ql.capNhatTrangThai("SC-03", "da_khac_phuc");
     expect(() => ql.capNhatTrangThai("SC-03", "dang_xu_ly")).toThrow(/Không thể chuyển/);
   });
+
+  it("ticket không chặn đặt sân giữ sân mở nhận đặt mới", () => {
+    const ql = new QuanLySuCoSan([{ id: "CL-03", trangThai: "trong" }]);
+    ql.taoTicket({
+      maTicket: "SC-04",
+      sanId: "CL-03",
+      viTriChiTiet: "Ghế chờ",
+      mucDo: "thap",
+      moTa: "Lỏng ốc nhẹ",
+      chanDatSan: false,
+    });
+
+    expect(ql.layTrangThaiSan("CL-03")).toBe("trong");
+    expect(ql.sanNhanDatMoi("CL-03")).toBe(true);
+  });
+
+  it("từ chối mã ticket rỗng/trùng, vị trí/mô tả rỗng và cập nhật ticket không tồn tại", () => {
+    const ql = new QuanLySuCoSan([{ id: "CL-04", trangThai: "trong" }]);
+    expect(() =>
+      ql.taoTicket({
+        maTicket: "   ",
+        sanId: "CL-04",
+        viTriChiTiet: "Lưới",
+        mucDo: "thap",
+        moTa: "Lỏng dây",
+        chanDatSan: false,
+      }),
+    ).toThrow(/không được để trống/i);
+
+    expect(() =>
+      ql.taoTicket({
+        maTicket: "SC-05",
+        sanId: "CL-04",
+        viTriChiTiet: "",
+        mucDo: "thap",
+        moTa: "Mô tả",
+        chanDatSan: false,
+      }),
+    ).toThrow(/Vị trí và mô tả/i);
+
+    ql.taoTicket({
+      maTicket: "SC-05",
+      sanId: "CL-04",
+      viTriChiTiet: "Cột lưới",
+      mucDo: "thap",
+      moTa: "Lỏng vít",
+      chanDatSan: false,
+    });
+    expect(() =>
+      ql.taoTicket({
+        maTicket: "SC-05",
+        sanId: "CL-04",
+        viTriChiTiet: "Cột lưới",
+        mucDo: "thap",
+        moTa: "Trùng mã",
+        chanDatSan: false,
+      }),
+    ).toThrow(/đã tồn tại/i);
+
+    expect(() => ql.capNhatTrangThai("KHONG-CO", "dang_xu_ly")).toThrow(/Không tìm thấy/i);
+  });
+
+  it("sân không tồn tại hoặc đang bảo trì không nhận đặt mới", () => {
+    const ql = new QuanLySuCoSan([{ id: "BT-01", trangThai: "bao_tri" }]);
+    expect(ql.sanNhanDatMoi("BT-01")).toBe(false);
+    expect(ql.layTrangThaiSan("KHONG-TON-TAI")).toBeUndefined();
+    expect(ql.sanNhanDatMoi("KHONG-TON-TAI")).toBe(false);
+  });
 });

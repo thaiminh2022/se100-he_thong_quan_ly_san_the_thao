@@ -176,7 +176,7 @@ export default function HoaDonPage({
     <Suspense
       fallback={
         <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
-          Đang tải hóa đơn gộp...
+          Đang tải hóa đơn gộp…
         </div>
       }
     >

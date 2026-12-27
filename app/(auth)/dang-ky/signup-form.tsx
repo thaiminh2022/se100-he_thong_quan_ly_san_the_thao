@@ -3,12 +3,10 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { buttonClasses } from "@/components/ui/button";
+import { FieldLabel, Input } from "@/components/ui/field";
 import { dangKyAction, type TrangThaiDangKy } from "./actions";
 
 const TRANG_THAI_BAN_DAU: TrangThaiDangKy = {};
-
-const INPUT_CLASS =
-  "mt-1 block min-h-11 sm:min-h-10 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--emerald-accent)] focus:outline-none";
 
 export function SignupForm({ redirectTo }: { redirectTo?: string }) {
   const [state, formAction, isPending] = useActionState(dangKyAction, TRANG_THAI_BAN_DAU);
@@ -29,65 +27,54 @@ export function SignupForm({ redirectTo }: { redirectTo?: string }) {
       {state.success ? (
         <div
           role="status"
-          className="rounded-[var(--radius-control)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] px-3.5 py-2.5 text-sm text-[var(--emerald-ink)]"
+          className="border-l-2 border-[var(--emerald-line)] bg-[var(--emerald-tint)] px-3.5 py-2.5 text-sm text-[var(--emerald-ink)]"
         >
           {state.success}
         </div>
       ) : null}
 
       <div>
-        <label htmlFor="ho_ten" className="block text-sm font-medium text-[var(--ink-secondary)]">
-          Họ và tên
-        </label>
-        <input
+        <FieldLabel htmlFor="ho_ten">Họ và tên</FieldLabel>
+        <Input
           id="ho_ten"
           name="ho_ten"
           type="text"
           autoComplete="name"
           required
           placeholder="Nguyễn Văn An"
-          className={INPUT_CLASS}
+          className="mt-1"
         />
       </div>
 
       <div>
-        <label
-          htmlFor="so_dien_thoai"
-          className="block text-sm font-medium text-[var(--ink-secondary)]"
-        >
-          Số điện thoại
-        </label>
-        <input
+        <FieldLabel htmlFor="so_dien_thoai">Số điện thoại</FieldLabel>
+        <Input
           id="so_dien_thoai"
           name="so_dien_thoai"
           type="tel"
           autoComplete="tel"
           required
           placeholder="0901234567"
-          className={INPUT_CLASS}
+          className="mt-1"
         />
       </div>
 
       <div>
-        <label htmlFor="email" className="block text-sm font-medium text-[var(--ink-secondary)]">
-          Email
-        </label>
-        <input
+        <FieldLabel htmlFor="email">Email</FieldLabel>
+        <Input
           id="email"
           name="email"
           type="email"
           autoComplete="email"
           required
           placeholder="khach@example.com"
-          className={INPUT_CLASS}
+          className="mt-1"
         />
       </div>
 
       <div>
-        <label htmlFor="password" className="block text-sm font-medium text-[var(--ink-secondary)]">
-          Mật khẩu
-        </label>
-        <input
+        <FieldLabel htmlFor="password">Mật khẩu</FieldLabel>
+        <Input
           id="password"
           name="password"
           type="password"
@@ -95,11 +82,11 @@ export function SignupForm({ redirectTo }: { redirectTo?: string }) {
           minLength={6}
           required
           placeholder="Tối thiểu 6 ký tự"
-          className={INPUT_CLASS}
+          className="mt-1"
         />
       </div>
 
-      <div className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3 text-xs text-[var(--ink-secondary)]">
+      <div className="border-l-2 border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3 text-xs text-[var(--ink-secondary)]">
         <p className="font-semibold text-[var(--ink-primary)]">
           Thông báo thu thập dữ liệu tối thiểu
         </p>
@@ -141,7 +128,7 @@ export function SignupForm({ redirectTo }: { redirectTo?: string }) {
         disabled={isPending}
         className={buttonClasses({ variant: "forest", size: "lg", className: "w-full" })}
       >
-        {isPending ? "Đang tạo tài khoản..." : "Đăng ký tài khoản"}
+        {isPending ? "Đang tạo tài khoản…" : "Đăng ký tài khoản"}
       </button>
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-sm text-[var(--ink-secondary)]">

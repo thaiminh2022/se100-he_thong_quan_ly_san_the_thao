@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv } from "./env";
 
 // Làm mới phiên đăng nhập Supabase trên mỗi request (gọi từ proxy.ts ở gốc dự án).
-// Chặn route theo vai trò sẽ được thêm ở issue 1.4.
+// Phân quyền theo vai trò được cưỡng chế phía máy chủ bằng RLS, yeuCauVaiTro và kiemTraVaiTroAction.
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   const { url, anonKey } = getSupabaseEnv();

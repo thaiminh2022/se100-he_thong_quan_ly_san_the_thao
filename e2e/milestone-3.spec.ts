@@ -178,7 +178,7 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
 
       // Lễ tân giao chỉ thị vệ sinh cho nhân viên vệ sinh
       await pageLeTan.goto("/ve-sinh");
-      await pageLeTan.getByPlaceholder("Nội dung chỉ thị vệ sinh...").fill(chiThiVeSinh);
+      await pageLeTan.getByPlaceholder("Nội dung chỉ thị vệ sinh…").fill(chiThiVeSinh);
       await pageLeTan.getByRole("button", { name: "Giao chỉ thị" }).click();
       await expect(pageLeTan.getByRole("status")).toContainText(/Đã giao chỉ thị vệ sinh/i);
     } finally {

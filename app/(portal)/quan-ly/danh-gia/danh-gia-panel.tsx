@@ -3,9 +3,17 @@
 import { useState, useTransition } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { Input } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { dinhDangNgayGioVN } from "@/lib/dat-san/types";
 import { phanHoiDanhGiaAction, xuLyYeuCauDuLieuAction } from "@/lib/tai-khoan/actions";
+
+const NHAN_TRANG_THAI_YEU_CAU: Record<string, string> = {
+  cho_xu_ly: "Chờ xử lý",
+  dang_xu_ly: "Đang xử lý",
+  da_hoan_thanh: "Đã hoàn thành",
+  tu_choi: "Từ chối",
+};
 
 export interface DanhGiaQuanLyItem {
   readonly id: string;
@@ -68,7 +76,7 @@ export function DanhGiaPanel({
               {danhSachDanhGia.map((dg) => (
                 <div
                   key={dg.id}
-                  className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 space-y-2 text-sm"
+                  className="border-b border-[var(--border-hairline)] py-4 last:border-0 space-y-2 text-sm"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -92,19 +100,21 @@ export function DanhGiaPanel({
                   </div>
                   <p className="text-[var(--ink-primary)]">{dg.noi_dung}</p>
                   {dg.phan_hoi_quan_ly ? (
-                    <p className="rounded-[var(--radius-control)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] p-2.5 text-xs text-[var(--emerald-ink)]">
+                    <p className="border-l-2 border-[var(--emerald-line)] bg-[var(--emerald-tint)] p-2.5 text-xs text-[var(--emerald-ink)]">
                       <strong>Phản hồi của trung tâm:</strong> {dg.phan_hoi_quan_ly}
                     </p>
                   ) : (
                     <div className="flex gap-2 pt-1">
-                      <input
+                      <Input
                         type="text"
+                        controlSize="sm"
+                        aria-label={`Phản hồi cho đánh giá của ${dg.khach_hang_ten}`}
                         value={phanHoiMap[dg.id] ?? ""}
                         onChange={(e) =>
                           setPhanHoiMap((prev) => ({ ...prev, [dg.id]: e.target.value }))
                         }
-                        placeholder="Nhập phản hồi của quản lý..."
-                        className="flex-1 rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                        placeholder="Nhập phản hồi của quản lý…"
+                        className="flex-1"
                       />
                       <button
                         type="button"
@@ -133,9 +143,7 @@ export function DanhGiaPanel({
 
       {laChuTrungTam ? (
         <Panel className="overflow-hidden">
-          <PanelHeader
-            title={`Yêu cầu dữ liệu cá nhân / xóa dữ liệu (F5) (${danhSachYeuCau.length})`}
-          />
+          <PanelHeader title={`Yêu cầu dữ liệu cá nhân / xóa dữ liệu (${danhSachYeuCau.length})`} />
           <div className="p-5">
             {danhSachYeuCau.length === 0 ? (
               <p className="text-sm text-[var(--ink-muted)]">Chưa có yêu cầu nào.</p>
@@ -144,7 +152,7 @@ export function DanhGiaPanel({
                 {danhSachYeuCau.map((yc) => (
                   <div
                     key={yc.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-control)] border border-[var(--border-hairline)] p-3 text-sm"
+                    className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] py-3 last:border-0 text-sm"
                   >
                     <div>
                       <p className="font-semibold text-[var(--ink-primary)]">
@@ -159,7 +167,7 @@ export function DanhGiaPanel({
                     </div>
                     <div className="flex items-center gap-2">
                       <StatusBadge tone="neutral" shape="tag">
-                        {yc.trang_thai}
+                        {NHAN_TRANG_THAI_YEU_CAU[yc.trang_thai] ?? yc.trang_thai}
                       </StatusBadge>
                       {yc.trang_thai === "cho_xu_ly" || yc.trang_thai === "dang_xu_ly" ? (
                         <>

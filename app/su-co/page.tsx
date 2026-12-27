@@ -88,7 +88,7 @@ async function SuCoNoiDung() {
     <div className="space-y-6">
       <Panel className="p-6">
         <p className="text-xs font-semibold uppercase tracking-wider text-[var(--status-crimson)]">
-          Quản lý sự cố &amp; Đóng sân · G2, G3, T10
+          Quản lý sự cố &amp; Đóng sân
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
           Ticket sự cố sân &amp; Xử lý lượt đặt bị ảnh hưởng
@@ -141,7 +141,7 @@ export default function SuCoPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
-          Đang tải danh sách sự cố...
+          Đang tải danh sách sự cố…
         </div>
       }
     >

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { Input, Select } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { dinhDangNgayGioVN } from "@/lib/dat-san/types";
 import { capNhatNhiemVuVeSinhAction, taoNhiemVuVeSinhAction } from "@/lib/ve-sinh/actions";
@@ -51,7 +52,7 @@ export function VeSinhPanel({
   return (
     <Panel className="overflow-hidden">
       <PanelHeader
-        title="Chỉ thị & Nhiệm vụ vệ sinh sân (G5)"
+        title="Chỉ thị & Nhiệm vụ vệ sinh sân"
         action={
           <span className="font-ledger text-xs text-[var(--ink-muted)]">
             {danhSachNhiemVu.length} nhiệm vụ
@@ -91,31 +92,31 @@ export function VeSinhPanel({
             }}
             className="grid gap-3 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 sm:grid-cols-4"
           >
-            <select
+            <Select
+              aria-label="Chọn sân cần vệ sinh"
               value={sanId}
               onChange={(e) => setSanId(e.target.value)}
-              className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
             >
               {cacSan.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.ma_san} - {s.ten_san}
                 </option>
               ))}
-            </select>
-            <input
+            </Select>
+            <Input
               type="text"
+              aria-label="Khung giờ dự kiến"
               value={khungGio}
               onChange={(e) => setKhungGio(e.target.value)}
               placeholder="Khung giờ dự kiến"
-              className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
             />
-            <input
+            <Input
               type="text"
+              aria-label="Nội dung chỉ thị vệ sinh"
               required
               value={chiThi}
               onChange={(e) => setChiThi(e.target.value)}
-              placeholder="Nội dung chỉ thị vệ sinh..."
-              className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+              placeholder="Nội dung chỉ thị vệ sinh…"
             />
             <button
               type="submit"
@@ -141,7 +142,7 @@ export function VeSinhPanel({
                 <div
                   key={nv.id}
                   data-testid="nhiem-vu-ve-sinh-item"
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-control)] border border-[var(--border-hairline)] p-4 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] py-4 last:border-0 text-sm"
                 >
                   <div>
                     <p className="font-semibold text-[var(--ink-primary)]">

@@ -1,4 +1,5 @@
 import "server-only";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 import type {
   CauHinhGioMoCua,
@@ -21,7 +22,7 @@ export async function layDanhSachSan(): Promise<
     .order("ma_san", { ascending: true });
 
   if (error) {
-    return { data: null, error: error.message };
+    return { data: null, error: chuanHoaLoiCSDL(error, "Không thể tải danh sách sân.") };
   }
 
   return {
@@ -55,7 +56,7 @@ export async function layDanhSachBangGia(): Promise<
     .order("tu_phut", { ascending: true });
 
   if (error) {
-    return { data: null, error: error.message };
+    return { data: null, error: chuanHoaLoiCSDL(error, "Không thể tải bảng giá.") };
   }
 
   return {
@@ -87,7 +88,7 @@ export async function layDanhSachGioMoCua(): Promise<
     .order("hieu_luc_tu", { ascending: true });
 
   if (error) {
-    return { data: null, error: error.message };
+    return { data: null, error: chuanHoaLoiCSDL(error, "Không thể tải cấu hình giờ mở cửa.") };
   }
 
   return {

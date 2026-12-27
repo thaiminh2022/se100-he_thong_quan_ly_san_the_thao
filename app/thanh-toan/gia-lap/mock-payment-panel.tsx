@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import type { KetQuaGiaoDichWebhook } from "@/lib/thanh-toan/webhook-processor";
 import {
@@ -71,6 +72,7 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
   );
   const [phanHoi, setPhanHoi] = useState<KetQuaThanhToanGiaLap | null>(null);
 
+  const choThanhToan = thongTin.trangThai === "cho_coc" || thongTin.laNhanVienQuay;
   const badgeDat = nhanTrangThaiLuotDat(thongTin.trangThai);
   const badgeTT = nhanTrangThaiThanhToan(thongTin.trangThaiThanhToan);
 
@@ -114,7 +116,7 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
               Thanh toán thử nghiệm
             </StatusBadge>
             <span className="text-sm font-medium text-[var(--ink-primary)]">
-              Môi trường cổng thanh toán giả lập (ký HMAC-SHA256 phía máy chủ)
+              Giao dịch mô phỏng, không thu tiền thật.
             </span>
           </div>
           <Link
@@ -132,9 +134,12 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
               Mã lượt đặt
             </p>
-            <h1 className="mt-1 font-ledger text-2xl font-bold text-[var(--ink-primary)]">
-              {thongTin.maDat}
-            </h1>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <h1 className="font-ledger text-2xl font-bold text-[var(--ink-primary)]">
+                {thongTin.maDat}
+              </h1>
+              <CopyButton value={thongTin.maDat} label="Sao chép mã" />
+            </div>
             <p className="mt-1 text-sm text-[var(--ink-secondary)]">
               Khách hàng:{" "}
               <span className="font-medium text-[var(--ink-primary)]">{thongTin.tenKhachHang}</span>
@@ -152,7 +157,7 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
         </div>
 
         <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5">
+          <div className="min-w-0 border-b border-[var(--border-hairline)] pb-3">
             <dt className="text-xs font-medium text-[var(--ink-muted)]">Sân thể thao</dt>
             <dd className="mt-1 font-semibold text-[var(--ink-primary)]">
               <span className="font-ledger">{thongTin.maSan}</span> · {thongTin.tenSan}
@@ -160,7 +165,7 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
             <dd className="text-xs text-[var(--ink-muted)]">{thongTin.viTriSan}</dd>
           </div>
 
-          <div className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5">
+          <div className="min-w-0 border-b border-[var(--border-hairline)] pb-3">
             <dt className="text-xs font-medium text-[var(--ink-muted)]">Khung giờ chơi (GMT+7)</dt>
             <dd className="mt-1 font-ledger font-semibold text-[var(--ink-primary)]">
               {thongTin.batDauFormatted}
@@ -170,8 +175,8 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
             </dd>
           </div>
 
-          <div className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5">
-            <dt className="text-xs font-medium text-[var(--ink-muted)]">Hạn giữ chỗ (10 phút)</dt>
+          <div className="min-w-0 border-b border-[var(--border-hairline)] pb-3">
+            <dt className="text-xs font-medium text-[var(--ink-muted)]">Hạn giữ chỗ</dt>
             <dd
               className={`mt-1 font-ledger font-semibold ${
                 thongTin.daHetHanGiuCho
@@ -188,24 +193,25 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
             ) : null}
           </div>
 
-          <div className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5">
+          <div className="min-w-0 border-b border-[var(--border-hairline)] pb-3">
             <dt className="text-xs font-medium text-[var(--ink-muted)]">Tiền sân (tổng dự kiến)</dt>
             <dd className="mt-1 font-ledger text-lg font-bold text-[var(--ink-primary)]">
               {DINH_DANG_VND.format(thongTin.tongDuKien)} đ
             </dd>
           </div>
 
-          <div className="rounded-[var(--radius-control)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] p-3.5 sm:col-span-2">
-            <dt className="text-xs font-medium text-[var(--emerald-ink)]">
-              Tiền cọc yêu cầu tối thiểu (30%)
-            </dt>
+          <div className="border-l-2 border-[var(--emerald-line)] bg-[var(--emerald-tint)] p-3.5 sm:col-span-2">
+            <dt className="text-xs font-medium text-[var(--emerald-ink)]">Tiền cọc tối thiểu</dt>
             <dd className="mt-1 font-ledger text-2xl font-bold text-[var(--emerald-ink)]">
               {DINH_DANG_VND.format(thongTin.tienCocYeuCau)} đ
             </dd>
           </div>
         </dl>
 
-        <div className="space-y-3 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4">
+        <div
+          hidden={!choThanhToan}
+          className="space-y-3 border-t border-[var(--border-hairline)] pt-4"
+        >
           <p className="text-sm font-semibold text-[var(--ink-primary)]">
             Chọn số tiền mô phỏng giao dịch
           </p>
@@ -243,12 +249,19 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
             ) : null}
           </div>
 
-          <p className="text-xs text-[var(--ink-secondary)]">
-            Số tiền sẽ gửi qua webhook thử nghiệm:{" "}
-            <strong className="font-ledger text-[var(--ink-primary)]">
-              {DINH_DANG_VND.format(soTienSeThanhToan)} đ
-            </strong>
-          </p>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-secondary)]">
+            <p>
+              Số tiền sẽ gửi qua webhook thử nghiệm:{" "}
+              <strong className="font-ledger text-[var(--ink-primary)]">
+                {DINH_DANG_VND.format(soTienSeThanhToan)} đ
+              </strong>
+            </p>
+            <CopyButton
+              value={String(soTienSeThanhToan)}
+              label="Sao chép số tiền"
+              ariaLabel={`Sao chép số tiền ${DINH_DANG_VND.format(soTienSeThanhToan)} đồng`}
+            />
+          </div>
         </div>
 
         <div className="space-y-3">
@@ -272,7 +285,7 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
                   size: "sm",
                 })}
               >
-                {thongTin.congDangLoi ? "Khôi phục cổng thanh toán" : "Bật mô phỏng cổng lỗi (T15)"}
+                {thongTin.congDangLoi ? "Khôi phục cổng thanh toán" : "Bật mô phỏng cổng lỗi"}
               </button>
             ) : null}
           </div>
@@ -302,54 +315,57 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
                   }}
                   className={buttonClasses({ variant: "forest" })}
                 >
-                  {isPending ? "Đang xử lý..." : "Giữ chỗ & trả tiền mặt tại quầy"}
+                  {isPending ? "Đang xử lý…" : "Giữ chỗ & trả tiền mặt tại quầy"}
                 </button>
               ) : null}
             </div>
           ) : (
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                disabled={isPending}
-                onClick={() => guiMoPhong("thanh_cong", false)}
-                className={buttonClasses({ variant: "forest" })}
-              >
-                {isPending ? "Đang xử lý..." : "Thanh toán thành công"}
-              </button>
+            <div className="flex flex-wrap gap-3 max-sm:[&>button]:whitespace-normal max-sm:[&>button]:max-w-full">
+              {choThanhToan && (
+                <>
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => guiMoPhong("thanh_cong", false)}
+                    className={buttonClasses({ variant: "forest" })}
+                  >
+                    {isPending ? "Đang xử lý…" : "Thanh toán thành công"}
+                  </button>
 
-              <button
-                type="button"
-                disabled={isPending}
-                onClick={() => guiMoPhong("that_bai", false)}
-                className={buttonClasses({
-                  variant: "secondary",
-                  className:
-                    "border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] text-[var(--status-crimson)] hover:bg-[var(--status-crimson-tint)]",
-                })}
-              >
-                Thanh toán thất bại
-              </button>
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => guiMoPhong("that_bai", false)}
+                    className={buttonClasses({
+                      variant: "secondary",
+                      className:
+                        "border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] text-[var(--status-crimson)] hover:bg-[var(--status-crimson-tint)]",
+                    })}
+                  >
+                    Thanh toán thất bại
+                  </button>
 
-              <button
-                type="button"
-                disabled={isPending}
-                onClick={() => guiMoPhong("cho_xu_ly", false)}
-                className={buttonClasses({
-                  variant: "secondary",
-                  className:
-                    "border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] text-[var(--status-amber)] hover:bg-[var(--status-amber-tint)]",
-                })}
-              >
-                Giao dịch treo
-              </button>
-
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => guiMoPhong("cho_xu_ly", false)}
+                    className={buttonClasses({
+                      variant: "secondary",
+                      className:
+                        "border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] text-[var(--status-amber)] hover:bg-[var(--status-amber-tint)]",
+                    })}
+                  >
+                    Giao dịch treo
+                  </button>
+                </>
+              )}
               <button
                 type="button"
                 disabled={isPending || !maGiaoDichGanNhat}
                 onClick={() => guiMoPhong(ketQuaGanNhat, true)}
                 className={buttonClasses({ variant: "secondary" })}
               >
-                Gửi lại webhook cùng mã (kiểm tra T7)
+                Gửi lại webhook cùng mã
               </button>
             </div>
           )}
@@ -357,7 +373,7 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
           <div className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-3 text-xs text-[var(--ink-secondary)]">
             <span className="font-medium">Mã giao dịch gần nhất: </span>
             <code
-              className="font-ledger font-semibold text-[var(--ink-primary)]"
+              className="break-all font-ledger font-semibold text-[var(--ink-primary)]"
               data-testid="ma-giao-dich"
             >
               {maGiaoDichGanNhat || "Chưa phát sinh (bấm một nút mô phỏng ở trên)"}
@@ -376,16 +392,13 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
                   : "border-[var(--emerald-line)] bg-[var(--emerald-tint)] text-[var(--emerald-ink)]"
             }`}
           >
-            <p className="font-semibold">{phanHoi.thongBao}</p>
-            {phanHoi.ok ? (
+            <p className="font-semibold wrap-anywhere">{phanHoi.thongBao}</p>
+            {phanHoi.ok && phanHoi.trangThai && phanHoi.trangThaiThanhToan && (
               <p className="mt-1 text-xs">
-                Trạng thái mới — Lượt đặt: <strong>{phanHoi.trangThai}</strong> · Thanh toán:{" "}
-                <strong>{phanHoi.trangThaiThanhToan}</strong> · Lặp mã (idempotent):{" "}
-                <strong>
-                  {phanHoi.idempotentDuplicate ? "Có (không ghi tiền lần 2)" : "Không"}
-                </strong>
+                Lượt đặt: <strong>{nhanTrangThaiLuotDat(phanHoi.trangThai).label}</strong> · Thanh
+                toán: <strong>{nhanTrangThaiThanhToan(phanHoi.trangThaiThanhToan).label}</strong>
               </p>
-            ) : null}
+            )}
           </div>
         ) : null}
       </Panel>
@@ -396,7 +409,7 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
           description="Bảng thanh toán là chỉ thêm (append-only). Gửi lặp cùng mã giao dịch sẽ không tạo thêm dòng mới."
         />
 
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
             <thead className="bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
               <tr>

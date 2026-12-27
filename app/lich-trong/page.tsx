@@ -48,14 +48,23 @@ async function LichTrongNoiDung({
 
   const initialNowIso = new Date().toISOString();
 
-  if (duLieu.errorMessage && duLieu.cacSan.length === 0) {
+  if (duLieu.errorMessage) {
     return (
-      <div className="rounded-[var(--radius-panel)] border border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] p-5 text-sm text-[var(--status-amber)]">
-        <p className="font-semibold">Tạm thời chưa tải được dữ liệu lịch trống</p>
-        <p className="mt-1">{duLieu.errorMessage}</p>
+      <div
+        role="alert"
+        className="rounded-[var(--radius-panel)] border border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] p-5 text-sm text-[var(--status-amber)]"
+      >
+        <p className="font-semibold">Chưa thể tải lịch sân</p>
+        <p className="mt-1">
+          Vui lòng thử lại hoặc{" "}
+          <a className="underline" href="tel:02837252002">
+            gọi lễ tân 028 3725 2002
+          </a>
+          .
+        </p>
         <a
           href={taoDuongDanLichTrong(luaChonUrl)}
-          className="mt-3 inline-flex items-center rounded-[var(--radius-control)] border border-[var(--status-amber-line)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
+          className="mt-3 inline-flex min-h-11 items-center rounded-[var(--radius-control)] border border-[var(--status-amber-line)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
         >
           Thử tải lại
         </a>
@@ -114,20 +123,9 @@ export default function LichTrongPage({ searchParams }: PageProps<"/lich-trong">
 
       <main
         id="main-content"
-        className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8 sm:px-6 lg:px-8"
+        className="mx-auto w-full max-w-7xl flex-1 space-y-3 sm:space-y-6 px-4 py-4 sm:py-8 sm:px-6 lg:px-8"
       >
-        <header className="flex flex-col gap-2 border-b border-[var(--border-hairline)] pb-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1.5">
-            <h1 className="text-2xl font-bold tracking-[-0.02em] text-[var(--ink-primary)] sm:text-[28px]">
-              Lưới lịch trống &amp; Đặt sân trực tuyến
-            </h1>
-            <p className="max-w-3xl text-sm leading-6 text-[var(--ink-secondary)]">
-              Theo dõi tình trạng sân Cầu lông, Pickleball và Tennis theo từng khung 30 phút (giờ
-              Việt Nam GMT+7). Hệ thống tự động giữ chỗ 10 phút sau khi xác nhận để bạn hoàn tất đặt
-              cọc tối thiểu 30%.
-            </p>
-          </div>
-        </header>
+        <h1 className="text-2xl font-bold tracking-[-0.02em] sm:text-[28px]">Đặt sân</h1>
 
         <Suspense fallback={<LichTrongFallback />}>
           <LichTrongNoiDung searchParams={searchParams} />

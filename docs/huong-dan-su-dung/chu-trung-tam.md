@@ -73,3 +73,12 @@ nút chọn nhanh. Chi tiết xem [hướng dẫn Kế toán](ke-toan.md).
 - **Đánh giá & Riêng tư**: ẩn / hiện và trả lời đánh giá của khách; xử lý yêu cầu xuất / xóa dữ liệu
   cá nhân.
 - **Lịch vệ sinh sân**: giao nhiệm vụ vệ sinh cho nhân viên vệ sinh (lễ tân cũng giao được).
+
+## 9. Cấu hình tham số hệ thống và nhật ký thao tác
+
+- **Cấu hình tham số** (`/quan-ly/cau-hinh`, chỉ Chủ trung tâm): xem và chỉnh 20 tham số nghiệp vụ mục 6.1
+  (thời gian giữ chỗ, tỷ lệ cọc, mốc hủy miễn phí, ngưỡng điểm phạt, hạng hội viên Đồng < Bạc < Vàng,
+  tỷ lệ khấu hao Nhẹ ≤ Nặng ≤ Mất). Hệ thống tự kiểm tra ràng buộc chéo trước khi lưu.
+- **Nhật ký thao tác** (`/quan-ly/nhat-ky`): tra cứu lịch sử bất biến (chỉ thêm, 40 dòng/trang) của 19 bảng
+  nghiệp vụ theo bảng, mã bản ghi và khoảng ngày theo giờ Việt Nam; xem chênh lệch JSON cũ/mới (đã ẩn trường
+  nhạy cảm). Có lối tắt **Tra nhật ký thao tác** ngay trong trang chi tiết lượt đặt (`/dat-san/[maDat]`).

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { FieldLabel, Input, Select } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import type { VaiTroNhanVien } from "@/lib/auth/session";
 import { dinhDangNgayGioVN, dinhDangTienVnd } from "@/lib/dat-san/types";
@@ -13,6 +14,7 @@ import {
   taoYeuCauHoanTienAction,
   xacNhanDaHoanTienAction,
 } from "@/lib/hoan-tien/actions";
+import { nhanTrangThaiLuotDat } from "@/lib/ui/status-labels";
 
 export interface YeuCauHoanTienRow {
   readonly id: string;
@@ -141,64 +143,56 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
       ) : null}
 
       <Panel className="overflow-hidden">
-        <PanelHeader title="Tạo yêu cầu hoàn tiền mới (D4)" />
+        <PanelHeader title="Tạo yêu cầu hoàn tiền mới" />
         <form onSubmit={handleTao} className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3">
           <div>
-            <label
-              htmlFor="luotDatId"
-              className="block text-xs font-semibold text-[var(--ink-secondary)]"
-            >
+            <FieldLabel htmlFor="luotDatId" className="sm:text-xs">
               Lượt đặt
-            </label>
-            <select
+            </FieldLabel>
+            <Select
               id="luotDatId"
               value={luotDatId}
               onChange={(e) => setLuotDatId(e.target.value)}
-              className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+              className="mt-1"
             >
               {cacLuotDat.map((ld) => (
                 <option key={ld.id} value={ld.id}>
-                  {ld.ma_dat} ({ld.trang_thai})
+                  {ld.ma_dat} ({nhanTrangThaiLuotDat(ld.trang_thai).label})
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
-            <label
-              htmlFor="soTienHoan"
-              className="block text-xs font-semibold text-[var(--ink-secondary)]"
-            >
+            <FieldLabel htmlFor="soTienHoan" className="sm:text-xs">
               Số tiền đề nghị hoàn (VNĐ)
-            </label>
-            <input
+            </FieldLabel>
+            <Input
               id="soTienHoan"
               type="number"
+              mono
               min={1000}
               step={1000}
               value={soTien}
               onChange={(e) => setSoTien(Number(e.target.value))}
               required
-              className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-ledger text-[var(--ink-primary)]"
+              className="mt-1"
             />
           </div>
           <div>
-            <label
-              htmlFor="lyDoHoan"
-              className="block text-xs font-semibold text-[var(--ink-secondary)]"
-            >
+            <FieldLabel htmlFor="lyDoHoan" className="sm:text-xs">
               Lý do hoàn tiền
-            </label>
-            <input
+            </FieldLabel>
+            <Input
               id="lyDoHoan"
               type="text"
               value={lyDo}
               onChange={(e) => setLyDo(e.target.value)}
               required
               placeholder="Ví dụ: Thu dư / hủy hợp lệ"
-              className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+              className="mt-1"
             />
           </div>
-          <div className="sm:col-span-3 flex justify-end">
+          <div className="flex justify-end sm:col-span-3">
             <button
               type="submit"
               disabled={isPending || cacLuotDat.length === 0}
@@ -212,7 +206,7 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
 
       <Panel className="overflow-hidden">
         <PanelHeader title="Danh sách yêu cầu hoàn tiền" />
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
             <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
               <tr>
@@ -253,7 +247,7 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
                           {yc.luot_dat.ma_dat}
                         </Link>
                       ) : null}
-                      <p className="font-ledger text-[11px] text-[var(--ink-muted)]">
+                      <p className="font-ledger text-xs text-[var(--ink-muted)]">
                         {dinhDangNgayGioVN(yc.created_at)}
                       </p>
                     </td>
@@ -302,14 +296,17 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
                       ) : null}
                       {laChu && yc.trang_thai === "da_duyet" ? (
                         <div className="inline-flex items-center gap-1.5">
-                          <input
+                          <Input
                             type="text"
+                            controlSize="sm"
+                            mono
+                            aria-label={`Mã chứng từ cho ${yc.ma_yeu_cau}`}
                             value={chungTuMap[yc.id] ?? ""}
                             onChange={(e) =>
                               setChungTuMap((prev) => ({ ...prev, [yc.id]: e.target.value }))
                             }
                             placeholder="Mã chứng từ / UNC"
-                            className="w-32 rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-2 py-1 text-xs font-ledger text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                            className="w-36"
                           />
                           <button
                             type="button"

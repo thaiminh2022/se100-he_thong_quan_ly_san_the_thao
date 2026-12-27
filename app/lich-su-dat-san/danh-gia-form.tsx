@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/button";
+import { Select, Textarea } from "@/components/ui/field";
 import { guiDanhGiaAction } from "@/lib/tai-khoan/actions";
 
 export function DanhGiaForm({
@@ -78,26 +79,28 @@ export function DanhGiaForm({
             >
               Số sao:
             </label>
-            <select
+            <Select
               id={`sao-${luotDatId}`}
+              controlSize="sm"
               value={soSao}
               onChange={(e) => setSoSao(Number(e.target.value))}
-              className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-2 py-1 text-[var(--ink-primary)]"
+              className="w-auto"
             >
               {[5, 4, 3, 2, 1].map((s) => (
                 <option key={s} value={s}>
                   {s} sao
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
-          <textarea
+          <Textarea
             rows={2}
             required
+            controlSize="sm"
+            aria-label="Nội dung đánh giá"
             value={noiDung}
             onChange={(e) => setNoiDung(e.target.value)}
-            placeholder="Nhận xét về mặt sân, đèn, dịch vụ..."
-            className="w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[var(--ink-primary)]"
+            placeholder="Nhận xét về mặt sân, đèn, dịch vụ…"
           />
           {ketQua ? (
             <p className={ketQua.ok ? "text-[var(--emerald-ink)]" : "text-[var(--status-crimson)]"}>
@@ -110,7 +113,7 @@ export function DanhGiaForm({
               disabled={isPending}
               className={buttonClasses({ variant: "forest", size: "sm" })}
             >
-              {isPending ? "Đang gửi..." : "Gửi đánh giá"}
+              {isPending ? "Đang gửi…" : "Gửi đánh giá"}
             </button>
             <button
               type="button"

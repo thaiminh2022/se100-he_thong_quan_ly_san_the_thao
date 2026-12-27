@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { buttonClasses } from "@/components/ui/button";
+import { FieldLabel, Input } from "@/components/ui/field";
 import { Panel } from "@/components/ui/panel";
 import { quenMatKhauAction, type TrangThaiQuenMatKhau } from "./actions";
 
@@ -54,20 +55,15 @@ export default function QuenMatKhauPage() {
 
           <form action={formAction} className="space-y-4">
             <div>
-              <label
-                htmlFor="email"
-                className="block text-sm font-medium text-[var(--ink-secondary)]"
-              >
-                Email
-              </label>
-              <input
+              <FieldLabel htmlFor="email">Email</FieldLabel>
+              <Input
                 id="email"
                 name="email"
                 type="email"
                 required
                 autoComplete="email"
                 placeholder="khach01@test.local"
-                className="mt-1 block min-h-11 sm:min-h-10 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--emerald-accent)] focus:outline-none"
+                className="mt-1"
               />
             </div>
 
@@ -76,7 +72,7 @@ export default function QuenMatKhauPage() {
               disabled={isPending}
               className={buttonClasses({ variant: "forest", size: "lg", className: "w-full" })}
             >
-              {isPending ? "Đang gửi..." : "Gửi liên kết đặt lại mật khẩu"}
+              {isPending ? "Đang gửi…" : "Gửi liên kết đặt lại mật khẩu"}
             </button>
           </form>
 

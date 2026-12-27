@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { layNguoiDungHienTai } from "@/lib/auth/session";
 import { layChiTietLuotDat } from "@/lib/dat-san/queries";
@@ -116,10 +117,13 @@ async function ChiTietDatSanNoiDung({
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--emerald-ink)]">
               {NHAN_KENH_DAT[chiTiet.kenh_dat]}
             </p>
-            <h1 className="mt-1 text-2xl font-bold text-[var(--ink-primary)]">
-              Lượt đặt{" "}
-              <span className="font-ledger text-[var(--emerald-ink)]">{chiTiet.ma_dat}</span>
-            </h1>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-bold text-[var(--ink-primary)]">
+                Lượt đặt{" "}
+                <span className="font-ledger text-[var(--emerald-ink)]">{chiTiet.ma_dat}</span>
+              </h1>
+              <CopyButton value={chiTiet.ma_dat} label="Sao chép mã" />
+            </div>
             <p className="mt-1 text-xs text-[var(--ink-muted)]">
               Tạo lúc: <span className="font-ledger">{dinhDangNgayGioVN(chiTiet.created_at)}</span>{" "}
               (Asia/Ho_Chi_Minh)
@@ -128,7 +132,7 @@ async function ChiTietDatSanNoiDung({
 
           <div className="flex flex-wrap gap-3">
             <div className="text-left sm:text-right">
-              <p className="text-[11px] font-medium text-[var(--ink-muted)]">Trạng thái lượt đặt</p>
+              <p className="text-xs font-medium text-[var(--ink-muted)]">Trạng thái lượt đặt</p>
               <span data-testid="trang-thai-luot-dat" className="mt-0.5 inline-flex">
                 <StatusBadge tone={trangThaiDat.tone} dot>
                   {trangThaiDat.label}
@@ -136,9 +140,7 @@ async function ChiTietDatSanNoiDung({
               </span>
             </div>
             <div className="text-left sm:text-right">
-              <p className="text-[11px] font-medium text-[var(--ink-muted)]">
-                Trạng thái thanh toán
-              </p>
+              <p className="text-xs font-medium text-[var(--ink-muted)]">Trạng thái thanh toán</p>
               <span data-testid="trang-thai-thanh-toan" className="mt-0.5 inline-flex">
                 <StatusBadge tone={trangThaiThanhToan.tone} dot>
                   {trangThaiThanhToan.label}
@@ -158,12 +160,13 @@ async function ChiTietDatSanNoiDung({
 
         {/* Nút chuyển sang trang Thanh toán thử nghiệm */}
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          {chiTiet.trang_thai === "cho_coc" ||
-          chiTiet.trang_thai_thanh_toan === "chua_thu" ||
-          chiTiet.trang_thai_thanh_toan === "thu_mot_phan" ? (
+          {chiTiet.trang_thai === "cho_coc" ? (
             <Link
               href={`/thanh-toan/gia-lap?maDat=${encodeURIComponent(chiTiet.ma_dat)}`}
-              className={buttonClasses({ variant: "accent" })}
+              className={buttonClasses({
+                variant: "accent",
+                className: "max-w-full whitespace-normal! text-center",
+              })}
             >
               Thanh toán cọc (Thanh toán thử nghiệm) →
             </Link>
@@ -190,6 +193,16 @@ async function ChiTietDatSanNoiDung({
               Lịch sử đặt sân của tôi
             </Link>
           )}
+
+          {nguoiDung.loai === "nhan_vien" &&
+          (nguoiDung.vaiTro === "chu_trung_tam" || nguoiDung.vaiTro === "ke_toan") ? (
+            <Link
+              href={`/quan-ly/nhat-ky?bang=luot_dat&banGhiId=${encodeURIComponent(chiTiet.id)}`}
+              className={buttonClasses({ variant: "secondary" })}
+            >
+              Tra nhật ký thao tác
+            </Link>
+          ) : null}
         </div>
       </Panel>
 
@@ -287,7 +300,7 @@ async function ChiTietDatSanNoiDung({
               </div>
             </dl>
 
-            <div className="space-y-1 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5 text-xs leading-5 text-[var(--ink-secondary)]">
+            <div className="space-y-1 border-l-2 border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5 text-xs leading-5 text-[var(--ink-secondary)]">
               <p className="font-semibold text-[var(--ink-primary)]">
                 Chính sách hủy lưu kèm đơn (
                 <span className="font-ledger">{chiTiet.phien_ban_dieu_khoan}</span>):
@@ -338,7 +351,7 @@ async function ChiTietDatSanNoiDung({
           <PanelHeader
             title={`Giao dịch thanh toán đã ghi nhận (${chiTiet.giao_dich_thanh_toan.length})`}
           />
-          <div className="overflow-x-auto">
+          <div tabIndex={0} className="overflow-x-auto">
             <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
               <thead className="bg-[var(--bg-subtle)] text-xs font-semibold uppercase text-[var(--ink-muted)]">
                 <tr>

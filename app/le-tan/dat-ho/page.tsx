@@ -46,23 +46,19 @@ async function DatHoNoiDung({
       tieuDe="Đặt sân tại quầy"
     >
       <div className="space-y-6">
-        <Panel className="p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
-            Nghiệp vụ quầy lễ tân · Kênh đặt tại quầy (C3)
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-            Đặt sân hộ khách hàng
-          </h1>
-          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Sử dụng chung lưới kiểm tra xung đột và quy tắc giá/cọc 30% như đặt trực tuyến. Có thể
-            chọn khách hàng đã có tài khoản hoặc nhập nhanh thông tin khách vãng lai.
-          </p>
-        </Panel>
-
-        {duLieu.errorMessage && duLieu.cacSan.length === 0 ? (
-          <div className="rounded-[var(--radius-panel)] border border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] p-5 text-sm text-[var(--status-amber)]">
-            {duLieu.errorMessage}
-          </div>
+        <h1 className="text-2xl font-bold text-[var(--ink-primary)]">Đặt sân hộ khách hàng</h1>
+        {duLieu.errorMessage ? (
+          <Panel className="p-5">
+            <p role="alert" className="text-sm font-semibold">
+              Chưa thể kiểm tra lịch sân. Vui lòng tải lại trước khi đặt.
+            </p>
+            <a
+              href={`/le-tan/dat-ho?ngay=${duLieu.ngay}&mon=${monParam}`}
+              className="inline-flex min-h-11 items-center font-semibold underline"
+            >
+              Thử tải lại
+            </a>
+          </Panel>
         ) : (
           <LuoiLichTrong
             cheDo="tai_quay"
@@ -95,7 +91,7 @@ export default function DatHoPage({ searchParams }: PageProps<"/le-tan/dat-ho">)
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] p-6 text-sm text-[var(--ink-muted)]">
-          Đang tải giao diện đặt sân tại quầy...
+          Đang tải giao diện đặt sân tại quầy…
         </div>
       }
     >

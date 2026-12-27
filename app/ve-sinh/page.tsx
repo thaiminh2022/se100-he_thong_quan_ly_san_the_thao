@@ -106,7 +106,7 @@ async function VeSinhNoiDung() {
           <div className="grid gap-6 lg:grid-cols-2">
             <Panel className="overflow-hidden">
               <PanelHeader title={`Trạng thái các sân (${danhSachSan?.length ?? 0})`} />
-              <div className="overflow-x-auto">
+              <div tabIndex={0} className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
                   <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                     <tr>
@@ -151,7 +151,7 @@ async function VeSinhNoiDung() {
 
             <Panel className="overflow-hidden">
               <PanelHeader title="Khung giờ sân đang có lịch (không PII)" />
-              <div className="overflow-x-auto">
+              <div tabIndex={0} className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
                   <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
                     <tr>
@@ -233,7 +233,7 @@ export default function VeSinhPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
-          Đang kiểm tra quyền truy cập vệ sinh...
+          Đang kiểm tra quyền truy cập vệ sinh…
         </div>
       }
     >

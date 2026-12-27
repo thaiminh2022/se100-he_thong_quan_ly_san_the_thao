@@ -13,6 +13,27 @@
   --emerald-line: #b4e4ce;
   --emerald-ink: #065f46;
 
+  /* Court schematic on forest backgrounds */
+  --court-surface: #133b2c;
+  --court-border: #2e6b53;
+  --court-open: #184c38;
+  --court-open-line: var(--emerald-highlight);
+  --court-busy: #5c3d12;
+  --court-busy-line: #fbbf24;
+  --court-maintenance: #2c3a33;
+  --court-maintenance-line: #94a3b8;
+  --court-unknown: #424947;
+  --court-unknown-line: #c0c7c4;
+  --forest-text: #c9ddd3;
+  --forest-muted: #a8c2b5;
+  --emerald-action: #047857;
+  --emerald-on-forest: #34d399;
+  --emerald-highlight: #6ee7b7;
+  --cobalt-on-forest: #7dd3fc;
+  --crimson-on-forest: #fda4af;
+  --amber-on-forest: #fde68a;
+  --crimson-hover: #9f1239;
+
   /* Warm Neutrals */
   --bg-canvas: #f6f4ef;
   --bg-surface: #fffdf9;
@@ -99,7 +120,7 @@ a {
 }
 
 /* Consistent accessible focus indicator */
-:is(a, button, input, select, textarea, summary):focus-visible {
+:is(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible {
   outline: 2px solid var(--emerald-accent);
   outline-offset: 2px;
 }
@@ -110,14 +131,38 @@ a {
   scrollbar-width: thin;
 }
 
-/* Respect reduced motion preferences */
+@layer base {
+  :where(input, textarea)::placeholder {
+    color: var(--ink-muted);
+    opacity: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  :where(
+    button,
+    select,
+    textarea,
+    input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+    summary,
+    a.inline-flex
+  ) {
+    min-height: 2.75rem;
+  }
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-property: none !important;
     scroll-behavior: auto !important;
   }
 }

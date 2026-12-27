@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { kiemTraVaiTroAction } from "@/lib/auth/session";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 
 export interface LuotAnhHuongBaoTri {
@@ -44,7 +45,7 @@ export async function taoLichBaoTriAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return { ok: false, thongBao: chuanHoaLoiCSDL(error, "Không thể tạo lịch bảo trì.") };
   }
 
   const res = data as {
@@ -88,7 +89,7 @@ export async function capNhatTrangThaiBaoTriAction(
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return { ok: false, thongBao: chuanHoaLoiCSDL(error, "Không thể cập nhật lịch bảo trì.") };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string } | null;

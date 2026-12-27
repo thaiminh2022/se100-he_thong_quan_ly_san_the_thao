@@ -31,7 +31,7 @@ test.describe("Nhóm 1 — Kiểm thử công khai, bảo mật webhook và RBAC
       readonly heading?: RegExp;
       readonly bodyText?: RegExp;
     }[] = [
-      { path: "/", heading: /Đặt sân thể thao/i },
+      { path: "/", heading: /Tìm sân trống/i },
       { path: "/gioi-thieu", heading: /Trung tâm Thể thao Đa sân SE100/i },
       { path: "/san", heading: /Danh sách sân thể thao/i },
       { path: "/bang-gia", heading: /Bảng giá thuê sân theo khung giờ/i },
@@ -73,12 +73,10 @@ test.describe("Nhóm 1 — Kiểm thử công khai, bảo mật webhook và RBAC
     // Kiểm tra /lich-trong hiển thị lưới & bộ lọc
     const gridRes = await page.goto("/lich-trong");
     expect(gridRes?.status()).toBeLessThan(400);
-    await expect(
-      page.getByRole("heading", { name: /Lưới lịch trống & Đặt sân trực tuyến/i }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Đặt sân$/i })).toBeVisible();
 
     const boLocMon = page.getByRole("group", { name: "Lọc theo môn" });
-    const fallbackBanner = page.getByText(/Tạm thời chưa tải được dữ liệu lịch trống/i);
+    const fallbackBanner = page.getByText(/Chưa thể tải lịch sân/i);
     if (isLocalSupabase) {
       await expect(boLocMon).toBeVisible();
       await expect(boLocMon.getByRole("button", { name: /Tất cả/i })).toBeVisible();
@@ -141,6 +139,29 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
   test.describe.configure({ mode: "serial" });
   test.skip(!coDuLieuMau, "Cần Supabase local hoặc URL demo đã nạp dữ liệu mẫu.");
 
+  test("C3: tải lại lịch trước khi đặt hộ khách vãng lai", async ({ page }) => {
+    await dangNhapTaiKhoan(page, "letan@test.local");
+    await expect(page).toHaveURL(/\/quan-ly/);
+    await page.goto("/le-tan/dat-ho");
+    const holds = "**/rest/v1/lich_giu_cho**";
+    await page.route(holds, (route) =>
+      route.fulfill({ status: 403, json: { message: "Lỗi tải lịch" } }),
+    );
+    await page.getByRole("button", { name: "Ngày mai" }).click();
+    const retry = page.getByRole("button", { name: "Thử tải lại" });
+    await expect(retry).toBeVisible();
+    await expect(page.locator("table")).toHaveCount(0);
+    await expect(page.locator("#chon-san-nhanh")).toHaveCount(0);
+    await page.unroute(holds);
+    await retry.click();
+    await expect(page.locator('[aria-busy="false"] table')).toBeVisible();
+    await expect(page.locator("#khach-vang-lai-ten")).toHaveCount(0);
+    await page.locator("tbody button").first().click();
+    await expect(page.locator("#khach-vang-lai-ten")).toBeVisible();
+    await expect(page.locator("#khach-vang-lai-sdt")).toBeVisible();
+    await kiemTraKhongTranNgang(page);
+  });
+
   test("A1, A2, T12: Lễ tân đăng nhập thấy menu đúng vai trò và bị chặn tại /ke-toan, /quan-ly/san", async ({
     page,
   }) => {
@@ -188,6 +209,7 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
     const row = page.locator("tr", { hasText: maNv });
     await expect(row).toBeVisible();
     await row.getByRole("button", { name: "Thu hồi quyền" }).click();
+    await row.getByRole("button", { name: "Xác nhận thu hồi" }).click();
     await expect(row).toContainText("Đã thu hồi");
 
     // Kiểm tra ở context mới rằng nhân viên đã thu hồi không thể đăng nhập
@@ -287,6 +309,8 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
         .locator("#chon-san-nhanh option", { hasText: maSanChinh })
         .getAttribute("value");
       expect(sanOptionValue).toBeTruthy();
+      if (await pageLeTan.locator("#chon-san-nhanh").isHidden())
+        await pageLeTan.getByRole("button", { name: "Chọn sân và giờ" }).click();
       await pageLeTan.locator("#chon-san-nhanh").selectOption(sanOptionValue!);
 
       const gioPhut = String(
@@ -303,7 +327,7 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
       await expect(page).toHaveURL(/\/$/);
       await page.goto("/lich-trong");
       await page.getByRole("button", { name: "Ngày mai" }).click();
-      await expect(page.getByText(/Đồng bộ trực tiếp \(Realtime\)/i)).toBeVisible({
+      await expect(page.getByText(/Cập nhật trực tiếp/i)).toBeVisible({
         timeout: 15_000,
       });
 
@@ -353,18 +377,26 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
       await expect(page.getByText("Thanh toán thử nghiệm").first()).toBeVisible();
 
       await page.getByRole("button", { name: "Thanh toán thành công" }).click();
-      await expect(page.getByRole("status")).toContainText("da_xac_nhan");
+      await expect(page.getByRole("status")).toContainText("Đã xác nhận");
       await expect(page.getByText("Lượt đặt: Đã xác nhận")).toBeVisible();
+      await expect(page.getByText("Thanh toán: Đã thu cọc")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Thanh toán thành công" })).toHaveCount(0);
 
       const soGiaoDichTextTruoc = await page
         .getByRole("heading", { name: /Lịch sử giao dịch của lượt đặt/i })
         .textContent();
 
       await page.getByRole("button", { name: /Gửi lại webhook cùng mã/i }).click();
-      await expect(page.getByRole("status")).toContainText(/Có \(không ghi tiền lần 2\)/i);
+      await expect(page.getByRole("status")).toContainText(/không ghi tiền lần 2/i);
       await expect(
         page.getByRole("heading", { name: /Lịch sử giao dịch của lượt đặt/i }),
       ).toHaveText(soGiaoDichTextTruoc ?? "");
+      await page.getByRole("link", { name: /Về chi tiết lượt đặt/ }).click();
+      await expect(page.getByTestId("trang-thai-thanh-toan")).toContainText("Đã thu cọc");
+      await expect(page.getByRole("link", { name: /Thanh toán cọc/ })).toHaveCount(0);
+      const cancel = page.getByRole("button", { name: "Hủy lượt đặt" });
+      await cancel.scrollIntoViewIfNeeded();
+      await expect(cancel).toBeInViewport({ ratio: 1 });
 
       // C3, N4, T3: Lễ tân gửi yêu cầu đặt hộ vào đúng khung giờ đã xác nhận -> nhận XUNG_DOT + gợi ý
       await pageLeTan.getByRole("button", { name: "Tạo lượt đặt tại quầy" }).click();

@@ -90,7 +90,7 @@ async function OpeningHoursCard() {
       />
 
       <div className="p-5">
-        <div className="divide-y divide-[var(--border-hairline)] rounded-[var(--radius-control)] border border-[var(--border-hairline)]">
+        <div className="divide-y divide-[var(--border-hairline)]">
           {rows.map((row) => (
             <div key={row.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
               <span className="font-medium text-[var(--ink-primary)]">
@@ -123,7 +123,7 @@ function OpeningHoursFallback() {
 export default function GioiThieuPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
-      <header className="max-w-3xl space-y-3">
+      <header className="max-w-xl space-y-3">
         <p className="text-sm font-semibold text-[var(--emerald-ink)]">Về trung tâm</p>
         <h1 className="text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
           Trung tâm Thể thao Đa sân SE100

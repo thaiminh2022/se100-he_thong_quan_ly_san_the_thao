@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { Input, Select } from "@/components/ui/field";
 import { Panel } from "@/components/ui/panel";
 import { dinhDangGioVN, dinhDangTienVnd } from "@/lib/dat-san/types";
 import { banHangGanLuotDatAction, choThueDungCuAction } from "@/lib/hoa-don/actions";
@@ -28,9 +29,6 @@ export interface HangQuay {
   readonly gia_ban: number;
   readonly gia_thue: number;
 }
-
-const oNhap =
-  "w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]";
 
 export function QuayPanel({
   luotDat,
@@ -160,22 +158,23 @@ export function QuayPanel({
           </div>
         ) : null}
 
-        <Panel className="p-5 space-y-3">
-          <h3 className="text-sm font-bold text-[var(--ink-primary)]">Bán nước / F&amp;B (E1)</h3>
+        <Panel className="space-y-3 p-5">
+          <h3 className="text-sm font-bold text-[var(--ink-primary)]">Bán nước / F&amp;B</h3>
           <form onSubmit={(e) => ghiNhan("ban", fbId, fbSoLuong, e)} className="space-y-3">
-            <select value={fbId} onChange={(e) => setFbId(e.target.value)} className={oNhap}>
+            <Select aria-label="Mặt hàng" value={fbId} onChange={(e) => setFbId(e.target.value)}>
               {hangBan.map((h) => (
                 <option key={h.id} value={h.id}>
                   {h.ten_hang} ({dinhDangTienVnd(h.gia_ban)} · còn {h.so_luong_kha_dung} {h.don_vi})
                 </option>
               ))}
-            </select>
-            <input
+            </Select>
+            <Input
               type="number"
+              mono
               min={1}
+              aria-label="Số lượng bán"
               value={fbSoLuong}
               onChange={(e) => setFbSoLuong(Number(e.target.value))}
-              className={`${oNhap} font-ledger`}
             />
             <button
               type="submit"
@@ -187,23 +186,24 @@ export function QuayPanel({
           </form>
         </Panel>
 
-        <Panel className="p-5 space-y-3">
-          <h3 className="text-sm font-bold text-[var(--ink-primary)]">Cho thuê dụng cụ (E2)</h3>
+        <Panel className="space-y-3 p-5">
+          <h3 className="text-sm font-bold text-[var(--ink-primary)]">Cho thuê dụng cụ</h3>
           <form onSubmit={(e) => ghiNhan("thue", thueId, thueSoLuong, e)} className="space-y-3">
-            <select value={thueId} onChange={(e) => setThueId(e.target.value)} className={oNhap}>
+            <Select aria-label="Dụng cụ" value={thueId} onChange={(e) => setThueId(e.target.value)}>
               {hangThue.map((h) => (
                 <option key={h.id} value={h.id}>
                   {h.ten_hang} (thuê {dinhDangTienVnd(h.gia_thue)} · còn {h.so_luong_kha_dung}{" "}
                   {h.don_vi})
                 </option>
               ))}
-            </select>
-            <input
+            </Select>
+            <Input
               type="number"
+              mono
               min={1}
+              aria-label="Số lượng thuê"
               value={thueSoLuong}
               onChange={(e) => setThueSoLuong(Number(e.target.value))}
-              className={`${oNhap} font-ledger`}
             />
             <button
               type="submit"

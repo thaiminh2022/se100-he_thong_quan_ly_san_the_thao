@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { kiemTraVaiTroAction } from "@/lib/auth/session";
+import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 
 export type KetQuaVatTu =
@@ -41,7 +42,11 @@ export async function lapPhieuKhoAction(input: {
   });
 
   if (error) {
-    return { ok: false, maLoi: "LOI_CSDL", thongBao: error.message };
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(error, "Không thể lập phiếu kho."),
+    };
   }
 
   if (typeof data !== "object" || data === null || Array.isArray(data)) {
@@ -87,7 +92,7 @@ export async function taoYeuCauBoSungKhoAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return { ok: false, thongBao: chuanHoaLoiCSDL(error, "Không thể lập yêu cầu bổ sung kho.") };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string; ma_yeu_cau?: string } | null;
@@ -115,7 +120,10 @@ export async function capNhatYeuCauBoSungAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return {
+      ok: false,
+      thongBao: chuanHoaLoiCSDL(error, "Không thể cập nhật yêu cầu bổ sung."),
+    };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string } | null;
@@ -153,7 +161,10 @@ export async function xuLyHuHongDungCuAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: error.message };
+    return {
+      ok: false,
+      thongBao: chuanHoaLoiCSDL(error, "Không thể xử lý dụng cụ hư hỏng/mất."),
+    };
   }
 
   const res = data as {

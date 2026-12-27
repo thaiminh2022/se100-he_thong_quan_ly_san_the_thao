@@ -1,6 +1,10 @@
 // HoaDon – hóa đơn gộp theo công thức mục 6.3 (đặc tả D3, D4, mục 6.3–6.4).
 // Lớp thuần TypeScript: không phụ thuộc React, Next.js hay Supabase.
 
+import { taoChienLuocGiamGia, type ChienLuocGiamGia, type GiamGia } from "./chien-luoc-giam-gia";
+
+export type { ChienLuocGiamGia, GiamGia };
+
 export type LoaiDichVu = "fb" | "thue_dung_cu";
 
 export interface DongDichVu {
@@ -17,21 +21,6 @@ export interface PhiPhatSinh {
   /** Số tiền số nguyên VNĐ không âm. */
   readonly soTien: number;
 }
-
-export type GiamGia =
-  | {
-      readonly ma?: string;
-      readonly loai: "so_tien";
-      readonly soTien: number;
-    }
-  | {
-      readonly ma?: string;
-      readonly loai: "phan_tram";
-      /** Phần trăm giảm trong khoảng [0, 100]. */
-      readonly phanTram: number;
-      /** Mức giảm tối đa (số nguyên VNĐ không âm), tùy chọn. */
-      readonly toiDa?: number;
-    };
 
 export type LoaiGiaoDich = "thu" | "hoan";
 export type TrangThaiGiaoDich = "thanh_cong" | "cho_xu_ly" | "that_bai";
@@ -75,6 +64,7 @@ export class HoaDon {
   readonly #cacDichVu: DongDichVu[] = [];
   readonly #cacPhiPhatSinh: PhiPhatSinh[] = [];
   readonly #cacGiamGia: GiamGia[] = [];
+  readonly #cacChienLuocGiamGia: ChienLuocGiamGia[] = [];
   readonly #cacGiaoDich: GiaoDichThanhToan[] = [];
 
   constructor(dauVao: DauVaoHoaDon) {
@@ -111,6 +101,10 @@ export class HoaDon {
     return this.#cacGiamGia;
   }
 
+  get cacChienLuocGiamGia(): readonly ChienLuocGiamGia[] {
+    return this.#cacChienLuocGiamGia;
+  }
+
   get cacGiaoDich(): readonly GiaoDichThanhToan[] {
     return this.#cacGiaoDich;
   }
@@ -127,17 +121,14 @@ export class HoaDon {
   }
 
   themGiamGia(giamGia: GiamGia): void {
-    if (giamGia.loai === "so_tien") {
-      kiemTraSoNguyenKhongAm(giamGia.soTien, "Số tiền giảm giá");
-    } else {
-      if (!Number.isFinite(giamGia.phanTram) || giamGia.phanTram < 0 || giamGia.phanTram > 100) {
-        throw new Error("Phần trăm giảm giá phải nằm trong khoảng 0–100.");
-      }
-      if (giamGia.toiDa !== undefined) {
-        kiemTraSoNguyenKhongAm(giamGia.toiDa, "Mức giảm tối đa");
-      }
-    }
+    const chienLuoc = taoChienLuocGiamGia(giamGia);
     this.#cacGiamGia.push({ ...giamGia });
+    this.#cacChienLuocGiamGia.push(chienLuoc);
+  }
+
+  /** Cắm thêm chiến lược giảm giá tùy biến (Open/Closed) mà không cần sửa lớp HoaDon. */
+  themChienLuocGiamGia(chienLuoc: ChienLuocGiamGia): void {
+    this.#cacChienLuocGiamGia.push(chienLuoc);
   }
 
   /** Giao dịch thanh toán bất biến (chỉ thêm); tổng hoàn không vượt tổng đã thu (D4). */
@@ -162,13 +153,10 @@ export class HoaDon {
 
   get tongGiamGia(): number {
     const truocGiam = this.tienSan + this.tongDichVu + this.tongPhiPhatSinh;
-    const tongTho = this.#cacGiamGia.reduce((tong, g) => {
-      if (g.loai === "so_tien") {
-        return tong + g.soTien;
-      }
-      const theoPhanTram = Math.round((truocGiam * g.phanTram) / 100);
-      return tong + (g.toiDa !== undefined ? Math.min(theoPhanTram, g.toiDa) : theoPhanTram);
-    }, 0);
+    const tongTho = this.#cacChienLuocGiamGia.reduce(
+      (tong, chienLuoc) => tong + chienLuoc.tinhSoTienGiam(truocGiam),
+      0,
+    );
     return Math.min(tongTho, truocGiam);
   }
 

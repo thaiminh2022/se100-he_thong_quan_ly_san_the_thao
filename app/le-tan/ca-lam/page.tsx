@@ -91,7 +91,7 @@ async function CaLamNoiDung() {
       <div className="space-y-6">
         <Panel className="p-6">
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--status-amber)]">
-            Vận hành ca làm &amp; Đối soát · G1, D5
+            Vận hành ca làm &amp; Đối soát
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
             Mở ca, Chốt ca &amp; Đối soát
@@ -119,7 +119,7 @@ export default function CaLamPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6 text-sm text-[var(--ink-muted)]">
-          Đang tải thông tin ca làm...
+          Đang tải thông tin ca làm…
         </div>
       }
     >
