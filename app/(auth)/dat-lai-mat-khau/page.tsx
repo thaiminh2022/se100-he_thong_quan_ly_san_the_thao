@@ -4,13 +4,11 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { buttonClasses } from "@/components/ui/button";
+import { FieldLabel, Input } from "@/components/ui/field";
 import { Panel } from "@/components/ui/panel";
 import { datLaiMatKhauAction, type TrangThaiDatLaiMatKhau } from "./actions";
 
 const TRANG_THAI_BAN_DAU: TrangThaiDatLaiMatKhau = {};
-
-const INPUT_CLASS =
-  "mt-1 block min-h-11 sm:min-h-10 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--emerald-accent)] focus:outline-none";
 
 export default function DatLaiMatKhauPage() {
   const [state, formAction, isPending] = useActionState(datLaiMatKhauAction, TRANG_THAI_BAN_DAU);
@@ -57,36 +55,28 @@ export default function DatLaiMatKhauPage() {
 
           <form action={formAction} className="space-y-4">
             <div>
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium text-[var(--ink-secondary)]"
-              >
-                Mật khẩu mới
-              </label>
-              <input
+              <FieldLabel htmlFor="password">Mật khẩu mới</FieldLabel>
+              <Input
                 id="password"
                 name="password"
                 type="password"
+                autoComplete="new-password"
                 required
                 minLength={6}
-                className={INPUT_CLASS}
+                className="mt-1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="confirm_password"
-                className="block text-sm font-medium text-[var(--ink-secondary)]"
-              >
-                Xác nhận mật khẩu mới
-              </label>
-              <input
+              <FieldLabel htmlFor="confirm_password">Xác nhận mật khẩu mới</FieldLabel>
+              <Input
                 id="confirm_password"
                 name="confirm_password"
                 type="password"
+                autoComplete="new-password"
                 required
                 minLength={6}
-                className={INPUT_CLASS}
+                className="mt-1"
               />
             </div>
 

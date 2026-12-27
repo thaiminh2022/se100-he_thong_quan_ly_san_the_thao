@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { controlClasses } from "@/components/ui/field";
 import {
   IconAlert,
   IconArrowLeft,
@@ -130,7 +131,7 @@ export function PortalDesktopNav({
             value={tuKhoaLoc}
             onChange={(e) => setTuKhoaLoc(e.target.value)}
             placeholder="Tìm nhanh phân hệ…"
-            className="w-full rounded-[var(--radius-control)] border border-white/15 bg-white/8 px-2.5 py-1.5 text-xs text-[var(--bg-surface)] placeholder:text-[var(--forest-muted)] focus:border-[var(--emerald-bright)] focus:outline-none"
+            className={controlClasses({ tone: "on-dark", size: "sm" })}
           />
         </div>
       ) : null}
