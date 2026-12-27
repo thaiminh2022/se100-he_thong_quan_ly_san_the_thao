@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { controlClasses } from "@/components/ui/field";
 import { MetricStrip, Panel, PanelHeader, type MetricItem } from "@/components/ui/panel";
 import { dinhDangNgayGioVN, dinhDangTienVnd } from "@/lib/dat-san/types";
 import { nhapChiPhiVanHanhAction } from "@/lib/ke-toan/actions";
@@ -113,8 +114,7 @@ export interface KhachHangKhuyenMaiData {
   }[];
 }
 
-const COMPACT_INPUT =
-  "mt-1 block w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--ink-primary)] focus:border-[var(--emerald-accent)] focus:outline-none";
+const COMPACT_INPUT = controlClasses({ size: "sm", className: "mt-1" });
 
 export function BaoCaoNangCaoPanel({
   tab = "chi-phi-kho",
@@ -218,6 +218,13 @@ export function BaoCaoNangCaoPanel({
                     </StatusBadge>
                   </>
                 ) : null}
+                <a
+                  href="/api/xuat-bao-cao/cong-no"
+                  download
+                  className={buttonClasses({ variant: "secondary", size: "sm" })}
+                >
+                  Xuất CSV công nợ
+                </a>
               </div>
             }
           />
