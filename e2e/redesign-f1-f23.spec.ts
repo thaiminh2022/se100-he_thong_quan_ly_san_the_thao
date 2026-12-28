@@ -87,7 +87,7 @@ test.describe("Hồi quy Thiết kế lại UI & F1–F23", () => {
       await bar.getByRole("button", { name: "Tiếp tục" }).click();
       await expect(bar).toBeHidden();
       await expect(page.locator("#bang-xac-nhan-dat-san")).toBeFocused();
-      await expect(page.getByRole("link", { name: "Đăng nhập để đặt sân" })).toBeVisible();
+      await expect(page.locator('#bang-xac-nhan-dat-san a[href^="/dang-nhap"]')).toBeVisible();
     }
   });
 
