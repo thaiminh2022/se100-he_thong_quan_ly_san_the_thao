@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FieldLabel, Select } from "@/components/ui/field";
+import { ImageAttachmentGallery } from "@/components/ui/image-attachment-picker";
 import { ListSearchBar, khopTuKhoa } from "@/components/ui/list-search-bar";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { dinhDangNgayGioVN } from "@/lib/dat-san/types";
@@ -33,6 +35,7 @@ export function TicketListTable({
   const [tuKhoa, setTuKhoa] = useState("");
   const [locTrangThai, setLocTrangThai] = useState("tat_ca");
   const [ticketDangPhanLoai, setTicketDangPhanLoai] = useState<SuCoRow | null>(null);
+  const [ticketChoKhacPhuc, setTicketChoKhacPhuc] = useState<SuCoRow | null>(null);
   const [mucDoChon, setMucDoChon] = useState<"thap" | "trung_binh" | "nghiem_trong">("trung_binh");
   const [chanSanChon, setChanSanChon] = useState(true);
 
@@ -131,6 +134,7 @@ export function TicketListTable({
                   <td className="px-4 py-2.5 text-xs">
                     <p className="font-semibold text-[var(--ink-primary)]">{sc.vi_tri_chi_tiet}</p>
                     <p className="text-[var(--ink-secondary)]">{sc.mo_ta}</p>
+                    <ImageAttachmentGallery urls={sc.anh_dinh_kem} />
                   </td>
                   <td className="px-4 py-2.5 text-xs">
                     {choPhanLoai ? (
@@ -193,7 +197,7 @@ export function TicketListTable({
                         <button
                           type="button"
                           disabled={isPending}
-                          onClick={() => onCapNhatTicket(sc.id, "da_khac_phuc")}
+                          onClick={() => setTicketChoKhacPhuc(sc)}
                           className={buttonClasses({ variant: "accent", size: "sm" })}
                         >
                           Đã khắc phục
@@ -256,6 +260,7 @@ export function TicketListTable({
               </strong>{" "}
               {ticketDangPhanLoai.mo_ta}
             </p>
+            <ImageAttachmentGallery urls={ticketDangPhanLoai.anh_dinh_kem} size="md" />
 
             <div className="mt-4 space-y-3">
               <div>
@@ -317,6 +322,27 @@ export function TicketListTable({
           </div>
         </div>
       ) : null}
+
+      <ConfirmDialog
+        open={Boolean(ticketChoKhacPhuc)}
+        title="Xác nhận đã khắc phục sự cố"
+        description={`Xác nhận ticket ${ticketChoKhacPhuc?.ma_ticket ?? ""} (${
+          ticketChoKhacPhuc?.san
+            ? `${ticketChoKhacPhuc.san.ma_san} – ${ticketChoKhacPhuc.san.ten_san}`
+            : "sân"
+        }) đã được khắc phục xong? Nếu sân không còn sự cố hay lịch bảo trì nào khác, sân sẽ tự mở lại cho phép đặt lịch.`}
+        confirmLabel="Xác nhận đã khắc phục"
+        cancelLabel="Quay lại"
+        tone="primary"
+        isPending={isPending}
+        onConfirm={() => {
+          if (ticketChoKhacPhuc) {
+            onCapNhatTicket(ticketChoKhacPhuc.id, "da_khac_phuc");
+          }
+          setTicketChoKhacPhuc(null);
+        }}
+        onCancel={() => setTicketChoKhacPhuc(null)}
+      />
     </Panel>
   );
 }

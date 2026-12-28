@@ -1,4 +1,4 @@
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+﻿export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   graphql_public: {
@@ -1332,6 +1332,7 @@ export type Database = {
       };
       phan_hoi_danh_gia: {
         Row: {
+          anh_dinh_kem: string[];
           created_at: string;
           id: string;
           khach_hang_id: string;
@@ -1347,6 +1348,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          anh_dinh_kem?: string[];
           created_at?: string;
           id?: string;
           khach_hang_id: string;
@@ -1361,6 +1363,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          anh_dinh_kem?: string[];
           created_at?: string;
           id?: string;
           khach_hang_id?: string;
@@ -1452,6 +1455,7 @@ export type Database = {
       };
       phieu_bao_hong_tai_san: {
         Row: {
+          anh_dinh_kem: string[];
           bang_chung: string | null;
           chi_tiet_hoa_don_id: string | null;
           created_at: string;
@@ -1475,6 +1479,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          anh_dinh_kem?: string[];
           bang_chung?: string | null;
           chi_tiet_hoa_don_id?: string | null;
           created_at?: string;
@@ -1497,6 +1502,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          anh_dinh_kem?: string[];
           bang_chung?: string | null;
           chi_tiet_hoa_don_id?: string | null;
           created_at?: string;
@@ -1840,6 +1846,7 @@ export type Database = {
       };
       su_co: {
         Row: {
+          anh_dinh_kem: string[];
           chan_dat_san: boolean;
           chi_phi: number;
           created_at: string;
@@ -1860,6 +1867,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          anh_dinh_kem?: string[];
           chan_dat_san?: boolean;
           chi_phi?: number;
           created_at?: string;
@@ -1879,6 +1887,7 @@ export type Database = {
           vi_tri_chi_tiet: string;
         };
         Update: {
+          anh_dinh_kem?: string[];
           chan_dat_san?: boolean;
           chi_phi?: number;
           created_at?: string;

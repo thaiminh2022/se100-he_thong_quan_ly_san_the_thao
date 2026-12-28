@@ -13,6 +13,7 @@ import type { KetQuaPhuPhiQuaGio } from "@/domain/phu-phi-qua-gio";
 import {
   type TrangThaiLuotDat,
   type TrangThaiThanhToan,
+  dinhDangNgayGioVN,
   dinhDangTienVnd,
 } from "@/lib/dat-san/types";
 import { checkInLuotDatAction, checkOutLuotDatAction } from "@/lib/le-tan/actions";
@@ -23,6 +24,7 @@ export interface LuotDatTrongNgayItem {
   readonly ma_dat: string;
   readonly bat_dau: string;
   readonly ket_thuc: string;
+  readonly created_at: string;
   readonly trang_thai: TrangThaiLuotDat;
   readonly trang_thai_thanh_toan: TrangThaiThanhToan;
   readonly tong_du_kien: number;
@@ -182,6 +184,9 @@ export function DailyBookingsPanel({
                   Khách hàng
                 </th>
                 <th scope="col" className="px-4 py-2.5">
+                  Thời gian đặt
+                </th>
+                <th scope="col" className="px-4 py-2.5">
                   Trạng thái lượt
                 </th>
                 <th scope="col" className="px-4 py-2.5">
@@ -230,6 +235,9 @@ export function DailyBookingsPanel({
                       <p className="font-ledger text-xs text-[var(--ink-muted)]">
                         {item.khach_hang?.so_dien_thoai ?? item.khach_hang?.ma_khach ?? ""}
                       </p>
+                    </td>
+                    <td className="px-4 py-2.5 font-ledger text-xs text-[var(--ink-secondary)] whitespace-nowrap">
+                      {dinhDangNgayGioVN(item.created_at)}
                     </td>
                     <td className="px-4 py-2.5">
                       <StatusBadge tone={ttLuot.tone} dot>
@@ -285,7 +293,7 @@ export function DailyBookingsPanel({
               })}
               {danhSach.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-[var(--ink-muted)]">
+                  <td colSpan={8} className="px-4 py-8 text-center text-[var(--ink-muted)]">
                     Không có lượt đặt nào trong ngày {ngay}.
                   </td>
                 </tr>

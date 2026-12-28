@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { kiemTraVaiTroAction, layNguoiDungHienTai } from "@/lib/auth/session";
+import { chuanHoaDanhSachAnh } from "@/lib/storage/anh-dinh-kem";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 
@@ -9,6 +11,7 @@ export async function guiDanhGiaAction(input: {
   readonly luotDatId: string;
   readonly soSao: number;
   readonly noiDung: string;
+  readonly anhDinhKem?: readonly string[];
 }): Promise<{ ok: boolean; thongBao: string }> {
   const nguoiDung = await layNguoiDungHienTai();
   if (!nguoiDung || nguoiDung.loai !== "khach_hang") {
@@ -26,9 +29,18 @@ export async function guiDanhGiaAction(input: {
     return { ok: false, thongBao: chuanHoaLoiCSDL(error, "Không thể gửi đánh giá.") };
   }
 
-  const res = data as { ok?: boolean; thong_bao?: string } | null;
+  const res = data as { ok?: boolean; thong_bao?: string; danh_gia_id?: string } | null;
   if (!res || res.ok !== true) {
     return { ok: false, thongBao: res?.thong_bao ?? "Không thể gửi đánh giá." };
+  }
+
+  const anhHopLe = chuanHoaDanhSachAnh(input.anhDinhKem);
+  if (anhHopLe.length > 0 && res.danh_gia_id) {
+    const admin = createAdminClient();
+    await admin
+      .from("phan_hoi_danh_gia")
+      .update({ anh_dinh_kem: anhHopLe })
+      .eq("id", res.danh_gia_id);
   }
 
   revalidatePath("/lich-su-dat-san");

@@ -48,6 +48,7 @@ async function LichHomNayNoiDung({
         tien_san,
         bat_dau,
         ket_thuc,
+        created_at,
         trang_thai,
         trang_thai_thanh_toan,
         tong_du_kien,

@@ -64,7 +64,7 @@ async function VatTuNoiDung() {
     supabase
       .from("phieu_bao_hong_tai_san")
       .select(
-        "id, ma_phieu, so_luong, tinh_trang, muc_do_hu_hong, muc_den_de_xuat, muc_den_xac_nhan, ly_do, created_at, hang_hoa:hang_hoa_id(ten_hang), luot_dat:luot_dat_id(ma_dat)",
+        "id, ma_phieu, so_luong, tinh_trang, muc_do_hu_hong, muc_den_de_xuat, muc_den_xac_nhan, ly_do, trang_thai, anh_dinh_kem, created_at, hang_hoa:hang_hoa_id(ten_hang), luot_dat:luot_dat_id(ma_dat)",
       )
       .order("created_at", { ascending: false })
       .limit(20),
@@ -119,6 +119,8 @@ async function VatTuNoiDung() {
       muc_den_de_xuat: bh.muc_den_de_xuat,
       muc_den_xac_nhan: bh.muc_den_xac_nhan,
       ly_do: bh.ly_do,
+      trang_thai: bh.trang_thai,
+      anh_dinh_kem: bh.anh_dinh_kem ?? [],
       created_at: bh.created_at,
       ten_hang: (hh as { ten_hang?: string } | null)?.ten_hang ?? "Dụng cụ",
       ma_dat: (ld as { ma_dat?: string } | null)?.ma_dat ?? "—",

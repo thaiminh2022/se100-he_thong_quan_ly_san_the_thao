@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
+import { ImageAttachmentGallery } from "@/components/ui/image-attachment-picker";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { dinhDangNgayGioVN } from "@/lib/dat-san/types";
 import { phanHoiDanhGiaAction, xuLyYeuCauDuLieuAction } from "@/lib/tai-khoan/actions";
@@ -21,6 +22,7 @@ export interface DanhGiaQuanLyItem {
   readonly noi_dung: string;
   readonly trang_thai: string;
   readonly phan_hoi_quan_ly: string | null;
+  readonly anh_dinh_kem?: readonly string[];
   readonly created_at: string;
   readonly luot_dat_ma: string;
   readonly khach_hang_ten: string;
@@ -99,6 +101,7 @@ export function DanhGiaPanel({
                     </div>
                   </div>
                   <p className="text-[var(--ink-primary)]">{dg.noi_dung}</p>
+                  <ImageAttachmentGallery urls={dg.anh_dinh_kem} size="md" />
                   {dg.phan_hoi_quan_ly ? (
                     <p className="border-l-2 border-[var(--emerald-line)] bg-[var(--emerald-tint)] p-2.5 text-xs text-[var(--emerald-ink)]">
                       <strong>Phản hồi của trung tâm:</strong> {dg.phan_hoi_quan_ly}

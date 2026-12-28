@@ -13,6 +13,7 @@ export interface SuCoRow {
   readonly nguoi_bao_vai_tro: string;
   readonly chi_phi: number;
   readonly ket_qua_xu_ly: string | null;
+  readonly anh_dinh_kem?: readonly string[];
   readonly created_at: string;
   readonly san?: { readonly ma_san: string; readonly ten_san: string } | null;
 }

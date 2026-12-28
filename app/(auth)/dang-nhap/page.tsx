@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -16,10 +17,11 @@ async function DangNhapNoiDung({
 }: {
   searchParams: Promise<{ redirectTo?: string }>;
 }) {
-  const params = await searchParams;
+  const [params, cookieStore] = await Promise.all([searchParams, cookies()]);
   const redirectTo = chuanHoaDuongDanAnToan(params.redirectTo);
+  const initialEmail = cookieStore.get("ff_remembered_email")?.value ?? "";
 
-  return <LoginForm redirectTo={redirectTo} />;
+  return <LoginForm redirectTo={redirectTo} initialEmail={initialEmail} />;
 }
 
 export default function DangNhapPage({
@@ -48,9 +50,6 @@ export default function DangNhapPage({
               <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
                 Đăng nhập
               </h1>
-              <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                Đăng nhập bằng tài khoản khách hàng hoặc tài khoản nhân viên trung tâm.
-              </p>
             </div>
 
             <Suspense

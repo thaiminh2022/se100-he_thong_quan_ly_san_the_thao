@@ -16,6 +16,7 @@ export function RentalAndLedgerTables({
   maGiaoDichDaDongBo,
   isPending,
   onNhanTra,
+  onOpenHuHong,
   onDongBoGiaoDich,
 }: {
   readonly phieuThue: readonly PhieuThueRow[];
@@ -23,6 +24,7 @@ export function RentalAndLedgerTables({
   readonly maGiaoDichDaDongBo: ReadonlySet<string>;
   readonly isPending: boolean;
   readonly onNhanTra: (phieuThueId: string) => void;
+  readonly onOpenHuHong: (pt: PhieuThueRow) => void;
   readonly onDongBoGiaoDich: (maGiaoDich: string) => void;
 }) {
   return (
@@ -71,7 +73,7 @@ export function RentalAndLedgerTables({
                           {ttPt.label}
                         </StatusBadge>
                       </td>
-                      <td className="px-4 py-2 text-right space-x-1">
+                      <td className="px-4 py-2 text-right space-x-1.5 whitespace-nowrap">
                         {pt.trang_thai === "dang_thue" ? (
                           <>
                             <button
@@ -82,9 +84,14 @@ export function RentalAndLedgerTables({
                             >
                               Trả đủ
                             </button>
-                            <span className="block text-xs text-[var(--ink-muted)]">
-                              Hư hỏng/mất: báo Quản lý vật tư xử lý đền bù
-                            </span>
+                            <button
+                              type="button"
+                              disabled={isPending}
+                              onClick={() => onOpenHuHong(pt)}
+                              className={buttonClasses({ variant: "danger", size: "sm" })}
+                            >
+                              Hư hỏng / Mất
+                            </button>
                           </>
                         ) : (
                           <span className="text-xs text-[var(--ink-muted)]">Đã xử lý</span>

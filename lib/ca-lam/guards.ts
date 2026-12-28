@@ -2,7 +2,7 @@ import type { VaiTroNhanVien } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
 export async function kiemTraCoCaDangMo(vaiTro: VaiTroNhanVien): Promise<boolean> {
-  if (vaiTro !== "le_tan") return true;
+  if (vaiTro !== "le_tan") return false;
   const supabase = await createClient();
   const {
     data: { user },

@@ -9,9 +9,16 @@ import { dangNhapAction, type TrangThaiDangNhap } from "./actions";
 
 const TRANG_THAI_BAN_DAU: TrangThaiDangNhap = {};
 
-export function LoginForm({ redirectTo }: { redirectTo?: string }) {
+export function LoginForm({
+  redirectTo,
+  initialEmail = "",
+}: {
+  redirectTo?: string;
+  initialEmail?: string;
+}) {
   const [state, formAction, isPending] = useActionState(dangNhapAction, TRANG_THAI_BAN_DAU);
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
+  const [ghiNho, setGhiNho] = useState(true);
   const [hienMatKhau, setHienMatKhau] = useState(false);
 
   return (
@@ -66,6 +73,25 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <label className="inline-flex cursor-pointer items-center gap-2 text-[var(--ink-secondary)]">
+          <input
+            type="checkbox"
+            name="rememberMe"
+            checked={ghiNho}
+            onChange={(e) => setGhiNho(e.target.checked)}
+            className="h-4 w-4 rounded border-[var(--border-control)] text-[var(--emerald-accent)] focus:ring-[var(--forest-primary)]"
+          />
+          <span>Ghi nhớ tôi</span>
+        </label>
+        <Link
+          href="/quen-mat-khau"
+          className="font-medium text-[var(--ink-secondary)] hover:text-[var(--forest-primary)] hover:underline"
+        >
+          Quên mật khẩu?
+        </Link>
+      </div>
+
       <button
         type="submit"
         disabled={isPending}
@@ -75,25 +101,15 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
       </button>
 
       <div className="space-y-3 pt-2 text-sm text-[var(--ink-secondary)]">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[var(--ink-muted)]">
-            Chưa có tài khoản?{" "}
-            <Link
-              href={
-                redirectTo ? `/dang-ky?redirectTo=${encodeURIComponent(redirectTo)}` : "/dang-ky"
-              }
-              className="font-semibold text-[var(--forest-primary)] hover:underline"
-            >
-              Đăng ký
-            </Link>
-          </p>
+        <p className="text-center text-[var(--ink-muted)]">
+          Chưa có tài khoản?{" "}
           <Link
-            href="/quen-mat-khau"
-            className="font-medium text-[var(--ink-secondary)] hover:underline"
+            href={redirectTo ? `/dang-ky?redirectTo=${encodeURIComponent(redirectTo)}` : "/dang-ky"}
+            className="font-semibold text-[var(--forest-primary)] hover:underline"
           >
-            Quên mật khẩu?
+            Đăng ký
           </Link>
-        </div>
+        </p>
         <div className="border-t border-[var(--border-hairline)] pt-3 text-center">
           <Link href="/" className="text-xs font-medium text-[var(--ink-muted)] hover:underline">
             ← Về trang chủ

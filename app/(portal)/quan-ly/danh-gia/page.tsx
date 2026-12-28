@@ -22,7 +22,7 @@ async function DanhGiaNoiDung() {
     supabase
       .from("phan_hoi_danh_gia")
       .select(
-        "id, so_sao, noi_dung, trang_thai, phan_hoi_quan_ly, created_at, luot_dat:luot_dat_id(ma_dat), khach_hang:khach_hang_id(ho_ten), san:san_id(ma_san, ten_san)",
+        "id, so_sao, noi_dung, trang_thai, phan_hoi_quan_ly, anh_dinh_kem, created_at, luot_dat:luot_dat_id(ma_dat), khach_hang:khach_hang_id(ho_ten), san:san_id(ma_san, ten_san)",
       )
       .order("created_at", { ascending: false })
       .limit(50),
@@ -49,6 +49,7 @@ async function DanhGiaNoiDung() {
       noi_dung: row.noi_dung,
       trang_thai: row.trang_thai,
       phan_hoi_quan_ly: row.phan_hoi_quan_ly,
+      anh_dinh_kem: row.anh_dinh_kem ?? [],
       created_at: row.created_at,
       luot_dat_ma: ld?.ma_dat ?? "",
       khach_hang_ten: kh?.ho_ten ?? "Khách hàng",
