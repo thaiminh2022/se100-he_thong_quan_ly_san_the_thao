@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -12,21 +13,23 @@ export const metadata: Metadata = {
 };
 
 async function GiaiDauNoiDung() {
-  const supabase = createPublicClient();
+  await connection();
+  let danhSachGiai: readonly GiaiDauPublicItem[] = [];
+  try {
+    const supabase = createPublicClient();
+    const { data: giaiRows } = await supabase
+      .from("giai_dau")
+      .select(
+        "id, ma_giai, ten_giai, loai_mon, ngay_bat_dau, ngay_ket_thuc, le_phi, so_luong_toi_da, trang_thai, mo_ta",
+      )
+      .order("ngay_bat_dau", { ascending: false })
+      .limit(30);
+    danhSachGiai = (giaiRows ?? []) as unknown as readonly GiaiDauPublicItem[];
+  } catch {
+    danhSachGiai = [];
+  }
 
-  const { data: giaiRows } = await supabase
-    .from("giai_dau")
-    .select(
-      "id, ma_giai, ten_giai, loai_mon, ngay_bat_dau, ngay_ket_thuc, le_phi, so_luong_toi_da, trang_thai, mo_ta",
-    )
-    .order("ngay_bat_dau", { ascending: false })
-    .limit(30);
-
-  return (
-    <GiaiDauPublicPanel
-      danhSachGiai={(giaiRows ?? []) as unknown as readonly GiaiDauPublicItem[]}
-    />
-  );
+  return <GiaiDauPublicPanel danhSachGiai={danhSachGiai} />;
 }
 
 export default function GiaiDauPage() {
