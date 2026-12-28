@@ -595,7 +595,7 @@ export function BookingConfirmPanel({
                           className: "w-full",
                         })}
                       >
-                        {isPending ? "Đang tạo lượt đặt…" : "Đặt sân & Thanh toán 100%"}
+                        {isPending ? "Đang tạo lượt đặt…" : "Đặt sân & Thanh toán"}
                       </button>
                     </div>
                   ) : null}
