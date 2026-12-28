@@ -6,6 +6,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { FieldLabel, Input, Select } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { ThongBaoCoLink } from "@/components/ui/toast";
+import { dinhDangThoiLuong } from "./helpers";
 import { taoDuongDanLichTrong } from "@/lib/dat-san/booking-url";
 import type { KhoangChonSlot } from "@/lib/dat-san/nhom-khung-gio";
 import {
@@ -346,7 +347,7 @@ export function BookingConfirmPanel({
                               ))}
                             </ul>
                             <p className="font-ledger text-xs text-[var(--ink-muted)]">
-                              Áp dụng giá {NHAN_LOAI_NGAY[duToan.loaiNgay]} · Tạo nhóm đơn nguyên tử
+                              Áp dụng giá {NHAN_LOAI_NGAY[duToan.loaiNgay]}
                             </p>
                           </div>
                         ) : (
@@ -364,6 +365,19 @@ export function BookingConfirmPanel({
                       </div>
 
                       <dl className="space-y-1.5 text-sm">
+                        <div className="flex items-center justify-between">
+                          <dt className="text-[var(--ink-secondary)]">Tổng thời gian</dt>
+                          <dd className="font-ledger font-semibold text-[var(--ink-primary)]">
+                            {dinhDangThoiLuong(
+                              cacKhoangHienThi.length > 0
+                                ? cacKhoangHienThi.reduce(
+                                    (sum, item) => sum + (item.khoang.denPhut - item.khoang.tuPhut),
+                                    0,
+                                  )
+                                : denPhutChon - tuPhutChon,
+                            )}
+                          </dd>
+                        </div>
                         <div className="flex items-center justify-between">
                           <dt className="text-[var(--ink-secondary)]">Tiền sân dự kiến</dt>
                           <dd className="font-ledger font-bold text-[var(--ink-primary)]">
@@ -509,7 +523,7 @@ export function BookingConfirmPanel({
                     <div className="space-y-3 rounded-[var(--radius-control)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)]/45 p-3.5">
                       <div>
                         <p className="text-xs font-bold uppercase tracking-wide text-[var(--emerald-ink)]">
-                          Đặt nhanh không cần tài khoản
+                          Đặt nhanh
                         </p>
                         <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
                           Khách vãng lai thanh toán trước <strong>100%</strong> (
@@ -588,8 +602,7 @@ export function BookingConfirmPanel({
 
                   <div className="space-y-2">
                     <p className="text-xs leading-5 text-[var(--ink-secondary)]">
-                      Có tài khoản hội viên? Đăng nhập để chỉ cần cọc{" "}
-                      <strong>{thamSo.tyLeCocToiThieu}%</strong> và tích điểm.
+                      Đã có tài khoản? Đăng nhập để sử dụng các ưu đãi hội viên.
                     </p>
                     <div className="flex flex-col gap-2">
                       <Link
@@ -600,7 +613,7 @@ export function BookingConfirmPanel({
                           className: "w-full",
                         })}
                       >
-                        Đăng nhập để đặt sân
+                        Đăng nhập
                       </Link>
                       <Link
                         href={`/dang-ky?redirectTo=${redirectUrl}`}
@@ -610,7 +623,7 @@ export function BookingConfirmPanel({
                           className: "w-full",
                         })}
                       >
-                        Đăng ký tài khoản mới
+                        Đăng ký
                       </Link>
                     </div>
                   </div>

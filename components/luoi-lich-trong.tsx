@@ -613,13 +613,6 @@ export function LuoiLichTrong({
     setCacGoiY([]);
   };
 
-  const onChangeThoiLuong = (tl: number) => {
-    if (tuPhutChon === null || !sanIdChon) return;
-    datMotKhoang(sanIdChon, tuPhutChon, tuPhutChon + tl);
-    setLoiDatSan(null);
-    setCacGoiY([]);
-  };
-
   const apDungGoiY = (goiY: GoiYDatSan) => {
     const batDauInfo = layThongTinGioVN(goiY.batDau);
     const ketThucInfo = layThongTinGioVN(goiY.ketThuc);
@@ -634,17 +627,6 @@ export function LuoiLichTrong({
     setLoiDatSan(null);
     setCacGoiY([]);
   };
-
-  const cacThoiLuongHopLe = useMemo(() => {
-    if (!gioMoNgay || tuPhutChon === null) return [thamSo.buocThoiGianPhut];
-    const buoc = thamSo.buocThoiGianPhut;
-    const toiDa = Math.min(240, gioMoNgay.gio_dong_phut - tuPhutChon);
-    const ds: number[] = [];
-    for (let tl = buoc; tl <= toiDa; tl += buoc) {
-      ds.push(tl);
-    }
-    return ds.length > 0 ? ds : [buoc];
-  }, [gioMoNgay, thamSo.buocThoiGianPhut, tuPhutChon]);
 
   const xuLyDatSan = (e: FormEvent) => {
     e.preventDefault();
@@ -1001,16 +983,13 @@ export function LuoiLichTrong({
             buocPhut={thamSo.buocThoiGianPhut}
             gioMoNgay={gioMoNgay}
             cacMocPhut={cacMocPhut}
-            cacThoiLuongHopLe={cacThoiLuongHopLe}
             sanLoc={sanLoc}
             sanDangChon={sanDangChon}
             sanIdChon={sanIdChon}
             tuPhutChon={tuPhutChon}
-            denPhutChon={denPhutChon}
             lichTheoSan={lichTheoSan}
             onChangeSan={onChangeSanNhanh}
             onChangeGioBatDau={onChangeGioBatDau}
-            onChangeThoiLuong={onChangeThoiLuong}
             onXoaLuaChon={xoaLuaChon}
           />
         ) : null}
