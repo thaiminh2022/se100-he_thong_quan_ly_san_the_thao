@@ -2,9 +2,9 @@
 
 Tài liệu này tổng hợp kết quả kiểm thử tự động cho dự án **Hệ thống Quản lý Sân Thể thao (SE100.R11)**, đối chiếu đủ 16 ca nghiệm thu `T1–T16` theo `docs/dac-ta.md` (mục 10) và tiêu chí nghiệm thu của Issue `#48`.
 
-- **Ngày cập nhật:** `21/12/2026` (lập lần đầu `18/12/2026`)
-- **Mã nguồn kiểm thử:** nhánh `dev` sau khi hợp nhất R11 (PR `#71`, nội dung giống `main`).
-- **Môi trường local:** `Next.js 16.4.6` (`next start` cho lượt trước R12, `next dev` cho lượt sau R12), `Supabase Local 127.0.0.1:54321`, `25/25` migration + `supabase/seed.sql`, nạp lại bằng `npm run db:reset` ngay trước khi chạy.
+- **Ngày cập nhật:** `28/12/2026` (lập lần đầu `18/12/2026`)
+- **Mã nguồn kiểm thử:** nhánh `dev` sau đợt hoàn thiện QA (`PR #101`–`#111`).
+- **Môi trường local:** `Next.js 16.4.6`, `Supabase Local 127.0.0.1:54321`, `29/29` migration + `supabase/seed.sql`, nạp lại bằng `npm run db:reset` ngay trước khi chạy.
 - **Môi trường demo:** <https://se100-he-thong-quan-ly-san-the-thao.vercel.app> + Supabase Cloud (`hxgziijehasqraxsvjww`), chỉ chạy nhóm ca an toàn (không ghi dữ liệu).
 - **Bảo vệ dữ liệu Cloud:** Helper ghi DB (`e2e/helpers/local-supabase.ts`) chặn cứng nếu `NEXT_PUBLIC_SUPABASE_URL` không trỏ về `127.0.0.1:54321`/`localhost:54321` hoặc khi đặt `PLAYWRIGHT_BASE_URL`; các ca ghi dữ liệu mang thẻ `@local-destructive` và không chạy trên URL demo.
 
@@ -14,7 +14,7 @@ Tài liệu này tổng hợp kết quả kiểm thử tự động cho dự án
 
 | Hạng mục kiểm chứng                        | Lệnh thực thi                                                | Kết quả | Chi tiết thực tế                                                              |
 | :----------------------------------------- | :----------------------------------------------------------- | :-----: | :---------------------------------------------------------------------------- |
-| Lint, typecheck, unit test                 | `npm run check`                                              | **ĐẠT** | `0` lỗi lint/typecheck; Vitest `17/17` tệp, **`135/135` đạt**                 |
+| Lint, typecheck, unit test (28/12/2026)    | `npm run check`                                              | **ĐẠT** | `0` lỗi lint/typecheck; Vitest `27/27` tệp, **`184/184` đạt**                 |
 | Build production                           | `npm run build`                                              | **ĐẠT** | `44/44` route biên dịch thành công (thêm `/vat-tu/quay`)                      |
 | Bất biến SQL Milestone 1                   | `supabase/tests/verify_m1_invariants.sql`                    | **ĐẠT** | `PHAN 1 DAT` (số liệu T16 khớp) + `PHAN 2 DAT`, tự `ROLLBACK`                 |
 | Bất biến SQL Milestone 2                   | `supabase/tests/verify_m2_invariants.sql`                    | **ĐẠT** | `PHAN 1 DAT` + `PHAN 2 DAT`, tự `ROLLBACK`                                    |
@@ -81,6 +81,9 @@ Nhóm an toàn (`desktop` + `mobile` = `38` ca, trước R12 là `34`) là nhóm
   - Cảnh báo `Date.now()` khi prerender trên mọi trang đã đăng nhập: do Partial Prefetching dựng sẵn nội dung phụ thuộc cookie, trong khi `supabase.auth.getUser()` so `Date.now()` với hạn token. `createClient()` phía máy chủ gọi `connection()` trước khi đọc cookie; đã kiểm tra lớp phủ `next dev` sạch trên toàn bộ route của 7 vai trò.
   - Lượt Chờ cọc trong dữ liệu mẫu giữ chỗ đúng 10 phút sau khi nạp (trước đây bị dời hạn theo ngày nạp thành vài ngày); `verify_m1_invariants.sql` chấp nhận các lượt này đã chuyển `het_han`.
   - Thanh điều hướng công khai không còn tràn ở bề rộng 1024–1279 px khi khách đăng nhập.
+- **Đã bổ sung trong đợt hoàn thiện 28/12/2026 (`PR #101`–`#111`):**
+  - Bổ sung 10 bộ unit test mới (nâng tổng lên **27 tệp / 184 ca Vitest** đạt 100%), bao gồm `lib/dat-san/nhom-khung-gio.test.ts` (gom nhóm đặt nhiều khung giờ không liên tiếp) và `lib/storage/anh-dinh-kem.test.ts` (chuẩn hóa URL bucket `minh-chung` và giới hạn tối đa 5 ảnh).
+  - Kiểm chứng toàn bộ luồng mới trên môi trường local: đặt nhiều khung giờ, khách vãng lai đặt nhanh 100%, mở/chốt ca lễ tân, phân loại sự cố, báo hỏng dụng cụ kèm ảnh từ lễ tân & khách hàng, popup xác nhận thao tác và checkbox Ghi nhớ tôi.
 - **Việc vận hành còn lại (không chặn đóng `#48`, theo dõi ở `#53`):**
-  1. Áp 2 migration lên Supabase Cloud: `20261219170000_r11_g2_xac_nhan_ticket_khach` (PR `#71` ghi là chưa áp) và `20261220184848_r12_vat_tu_quay_ban_thue`.
+  1. Áp các migration mới lên Supabase Cloud (`npx supabase db push`): `20261228065816_pr4_rbac_tournament_voucher_fixes`, `20261228093000_pr5_multi_slot_booking`, `20261228103000_pr6_guest_online_booking`, `20261228131124_pr10_image_attachments` (đủ `29/29`).
   2. Nạp lại dữ liệu mẫu trên Cloud sáng ngày demo rồi chạy lại `e2e:safe` trên URL demo, kỳ vọng `38/38` (checklist ở `docs/tong-duyet-demo.md`).
