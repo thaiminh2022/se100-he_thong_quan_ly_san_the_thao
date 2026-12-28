@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -16,10 +17,11 @@ async function DangNhapNoiDung({
 }: {
   searchParams: Promise<{ redirectTo?: string }>;
 }) {
-  const params = await searchParams;
+  const [params, cookieStore] = await Promise.all([searchParams, cookies()]);
   const redirectTo = chuanHoaDuongDanAnToan(params.redirectTo);
+  const initialEmail = cookieStore.get("ff_remembered_email")?.value ?? "";
 
-  return <LoginForm redirectTo={redirectTo} />;
+  return <LoginForm redirectTo={redirectTo} initialEmail={initialEmail} />;
 }
 
 export default function DangNhapPage({
