@@ -53,8 +53,7 @@ export function HoldCountdown({ hetHanIso, initialNowIso, trangThai }: HoldCount
           </p>
           <p className="mt-0.5 text-xs text-[var(--ink-primary)]">
             Hạn thanh toán cọc:{" "}
-            <span className="font-ledger font-semibold">{dinhDangNgayGioVN(hetHanIso)}</span>{" "}
-            (GMT+7)
+            <span className="font-ledger font-semibold">{dinhDangNgayGioVN(hetHanIso)}</span>
           </p>
         </div>
         <div className="font-ledger text-2xl font-bold tabular-nums">

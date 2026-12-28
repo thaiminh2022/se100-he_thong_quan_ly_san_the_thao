@@ -391,9 +391,9 @@ export function BookingActionsPanel({
                   className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
                 >
                   <option value={30}>+30 phút</option>
-                  <option value={60}>+60 phút (1 giờ)</option>
-                  <option value={90}>+90 phút (1.5 giờ)</option>
-                  <option value={120}>+120 phút (2 giờ)</option>
+                  <option value={60}>+60 phút</option>
+                  <option value={90}>+90 phút</option>
+                  <option value={120}>+120 phút</option>
                 </select>
               </div>
               <div>
