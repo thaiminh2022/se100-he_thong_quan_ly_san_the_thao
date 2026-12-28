@@ -59,7 +59,7 @@ export function CourtZoneSchematic({
   return (
     <div className="rounded-[var(--radius-panel)] border border-white/15 bg-[var(--forest-deep)] p-4 sm:p-5">
       <div className="flex flex-col gap-1 border-b border-white/12 pb-3 text-xs sm:flex-row sm:items-center sm:justify-between">
-        <span className="font-semibold text-[var(--bg-surface)]">Sơ đồ 3 phân khu mặt sân</span>
+        <span className="font-semibold text-[var(--bg-surface)]">Sơ đồ sân</span>
         <span className="font-ledger text-balance text-[var(--court-open-line)]">
           {tuCoSoDuLieu
             ? `${sanTrong} sẵn sàng · ${sanDangDung} đang dùng · ${sanBaoTri} bảo\u00a0trì`
