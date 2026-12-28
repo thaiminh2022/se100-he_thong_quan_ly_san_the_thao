@@ -7,6 +7,7 @@ import { FieldLabel, Input, Select } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { ThongBaoCoLink } from "@/components/ui/toast";
 import { taoDuongDanLichTrong } from "@/lib/dat-san/booking-url";
+import type { KhoangChonSlot } from "@/lib/dat-san/nhom-khung-gio";
 import {
   type GoiYDatSan,
   type KhachHangOption,
@@ -25,6 +26,12 @@ export interface ThongTinNguoiDungLuoi {
   readonly loai: "khach_hang" | "nhan_vien";
   readonly hoTen: string;
   readonly vaiTro?: string;
+}
+
+export interface KhoangChonHienThi {
+  readonly khoang: KhoangChonSlot;
+  readonly san: SanItem;
+  readonly tienSan: number;
 }
 
 export type DuToanHienThi =
@@ -57,6 +64,9 @@ export function BookingConfirmPanel({
   sanIdChon,
   tuPhutChon,
   denPhutChon,
+  cacKhoangHienThi = [],
+  onXoaKhoang,
+  onXoaTatCa,
   duToan,
   thongBaoKhoiPhuc,
   loaiKhach,
@@ -96,6 +106,9 @@ export function BookingConfirmPanel({
   readonly sanIdChon: string;
   readonly tuPhutChon: number | null;
   readonly denPhutChon: number | null;
+  readonly cacKhoangHienThi?: readonly KhoangChonHienThi[];
+  readonly onXoaKhoang?: (k: KhoangChonSlot) => void;
+  readonly onXoaTatCa?: () => void;
   readonly duToan: DuToanHienThi | null;
   readonly thongBaoKhoiPhuc: string | null;
   readonly loaiKhach: "tai_khoan" | "vang_lai";
@@ -282,14 +295,72 @@ export function BookingConfirmPanel({
                   duToan.ok ? (
                     <div className="space-y-3 border-y border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-3.5 text-sm">
                       <div className="border-b border-[var(--border-hairline)] pb-2.5">
-                        <p className="font-semibold text-[var(--ink-primary)]">
-                          <span className="font-ledger">{sanDangChon.ma_san}</span> ·{" "}
-                          {sanDangChon.ten_san}
-                        </p>
-                        <p className="mt-0.5 font-ledger text-xs text-[var(--ink-muted)]">
-                          {dinhDangNgayVN(ngay)} · {dinhDangPhut(tuPhutChon)} –{" "}
-                          {dinhDangPhut(denPhutChon)} ({NHAN_LOAI_NGAY[duToan.loaiNgay]})
-                        </p>
+                        {cacKhoangHienThi.length > 1 ? (
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="font-semibold text-[var(--ink-primary)]">
+                                {cacKhoangHienThi.length} khung giờ đã chọn · {dinhDangNgayVN(ngay)}
+                              </p>
+                              {onXoaTatCa ? (
+                                <button
+                                  type="button"
+                                  onClick={onXoaTatCa}
+                                  className="cursor-pointer text-xs font-semibold text-[var(--status-crimson)] hover:underline"
+                                >
+                                  Xóa tất cả
+                                </button>
+                              ) : null}
+                            </div>
+                            <ul className="space-y-1.5">
+                              {cacKhoangHienThi.map((item) => (
+                                <li
+                                  key={`${item.khoang.sanId}-${item.khoang.tuPhut}-${item.khoang.denPhut}`}
+                                  className="flex items-center justify-between gap-2 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs"
+                                >
+                                  <span className="min-w-0 truncate">
+                                    <span className="font-ledger font-bold text-[var(--ink-primary)]">
+                                      {item.san.ma_san}
+                                    </span>{" "}
+                                    ·{" "}
+                                    <span className="font-ledger text-[var(--ink-secondary)]">
+                                      {dinhDangPhut(item.khoang.tuPhut)}–
+                                      {dinhDangPhut(item.khoang.denPhut)}
+                                    </span>
+                                  </span>
+                                  <span className="flex shrink-0 items-center gap-2">
+                                    <span className="font-ledger font-semibold text-[var(--ink-primary)]">
+                                      {dinhDangTienVnd(item.tienSan)}
+                                    </span>
+                                    {onXoaKhoang ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => onXoaKhoang(item.khoang)}
+                                        aria-label={`Bỏ chọn ${item.san.ma_san} ${dinhDangPhut(item.khoang.tuPhut)}-${dinhDangPhut(item.khoang.denPhut)}`}
+                                        className="cursor-pointer rounded px-1 text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--status-crimson)]"
+                                      >
+                                        ×
+                                      </button>
+                                    ) : null}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                            <p className="font-ledger text-xs text-[var(--ink-muted)]">
+                              Áp dụng giá {NHAN_LOAI_NGAY[duToan.loaiNgay]} · Tạo nhóm đơn nguyên tử
+                            </p>
+                          </div>
+                        ) : (
+                          <>
+                            <p className="font-semibold text-[var(--ink-primary)]">
+                              <span className="font-ledger">{sanDangChon.ma_san}</span> ·{" "}
+                              {sanDangChon.ten_san}
+                            </p>
+                            <p className="mt-0.5 font-ledger text-xs text-[var(--ink-muted)]">
+                              {dinhDangNgayVN(ngay)} · {dinhDangPhut(tuPhutChon)} –{" "}
+                              {dinhDangPhut(denPhutChon)} ({NHAN_LOAI_NGAY[duToan.loaiNgay]})
+                            </p>
+                          </>
+                        )}
                       </div>
 
                       <dl className="space-y-1.5 text-sm">

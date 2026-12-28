@@ -214,7 +214,7 @@ export async function layChiTietLuotDat(maDat: string): Promise<ChiTietLuotDat |
   const { data: ld, error } = await supabase
     .from("luot_dat")
     .select(
-      "id, ma_dat, khach_hang_id, san_id, kenh_dat, bat_dau, ket_thuc, tien_san, tien_coc_yeu_cau, tong_du_kien, het_han_giu_cho, trang_thai, trang_thai_thanh_toan, ban_chup_bang_gia, ban_chup_chinh_sach, phien_ban_dieu_khoan, thoi_diem_xac_nhan_dieu_khoan, ghi_chu, created_at",
+      "id, ma_dat, ma_nhom_dat, khach_hang_id, san_id, kenh_dat, bat_dau, ket_thuc, tien_san, tien_coc_yeu_cau, tong_du_kien, het_han_giu_cho, trang_thai, trang_thai_thanh_toan, ban_chup_bang_gia, ban_chup_chinh_sach, phien_ban_dieu_khoan, thoi_diem_xac_nhan_dieu_khoan, ghi_chu, created_at",
     )
     .eq("ma_dat", maDatChuan)
     .maybeSingle();
@@ -223,7 +223,9 @@ export async function layChiTietLuotDat(maDat: string): Promise<ChiTietLuotDat |
     return null;
   }
 
-  const [sanRes, khRes, ttRes] = await Promise.all([
+  const maNhomDat = typeof ld.ma_nhom_dat === "string" ? ld.ma_nhom_dat : null;
+
+  const [sanRes, khRes, ttRes, nhomRes] = await Promise.all([
     supabase
       .from("san")
       .select("id, ma_san, ten_san, loai_mon, vi_tri")
@@ -239,11 +241,38 @@ export async function layChiTietLuotDat(maDat: string): Promise<ChiTietLuotDat |
       .select("id, ma_giao_dich, loai, so_tien, phuong_thuc, trang_thai, created_at")
       .eq("luot_dat_id", ld.id)
       .order("created_at", { ascending: false }),
+    maNhomDat
+      ? supabase
+          .from("luot_dat")
+          .select(
+            "id, ma_dat, bat_dau, ket_thuc, tien_san, tien_coc_yeu_cau, trang_thai, trang_thai_thanh_toan, san:san_id(ma_san, ten_san)",
+          )
+          .eq("ma_nhom_dat", maNhomDat)
+          .order("bat_dau", { ascending: true })
+      : Promise.resolve({ data: null, error: null }),
   ]);
+
+  const luotCungNhom: ChiTietLuotDat["luot_cung_nhom"] = (nhomRes.data ?? []).map((row) => {
+    const sanObj = Array.isArray(row.san) ? row.san[0] : row.san;
+    return {
+      id: String(row.id),
+      ma_dat: String(row.ma_dat),
+      ma_san: sanObj ? String(sanObj.ma_san) : "",
+      ten_san: sanObj ? String(sanObj.ten_san) : "",
+      bat_dau: String(row.bat_dau),
+      ket_thuc: String(row.ket_thuc),
+      tien_san: Number(row.tien_san),
+      tien_coc_yeu_cau: Number(row.tien_coc_yeu_cau),
+      trang_thai: row.trang_thai as TrangThaiLuotDat,
+      trang_thai_thanh_toan: row.trang_thai_thanh_toan as TrangThaiThanhToan,
+    };
+  });
 
   return {
     id: String(ld.id),
     ma_dat: String(ld.ma_dat),
+    ma_nhom_dat: maNhomDat,
+    luot_cung_nhom: luotCungNhom,
     kenh_dat: ld.kenh_dat as KenhDat,
     bat_dau: String(ld.bat_dau),
     ket_thuc: String(ld.ket_thuc),

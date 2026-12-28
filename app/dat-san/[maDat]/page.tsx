@@ -205,6 +205,75 @@ async function ChiTietDatSanNoiDung({
         </div>
       </Panel>
 
+      {chiTiet.ma_nhom_dat && chiTiet.luot_cung_nhom.length > 1 ? (
+        <Panel className="overflow-hidden border-[var(--emerald-line)]">
+          <PanelHeader
+            tone="forest"
+            title={`Nhóm đặt nhiều khung giờ (${chiTiet.luot_cung_nhom.length} lượt)`}
+            description={`Mã nhóm: ${chiTiet.ma_nhom_dat} · Tổng tiền sân ${dinhDangTienVnd(
+              chiTiet.luot_cung_nhom.reduce((s, l) => s + l.tien_san, 0),
+            )} · Tổng cọc ${dinhDangTienVnd(
+              chiTiet.luot_cung_nhom.reduce((s, l) => s + l.tien_coc_yeu_cau, 0),
+            )}`}
+            action={
+              chiTiet.luot_cung_nhom.some((l) => l.trang_thai === "cho_coc") ? (
+                <Link
+                  href={`/thanh-toan/gia-lap?maDat=${encodeURIComponent(chiTiet.ma_dat)}&nhom=1`}
+                  className={buttonClasses({ variant: "accent", size: "sm" })}
+                >
+                  Thanh toán cọc cả nhóm →
+                </Link>
+              ) : null
+            }
+          />
+          <ul className="divide-y divide-[var(--border-hairline)]">
+            {chiTiet.luot_cung_nhom.map((item) => {
+              const tt = nhanTrangThaiLuotDat(item.trang_thai);
+              const laHienTai = item.ma_dat === chiTiet.ma_dat;
+              return (
+                <li
+                  key={item.id}
+                  className={`flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm ${
+                    laHienTai ? "bg-[var(--emerald-tint)]/45" : ""
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <Link
+                      href={`/dat-san/${encodeURIComponent(item.ma_dat)}`}
+                      className="font-ledger font-bold text-[var(--forest-primary)] hover:underline"
+                    >
+                      {item.ma_dat}
+                    </Link>
+                    {laHienTai ? (
+                      <span className="ml-2 text-xs font-semibold text-[var(--emerald-ink)]">
+                        (Đang xem)
+                      </span>
+                    ) : null}
+                    <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+                      <span className="font-ledger font-semibold">{item.ma_san}</span> ·{" "}
+                      {dinhDangNgayGioVN(item.bat_dau)} – {dinhDangNgayGioVN(item.ket_thuc)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="text-right text-xs">
+                      <p className="font-ledger font-bold text-[var(--ink-primary)]">
+                        {dinhDangTienVnd(item.tien_san)}
+                      </p>
+                      <p className="font-ledger text-[var(--ink-muted)]">
+                        Cọc: {dinhDangTienVnd(item.tien_coc_yeu_cau)}
+                      </p>
+                    </div>
+                    <StatusBadge tone={tt.tone} dot>
+                      {tt.label}
+                    </StatusBadge>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+      ) : null}
+
       {chiTiet.san ? (
         <BookingActionsPanel
           luotDatId={chiTiet.id}

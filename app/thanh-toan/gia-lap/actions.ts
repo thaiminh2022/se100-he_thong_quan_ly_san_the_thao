@@ -220,3 +220,109 @@ export async function chuyenGiuChoTraQuayAction(input: {
     thongBao: res.thong_bao ?? "Đã giữ chỗ linh động để bạn thanh toán tiền mặt tại quầy lễ tân.",
   };
 }
+
+export async function moPhongThanhToanNhomAction(input: {
+  readonly maNhomDat: string;
+  readonly ketQua: KetQuaGiaoDichWebhook;
+  readonly mucThanhToan: "coc" | "toan_bo";
+}): Promise<KetQuaThanhToanGiaLap> {
+  const nguoiDung = await layNguoiDungHienTai();
+  if (!nguoiDung) {
+    return {
+      ok: false,
+      thongBao: "Phiên đăng nhập đã hết hiệu lực. Vui lòng đăng nhập lại.",
+    };
+  }
+
+  const maNhomDat = input.maNhomDat.trim();
+  if (!maNhomDat || !KET_QUA_HOP_LE.has(input.ketQua)) {
+    return { ok: false, thongBao: "Thông tin thanh toán nhóm không hợp lệ." };
+  }
+
+  const supabase = await createClient();
+  const { data: congLoiRow } = await supabase
+    .from("tham_so_he_thong")
+    .select("gia_tri")
+    .eq("khoa", "cong_thanh_toan_dang_loi")
+    .maybeSingle();
+
+  if (congLoiRow?.gia_tri === "true") {
+    return {
+      ok: false,
+      thongBao:
+        "Cổng thanh toán online đang gặp sự cố. Vui lòng chuyển giữ chỗ để trả tiền mặt tại quầy.",
+    };
+  }
+
+  const { data: dsLuot, error } = await supabase
+    .from("luot_dat")
+    .select("id, ma_dat, khach_hang_id, tien_coc_yeu_cau, tong_du_kien, trang_thai")
+    .eq("ma_nhom_dat", maNhomDat)
+    .eq("trang_thai", "cho_coc")
+    .order("bat_dau", { ascending: true });
+
+  if (error || !dsLuot || dsLuot.length === 0) {
+    return {
+      ok: false,
+      thongBao: "Không còn lượt đặt nào trong nhóm đang chờ đặt cọc.",
+    };
+  }
+
+  const laNhanVienQuay =
+    nguoiDung.loai === "nhan_vien" &&
+    (nguoiDung.vaiTro === "chu_trung_tam" || nguoiDung.vaiTro === "le_tan");
+
+  let tongSoTien = 0;
+  let soThanhCong = 0;
+  const suffix = Date.now().toString().slice(-6);
+
+  for (const ld of dsLuot) {
+    const laChuDon =
+      nguoiDung.loai === "khach_hang" &&
+      Boolean(nguoiDung.khachHangId) &&
+      ld.khach_hang_id === nguoiDung.khachHangId;
+
+    if (!laChuDon && !laNhanVienQuay) {
+      return { ok: false, thongBao: "Bạn không có quyền thanh toán nhóm lượt đặt này." };
+    }
+
+    const tienCoc = Number(ld.tien_coc_yeu_cau);
+    const tongDuKien = Number(ld.tong_du_kien);
+    const soTien =
+      input.mucThanhToan === "toan_bo" ? tongDuKien : tienCoc > 0 ? tienCoc : tongDuKien;
+    const maGiaoDich = `GD-GRP-${maNhomDat.slice(-6)}-${String(ld.ma_dat).slice(-6)}-${suffix}`;
+
+    const kq = await kyVaXuLyThanhToanGiaLap({
+      maGiaoDich,
+      maDat: String(ld.ma_dat),
+      soTien,
+      ketQua: input.ketQua,
+      duLieuWebhook: {
+        nguoi_thuc_hien: nguoiDung.hoTen,
+        loai_nguoi_dung: nguoiDung.loai,
+        muc_thanh_toan: input.mucThanhToan,
+        ma_nhom_dat: maNhomDat,
+      },
+    });
+
+    if (kq.ok) {
+      soThanhCong += 1;
+      tongSoTien += soTien;
+      revalidatePath(`/dat-san/${encodeURIComponent(String(ld.ma_dat))}`);
+    }
+  }
+
+  revalidatePath("/thanh-toan/gia-lap");
+  revalidatePath("/lich-su-dat-san");
+  revalidatePath("/lich-trong");
+
+  return {
+    ok: soThanhCong > 0,
+    soTien: tongSoTien,
+    ketQuaGiaoDich: input.ketQua,
+    thongBao:
+      soThanhCong === dsLuot.length
+        ? `Đã xử lý thanh toán thử nghiệm cho cả ${soThanhCong} khung giờ trong nhóm ${maNhomDat} (tổng ${tongSoTien.toLocaleString("vi-VN")} đ).`
+        : `Đã xử lý ${soThanhCong}/${dsLuot.length} lượt trong nhóm ${maNhomDat}.`,
+  };
+}
