@@ -15,7 +15,7 @@ import { BaoCaoPanel, type BaoCaoTongHopData } from "./bao-cao-panel";
 import { SoCaiPanel } from "./so-cai-panel";
 
 export const metadata: Metadata = {
-  title: "Kế toán & Doanh thu | Quản lý Sân Thể thao",
+  title: "Kế toán & Doanh thu | Fastfield",
 };
 
 export type TabKeToan = "doanh-thu" | "cong-no-ca" | "chi-phi-kho" | "so-cai";
@@ -134,8 +134,8 @@ async function KeToanNoiDung({
               Kế toán &amp; Báo cáo doanh thu, lấp đầy
             </h1>
             <p className="mt-1 max-w-3xl text-sm leading-6 text-[var(--ink-secondary)]">
-              Tổng hợp trực tiếp từ dữ liệu thực tế theo giờ Việt Nam (GMT+7), tách bạch doanh thu
-              tiền sân đã hoàn thành và dòng tiền thu/hoàn bất biến.
+              Tổng hợp trực tiếp từ dữ liệu thực tế, tách bạch doanh thu tiền sân đã hoàn thành và
+              dòng tiền thu/hoàn bất biến.
             </p>
           </div>
           <div className="shrink-0">

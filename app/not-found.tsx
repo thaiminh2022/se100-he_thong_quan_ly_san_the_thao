@@ -11,8 +11,8 @@ export default function NotFound() {
     >
       <div className="w-full max-w-lg space-y-6">
         <div className="flex justify-center">
-          <Link href="/" aria-label="Sân Thể thao SE100 – Trang chủ">
-            <BrandMark tone="light" subtitle="Trung tâm Đa sân · 20 Sân" />
+          <Link href="/" aria-label="Fastfield – Trang chủ">
+            <BrandMark tone="light" subtitle="Nhanh chóng - Thân thiện - Tin cậy" />
           </Link>
         </div>
 

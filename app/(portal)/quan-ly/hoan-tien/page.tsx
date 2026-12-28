@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { HoanTienPanel, type LuotDatHoanOption, type YeuCauHoanTienRow } from "./hoan-tien-panel";
 
 export const metadata: Metadata = {
-  title: "Quản lý hoàn tiền | Quản lý Sân Thể thao",
+  title: "Quản lý hoàn tiền | Fastfield",
 };
 
 async function HoanTienNoiDung() {

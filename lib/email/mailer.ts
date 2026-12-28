@@ -34,7 +34,7 @@ async function goiResendApi(input: {
   readonly thoiDiemGui: string | null;
 }> {
   const resendApiKey = process.env.RESEND_API_KEY?.trim();
-  const emailFrom = process.env.EMAIL_FROM?.trim() || "San The Thao SE100 <onboarding@resend.dev>";
+  const emailFrom = process.env.EMAIL_FROM?.trim() || "Fastfield <onboarding@resend.dev>";
 
   if (!resendApiKey) {
     return {
@@ -385,7 +385,7 @@ export async function guiEmailXacNhanDatSan(maDat: string): Promise<KetQuaGuiEma
     noiDungHtml: `<p>Xin chào <strong>${kh?.ho_ten ?? "Quý khách"}</strong>,</p>
 <p>Lượt đặt sân <strong>${ld.ma_dat}</strong> tại <strong>${tenSan}</strong> vào lúc <strong>${gioVN}</strong> (GMT+7) đã được xác nhận.</p>
 <p>Tiền sân: ${ld.tien_san.toLocaleString("vi-VN")} đ · Cọc yêu cầu: ${ld.tien_coc_yeu_cau.toLocaleString("vi-VN")} đ.</p>
-<p>Trân trọng,<br/>Trung tâm Thể thao SE100</p>`,
+<p>Trân trọng,<br/>Fastfield</p>`,
     luotDatId: ld.id,
   });
 }
@@ -408,7 +408,8 @@ export async function guiEmailThongBaoDongSan(input: {
     noiDungTomTat: `Lượt đặt ${input.maDat} đã được xử lý sự cố đóng sân (${input.phuongAn}).`,
     noiDungHtml: `<p>Xin chào Quý khách,</p>
 <p>Do sân có sự cố kỹ thuật cần bảo trì, lượt đặt <strong>${input.maDat}</strong> của bạn đã được xử lý theo phương án: <strong>${input.phuongAn}</strong>.</p>
-<p>Vui lòng kiểm tra chi tiết trong mục Lịch sử đặt sân hoặc liên hệ quầy lễ tân để được hỗ trợ.</p>`,
+<p>Vui lòng kiểm tra chi tiết trong mục Lịch sử đặt sân hoặc liên hệ quầy lễ tân để được hỗ trợ.</p>
+<p>Trân trọng,<br/>Fastfield</p>`,
     luotDatId: input.luotDatId,
     suCoId: input.suCoId,
   });

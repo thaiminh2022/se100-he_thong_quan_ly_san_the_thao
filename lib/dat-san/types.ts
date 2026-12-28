@@ -107,9 +107,24 @@ export interface DoanGiaChup {
   readonly don_gia_gio: number;
 }
 
+export interface LuotDatCungNhom {
+  readonly id: string;
+  readonly ma_dat: string;
+  readonly ma_san: string;
+  readonly ten_san: string;
+  readonly bat_dau: string;
+  readonly ket_thuc: string;
+  readonly tien_san: number;
+  readonly tien_coc_yeu_cau: number;
+  readonly trang_thai: TrangThaiLuotDat;
+  readonly trang_thai_thanh_toan: TrangThaiThanhToan;
+}
+
 export interface ChiTietLuotDat {
   readonly id: string;
   readonly ma_dat: string;
+  readonly ma_nhom_dat: string | null;
+  readonly luot_cung_nhom: readonly LuotDatCungNhom[];
   readonly kenh_dat: KenhDat;
   readonly bat_dau: string;
   readonly ket_thuc: string;

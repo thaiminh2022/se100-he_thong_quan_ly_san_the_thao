@@ -15,7 +15,7 @@ import {
 } from "./vat-tu-manager";
 
 export const metadata: Metadata = {
-  title: "Kho & Vật tư | Quản lý Sân Thể thao",
+  title: "Kho & Vật tư | Fastfield",
 };
 
 async function VatTuNoiDung() {
@@ -64,7 +64,7 @@ async function VatTuNoiDung() {
     supabase
       .from("phieu_bao_hong_tai_san")
       .select(
-        "id, ma_phieu, so_luong, tinh_trang, muc_do_hu_hong, muc_den_de_xuat, muc_den_xac_nhan, ly_do, created_at, hang_hoa:hang_hoa_id(ten_hang), luot_dat:luot_dat_id(ma_dat)",
+        "id, ma_phieu, so_luong, tinh_trang, muc_do_hu_hong, muc_den_de_xuat, muc_den_xac_nhan, ly_do, trang_thai, anh_dinh_kem, created_at, hang_hoa:hang_hoa_id(ten_hang), luot_dat:luot_dat_id(ma_dat)",
       )
       .order("created_at", { ascending: false })
       .limit(20),
@@ -119,6 +119,8 @@ async function VatTuNoiDung() {
       muc_den_de_xuat: bh.muc_den_de_xuat,
       muc_den_xac_nhan: bh.muc_den_xac_nhan,
       ly_do: bh.ly_do,
+      trang_thai: bh.trang_thai,
+      anh_dinh_kem: bh.anh_dinh_kem ?? [],
       created_at: bh.created_at,
       ten_hang: (hh as { ten_hang?: string } | null)?.ten_hang ?? "Dụng cụ",
       ma_dat: (ld as { ma_dat?: string } | null)?.ma_dat ?? "—",
@@ -164,9 +166,6 @@ async function VatTuNoiDung() {
             <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
               Nhập, xuất kho &amp; Theo dõi dụng cụ cho thuê
             </h1>
-            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-              Mọi biến động tồn kho đều ghi qua phiếu truy vết và không cho phép tồn kho âm.
-            </p>
           </div>
           <a
             href="/api/xuat-bao-cao/vat-tu"
@@ -186,6 +185,7 @@ async function VatTuNoiDung() {
           </div>
         ) : (
           <VatTuManager
+            laChuTrungTam={nguoiDung.vaiTro === "chu_trung_tam"}
             matHang={(hhRes.data ?? []) as readonly HangHoaKhoRow[]}
             dangThue={dangThue}
             lichSuPhieu={lichSuPhieu}

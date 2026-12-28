@@ -14,7 +14,7 @@ Mermaid, GitHub hiển thị trực tiếp; muốn xuất ảnh cho báo cáo Wo
 | ------------------------------------------------ | --- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Biểu đồ lớp khớp `domain/`                       | §3  | Mỗi lớp/kiểu trong biểu đồ là một `export` trong `domain/*.ts` (bảng §3.3 ghi file nguồn); thuộc tính riêng `#x` ghi `-x`                   |
 | Biểu đồ trình tự cho luồng đặt sân và thanh toán | §5  | Tên server action / RPC trong biểu đồ trùng tên hàm trong `lib/` và `supabase/migrations/`                                                  |
-| Sơ đồ dữ liệu khớp migration                     | §6  | Quan hệ sinh tự động từ khóa ngoại trong `lib/supabase/database.types.ts` (do `npm run db:types` sinh từ 25 migration); cách tái tạo ở §6.6 |
+| Sơ đồ dữ liệu khớp migration                     | §6  | Quan hệ sinh tự động từ khóa ngoại trong `lib/supabase/database.types.ts` (do `npm run db:types` sinh từ 29 migration); cách tái tạo ở §6.6 |
 
 ---
 
@@ -57,14 +57,16 @@ flowchart LR
     UC5(["Dời lịch / hủy lịch (C4)"])
     UC6(["Xem lịch sử đặt sân (F1)"])
     UC7(["Xem hội viên, điểm, voucher (F2)"])
-    UC8(["Đánh giá sau khi chơi (F4)"])
-    UC9(["Báo sự cố sân (G2)"])
-    UC10(["Đăng ký giải đấu (H1)"])
+    UC8(["Đánh giá sau khi chơi + đính kèm ảnh (F4)"])
+    UC9(["Báo sự cố sân / báo hỏng dụng cụ + đính kèm ảnh (G2, E5)"])
+    UC10(["Xem giải đấu & liên hệ đăng ký (H1)"])
     UC11(["Yêu cầu xuất / xóa dữ liệu cá nhân (6.6)"])
   end
 
   KVL --- UC1
   KVL --- UC2
+  KVL --- UC3
+  KVL --- UC10
   KH --- UC1
   KH --- UC3
   KH --- UC5
@@ -78,7 +80,7 @@ flowchart LR
   UC4 --- CTT
 ```
 
-Khách vãng lai không tự đặt online; lễ tân đặt hộ tại quầy (use case `Đặt sân tại quầy` ở §1.3).
+Khách vãng lai có thể xem lịch trống và **đặt nhanh online không cần tài khoản** (thanh toán trước 100%, tra cứu qua `access_token` và gợi ý tạo tài khoản sau thanh toán để gắn đơn vào lịch sử); khách có tài khoản được đặt cọc 30%, tích điểm, đặt nhiều khung giờ/nhiều sân trong một đơn nhóm nguyên tử và chủ động dời/hủy. Lễ tân cũng có thể đặt hộ tại quầy (use case `Đặt sân tại quầy` ở §1.3).
 
 ### 1.3 Biểu đồ use case – Nhân viên
 
@@ -1221,3 +1223,25 @@ Sinh tự động từ `Relationships` trong `lib/supabase/database.types.ts`. C
 | `yeu_cau_hoan_tien`       | `thanh_toan_id`          | `thanh_toan`         | 0..1 – n (cho phép NULL) |
 
 </details>
+
+---
+
+## 7. Phụ lục cập nhật hoàn thiện (28/12/2026 — PR `#101`–`#111`)
+
+Sau đợt bàn giao R12, hệ thống được hoàn thiện thêm 4 migration (tổng **29 migration**) cùng các cải tiến nghiệp vụ, bảo mật và trải nghiệm người dùng sau:
+
+1. **Định danh thương hiệu & giao diện công khai (`PR #101`, `#103`, `#106`, `#109`, `#110`):**
+   - Áp dụng nhận diện **Fastfield**, font `Inter`, ảnh cơ sở vật chất WebP, Banner Carousel khuyến mãi/giải đấu ở Hero và Carousel đánh giá khách hàng trên trang chủ.
+   - Lưới lịch trống kiểu nối liền mạch (chọn mặc định 1 ô 30 phút, bấm lại để bỏ chọn, mốc giờ trên vạch dọc, hỗ trợ chọn trước sân từ `/san`).
+   - Đơn giản hóa trang `/giai-dau` thành danh sách công khai kèm hộp thoại **Liên hệ trung tâm** để đăng ký tham gia trực tiếp.
+2. **Đặt nhiều khung giờ không liên tiếp & Khách vãng lai đặt nhanh online (`PR #105`, `#107`):**
+   - Migration `20261228093000_pr5_multi_slot_booking.sql`: thêm cột `nhom_dat_id` trên `luot_dat` và RPC nguyên tử `dat_nhieu_khung_gio` (tối đa 10 khoảng/đơn, thanh toán gộp 1 lần).
+   - Migration `20261228103000_pr6_guest_online_booking.sql`: thêm `access_token` trên `luot_dat` cùng RPC `dat_san_khach_vang_lai_online` (trả trước 100%) và `gan_luot_dat_vang_lai_vao_tai_khoan` (gắn đơn vào tài khoản mới đăng ký).
+3. **Siết chặt phân quyền, ca làm & kiểm soát thao tác (`PR #102`, `#104`, `#108`, `#110`, `#111`):**
+   - Migration `20261228065816_pr4_rbac_tournament_voucher_fixes.sql`: tách biệt quyền tạo/duyệt yêu cầu vật tư, chặn gán lịch giải đấu vào sân đang bảo trì, hỗ trợ voucher không giới hạn mức trần.
+   - Lễ tân bắt buộc **mở ca làm** trước khi đặt tại quầy/thu tiền và nhận cảnh báo chốt ca khi đăng xuất; bổ sung popup xác nhận (`ConfirmDialog`) cho toàn bộ thao tác nhạy cảm (hủy/dời/gia hạn lượt, check-out, chốt ca, xử lý sự cố, xóa dữ liệu, đăng xuất cho mọi vai trò).
+   - Bổ sung thanh tìm kiếm không dấu (`ListSearchBar`) cho 7 danh sách dài và checkbox **Ghi nhớ tôi** (hỗ trợ session cookie `ff_session_only`).
+4. **Quy trình sự cố, báo hỏng dụng cụ & Đính kèm ảnh (`PR #110`, `#111`):**
+   - Migration `20261228131124_pr10_image_attachments.sql`: tạo Supabase Storage bucket `minh-chung` (JPG/PNG/WebP, ≤ 5 MB, RLS theo `auth.uid()`) và cột `anh_dinh_kem text[]` (ràng buộc ≤ 5 ảnh) cho `phan_hoi_danh_gia`, `su_co`, `phieu_bao_hong_tai_san`.
+   - Khách báo sự cố sân không cần tự chọn mức độ — Lễ tân/Chủ trung tâm phân loại mức độ và quyết định chặn sân khi xác nhận.
+   - Mở quyền báo hư hỏng/mất dụng cụ cho **Lễ tân** ngay trên trang Hóa đơn (`/le-tan/hoa-don/[maDat]`) và cho **Khách hàng** gửi báo cáo kèm ảnh từ Chi tiết lượt đặt (`/dat-san/[maDat]`).

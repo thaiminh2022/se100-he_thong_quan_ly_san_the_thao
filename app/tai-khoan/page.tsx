@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { TaiKhoanPanel } from "./tai-khoan-panel";
 
 export const metadata: Metadata = {
-  title: "Tài khoản & Hội viên | Quản lý Sân Thể thao",
+  title: "Tài khoản & Hội viên | Fastfield",
 };
 
 async function TaiKhoanNoiDung() {

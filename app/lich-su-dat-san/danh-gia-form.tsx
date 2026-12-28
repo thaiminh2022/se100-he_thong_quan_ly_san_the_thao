@@ -3,6 +3,10 @@
 import { useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { Select, Textarea } from "@/components/ui/field";
+import {
+  ImageAttachmentGallery,
+  ImageAttachmentPicker,
+} from "@/components/ui/image-attachment-picker";
 import { guiDanhGiaAction } from "@/lib/tai-khoan/actions";
 
 export function DanhGiaForm({
@@ -15,11 +19,13 @@ export function DanhGiaForm({
     readonly noi_dung: string;
     readonly trang_thai: string;
     readonly phan_hoi_quan_ly: string | null;
+    readonly anh_dinh_kem?: readonly string[];
   } | null;
 }) {
   const [moForm, setMoForm] = useState(false);
   const [soSao, setSoSao] = useState(5);
   const [noiDung, setNoiDung] = useState("");
+  const [anhDinhKem, setAnhDinhKem] = useState<readonly string[]>([]);
   const [ketQua, setKetQua] = useState<{ ok: boolean; msg: string } | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -34,6 +40,7 @@ export function DanhGiaForm({
           </span>
         </p>
         <p className="text-[var(--ink-secondary)]">{daDanhGia.noi_dung}</p>
+        <ImageAttachmentGallery urls={daDanhGia.anh_dinh_kem} />
         {daDanhGia.phan_hoi_quan_ly ? (
           <p className="text-[var(--emerald-ink)]">
             <strong>Quản lý phản hồi:</strong> {daDanhGia.phan_hoi_quan_ly}
@@ -56,16 +63,17 @@ export function DanhGiaForm({
               "border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] text-[var(--status-amber)] hover:bg-[var(--status-amber-tint)]",
           })}
         >
-          Đánh giá lượt chơi (1–5 sao)
+          Đánh giá
         </button>
       ) : (
         <form
           onSubmit={(e) => {
             e.preventDefault();
             startTransition(async () => {
-              const res = await guiDanhGiaAction({ luotDatId, soSao, noiDung });
+              const res = await guiDanhGiaAction({ luotDatId, soSao, noiDung, anhDinhKem });
               setKetQua({ ok: res.ok, msg: res.thongBao });
               if (res.ok) {
+                setAnhDinhKem([]);
                 setMoForm(false);
               }
             });
@@ -101,6 +109,12 @@ export function DanhGiaForm({
             value={noiDung}
             onChange={(e) => setNoiDung(e.target.value)}
             placeholder="Nhận xét về mặt sân, đèn, dịch vụ…"
+          />
+          <ImageAttachmentPicker
+            folder="danh-gia"
+            value={anhDinhKem}
+            onChange={setAnhDinhKem}
+            disabled={isPending}
           />
           {ketQua ? (
             <p className={ketQua.ok ? "text-[var(--emerald-ink)]" : "text-[var(--status-crimson)]"}>

@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
-import { MetricStrip, Panel, PanelHeader, type MetricItem } from "@/components/ui/panel";
+import { Panel, PanelHeader } from "@/components/ui/panel";
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const metadata: Metadata = {
-  title: "Danh sách sân | Quản lý Sân Thể thao",
-  description:
-    "Danh sách 20 sân Cầu lông, Pickleball và Tennis kèm trạng thái hoạt động trực tiếp.",
+  title: "Danh sách sân | Fastfield",
+  description: "Danh sách sân Cầu lông, Pickleball và Tennis kèm trạng thái hoạt động trực tiếp.",
 };
 
 type LoaiMon = "cau_long" | "pickleball" | "tennis";
@@ -31,21 +31,25 @@ const THONG_TIN_MON: readonly {
   readonly loai: LoaiMon;
   readonly ten: string;
   readonly moTa: string;
+  readonly anh: string;
 }[] = [
   {
     loai: "cau_long",
     ten: "Cầu lông",
     moTa: "Sân thảm tiêu chuẩn trong nhà (Nhà A · Tầng 1 & Tầng 2).",
+    anh: "/images/san-cau-long.webp",
   },
   {
     loai: "pickleball",
     ten: "Pickleball",
     moTa: "Sân ngoài trời có mái che thoáng mát (Khu B).",
+    anh: "/images/san-pickleball.webp",
   },
   {
     loai: "tennis",
     ten: "Tennis",
     moTa: "Sân cứng ngoài trời đạt chuẩn tập luyện & thi đấu (Khu C).",
+    anh: "/images/san-tennis.webp",
   },
 ];
 
@@ -111,41 +115,8 @@ async function CourtsDirectory() {
     );
   }
 
-  const countTrong = courts.filter((c) => c.trang_thai === "trong").length;
-  const countDangDung = courts.filter((c) => c.trang_thai === "dang_dung").length;
-  const countBaoTri = courts.filter((c) => c.trang_thai === "bao_tri").length;
-
-  const summaryMetrics: readonly MetricItem[] = [
-    {
-      label: "Tổng số sân",
-      value: String(courts.length),
-      detail: "3 khu vực thi đấu",
-      accent: "default",
-    },
-    {
-      label: "Sẵn sàng",
-      value: String(countTrong),
-      detail: "Có thể chọn đặt lịch",
-      accent: "emerald",
-    },
-    {
-      label: "Đang sử dụng",
-      value: String(countDangDung),
-      detail: "Đang có khách trên sân",
-      accent: "amber",
-    },
-    {
-      label: "Bảo trì",
-      value: String(countBaoTri),
-      detail: "Tạm khóa đặt mới",
-      accent: countBaoTri > 0 ? "crimson" : "default",
-    },
-  ];
-
   return (
     <div className="space-y-8">
-      <MetricStrip items={summaryMetrics} tone="surface" columns={4} />
-
       {THONG_TIN_MON.map((nhom) => {
         const danhSach = courts.filter((c) => c.loai_mon === nhom.loai);
         if (danhSach.length === 0) return null;
@@ -170,28 +141,46 @@ async function CourtsDirectory() {
               }
             />
 
-            <div className="grid grid-cols-1 gap-px bg-[var(--border-hairline)] md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 bg-[var(--bg-surface)] p-5 md:grid-cols-2 lg:grid-cols-3">
               {danhSach.map((san) => {
                 const badge = NHAN_TRANG_THAI[san.trang_thai];
-                return (
-                  <article
-                    key={san.id}
-                    className="flex flex-col justify-between bg-[var(--bg-surface)] p-5"
-                  >
-                    <div className="space-y-2.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <span className="font-ledger text-xs font-semibold text-[var(--ink-muted)]">
-                            {san.ma_san}
-                          </span>
-                          <h3 className="text-base font-bold text-[var(--ink-primary)]">
-                            {san.ten_san}
-                          </h3>
-                        </div>
+                const dangBaoTri = san.trang_thai === "bao_tri";
+                const duongDanDatSan = `/lich-trong?mon=${san.loai_mon}&sanId=${san.id}`;
+
+                const noiDungThe = (
+                  <>
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--forest-primary)]">
+                      <Image
+                        src={nhom.anh}
+                        alt={san.ten_san}
+                        fill
+                        sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                        className={
+                          dangBaoTri
+                            ? "object-cover grayscale opacity-75"
+                            : "object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        }
+                      />
+                      <span className="font-ledger absolute top-2.5 left-2.5 rounded-[var(--radius-control)] bg-black/60 px-2 py-0.5 text-xs font-bold text-white backdrop-blur-[2px]">
+                        {san.ma_san}
+                      </span>
+                      <div className="absolute top-2.5 right-2.5">
                         <StatusBadge tone={badge.tone} dot>
                           {badge.label}
                         </StatusBadge>
                       </div>
+                    </div>
+
+                    <div className="space-y-2.5 p-5">
+                      <h3
+                        className={`text-base font-bold text-[var(--ink-primary)] ${
+                          dangBaoTri
+                            ? ""
+                            : "transition-colors group-hover:text-[var(--forest-primary)] group-hover:underline"
+                        }`}
+                      >
+                        {san.ten_san}
+                      </h3>
 
                       <div className="space-y-1 text-sm text-[var(--ink-secondary)]">
                         <p>
@@ -222,21 +211,33 @@ async function CourtsDirectory() {
                         </p>
                       ) : null}
                     </div>
+                  </>
+                );
 
-                    <div className="mt-4 border-t border-[var(--border-hairline)] pt-3">
-                      {san.trang_thai === "bao_tri" ? (
+                return (
+                  <article
+                    key={san.id}
+                    className={`group flex flex-col justify-between overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] ${
+                      dangBaoTri
+                        ? ""
+                        : "transition-all hover:border-[var(--forest-primary)]/40 hover:shadow-sm"
+                    }`}
+                  >
+                    {dangBaoTri ? (
+                      <div>{noiDungThe}</div>
+                    ) : (
+                      <Link href={duongDanDatSan} className="block h-full">
+                        {noiDungThe}
+                      </Link>
+                    )}
+
+                    {dangBaoTri ? (
+                      <div className="border-t border-[var(--border-hairline)] px-5 py-3">
                         <span className="text-xs font-medium text-[var(--status-crimson)]">
                           Sân đang bảo trì — tạm ngưng nhận đặt mới
                         </span>
-                      ) : (
-                        <Link
-                          href={`/lich-trong?mon=${san.loai_mon}`}
-                          className="text-sm font-semibold text-[var(--forest-primary)] hover:text-[var(--emerald-ink)] hover:underline"
-                        >
-                          Xem lịch trống &amp; đặt sân →
-                        </Link>
-                      )}
-                    </div>
+                      </div>
+                    ) : null}
                   </article>
                 );
               })}

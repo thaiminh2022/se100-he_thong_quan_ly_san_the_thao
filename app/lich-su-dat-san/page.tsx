@@ -21,7 +21,7 @@ import { nhanTrangThaiLuotDat, nhanTrangThaiThanhToan } from "@/lib/ui/status-la
 import { DanhGiaForm } from "./danh-gia-form";
 
 export const metadata: Metadata = {
-  title: "Lịch sử đặt sân | Quản lý Sân Thể thao",
+  title: "Lịch sử đặt sân | Fastfield",
   description: "Theo dõi các lượt đặt sân của bạn và trạng thái thanh toán tách biệt.",
 };
 
@@ -81,7 +81,7 @@ async function LichSuDatSanNoiDung() {
       .limit(50),
     supabase
       .from("phan_hoi_danh_gia")
-      .select("luot_dat_id, so_sao, noi_dung, trang_thai, phan_hoi_quan_ly")
+      .select("luot_dat_id, so_sao, noi_dung, trang_thai, phan_hoi_quan_ly, anh_dinh_kem")
       .eq("khach_hang_id", nguoiDung.khachHangId),
   ]);
 
@@ -93,6 +93,7 @@ async function LichSuDatSanNoiDung() {
         noi_dung: dg.noi_dung,
         trang_thai: dg.trang_thai,
         phan_hoi_quan_ly: dg.phan_hoi_quan_ly,
+        anh_dinh_kem: dg.anh_dinh_kem ?? [],
       },
     ]),
   );

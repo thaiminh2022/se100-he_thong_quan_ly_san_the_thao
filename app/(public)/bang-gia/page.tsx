@@ -9,7 +9,7 @@ import { Panel, PanelHeader } from "@/components/ui/panel";
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const metadata: Metadata = {
-  title: "Bảng giá | Quản lý Sân Thể thao",
+  title: "Bảng giá | Fastfield",
   description:
     "Bảng giá thuê sân Cầu lông, Pickleball, Tennis theo khung giờ và loại ngày (Ngày thường, Cuối tuần, Ngày lễ).",
 };
@@ -235,8 +235,7 @@ export default function BangGiaPage() {
             Bảng giá thuê sân theo khung giờ
           </h1>
           <p className="text-sm leading-6 text-[var(--ink-secondary)] sm:text-base">
-            Giá hiển thị theo đơn vị VNĐ/giờ và được tính theo từng bước 30 phút. Ngày lễ được ưu
-            tiên áp dụng trước Cuối tuần và Ngày thường.
+            Ngày lễ được ưu tiên áp dụng trước Cuối tuần và Ngày thường.
           </p>
         </div>
 

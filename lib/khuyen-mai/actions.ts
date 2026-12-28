@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { HangHoiVien } from "@/domain/hoi-vien";
+import type { DoiTuongVoucher, HangHoiVien } from "@/domain/hoi-vien";
 import { kiemTraVaiTroAction } from "@/lib/auth/session";
 import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
@@ -13,7 +13,8 @@ export async function taoVoucherAction(input: {
   readonly giaTri: number;
   readonly giamToiDa?: number | null;
   readonly donToiThieu: number;
-  readonly hangToiThieu: HangHoiVien;
+  readonly hangToiThieu?: HangHoiVien;
+  readonly hangApDung?: readonly DoiTuongVoucher[] | null;
   readonly soLuotToiDa?: number | null;
   readonly hieuLucTu: string;
   readonly hetHanTu?: string | null;
@@ -31,7 +32,8 @@ export async function taoVoucherAction(input: {
     p_gia_tri: input.giaTri,
     p_giam_toi_da: input.giamToiDa ?? undefined,
     p_don_toi_thieu: input.donToiThieu,
-    p_hang_toi_thieu: input.hangToiThieu,
+    p_hang_toi_thieu: input.hangToiThieu ?? "thuong",
+    p_hang_ap_dung: input.hangApDung ? [...input.hangApDung] : undefined,
     p_so_luot_toi_da: input.soLuotToiDa ?? undefined,
     p_hieu_luc_tu: input.hieuLucTu,
     p_het_han_tu: input.hetHanTu || undefined,

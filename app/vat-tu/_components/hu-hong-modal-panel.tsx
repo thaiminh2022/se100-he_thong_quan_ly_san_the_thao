@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { FieldLabel, Input, Select } from "@/components/ui/field";
+import { ImageAttachmentPicker } from "@/components/ui/image-attachment-picker";
 import { Panel } from "@/components/ui/panel";
 import { DenBuDungCu, type MucDoHuHong } from "@/domain/den-bu-dung-cu";
 import type { PhieuThueDangMoRow } from "./types";
@@ -19,6 +20,7 @@ interface HuHongModalPanelProps {
     readonly xacNhanDenBu: boolean;
     readonly lyDo: string;
     readonly bangChung: string;
+    readonly anhDinhKem: readonly string[];
   }) => void;
 }
 
@@ -37,7 +39,7 @@ export function HuHongModalPanel({ target, isPending, onClose, onConfirm }: HuHo
   );
   const [xacNhanDenBu, setXacNhanDenBu] = useState(false);
   const [lyDoHuHong, setLyDoHuHong] = useState("");
-  const [bangChungHuHong, setBangChungHuHong] = useState("");
+  const [anhDinhKem, setAnhDinhKem] = useState<readonly string[]>([]);
 
   return (
     <Panel className="border-2 border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-6 space-y-4">
@@ -54,7 +56,7 @@ export function HuHongModalPanel({ target, isPending, onClose, onConfirm }: HuHo
           Đóng
         </button>
       </div>
-      <div className="grid gap-3 sm:grid-cols-3 text-sm">
+      <div className="grid gap-3 sm:grid-cols-2 text-sm">
         <div>
           <FieldLabel htmlFor="mucDoHuHong">Mức độ hư hỏng</FieldLabel>
           <Select
@@ -93,17 +95,6 @@ export function HuHongModalPanel({ target, isPending, onClose, onConfirm }: HuHo
             className="mt-1"
           />
         </div>
-        <div>
-          <FieldLabel htmlFor="bangChungHuHong">Chứng cứ / Ghi nhận hiện trường</FieldLabel>
-          <Input
-            id="bangChungHuHong"
-            type="text"
-            value={bangChungHuHong}
-            onChange={(e) => setBangChungHuHong(e.target.value)}
-            placeholder="Ảnh biên bản / mô tả vết hỏng"
-            className="mt-1"
-          />
-        </div>
       </div>
       <div>
         <FieldLabel htmlFor="lyDoHuHong">Lý do hư hỏng / mất</FieldLabel>
@@ -116,6 +107,13 @@ export function HuHongModalPanel({ target, isPending, onClose, onConfirm }: HuHo
           className="mt-1"
         />
       </div>
+      <ImageAttachmentPicker
+        folder="bao-hong"
+        value={anhDinhKem}
+        onChange={setAnhDinhKem}
+        disabled={isPending}
+        label="Ảnh minh chứng hư hỏng (tùy chọn)"
+      />
       <label className="flex items-center gap-2 text-sm font-medium text-[var(--status-crimson)] cursor-pointer">
         <input
           type="checkbox"
@@ -137,7 +135,8 @@ export function HuHongModalPanel({ target, isPending, onClose, onConfirm }: HuHo
             mucDenXacNhan,
             xacNhanDenBu,
             lyDo: lyDoHuHong,
-            bangChung: bangChungHuHong,
+            bangChung: "",
+            anhDinhKem,
           })
         }
         className={buttonClasses({ variant: "danger", size: "md" })}

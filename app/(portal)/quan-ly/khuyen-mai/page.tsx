@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { KhuyenMaiPanel } from "./khuyen-mai-panel";
 
 export const metadata: Metadata = {
-  title: "Hội viên & Khuyến mãi | Quản lý Sân Thể thao",
+  title: "Hội viên & Khuyến mãi | Fastfield",
 };
 
 async function KhuyenMaiNoiDung() {
@@ -17,7 +17,7 @@ async function KhuyenMaiNoiDung() {
   const { data: danhSach } = await supabase
     .from("voucher")
     .select(
-      "id, ma_voucher, ten_chuong_trinh, loai_giam, gia_tri, giam_toi_da, don_toi_thieu, hang_toi_thieu, so_luot_toi_da, da_dung, hieu_luc_tu, het_han_tu, trang_thai",
+      "id, ma_voucher, ten_chuong_trinh, loai_giam, gia_tri, giam_toi_da, don_toi_thieu, hang_toi_thieu, hang_ap_dung, so_luot_toi_da, da_dung, hieu_luc_tu, het_han_tu, trang_thai",
     )
     .order("created_at", { ascending: false })
     .limit(100);

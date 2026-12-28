@@ -7,9 +7,9 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="space-y-4 md:col-span-4">
-            <BrandMark tone="dark" subtitle="Trung tâm Đa sân · 20 Sân Thi đấu" />
+            <BrandMark tone="dark" subtitle="Nhanh chóng - Thân thiện - Tin cậy" />
             <p className="max-w-sm text-sm leading-6 text-[var(--forest-muted)]">
-              10 sân Cầu lông, 6 sân Pickleball có mái che và 4 sân Tennis ngoài trời.
+              Hệ thống sân đa môn thể thao hiện đại.
             </p>
           </div>
 
@@ -61,7 +61,7 @@ export function SiteFooter() {
                 </li>
                 <li>
                   <Link href="/san" className="hover:text-[var(--bg-surface)] hover:underline">
-                    Danh sách 20 sân
+                    Danh sách sân
                   </Link>
                 </li>
                 <li>
@@ -133,14 +133,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-10 flex flex-col gap-2 border-t border-white/12 pt-6 text-xs text-[var(--forest-muted)] sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Nhóm 8 · SE100.R11 – Hệ thống Quản lý Sân Thể thao.</p>
-          <p>
-            Điều khoản hiện hành:{" "}
-            <span className="font-ledger font-semibold text-[var(--forest-text)]">
-              v1.0-2026-12-01
-            </span>{" "}
-            · Múi giờ: Asia/Ho_Chi_Minh
-          </p>
+          <p>© 2026 Fastfield – Hệ thống Quản lý Sân Thể thao.</p>
         </div>
       </div>
     </footer>

@@ -20,6 +20,7 @@ export async function dangKyAction(
     .toLowerCase();
   const password = String(formData.get("password") ?? "");
   const dongYDieuKhoan = formData.get("dong_y_dieu_khoan") === "on";
+  const claimToken = String(formData.get("claim_token") ?? "").trim();
   const redirectTo = chuanHoaDuongDanAnToan(formData.get("redirectTo")) ?? "/";
 
   if (hoTen.length < 2) {
@@ -66,6 +67,11 @@ export async function dangKyAction(
   }
 
   if (data.session) {
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(claimToken)) {
+      await supabase.rpc("gan_luot_dat_vang_lai_vao_tai_khoan", {
+        p_access_token: claimToken,
+      });
+    }
     redirect(redirectTo);
   }
 

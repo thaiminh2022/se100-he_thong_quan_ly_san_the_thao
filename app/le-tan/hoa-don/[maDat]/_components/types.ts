@@ -18,6 +18,9 @@ export interface PhieuThueRow {
   readonly so_luong: number;
   readonly don_gia_thue: number;
   readonly tien_coc_dung_cu: number;
+  readonly gia_thue: number;
+  readonly tien_coc_mac_dinh: number;
+  readonly gia_tri_mua_moi: number;
   readonly trang_thai: "dang_thue" | "da_tra" | "hu_hong" | "mat";
   readonly da_hoan_coc_dung_cu: boolean;
 }

@@ -6,7 +6,7 @@ import { layDanhSachBangGia } from "@/lib/quan-ly/queries";
 import { BangGiaManager } from "./bang-gia-manager";
 
 export const metadata: Metadata = {
-  title: "Quản lý bảng giá | Quản lý Sân Thể thao",
+  title: "Quản lý bảng giá | Fastfield",
 };
 
 async function BangGiaPageNoiDung() {

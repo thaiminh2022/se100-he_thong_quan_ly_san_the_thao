@@ -2,8 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { layNguoiDungHienTai } from "@/lib/auth/session";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 import {
   kyVaXuLyThanhToanGiaLap,
   type KetQuaGiaoDichWebhook,
@@ -27,9 +30,15 @@ export async function moPhongThanhToanAction(input: {
   maGiaoDich: string;
   ketQua: KetQuaGiaoDichWebhook;
   mucThanhToan: "coc" | "toan_bo";
+  guestToken?: string;
 }): Promise<KetQuaThanhToanGiaLap> {
   const nguoiDung = await layNguoiDungHienTai();
-  if (!nguoiDung) {
+  const tokenChuan =
+    typeof input.guestToken === "string" && UUID_RE.test(input.guestToken.trim())
+      ? input.guestToken.trim()
+      : null;
+
+  if (!nguoiDung && !tokenChuan) {
     return {
       ok: false,
       thongBao: "Phiên đăng nhập đã hết hiệu lực. Vui lòng đăng nhập lại.",
@@ -49,7 +58,8 @@ export async function moPhongThanhToanAction(input: {
     return { ok: false, thongBao: "Trạng thái mô phỏng giao dịch không hợp lệ." };
   }
 
-  const supabase = await createClient();
+  const laKhachToken = !nguoiDung && Boolean(tokenChuan);
+  const supabase = laKhachToken ? createAdminClient() : await createClient();
   const { data: congLoiRow } = await supabase
     .from("tham_so_he_thong")
     .select("gia_tri")
@@ -64,11 +74,16 @@ export async function moPhongThanhToanAction(input: {
     };
   }
 
-  const { data: luotDat, error } = await supabase
+  let ldQuery = supabase
     .from("luot_dat")
     .select("id, ma_dat, khach_hang_id, tien_coc_yeu_cau, tong_du_kien, trang_thai")
-    .eq("ma_dat", maDat)
-    .maybeSingle();
+    .eq("ma_dat", maDat);
+
+  if (laKhachToken && tokenChuan) {
+    ldQuery = ldQuery.eq("access_token", tokenChuan);
+  }
+
+  const { data: luotDat, error } = await ldQuery.maybeSingle();
 
   if (error || !luotDat) {
     return {
@@ -78,11 +93,12 @@ export async function moPhongThanhToanAction(input: {
   }
 
   const laChuDon =
-    nguoiDung.loai === "khach_hang" &&
-    Boolean(nguoiDung.khachHangId) &&
-    luotDat.khach_hang_id === nguoiDung.khachHangId;
+    laKhachToken ||
+    (nguoiDung?.loai === "khach_hang" &&
+      Boolean(nguoiDung.khachHangId) &&
+      luotDat.khach_hang_id === nguoiDung.khachHangId);
   const laNhanVienQuay =
-    nguoiDung.loai === "nhan_vien" &&
+    nguoiDung?.loai === "nhan_vien" &&
     (nguoiDung.vaiTro === "chu_trung_tam" || nguoiDung.vaiTro === "le_tan");
 
   if (!laChuDon && !laNhanVienQuay) {
@@ -107,7 +123,8 @@ export async function moPhongThanhToanAction(input: {
 
   const tienCoc = Number(luotDat.tien_coc_yeu_cau);
   const tongDuKien = Number(luotDat.tong_du_kien);
-  const soTien = input.mucThanhToan === "toan_bo" ? tongDuKien : tienCoc > 0 ? tienCoc : tongDuKien;
+  const mucThucTe = laKhachToken ? "toan_bo" : input.mucThanhToan;
+  const soTien = mucThucTe === "toan_bo" ? tongDuKien : tienCoc > 0 ? tienCoc : tongDuKien;
 
   if (!Number.isInteger(soTien) || soTien <= 0) {
     return {
@@ -122,9 +139,9 @@ export async function moPhongThanhToanAction(input: {
     soTien,
     ketQua: input.ketQua,
     duLieuWebhook: {
-      nguoi_thuc_hien: nguoiDung.hoTen,
-      loai_nguoi_dung: nguoiDung.loai,
-      muc_thanh_toan: input.mucThanhToan,
+      nguoi_thuc_hien: nguoiDung?.hoTen ?? "Khách vãng lai",
+      loai_nguoi_dung: nguoiDung?.loai ?? "khach_vang_lai",
+      muc_thanh_toan: mucThucTe,
     },
   });
 
@@ -218,5 +235,131 @@ export async function chuyenGiuChoTraQuayAction(input: {
   return {
     ok: true,
     thongBao: res.thong_bao ?? "Đã giữ chỗ linh động để bạn thanh toán tiền mặt tại quầy lễ tân.",
+  };
+}
+
+export async function moPhongThanhToanNhomAction(input: {
+  readonly maNhomDat: string;
+  readonly ketQua: KetQuaGiaoDichWebhook;
+  readonly mucThanhToan: "coc" | "toan_bo";
+  readonly guestToken?: string;
+}): Promise<KetQuaThanhToanGiaLap> {
+  const nguoiDung = await layNguoiDungHienTai();
+  const tokenChuan =
+    typeof input.guestToken === "string" && UUID_RE.test(input.guestToken.trim())
+      ? input.guestToken.trim()
+      : null;
+
+  if (!nguoiDung && !tokenChuan) {
+    return {
+      ok: false,
+      thongBao: "Phiên đăng nhập đã hết hiệu lực. Vui lòng đăng nhập lại.",
+    };
+  }
+
+  const maNhomDat = input.maNhomDat.trim();
+  if (!maNhomDat || !KET_QUA_HOP_LE.has(input.ketQua)) {
+    return { ok: false, thongBao: "Thông tin thanh toán nhóm không hợp lệ." };
+  }
+
+  const laKhachToken = !nguoiDung && Boolean(tokenChuan);
+  const supabase = laKhachToken ? createAdminClient() : await createClient();
+  const { data: congLoiRow } = await supabase
+    .from("tham_so_he_thong")
+    .select("gia_tri")
+    .eq("khoa", "cong_thanh_toan_dang_loi")
+    .maybeSingle();
+
+  if (congLoiRow?.gia_tri === "true") {
+    return {
+      ok: false,
+      thongBao:
+        "Cổng thanh toán online đang gặp sự cố. Vui lòng chuyển giữ chỗ để trả tiền mặt tại quầy.",
+    };
+  }
+
+  if (laKhachToken && tokenChuan) {
+    const { data: xacThucNhom } = await supabase
+      .from("luot_dat")
+      .select("id")
+      .eq("ma_nhom_dat", maNhomDat)
+      .eq("access_token", tokenChuan)
+      .maybeSingle();
+    if (!xacThucNhom) {
+      return { ok: false, thongBao: "Mã tra cứu không khớp với nhóm lượt đặt này." };
+    }
+  }
+
+  const { data: dsLuot, error } = await supabase
+    .from("luot_dat")
+    .select("id, ma_dat, khach_hang_id, tien_coc_yeu_cau, tong_du_kien, trang_thai")
+    .eq("ma_nhom_dat", maNhomDat)
+    .eq("trang_thai", "cho_coc")
+    .order("bat_dau", { ascending: true });
+
+  if (error || !dsLuot || dsLuot.length === 0) {
+    return {
+      ok: false,
+      thongBao: "Không còn lượt đặt nào trong nhóm đang chờ đặt cọc.",
+    };
+  }
+
+  const laNhanVienQuay =
+    nguoiDung?.loai === "nhan_vien" &&
+    (nguoiDung.vaiTro === "chu_trung_tam" || nguoiDung.vaiTro === "le_tan");
+
+  let tongSoTien = 0;
+  let soThanhCong = 0;
+  const suffix = Date.now().toString().slice(-6);
+  const mucThucTe = laKhachToken ? "toan_bo" : input.mucThanhToan;
+
+  for (const ld of dsLuot) {
+    const laChuDon =
+      laKhachToken ||
+      (nguoiDung?.loai === "khach_hang" &&
+        Boolean(nguoiDung.khachHangId) &&
+        ld.khach_hang_id === nguoiDung.khachHangId);
+
+    if (!laChuDon && !laNhanVienQuay) {
+      return { ok: false, thongBao: "Bạn không có quyền thanh toán nhóm lượt đặt này." };
+    }
+
+    const tienCoc = Number(ld.tien_coc_yeu_cau);
+    const tongDuKien = Number(ld.tong_du_kien);
+    const soTien = mucThucTe === "toan_bo" ? tongDuKien : tienCoc > 0 ? tienCoc : tongDuKien;
+    const maGiaoDich = `GD-GRP-${maNhomDat.slice(-6)}-${String(ld.ma_dat).slice(-6)}-${suffix}`;
+
+    const kq = await kyVaXuLyThanhToanGiaLap({
+      maGiaoDich,
+      maDat: String(ld.ma_dat),
+      soTien,
+      ketQua: input.ketQua,
+      duLieuWebhook: {
+        nguoi_thuc_hien: nguoiDung?.hoTen ?? "Khách vãng lai",
+        loai_nguoi_dung: nguoiDung?.loai ?? "khach_vang_lai",
+        muc_thanh_toan: mucThucTe,
+        ma_nhom_dat: maNhomDat,
+      },
+    });
+
+    if (kq.ok) {
+      soThanhCong += 1;
+      tongSoTien += soTien;
+      revalidatePath(`/dat-san/${encodeURIComponent(String(ld.ma_dat))}`);
+    }
+  }
+
+  revalidatePath("/thanh-toan/gia-lap");
+  revalidatePath("/lich-su-dat-san");
+  revalidatePath("/lich-trong");
+
+  return {
+    ok: soThanhCong > 0,
+    soTien: tongSoTien,
+    ketQuaGiaoDich: input.ketQua,
+    thongBao:
+      soThanhCong === dsLuot.length
+        ? `Đã xử lý thanh toán thử nghiệm cho cả ${soThanhCong} khung giờ trong nhóm ${maNhomDat} (tổng ${tongSoTien.toLocaleString("vi-VN")} đ).`
+        : `Đã xử lý ${soThanhCong}/${dsLuot.length} lượt trong nhóm ${maNhomDat}.`,
   };
 }

@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { VeSinhPanel } from "./ve-sinh-panel";
 
 export const metadata: Metadata = {
-  title: "Lịch vệ sinh sân | Quản lý Sân Thể thao",
+  title: "Lịch vệ sinh sân | Fastfield",
 };
 
 const DINH_DANG_GIO_VN = new Intl.DateTimeFormat("vi-VN", {
@@ -92,11 +92,17 @@ async function VeSinhNoiDung() {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
             Lịch vệ sinh và tình trạng sân
           </h1>
-          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Chỉ hiển thị trạng thái sân và khung giờ có người sử dụng để bố trí vệ sinh; không hiển
-            thị thông tin khách hàng hoặc doanh thu.
-          </p>
         </Panel>
+
+        <VeSinhPanel
+          cacSan={(danhSachSan ?? []).map((s) => ({
+            id: s.id,
+            ma_san: s.ma_san,
+            ten_san: s.ten_san,
+          }))}
+          danhSachNhiemVu={nhiemVuRows ?? []}
+          coQuyenGiaoViec={nguoiDung.vaiTro === "chu_trung_tam" || nguoiDung.vaiTro === "le_tan"}
+        />
 
         {sanError || lichError ? (
           <div className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-4 text-sm text-[var(--status-crimson)]">
@@ -150,7 +156,7 @@ async function VeSinhNoiDung() {
             </Panel>
 
             <Panel className="overflow-hidden">
-              <PanelHeader title="Khung giờ sân đang có lịch (không PII)" />
+              <PanelHeader title="Khung giờ sân đang có lịch" />
               <div tabIndex={0} className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
                   <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
@@ -159,10 +165,10 @@ async function VeSinhNoiDung() {
                         Sân
                       </th>
                       <th scope="col" className="px-4 py-2.5">
-                        Bắt đầu (GMT+7)
+                        Bắt đầu
                       </th>
                       <th scope="col" className="px-4 py-2.5">
-                        Kết thúc (GMT+7)
+                        Kết thúc
                       </th>
                       <th scope="col" className="px-4 py-2.5">
                         Trạng thái
@@ -213,16 +219,6 @@ async function VeSinhNoiDung() {
             </Panel>
           </div>
         )}
-
-        <VeSinhPanel
-          cacSan={(danhSachSan ?? []).map((s) => ({
-            id: s.id,
-            ma_san: s.ma_san,
-            ten_san: s.ten_san,
-          }))}
-          danhSachNhiemVu={nhiemVuRows ?? []}
-          coQuyenGiaoViec={nguoiDung.vaiTro === "chu_trung_tam" || nguoiDung.vaiTro === "le_tan"}
-        />
       </div>
     </PortalShell>
   );

@@ -1,10 +1,13 @@
+import Image from "next/image";
+
 interface BrandMarkProps {
   readonly tone?: "light" | "dark";
   readonly subtitle?: string;
   readonly compact?: boolean;
+  readonly size?: "md" | "lg";
   /** Lớp thêm cho phần chữ, ví dụ ẩn chữ ở khoảng màn hình chật. */
   readonly labelClassName?: string;
-  /** Nhãn rút gọn hiển thị ở khung màn hình 1024–1279px thay vì ẩn hoàn toàn tên thương hiệu. */
+  /** Giữ tương thích chữ ký cũ nếu cần nhãn rút gọn. */
   readonly shortLabel?: string;
 }
 
@@ -12,66 +15,76 @@ export function BrandMark({
   tone = "light",
   subtitle,
   compact = false,
+  size = "md",
   labelClassName = "",
-  shortLabel,
 }: BrandMarkProps) {
   const isDark = tone === "dark";
 
-  return (
-    <span className="inline-flex items-center gap-2.5 shrink-0">
-      <span
-        aria-hidden="true"
-        className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] border ${
-          isDark
-            ? "border-[var(--emerald-bright)]/40 bg-[var(--forest-elevated)] text-[var(--bg-surface)]"
-            : "border-[var(--forest-deep)] bg-[var(--forest-primary)] text-[var(--bg-surface)]"
-        }`}
-      >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <rect
-            x="2.5"
-            y="4"
-            width="19"
-            height="16"
-            rx="1"
-            stroke="currentColor"
-            strokeOpacity="0.88"
-            strokeWidth="1.5"
-          />
-          <path d="M12 4v16" stroke="var(--emerald-bright)" strokeWidth="1.75" />
-          <path
-            d="M2.5 12h19M6.5 4v16M17.5 4v16"
-            stroke="currentColor"
-            strokeOpacity="0.38"
-            strokeWidth="1.2"
-          />
-        </svg>
-      </span>
-      <span className={`flex flex-col leading-none ${labelClassName}`}>
+  if (compact) {
+    return (
+      <span className="inline-flex items-center gap-2.5 shrink-0">
         <span
-          className={`font-semibold tracking-tight whitespace-nowrap ${
-            compact ? "text-sm" : "text-base"
-          } ${isDark ? "text-[var(--bg-surface)]" : "text-[var(--ink-primary)]"}`}
+          aria-hidden="true"
+          className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] border ${
+            isDark
+              ? "border-[var(--emerald-bright)]/40 bg-[var(--forest-elevated)]"
+              : "border-[var(--forest-deep)] bg-[var(--forest-primary)]"
+          }`}
         >
-          {shortLabel ? (
-            <>
-              <span className="lg:max-xl:hidden">Sân Thể thao SE100</span>
-              <span className="hidden lg:max-xl:inline">{shortLabel}</span>
-            </>
-          ) : (
-            "Sân Thể thao SE100"
-          )}
+          <Image
+            src="/brand/fastfield-mark-light.png"
+            alt=""
+            width={26}
+            height={16}
+            className="h-4 w-auto object-contain"
+            priority
+          />
         </span>
-        {subtitle ? (
+        <span className={`flex flex-col leading-none ${labelClassName}`}>
           <span
-            className={`mt-1 text-xs font-medium whitespace-nowrap ${
-              isDark ? "text-[var(--forest-muted)]" : "text-[var(--ink-muted)]"
+            className={`text-sm font-bold tracking-tight whitespace-nowrap ${
+              isDark ? "text-[var(--bg-surface)]" : "text-[var(--ink-primary)]"
             }`}
           >
-            {subtitle}
+            Fastfield
           </span>
-        ) : null}
+          {subtitle ? (
+            <span
+              className={`mt-1 text-xs font-medium whitespace-nowrap ${
+                isDark ? "text-[var(--forest-muted)]" : "text-[var(--ink-muted)]"
+              }`}
+            >
+              {subtitle}
+            </span>
+          ) : null}
+        </span>
       </span>
+    );
+  }
+
+  const isLarge = size === "lg";
+
+  return (
+    <span className="inline-flex flex-col leading-none shrink-0">
+      <Image
+        src={isDark ? "/brand/fastfield-wordmark-light.png" : "/brand/fastfield-wordmark-dark.png"}
+        alt="Fastfield"
+        width={isLarge ? 225 : 150}
+        height={isLarge ? 36 : 24}
+        className={
+          isLarge ? "h-8 w-auto object-contain sm:h-9" : "h-5 w-auto object-contain sm:h-[22px]"
+        }
+        priority
+      />
+      {subtitle ? (
+        <span
+          className={`mt-1.5 text-xs font-medium whitespace-nowrap ${
+            isDark ? "text-[var(--forest-muted)]" : "text-[var(--ink-muted)]"
+          }`}
+        >
+          {subtitle}
+        </span>
+      ) : null}
     </span>
   );
 }

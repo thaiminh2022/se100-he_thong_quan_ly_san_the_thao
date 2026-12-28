@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { buttonClasses } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { IconClose, IconMenu } from "@/components/ui/icons";
 
 export interface ThongTinHeaderNguoiDung {
@@ -43,6 +44,8 @@ export function SiteHeaderClient({
   const mobileOpen = openedPathname === pathname;
   const headerRef = useRef<HTMLElement>(null);
   const toggleBtnRef = useRef<HTMLButtonElement>(null);
+  const logoutFormRef = useRef<HTMLFormElement>(null);
+  const [moXacNhanDangXuat, setMoXacNhanDangXuat] = useState(false);
   const prevOpenRef = useRef(false);
 
   useEffect(() => {
@@ -82,11 +85,10 @@ export function SiteHeaderClient({
         <Link
           href="/"
           onClick={() => setOpenedPathname(null)}
-          aria-label="Sân Thể thao SE100 – Trang chủ"
+          aria-label="Fastfield – Trang chủ"
           className="shrink-0 rounded-[var(--radius-control)] focus-visible:outline-2"
         >
-          {/* 1024–1279px: hiện nhãn rút gọn SE100 để thanh điều hướng không tràn và vẫn giữ nhận diện. */}
-          <BrandMark tone="light" shortLabel="SE100" />
+          <BrandMark tone="light" />
         </Link>
 
         <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 lg:flex">
@@ -145,14 +147,13 @@ export function SiteHeaderClient({
               >
                 {nguoiDung.hoTen}
               </Link>
-              <form action="/dang-xuat" method="post">
-                <button
-                  type="submit"
-                  className={buttonClasses({ variant: "secondary", size: "sm" })}
-                >
-                  Đăng xuất
-                </button>
-              </form>
+              <button
+                type="button"
+                onClick={() => setMoXacNhanDangXuat(true)}
+                className={buttonClasses({ variant: "secondary", size: "sm" })}
+              >
+                Đăng xuất
+              </button>
             </>
           ) : nguoiDung?.loai === "nhan_vien" ? (
             <>
@@ -167,14 +168,13 @@ export function SiteHeaderClient({
               >
                 Cổng nhân viên
               </Link>
-              <form action="/dang-xuat" method="post">
-                <button
-                  type="submit"
-                  className={buttonClasses({ variant: "secondary", size: "sm" })}
-                >
-                  Đăng xuất
-                </button>
-              </form>
+              <button
+                type="button"
+                onClick={() => setMoXacNhanDangXuat(true)}
+                className={buttonClasses({ variant: "secondary", size: "sm" })}
+              >
+                Đăng xuất
+              </button>
             </>
           ) : (
             <>
@@ -277,18 +277,17 @@ export function SiteHeaderClient({
                 >
                   Tài khoản ({nguoiDung.hoTen})
                 </Link>
-                <form action="/dang-xuat" method="post">
-                  <button
-                    type="submit"
-                    className={buttonClasses({
-                      variant: "ghost",
-                      size: "md",
-                      className: "w-full",
-                    })}
-                  >
-                    Đăng xuất
-                  </button>
-                </form>
+                <button
+                  type="button"
+                  onClick={() => setMoXacNhanDangXuat(true)}
+                  className={buttonClasses({
+                    variant: "ghost",
+                    size: "md",
+                    className: "w-full",
+                  })}
+                >
+                  Đăng xuất
+                </button>
               </div>
             ) : nguoiDung?.loai === "nhan_vien" ? (
               <div className="flex flex-col gap-2">
@@ -299,18 +298,17 @@ export function SiteHeaderClient({
                 >
                   Mở Cổng nhân viên
                 </Link>
-                <form action="/dang-xuat" method="post">
-                  <button
-                    type="submit"
-                    className={buttonClasses({
-                      variant: "secondary",
-                      size: "md",
-                      className: "w-full",
-                    })}
-                  >
-                    Đăng xuất ({nguoiDung.hoTen})
-                  </button>
-                </form>
+                <button
+                  type="button"
+                  onClick={() => setMoXacNhanDangXuat(true)}
+                  className={buttonClasses({
+                    variant: "secondary",
+                    size: "md",
+                    className: "w-full",
+                  })}
+                >
+                  Đăng xuất ({nguoiDung.hoTen})
+                </button>
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -337,6 +335,21 @@ export function SiteHeaderClient({
           </div>
         </div>
       ) : null}
+      <form ref={logoutFormRef} action="/dang-xuat" method="post" className="hidden" />
+
+      <ConfirmDialog
+        open={moXacNhanDangXuat}
+        title="Xác nhận đăng xuất"
+        description="Bạn chắc chắn muốn đăng xuất khỏi tài khoản hiện tại?"
+        confirmLabel="Đăng xuất"
+        cancelLabel="Hủy"
+        tone="danger"
+        onConfirm={() => {
+          setMoXacNhanDangXuat(false);
+          logoutFormRef.current?.requestSubmit();
+        }}
+        onCancel={() => setMoXacNhanDangXuat(false)}
+      />
     </header>
   );
 }

@@ -59,7 +59,7 @@ export function CourtZoneSchematic({
   return (
     <div className="rounded-[var(--radius-panel)] border border-white/15 bg-[var(--forest-deep)] p-4 sm:p-5">
       <div className="flex flex-col gap-1 border-b border-white/12 pb-3 text-xs sm:flex-row sm:items-center sm:justify-between">
-        <span className="font-semibold text-[var(--bg-surface)]">Sơ đồ 3 phân khu mặt sân</span>
+        <span className="font-semibold text-[var(--bg-surface)]">Sơ đồ sân</span>
         <span className="font-ledger text-balance text-[var(--court-open-line)]">
           {tuCoSoDuLieu
             ? `${sanTrong} sẵn sàng · ${sanDangDung} đang dùng · ${sanBaoTri} bảo\u00a0trì`
@@ -72,7 +72,7 @@ export function CourtZoneSchematic({
           {/* Khu A: Cầu lông */}
           <Link
             href="/lich-trong?mon=cau_long"
-            aria-label="Xem lịch trống 10 sân Cầu lông tại Nhà A"
+            aria-label="Xem lịch trống sân Cầu lông tại Nhà A"
             className="group block rounded-[3px] border border-[var(--court-border)] bg-[var(--court-surface)] p-3 transition-colors hover:border-[var(--court-open-line)] focus-visible:outline-2 focus-visible:outline-[var(--court-open-line)] sm:col-span-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs">
@@ -107,7 +107,7 @@ export function CourtZoneSchematic({
           {/* Khu B: Pickleball */}
           <Link
             href="/lich-trong?mon=pickleball"
-            aria-label="Xem lịch trống 6 sân Pickleball tại Khu B"
+            aria-label="Xem lịch trống sân Pickleball tại Khu B"
             className="group block rounded-[3px] border border-[var(--court-border)] bg-[var(--court-surface)] p-3 transition-colors hover:border-[var(--court-open-line)] focus-visible:outline-2 focus-visible:outline-[var(--court-open-line)] sm:col-span-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs">
@@ -143,7 +143,7 @@ export function CourtZoneSchematic({
         {/* Khu C: Tennis */}
         <Link
           href="/lich-trong?mon=tennis"
-          aria-label="Xem lịch trống 4 sân Tennis tại Khu C"
+          aria-label="Xem lịch trống sân Tennis tại Khu C"
           className="group block rounded-[3px] border border-[var(--court-border)] bg-[var(--court-surface)] p-3 transition-colors hover:border-[var(--court-open-line)] focus-visible:outline-2 focus-visible:outline-[var(--court-open-line)]"
         >
           <div className="flex items-center justify-between gap-2 text-xs">
@@ -201,7 +201,6 @@ export function CourtZoneSchematic({
               Bảo trì
             </span>
           </div>
-          <span className="font-ledger text-[var(--forest-text)]">Bước đặt 30 phút</span>
         </div>
       )}
     </div>

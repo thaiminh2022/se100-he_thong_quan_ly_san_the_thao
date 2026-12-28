@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { CaLamPanel, type CaLamRow, type NhanVienOption } from "./ca-lam-panel";
 
 export const metadata: Metadata = {
-  title: "Ca làm & Đối soát | Quản lý Sân Thể thao",
+  title: "Ca làm & Đối soát | Fastfield",
 };
 
 async function CaLamNoiDung() {

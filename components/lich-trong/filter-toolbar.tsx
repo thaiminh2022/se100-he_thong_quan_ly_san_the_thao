@@ -12,7 +12,6 @@ import {
   THU_TU_MON,
   congNgayYYYYMMDD,
 } from "@/lib/dat-san/types";
-import { MAU_SLOT } from "./helpers";
 
 export function FilterToolbar({
   ngay,
@@ -49,7 +48,7 @@ export function FilterToolbar({
             htmlFor="chon-ngay-lich"
             className="sr-only sm:not-sr-only sm:text-xs sm:font-semibold"
           >
-            Ngày chơi (GMT+7)
+            Ngày chơi
           </label>
           <input
             id="chon-ngay-lich"
@@ -90,27 +89,20 @@ export function FilterToolbar({
           </button>
         </div>
 
-        <div role="status" className="flex flex-wrap items-center gap-2">
+        <div
+          role="status"
+          data-realtime-status={trangThaiRealtime}
+          className="flex flex-wrap items-center gap-2"
+        >
           <StatusBadge tone="neutral" shape="tag">
             <span className="max-[390px]:sr-only">{thuDangXem} · </span>
             {NHAN_LOAI_NGAY[loaiNgayDangXem]}
           </StatusBadge>
-          <StatusBadge
-            tone={
-              trangThaiRealtime === "da_ket_noi"
-                ? "emerald"
-                : trangThaiRealtime === "mat_ket_noi"
-                  ? "crimson"
-                  : "amber"
-            }
-            dot
-          >
-            {trangThaiRealtime === "da_ket_noi"
-              ? "Cập nhật trực tiếp"
-              : trangThaiRealtime === "mat_ket_noi"
-                ? "Mất kết nối"
-                : "Đang kết nối…"}
-          </StatusBadge>
+          {trangThaiRealtime === "mat_ket_noi" ? (
+            <StatusBadge tone="crimson" dot>
+              Mất kết nối
+            </StatusBadge>
+          ) : null}
           {dangTaiNgay ? (
             <span className="text-xs font-medium text-[var(--ink-muted)]">Đang tải lịch…</span>
           ) : null}
@@ -153,32 +145,6 @@ export function FilterToolbar({
               </button>
             );
           })}
-        </div>
-
-        <div className="hidden flex-wrap items-center gap-3.5 text-xs font-medium text-[var(--ink-secondary)] sm:flex">
-          {(["trong", "dang_giu_cho", "da_dat", "bao_tri"] as const).map((tt) => (
-            <span key={tt} className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className={`inline-block h-3.5 w-3.5 rounded-[var(--radius-slot)] border ${MAU_SLOT[tt].bg}`}
-              />
-              {MAU_SLOT[tt].nhan}
-            </span>
-          ))}
-          <span className="inline-flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className="inline-block h-3.5 w-3.5 rounded-[var(--radius-slot)] border border-[var(--forest-deep)] bg-[var(--forest-primary)]"
-            />
-            Đang chọn
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className="inline-block h-3.5 w-3.5 rounded-[var(--radius-slot)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
-            />
-            Đã qua giờ
-          </span>
         </div>
       </div>
     </Panel>

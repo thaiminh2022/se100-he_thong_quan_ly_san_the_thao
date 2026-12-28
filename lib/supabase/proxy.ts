@@ -7,6 +7,7 @@ import { getSupabaseEnv } from "./env";
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   const { url, anonKey } = getSupabaseEnv();
+  const laPhienTam = request.cookies.get("ff_session_only")?.value === "1";
 
   const supabase = createServerClient(url, anonKey, {
     cookies: {
@@ -17,7 +18,14 @@ export async function updateSession(request: NextRequest) {
         for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
         response = NextResponse.next({ request });
         for (const { name, value, options } of cookiesToSet) {
-          response.cookies.set(name, value, options);
+          if (laPhienTam && options && options.maxAge !== 0) {
+            const { maxAge: _maxAge, expires: _expires, ...sessionOpts } = options;
+            void _maxAge;
+            void _expires;
+            response.cookies.set(name, value, sessionOpts);
+          } else {
+            response.cookies.set(name, value, options);
+          }
         }
       },
     },

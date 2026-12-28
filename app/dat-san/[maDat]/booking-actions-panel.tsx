@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PanelHeader } from "@/components/ui/panel";
 import { doiLichDatSanAction, giaHanLuotDatAction, huyLuotDatAction } from "@/lib/dat-san/actions";
 import {
@@ -78,6 +79,7 @@ export function BookingActionsPanel({
   // State hủy
   const [lyDoHuy, setLyDoHuy] = useState("");
 
+  const [xacNhanAction, setXacNhanAction] = useState<"doi_lich" | "gia_han" | "huy" | null>(null);
   const [thongBaoLoi, setThongBaoLoi] = useState<string | null>(null);
   const [thongBaoThanhCong, setThongBaoThanhCong] = useState<string | null>(null);
 
@@ -103,6 +105,10 @@ export function BookingActionsPanel({
       return;
     }
 
+    setXacNhanAction("doi_lich");
+  }
+
+  function thucHienDoiLich() {
     const batDauMoiIso = taoIsoVN(ngayMoi, tuPhutMoi);
     const ketThucMoiIso = taoIsoVN(ngayMoi, denPhutMoi);
 
@@ -116,6 +122,7 @@ export function BookingActionsPanel({
         ghiChu: ghiChuDoi,
       });
 
+      setXacNhanAction(null);
       if (!kq.ok) {
         setThongBaoLoi(kq.thongBao);
         return;
@@ -129,7 +136,10 @@ export function BookingActionsPanel({
     e.preventDefault();
     setThongBaoLoi(null);
     setThongBaoThanhCong(null);
+    setXacNhanAction("gia_han");
+  }
 
+  function thucHienGiaHan() {
     const ketThucMoiIso = new Date(
       new Date(ketThucIso).getTime() + themPhut * 60_000,
     ).toISOString();
@@ -142,6 +152,7 @@ export function BookingActionsPanel({
         ghiChu: ghiChuGiaHan,
       });
 
+      setXacNhanAction(null);
       if (!kq.ok) {
         setThongBaoLoi(kq.thongBao);
         return;
@@ -160,7 +171,10 @@ export function BookingActionsPanel({
     e.preventDefault();
     setThongBaoLoi(null);
     setThongBaoThanhCong(null);
+    setXacNhanAction("huy");
+  }
 
+  function thucHienHuy() {
     startTransition(async () => {
       const kq = await huyLuotDatAction({
         luotDatId,
@@ -168,6 +182,7 @@ export function BookingActionsPanel({
         lyDo: lyDoHuy,
       });
 
+      setXacNhanAction(null);
       if (!kq.ok) {
         setThongBaoLoi(kq.thongBao);
         return;
@@ -184,6 +199,8 @@ export function BookingActionsPanel({
       router.refresh();
     });
   }
+
+  const sanMoiInfo = danhSachSan.find((s) => s.id === sanMoiId);
 
   return (
     <section
@@ -391,9 +408,9 @@ export function BookingActionsPanel({
                   className="mt-1 w-full rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
                 >
                   <option value={30}>+30 phút</option>
-                  <option value={60}>+60 phút (1 giờ)</option>
-                  <option value={90}>+90 phút (1.5 giờ)</option>
-                  <option value={120}>+120 phút (2 giờ)</option>
+                  <option value={60}>+60 phút</option>
+                  <option value={90}>+90 phút</option>
+                  <option value={120}>+120 phút</option>
                 </select>
               </div>
               <div>
@@ -469,6 +486,42 @@ export function BookingActionsPanel({
           </form>
         ) : null}
       </div>
+
+      <ConfirmDialog
+        open={xacNhanAction === "doi_lich"}
+        title="Xác nhận dời lịch / đổi sân"
+        description={`Bạn chắc chắn muốn chuyển lượt đặt ${maDat} sang ${sanMoiInfo ? `${sanMoiInfo.ma_san} (${sanMoiInfo.ten_san})` : "sân mới"}, ngày ${ngayMoi}, khung giờ ${dinhDangPhut(tuPhutMoi)}–${dinhDangPhut(denPhutMoi)}?`}
+        confirmLabel="Xác nhận dời lịch"
+        cancelLabel="Quay lại"
+        tone="primary"
+        isPending={isPending}
+        onConfirm={thucHienDoiLich}
+        onCancel={() => setXacNhanAction(null)}
+      />
+
+      <ConfirmDialog
+        open={xacNhanAction === "gia_han"}
+        title="Xác nhận gia hạn giờ chơi"
+        description={`Bạn muốn gia hạn thêm ${themPhut} phút cho lượt đặt ${maDat}? Tiền sân sẽ được tính bổ sung theo bảng giá khung giờ hiện hành.`}
+        confirmLabel="Xác nhận gia hạn"
+        cancelLabel="Quay lại"
+        tone="primary"
+        isPending={isPending}
+        onConfirm={thucHienGiaHan}
+        onCancel={() => setXacNhanAction(null)}
+      />
+
+      <ConfirmDialog
+        open={xacNhanAction === "huy"}
+        title="Xác nhận hủy lượt đặt"
+        description={`Bạn chắc chắn muốn hủy lượt đặt ${maDat}? Thao tác này không thể hoàn tác. Nếu hủy trong vòng dưới ${gioHuyMienPhi} giờ trước giờ chơi, phí hủy bằng tiền cọc yêu cầu (${dinhDangTienVnd(tienCocYeuCau)}).`}
+        confirmLabel="Hủy lượt đặt"
+        cancelLabel="Giữ lại lượt đặt"
+        tone="danger"
+        isPending={isPending}
+        onConfirm={thucHienHuy}
+        onCancel={() => setXacNhanAction(null)}
+      />
     </section>
   );
 }

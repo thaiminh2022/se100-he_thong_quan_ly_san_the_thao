@@ -6,6 +6,7 @@ import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
+import { ToastNotice, type ToastMessage } from "@/components/ui/toast";
 import { dinhDangNgayGioVN } from "@/lib/dat-san/types";
 import { capNhatNhiemVuVeSinhAction, taoNhiemVuVeSinhAction } from "@/lib/ve-sinh/actions";
 
@@ -44,7 +45,7 @@ export function VeSinhPanel({
   const [sanId, setSanId] = useState(cacSan[0]?.id ?? "");
   const [khungGio, setKhungGio] = useState("Sau lượt 18:00");
   const [chiThi, setChiThi] = useState("");
-  const [thongBao, setThongBao] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [thongBao, setThongBao] = useState<ToastMessage | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const sanMap = new Map(cacSan.map((s) => [s.id, s]));
@@ -52,7 +53,7 @@ export function VeSinhPanel({
   return (
     <Panel className="overflow-hidden">
       <PanelHeader
-        title="Chỉ thị & Nhiệm vụ vệ sinh sân"
+        title="Nhiệm vụ vệ sinh"
         action={
           <span className="font-ledger text-xs text-[var(--ink-muted)]">
             {danhSachNhiemVu.length} nhiệm vụ
@@ -60,18 +61,7 @@ export function VeSinhPanel({
         }
       />
       <div className="space-y-4 p-5">
-        {thongBao ? (
-          <div
-            role={thongBao.ok ? "status" : "alert"}
-            className={`rounded-[var(--radius-control)] border px-3.5 py-2.5 text-sm ${
-              thongBao.ok
-                ? "border-[var(--emerald-line)] bg-[var(--emerald-tint)] text-[var(--emerald-ink)]"
-                : "border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] text-[var(--status-crimson)]"
-            }`}
-          >
-            {thongBao.msg}
-          </div>
-        ) : null}
+        <ToastNotice thongBao={thongBao} onClose={() => setThongBao(null)} />
 
         {coQuyenGiaoViec ? (
           <form
@@ -112,18 +102,18 @@ export function VeSinhPanel({
             />
             <Input
               type="text"
-              aria-label="Nội dung chỉ thị vệ sinh"
+              aria-label="Nội dung nhiệm vụ vệ sinh"
               required
               value={chiThi}
               onChange={(e) => setChiThi(e.target.value)}
-              placeholder="Nội dung chỉ thị vệ sinh…"
+              placeholder="Nội dung nhiệm vụ vệ sinh…"
             />
             <button
               type="submit"
               disabled={isPending}
               className={buttonClasses({ variant: "forest", size: "md" })}
             >
-              Giao chỉ thị
+              Giao nhiệm vụ
             </button>
           </form>
         ) : null}
