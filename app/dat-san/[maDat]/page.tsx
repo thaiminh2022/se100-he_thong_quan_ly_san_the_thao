@@ -28,7 +28,7 @@ import { BookingActionsPanel } from "./booking-actions-panel";
 import { HoldCountdown } from "./hold-countdown";
 
 export const metadata: Metadata = {
-  title: "Chi tiết lượt đặt sân | Quản lý Sân Thể thao",
+  title: "Chi tiết lượt đặt sân | Fastfield",
   description: "Thông tin xác nhận lượt đặt sân, thời hạn giữ chỗ 10 phút và thanh toán cọc.",
 };
 

@@ -7,7 +7,7 @@ import { chuanHoaDuongDanAnToan } from "@/lib/dat-san/booking-url";
 import { SignupForm } from "./signup-form";
 
 export const metadata: Metadata = {
-  title: "Đăng ký tài khoản | Quản lý Sân Thể thao",
+  title: "Đăng ký tài khoản | Fastfield",
 };
 
 async function DangKyNoiDung({ searchParams }: { searchParams: Promise<{ redirectTo?: string }> }) {

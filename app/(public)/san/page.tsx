@@ -7,9 +7,8 @@ import { MetricStrip, Panel, PanelHeader, type MetricItem } from "@/components/u
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const metadata: Metadata = {
-  title: "Danh sách sân | Quản lý Sân Thể thao",
-  description:
-    "Danh sách 20 sân Cầu lông, Pickleball và Tennis kèm trạng thái hoạt động trực tiếp.",
+  title: "Danh sách sân | Fastfield",
+  description: "Danh sách sân Cầu lông, Pickleball và Tennis kèm trạng thái hoạt động trực tiếp.",
 };
 
 type LoaiMon = "cau_long" | "pickleball" | "tennis";
@@ -173,10 +172,13 @@ async function CourtsDirectory() {
             <div className="grid grid-cols-1 gap-px bg-[var(--border-hairline)] md:grid-cols-2">
               {danhSach.map((san) => {
                 const badge = NHAN_TRANG_THAI[san.trang_thai];
+                const dangBaoTri = san.trang_thai === "bao_tri";
                 return (
                   <article
                     key={san.id}
-                    className="flex flex-col justify-between bg-[var(--bg-surface)] p-5"
+                    className={`flex flex-col justify-between bg-[var(--bg-surface)] p-5 ${
+                      dangBaoTri ? "" : "transition-colors hover:bg-[var(--bg-canvas)]/60"
+                    }`}
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
@@ -185,7 +187,16 @@ async function CourtsDirectory() {
                             {san.ma_san}
                           </span>
                           <h3 className="text-base font-bold text-[var(--ink-primary)]">
-                            {san.ten_san}
+                            {dangBaoTri ? (
+                              san.ten_san
+                            ) : (
+                              <Link
+                                href={`/lich-trong?mon=${san.loai_mon}`}
+                                className="hover:text-[var(--forest-primary)] hover:underline"
+                              >
+                                {san.ten_san}
+                              </Link>
+                            )}
                           </h3>
                         </div>
                         <StatusBadge tone={badge.tone} dot>
@@ -223,20 +234,13 @@ async function CourtsDirectory() {
                       ) : null}
                     </div>
 
-                    <div className="mt-4 border-t border-[var(--border-hairline)] pt-3">
-                      {san.trang_thai === "bao_tri" ? (
+                    {dangBaoTri ? (
+                      <div className="mt-4 border-t border-[var(--border-hairline)] pt-3">
                         <span className="text-xs font-medium text-[var(--status-crimson)]">
                           Sân đang bảo trì — tạm ngưng nhận đặt mới
                         </span>
-                      ) : (
-                        <Link
-                          href={`/lich-trong?mon=${san.loai_mon}`}
-                          className="text-sm font-semibold text-[var(--forest-primary)] hover:text-[var(--emerald-ink)] hover:underline"
-                        >
-                          Xem lịch trống &amp; đặt sân →
-                        </Link>
-                      )}
-                    </div>
+                      </div>
+                    ) : null}
                   </article>
                 );
               })}

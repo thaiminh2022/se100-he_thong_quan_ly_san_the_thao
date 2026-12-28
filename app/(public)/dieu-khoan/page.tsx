@@ -4,7 +4,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 
 export const metadata: Metadata = {
-  title: "Điều khoản sử dụng | Quản lý Sân Thể thao",
+  title: "Điều khoản sử dụng | Fastfield",
   description:
     "Điều khoản sử dụng dịch vụ đặt sân và chính sách hủy sân phiên bản v1.0-2026-12-01.",
 };

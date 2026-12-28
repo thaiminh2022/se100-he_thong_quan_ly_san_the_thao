@@ -32,7 +32,7 @@ test.describe("Nhóm 1 — Kiểm thử công khai, bảo mật webhook và RBAC
       readonly bodyText?: RegExp;
     }[] = [
       { path: "/", heading: /Tìm sân trống/i },
-      { path: "/gioi-thieu", heading: /Trung tâm Thể thao Đa sân SE100/i },
+      { path: "/gioi-thieu", heading: /Trung tâm Thể thao Đa sân Fastfield/i },
       { path: "/san", heading: /Danh sách sân thể thao/i },
       { path: "/bang-gia", heading: /Bảng giá thuê sân theo khung giờ/i },
       { path: "/quy-dinh", heading: /Quy định trung tâm & Đặt sân/i },

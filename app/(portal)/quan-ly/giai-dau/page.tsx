@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { GiaiDauManager } from "./giai-dau-manager";
 
 export const metadata: Metadata = {
-  title: "Quản lý giải đấu | Quản lý Sân Thể thao",
+  title: "Quản lý giải đấu | Fastfield",
 };
 
 async function QuanLyGiaiDauNoiDung() {

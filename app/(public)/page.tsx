@@ -15,7 +15,7 @@ import {
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const metadata: Metadata = {
-  title: "Quản lý Sân Thể thao",
+  title: "Fastfield",
   description:
     "Đặt sân Cầu lông, Pickleball, Tennis trực tuyến theo giờ thực tế – Trung tâm Thể thao SE100.",
 };
@@ -118,7 +118,7 @@ async function HeroLiveDataBand() {
   const metrics: readonly MetricItem[] = [
     {
       label: "Tổng quy mô sân",
-      value: stats.tongSan !== null ? `${stats.tongSan} sân` : "20 sân (quy chuẩn)",
+      value: stats.tongSan !== null ? `${stats.tongSan} sân` : "Đa bộ môn",
       detail: "3 bộ môn thi đấu chuẩn",
       accent: "default",
     },
@@ -137,7 +137,7 @@ async function HeroLiveDataBand() {
     {
       label: "Giờ mở cửa hôm nay",
       value: stats.gioMoCuaText,
-      detail: "Giờ Việt Nam (GMT+7)",
+      detail: "Mở cửa tất cả các ngày",
       accent: "default",
     },
     {
@@ -209,24 +209,24 @@ const CAC_BO_MON = [
   {
     slug: "cau_long",
     ten: "Cầu lông",
-    maKhu: "CL-01 – CL-10",
-    soSan: "10 sân trong nhà",
+    maKhu: "Nhà A",
+    soSan: "Sân thảm trong nhà",
     viTri: "Nhà A · Tầng 1 & Tầng 2",
     moTa: "Thảm PVC tiêu chuẩn thi đấu, hệ thống đèn chống chói và thông gió ổn định suốt khung giờ tối.",
   },
   {
     slug: "pickleball",
     ten: "Pickleball",
-    maKhu: "PB-01 – PB-06",
-    soSan: "06 sân có mái che",
+    maKhu: "Khu B",
+    soSan: "Sân có mái che",
     viTri: "Khu B · Ngoài trời có mái che",
     moTa: "Mặt sân acrylic độ nảy đồng đều, vạch khu vực kitchen sắc nét và mái che thoáng khí cả ngày lẫn tối.",
   },
   {
     slug: "tennis",
     ten: "Tennis",
-    maKhu: "TN-01 – TN-04",
-    soSan: "04 sân cứng ngoài trời",
+    maKhu: "Khu C",
+    soSan: "Sân cứng ngoài trời",
     viTri: "Khu C · Sân cứng ngoài trời",
     moTa: "Sân cứng tiêu chuẩn khoảng chạy biên rộng, hàng rào an toàn và đèn chiếu sáng công suất cao.",
   },
@@ -325,7 +325,7 @@ const CAC_BUOC_DAT_SAN = [
   {
     buoc: "Bước 1",
     tieuDe: "Chọn sân & khung giờ 30 phút",
-    moTa: "Xem trạng thái Trống, Giữ chỗ, Đã đặt và Bảo trì đồng bộ tức thì theo giờ Việt Nam (GMT+7).",
+    moTa: "Xem trạng thái Trống, Giữ chỗ, Đã đặt và Bảo trì đồng bộ tức thì.",
   },
   {
     buoc: "Bước 2",

@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { NhanVienManager, type HoSoNhanVienItem } from "./nhan-vien-manager";
 
 export const metadata: Metadata = {
-  title: "Quản lý nhân viên | Quản lý Sân Thể thao",
+  title: "Quản lý nhân viên | Fastfield",
 };
 
 async function NhanVienPageNoiDung() {

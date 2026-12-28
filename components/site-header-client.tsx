@@ -82,11 +82,10 @@ export function SiteHeaderClient({
         <Link
           href="/"
           onClick={() => setOpenedPathname(null)}
-          aria-label="Sân Thể thao SE100 – Trang chủ"
+          aria-label="Fastfield – Trang chủ"
           className="shrink-0 rounded-[var(--radius-control)] focus-visible:outline-2"
         >
-          {/* 1024–1279px: hiện nhãn rút gọn SE100 để thanh điều hướng không tràn và vẫn giữ nhận diện. */}
-          <BrandMark tone="light" shortLabel="SE100" />
+          <BrandMark tone="light" />
         </Link>
 
         <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 lg:flex">

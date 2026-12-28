@@ -6,7 +6,7 @@ import { layDanhSachSan } from "@/lib/quan-ly/queries";
 import { SanManager } from "./san-manager";
 
 export const metadata: Metadata = {
-  title: "Quản lý sân | Quản lý Sân Thể thao",
+  title: "Quản lý sân | Fastfield",
 };
 
 async function SanPageNoiDung() {

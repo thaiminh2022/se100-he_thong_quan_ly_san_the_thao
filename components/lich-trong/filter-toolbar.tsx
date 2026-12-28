@@ -49,7 +49,7 @@ export function FilterToolbar({
             htmlFor="chon-ngay-lich"
             className="sr-only sm:not-sr-only sm:text-xs sm:font-semibold"
           >
-            Ngày chơi (GMT+7)
+            Ngày chơi
           </label>
           <input
             id="chon-ngay-lich"

@@ -149,7 +149,7 @@ export function SoCaiPanel({ giaoDich }: { readonly giaoDich: readonly GiaoDichS
                 Trạng thái
               </th>
               <th scope="col" className="px-4 py-3">
-                Thời điểm (GMT+7)
+                Thời điểm
               </th>
             </tr>
           </thead>

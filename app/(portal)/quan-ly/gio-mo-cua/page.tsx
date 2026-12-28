@@ -6,7 +6,7 @@ import { layDanhSachGioMoCua } from "@/lib/quan-ly/queries";
 import { GioMoCuaManager } from "./gio-mo-cua-manager";
 
 export const metadata: Metadata = {
-  title: "Quản lý giờ mở cửa | Quản lý Sân Thể thao",
+  title: "Quản lý giờ mở cửa | Fastfield",
 };
 
 async function GioMoCuaPageNoiDung() {

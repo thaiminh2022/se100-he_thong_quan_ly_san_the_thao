@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 export interface DashboardMetric {
   readonly label: string;
   readonly value: string;
-  readonly detail: string;
+  readonly detail?: string;
   readonly accent?: "default" | "emerald" | "cobalt" | "crimson" | "amber";
 }
 
@@ -506,7 +506,6 @@ export async function layDuLieuDashboardTheoVaiTro(
       {
         label: "Sân đang bảo trì",
         value: String(sanStats.sanBaoTri),
-        detail: "Cần phối hợp kiểm tra hiện trạng",
         accent: sanStats.sanBaoTri > 0 ? "crimson" : "default",
       },
       {

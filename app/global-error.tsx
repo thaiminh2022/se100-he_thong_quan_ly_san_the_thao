@@ -15,7 +15,7 @@ export default function GlobalError({
   return (
     <html lang="vi">
       <head>
-        <title>Sự cố hệ thống | Sân Thể thao SE100</title>
+        <title>Sự cố hệ thống | Fastfield</title>
       </head>
       <body
         style={{
@@ -51,7 +51,7 @@ export default function GlobalError({
               color: "#b91c3c",
             }}
           >
-            Sân Thể thao SE100
+            Fastfield
           </p>
           <h1 style={{ margin: "12px 0 0", fontSize: "22px", fontWeight: 700 }}>
             Hệ thống tạm thời gián đoạn

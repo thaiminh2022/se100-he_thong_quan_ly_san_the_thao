@@ -21,7 +21,7 @@ import { nhanTrangThaiLuotDat, nhanTrangThaiThanhToan } from "@/lib/ui/status-la
 import { DanhGiaForm } from "./danh-gia-form";
 
 export const metadata: Metadata = {
-  title: "Lịch sử đặt sân | Quản lý Sân Thể thao",
+  title: "Lịch sử đặt sân | Fastfield",
   description: "Theo dõi các lượt đặt sân của bạn và trạng thái thanh toán tách biệt.",
 };
 

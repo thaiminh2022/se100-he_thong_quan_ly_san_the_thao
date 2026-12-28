@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { KhuyenMaiPanel } from "./khuyen-mai-panel";
 
 export const metadata: Metadata = {
-  title: "Hội viên & Khuyến mãi | Quản lý Sân Thể thao",
+  title: "Hội viên & Khuyến mãi | Fastfield",
 };
 
 async function KhuyenMaiNoiDung() {

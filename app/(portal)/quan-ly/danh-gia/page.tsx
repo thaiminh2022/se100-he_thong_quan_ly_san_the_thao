@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { DanhGiaPanel, type DanhGiaQuanLyItem, type YeuCauDuLieuItem } from "./danh-gia-panel";
 
 export const metadata: Metadata = {
-  title: "Đánh giá & Quyền riêng tư | Quản lý Sân Thể thao",
+  title: "Đánh giá & Quyền riêng tư | Fastfield",
 };
 
 function layMot<T>(val: T | T[] | null | undefined): T | null {

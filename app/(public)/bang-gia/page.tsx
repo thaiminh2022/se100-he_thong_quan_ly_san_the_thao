@@ -9,7 +9,7 @@ import { Panel, PanelHeader } from "@/components/ui/panel";
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const metadata: Metadata = {
-  title: "Bảng giá | Quản lý Sân Thể thao",
+  title: "Bảng giá | Fastfield",
   description:
     "Bảng giá thuê sân Cầu lông, Pickleball, Tennis theo khung giờ và loại ngày (Ngày thường, Cuối tuần, Ngày lễ).",
 };

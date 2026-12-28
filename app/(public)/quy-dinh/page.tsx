@@ -5,7 +5,7 @@ import { Panel, PanelHeader } from "@/components/ui/panel";
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const metadata: Metadata = {
-  title: "Quy định | Quản lý Sân Thể thao",
+  title: "Quy định | Fastfield",
   description:
     "Quy định đặt sân, giữ chỗ 10 phút, đặt cọc 30%, hủy miễn phí trước 24 giờ và xử lý vắng mặt.",
 };
@@ -114,8 +114,8 @@ function ParameterCards({ params }: { readonly params: QuyDinhParams }) {
           <PanelHeader title="1. Quy định đặt sân & giữ chỗ" />
           <ul className="list-disc space-y-2 p-6 pl-10 text-sm leading-6 text-[var(--ink-secondary)]">
             <li>
-              Khung giờ đặt phải nằm trọn trong giờ mở cửa của trung tâm (mặc định 06:00 – 22:00
-              theo múi giờ Asia/Ho_Chi_Minh), theo bội số {params.buocPhut} phút.
+              Khung giờ đặt phải nằm trọn trong giờ mở cửa của trung tâm (mặc định 06:00 – 22:00),
+              theo bội số {params.buocPhut} phút.
             </li>
             <li>
               Khách hàng có thể đặt trước tối đa <strong>{params.datTruocNgay} ngày</strong>. Lượt
