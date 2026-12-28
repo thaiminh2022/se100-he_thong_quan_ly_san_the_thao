@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { VaiTroNhanVien } from "@/lib/auth/session";
 import { capNhatXuLyChenhLechAction, chotCaLamAction, moCaLamAction } from "@/lib/ca-lam/actions";
 import { ChotCaPanel } from "./_components/chot-ca-panel";
@@ -35,6 +36,15 @@ export function CaLamPanel({
   const [isPending, startTransition] = useTransition();
   const [loi, setLoi] = useState<string | null>(null);
   const [thongBao, setThongBao] = useState<string | null>(null);
+  const [choXacNhanChotCa, setChoXacNhanChotCa] = useState<{
+    readonly caLamId: string;
+    readonly thucTeTienMat: number;
+    readonly thucTePos: number;
+    readonly thucTeQr: number;
+    readonly lyDoChenhLech: string;
+    readonly nguoiPhuTrachId: string;
+    readonly ghiChu: string;
+  } | null>(null);
 
   const coTheMoCa = vaiTro === "chu_trung_tam" || vaiTro === "le_tan";
   const coTheXuLyChenhLech = vaiTro === "chu_trung_tam" || vaiTro === "ke_toan";
@@ -64,8 +74,15 @@ export function CaLamPanel({
   }) {
     setLoi(null);
     setThongBao(null);
+    setChoXacNhanChotCa(payload);
+  }
+
+  function thucHienChotCa() {
+    if (!choXacNhanChotCa) return;
+    const payload = choXacNhanChotCa;
     startTransition(async () => {
       const kq = await chotCaLamAction(payload);
+      setChoXacNhanChotCa(null);
       if (!kq.ok) {
         setLoi(kq.thongBao);
         return;
@@ -126,6 +143,18 @@ export function CaLamPanel({
         coTheXuLyChenhLech={coTheXuLyChenhLech}
         isPending={isPending}
         onDanhDauDaXuLy={handleDanhDauDaXuLy}
+      />
+
+      <ConfirmDialog
+        open={Boolean(choXacNhanChotCa)}
+        title="Xác nhận chốt ca làm"
+        description={`Bạn chắc chắn muốn chốt ca ${caDangMo?.ma_ca ?? ""}? Sau khi chốt, số liệu đối soát ca sẽ được khóa và không thể mở lại.`}
+        confirmLabel="Xác nhận chốt ca"
+        cancelLabel="Quay lại"
+        tone="danger"
+        isPending={isPending}
+        onConfirm={thucHienChotCa}
+        onCancel={() => setChoXacNhanChotCa(null)}
       />
     </div>
   );

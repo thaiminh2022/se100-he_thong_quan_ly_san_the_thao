@@ -32,7 +32,7 @@ describe("mailer", () => {
     vi.clearAllMocks();
     vi.stubGlobal("fetch", mockFetch);
     process.env.RESEND_API_KEY = "re_test_mock_key";
-    process.env.EMAIL_FROM = "San The Thao SE100 <onboarding@resend.dev>";
+    process.env.EMAIL_FROM = "Fastfield <onboarding@resend.dev>";
     mockUpdateEq.mockResolvedValue({ error: null });
   });
 

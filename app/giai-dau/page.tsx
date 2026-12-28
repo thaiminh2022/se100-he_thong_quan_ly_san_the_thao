@@ -1,57 +1,35 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { layNguoiDungHienTai } from "@/lib/auth/session";
 import type { LoaiMon } from "@/lib/dat-san/types";
-import { createClient } from "@/lib/supabase/server";
-import {
-  GiaiDauPublicPanel,
-  type DangKyCuaToiItem,
-  type GiaiDauPublicItem,
-} from "./giai-dau-public-panel";
+import { createPublicClient } from "@/lib/supabase/public";
+import { GiaiDauPublicPanel, type GiaiDauPublicItem } from "./giai-dau-public-panel";
 
 export const metadata: Metadata = {
   title: "Giải đấu thể thao | Fastfield",
 };
 
 async function GiaiDauNoiDung() {
-  const [nguoiDung, supabase] = await Promise.all([layNguoiDungHienTai(), createClient()]);
-
-  const [{ data: giaiRows }, { data: dkRows }, { data: khRow }] = await Promise.all([
-    supabase
+  await connection();
+  let danhSachGiai: readonly GiaiDauPublicItem[] = [];
+  try {
+    const supabase = createPublicClient();
+    const { data: giaiRows } = await supabase
       .from("giai_dau")
       .select(
         "id, ma_giai, ten_giai, loai_mon, ngay_bat_dau, ngay_ket_thuc, le_phi, so_luong_toi_da, trang_thai, mo_ta",
       )
       .order("ngay_bat_dau", { ascending: false })
-      .limit(30),
-    nguoiDung?.loai === "khach_hang" && nguoiDung.khachHangId
-      ? supabase
-          .from("dang_ky_giai_dau")
-          .select("id, giai_dau_id, ten_doi_hoac_vdv, trang_thai_thanh_toan, so_tien_da_thu")
-          .eq("khach_hang_id", nguoiDung.khachHangId)
-      : Promise.resolve({ data: [] }),
-    nguoiDung?.loai === "khach_hang" && nguoiDung.khachHangId
-      ? supabase
-          .from("khach_hang")
-          .select("so_dien_thoai")
-          .eq("id", nguoiDung.khachHangId)
-          .maybeSingle()
-      : Promise.resolve({ data: null }),
-  ]);
+      .limit(30);
+    danhSachGiai = (giaiRows ?? []) as unknown as readonly GiaiDauPublicItem[];
+  } catch {
+    danhSachGiai = [];
+  }
 
-  return (
-    <GiaiDauPublicPanel
-      danhSachGiai={(giaiRows ?? []) as unknown as readonly GiaiDauPublicItem[]}
-      dangKyCuaToi={(dkRows ?? []) as unknown as readonly DangKyCuaToiItem[]}
-      laKhachHang={nguoiDung?.loai === "khach_hang"}
-      daDangNhap={Boolean(nguoiDung)}
-      hoTenMacDinh={nguoiDung?.loai === "khach_hang" ? nguoiDung.hoTen : ""}
-      soDienThoaiMacDinh={typeof khRow?.so_dien_thoai === "string" ? khRow.so_dien_thoai : ""}
-    />
-  );
+  return <GiaiDauPublicPanel danhSachGiai={danhSachGiai} />;
 }
 
 export default function GiaiDauPage() {
@@ -88,10 +66,11 @@ export default function GiaiDauPage() {
                 Giải đấu &amp; Sự kiện
               </p>
               <h1 className="text-2xl font-bold text-white sm:text-3xl">
-                Giải đấu thể thao &amp; Đăng ký tham gia
+                Giải đấu thể thao Fastfield
               </h1>
               <p className="text-sm text-[var(--forest-text)]">
-                Đăng ký tham gia giải đấu trực tuyến và thanh toán lệ phí thử nghiệm.
+                Theo dõi lịch trình, thể lệ và thông tin các giải đấu phong trào tổ chức tại trung
+                tâm.
               </p>
             </div>
           </div>

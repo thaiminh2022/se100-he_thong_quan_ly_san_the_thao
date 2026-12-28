@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { CustomerReviewsCarousel } from "@/components/home/customer-reviews-carousel";
 import { HeroPromoCarousel, type PromoSlide } from "@/components/home/hero-promo-carousel";
 import { buttonClasses } from "@/components/ui/button";
 import { IconArrowRight, IconClock } from "@/components/ui/icons";
@@ -51,7 +52,7 @@ const SLIDE_MAC_DINH: readonly PromoSlide[] = [
     id: "promo-giai-dau",
     eyebrow: "Giải đấu & Sự kiện",
     title: "GIẢI ĐẤU PHONG TRÀO FASTFIELD",
-    subtitle: "Đăng ký đội/VĐV trực tuyến, thi đấu chuyên nghiệp trên 3 bộ môn chuẩn.",
+    subtitle: "Theo dõi lịch thi đấu và liên hệ trung tâm để đăng ký tham gia 3 bộ môn chuẩn.",
     badge: "ĐANG MỞ ĐĂNG KÝ",
     ctaLabel: "Xem giải đấu",
     href: "/giai-dau",
@@ -73,6 +74,21 @@ const SLIDE_MAC_DINH: readonly PromoSlide[] = [
     imageAlt: "Đặc quyền hội viên Fastfield",
     gradientClass: "bg-gradient-to-r from-[#0b2942]/92 via-[#123d5e]/78 to-black/25",
     badgeClass: "bg-emerald-400 text-[#092c21]",
+  },
+  {
+    id: "promo-quy-trinh",
+    eyebrow: "Hướng dẫn đặt sân",
+    title: "QUY TRÌNH ĐẶT SÂN ĐƠN GIẢN",
+    subtitle: "Chọn sân trống theo giờ thực tế, giữ chỗ tức thì và nhận sân nhanh tại quầy.",
+    ctaLabel: "Đặt sân ngay",
+    href: "/lich-trong",
+    secondaryCta: {
+      label: "Xem quy định",
+      href: "/quy-dinh",
+    },
+    imageSrc: "/images/khong-gian-san.webp",
+    imageAlt: "Quy trình đặt sân đơn giản tại Fastfield",
+    gradientClass: "bg-gradient-to-r from-[#092c21]/92 via-[#0f3d2e]/78 to-black/25",
   },
 ];
 
@@ -126,7 +142,7 @@ async function fetchHeroLiveData(): Promise<HeroLiveData> {
         title: giaiNoiBat.ten_giai,
         subtitle: `Khởi tranh ${dinhDangNgayVN(giaiNoiBat.ngay_bat_dau)} · Lệ phí ${dinhDangTienVnd(giaiNoiBat.le_phi)}.`,
         badge: giaiNoiBat.trang_thai === "dang_dien_ra" ? "ĐANG DIỄN RA" : "MỞ ĐĂNG KÝ",
-        ctaLabel: "Tham gia ngay",
+        ctaLabel: "Xem chi tiết",
         href: "/giai-dau",
         imageSrc: "/images/giai-dau-banner.webp",
         imageAlt: giaiNoiBat.ten_giai,
@@ -334,24 +350,6 @@ async function DanhSachBoMonBand() {
   );
 }
 
-const CAC_BUOC_DAT_SAN = [
-  {
-    buoc: "Bước 1",
-    tieuDe: "Chọn sân & khung giờ 30 phút",
-    moTa: "Xem trạng thái Trống, Giữ chỗ, Đã đặt và Bảo trì đồng bộ tức thì.",
-  },
-  {
-    buoc: "Bước 2",
-    tieuDe: "Giữ chỗ và đặt cọc",
-    moTa: "Xem chính sách hủy trước khi xác nhận và thanh toán trong thời hạn giữ chỗ.",
-  },
-  {
-    buoc: "Bước 3",
-    tieuDe: "Nhận sân và thanh toán tại quầy",
-    moTa: "Bạn có thể mua đồ uống và thuê dụng cụ khi đến sân.",
-  },
-] as const;
-
 export default function HomePage() {
   return (
     <div>
@@ -405,53 +403,7 @@ export default function HomePage() {
         </Suspense>
       </section>
 
-      {/* Warm Stone Editorial Booking Protocol Band */}
-      <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] py-14 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
-            <div className="space-y-4 lg:col-span-5">
-              <h2 className="text-2xl font-bold tracking-[-0.02em] text-[var(--ink-primary)] sm:text-[28px]">
-                Quy trình đặt sân đơn giản, không trùng lịch
-              </h2>
-              <p className="text-sm leading-6 text-[var(--ink-secondary)]">
-                Khách vãng lai có thể xem lịch trống, bảng giá và quy định bất cứ lúc nào. Tạo tài
-                khoản để tự giữ chỗ trực tuyến hoặc nhờ lễ tân đặt hộ trực tiếp tại quầy trên cùng
-                cơ chế chống xung đột.
-              </p>
-              <div className="flex flex-wrap gap-3 pt-2">
-                <Link href="/dang-ky" className={buttonClasses({ variant: "forest", size: "md" })}>
-                  Đăng ký tài khoản
-                </Link>
-                <Link
-                  href="/quy-dinh"
-                  className={buttonClasses({ variant: "secondary", size: "md" })}
-                >
-                  Đọc quy định đặt sân
-                </Link>
-              </div>
-            </div>
-
-            <ol className="divide-y divide-[var(--border-hairline)] overflow-hidden rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] lg:col-span-7">
-              {CAC_BUOC_DAT_SAN.map((item) => (
-                <li
-                  key={item.buoc}
-                  className="grid grid-cols-1 gap-2 px-5 py-4 sm:grid-cols-12 sm:items-baseline sm:gap-4"
-                >
-                  <span className="font-ledger text-xs font-bold uppercase tracking-wider text-[var(--emerald-ink)] sm:col-span-2">
-                    {item.buoc}
-                  </span>
-                  <div className="sm:col-span-10">
-                    <p className="text-sm font-semibold text-[var(--ink-primary)]">{item.tieuDe}</p>
-                    <p className="mt-1 text-sm leading-6 text-[var(--ink-secondary)]">
-                      {item.moTa}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
+      <CustomerReviewsCarousel />
     </div>
   );
 }
