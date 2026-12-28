@@ -157,7 +157,9 @@ export async function datSanVaThanhToanCocUI(
   if (opts.dungNgayMai) {
     await page.getByRole("button", { name: "Ngày mai" }).click();
   }
-  await expect(page.getByText(/Cập nhật trực tiếp/i)).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('[data-realtime-status="da_ket_noi"]')).toBeAttached({
+    timeout: 15_000,
+  });
   const slot = page.getByTestId(`slot-${opts.maSan}-${opts.gioBatDau}`);
   await expect(slot).toHaveAttribute("data-trang-thai", "trong", { timeout: 15_000 });
   await slot.click();

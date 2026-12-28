@@ -327,7 +327,7 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
       await expect(page).toHaveURL(/\/$/);
       await page.goto("/lich-trong");
       await page.getByRole("button", { name: "Ngày mai" }).click();
-      await expect(page.getByText(/Cập nhật trực tiếp/i)).toBeVisible({
+      await expect(page.locator('[data-realtime-status="da_ket_noi"]')).toBeAttached({
         timeout: 15_000,
       });
 
@@ -337,7 +337,9 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
       await pageKhach2.goto("/lich-trong");
       await pageKhach2.getByRole("button", { name: "Ngày mai" }).click();
 
-      await expect(pageKhach2.getByText(/Cập nhật trực tiếp/i)).toBeVisible({ timeout: 15_000 });
+      await expect(pageKhach2.locator('[data-realtime-status="da_ket_noi"]')).toBeAttached({
+        timeout: 15_000,
+      });
       const slotRealtimeKhach2 = pageKhach2.getByTestId(`slot-${maSanRealtime}-${gioSlotRealtime}`);
       await expect(slotRealtimeKhach2).toHaveAttribute("data-trang-thai", "trong");
       await slotRealtimeKhach2.click();

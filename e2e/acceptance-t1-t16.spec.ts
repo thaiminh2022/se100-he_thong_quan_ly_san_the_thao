@@ -26,7 +26,9 @@ async function giaiPhongLuotDatTest(maDatList: readonly string[]) {
 }
 
 async function chonSlotTrenLich(page: import("@playwright/test").Page, maSan: string, gio: string) {
-  await expect(page.getByText(/Cập nhật trực tiếp/i)).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('[data-realtime-status="da_ket_noi"]')).toBeAttached({
+    timeout: 15_000,
+  });
   const slot = page.getByTestId(`slot-${maSan}-${gio}`);
   await expect(slot).toHaveAttribute("data-trang-thai", "trong", { timeout: 15_000 });
   await slot.click();
@@ -108,7 +110,9 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
 
       // Tạo lượt đặt hợp lệ 21:00 - 22:00 (sát giờ đóng cửa 22:00)
       await page.goto(`/lich-trong?ngay=${ngay}`);
-      await expect(page.getByText(/Cập nhật trực tiếp/i)).toBeVisible({ timeout: 15_000 });
+      await expect(page.locator('[data-realtime-status="da_ket_noi"]')).toBeAttached({
+        timeout: 15_000,
+      });
       const slot = page.getByTestId(`slot-${maSan}-21:00`);
       await expect(slot).toHaveAttribute("data-trang-thai", "trong");
       await slot.click();
