@@ -56,7 +56,7 @@ export function PanelHeader({ title, description, action, tone = "surface" }: Pa
 export interface MetricItem {
   readonly label: string;
   readonly value: string;
-  readonly detail: string;
+  readonly detail?: string;
   readonly accent?: "default" | "emerald" | "cobalt" | "crimson" | "amber";
   readonly testId?: string;
 }
@@ -126,13 +126,15 @@ export function MetricStrip({
           >
             {item.value}
           </p>
-          <p
-            className={`mt-1 text-xs leading-snug ${
-              isForest ? "text-[var(--forest-muted)]" : "text-[var(--ink-muted)]"
-            }`}
-          >
-            {item.detail}
-          </p>
+          {item.detail ? (
+            <p
+              className={`mt-1 text-xs leading-snug ${
+                isForest ? "text-[var(--forest-muted)]" : "text-[var(--ink-muted)]"
+              }`}
+            >
+              {item.detail}
+            </p>
+          ) : null}
         </div>
       ))}
     </div>

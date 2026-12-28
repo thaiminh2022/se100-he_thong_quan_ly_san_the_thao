@@ -10,9 +10,8 @@ import { layDuLieuLichTrong } from "@/lib/dat-san/queries";
 import { layNgayHienTaiVN } from "@/lib/dat-san/types";
 
 export const metadata: Metadata = {
-  title: "Lịch trống & Đặt sân | Quản lý Sân Thể thao",
-  description:
-    "Xem lịch trống trực tiếp theo sân, khung giờ 30 phút (Asia/Ho_Chi_Minh) và đặt sân trực tuyến.",
+  title: "Lịch trống & Đặt sân | Fastfield",
+  description: "Xem lịch trống trực tiếp theo sân, khung giờ 30 phút và đặt sân trực tuyến.",
 };
 
 function HeaderFallback() {

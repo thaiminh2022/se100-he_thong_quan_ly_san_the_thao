@@ -12,7 +12,7 @@ import {
 } from "./giai-dau-public-panel";
 
 export const metadata: Metadata = {
-  title: "Giải đấu thể thao | Quản lý Sân Thể thao",
+  title: "Giải đấu thể thao | Fastfield",
 };
 
 async function GiaiDauNoiDung() {

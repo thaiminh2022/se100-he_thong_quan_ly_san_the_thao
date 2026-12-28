@@ -16,7 +16,7 @@ import {
 } from "./hoa-don-panel";
 
 export const metadata: Metadata = {
-  title: "Hóa đơn gộp & Thu tiền | Quản lý Sân Thể thao",
+  title: "Hóa đơn gộp & Thu tiền | Fastfield",
 };
 
 async function HoaDonNoiDung({ params }: { readonly params: Promise<{ readonly maDat: string }> }) {

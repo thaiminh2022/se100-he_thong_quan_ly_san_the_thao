@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 
 export const metadata: Metadata = {
-  title: "Chính sách bảo mật | Quản lý Sân Thể thao",
+  title: "Chính sách bảo mật | Fastfield",
   description:
     "Chính sách thu thập dữ liệu tối thiểu và bảo vệ dữ liệu cá nhân theo Luật số 91/2025/QH15.",
 };

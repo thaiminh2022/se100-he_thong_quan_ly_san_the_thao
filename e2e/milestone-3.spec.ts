@@ -176,11 +176,11 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
       await pageLeTan.getByRole("button", { name: "Thông báo nội bộ" }).click();
       await expect(pageLeTan.getByText(moTaSuCo)).toBeVisible({ timeout: 15_000 });
 
-      // Lễ tân giao chỉ thị vệ sinh cho nhân viên vệ sinh
+      // Lễ tân giao nhiệm vụ vệ sinh cho nhân viên vệ sinh
       await pageLeTan.goto("/ve-sinh");
-      await pageLeTan.getByPlaceholder("Nội dung chỉ thị vệ sinh…").fill(chiThiVeSinh);
-      await pageLeTan.getByRole("button", { name: "Giao chỉ thị" }).click();
-      await expect(pageLeTan.getByRole("status")).toContainText(/Đã giao chỉ thị vệ sinh/i);
+      await pageLeTan.getByPlaceholder("Nội dung nhiệm vụ vệ sinh…").fill(chiThiVeSinh);
+      await pageLeTan.getByRole("button", { name: "Giao nhiệm vụ" }).click();
+      await expect(pageLeTan.getByRole("status")).toContainText(/Đã giao nhiệm vụ vệ sinh/i);
     } finally {
       await contextLeTan.close();
     }
@@ -191,8 +191,8 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
       page.getByRole("heading", { name: /Lịch vệ sinh và tình trạng sân/i }),
     ).toBeVisible();
     await expect(page.getByText(/Trạng thái các sân/i)).toBeVisible();
-    await expect(page.getByText(/Khung giờ sân đang có lịch \(không PII\)/i)).toBeVisible();
-    await expect(page.getByText(/Chỉ thị & Nhiệm vụ vệ sinh sân/i)).toBeVisible();
+    await expect(page.getByText(/Khung giờ sân đang có lịch/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Nhiệm vụ vệ sinh/i })).toBeVisible();
 
     const dongNhiemVu = page
       .getByTestId("nhiem-vu-ve-sinh-item")

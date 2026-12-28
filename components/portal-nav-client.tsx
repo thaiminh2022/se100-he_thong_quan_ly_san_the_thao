@@ -207,7 +207,7 @@ export function PortalBreadcrumb({
         href="/quan-ly"
         className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--forest-primary)] whitespace-nowrap"
       >
-        Trung tâm SE100
+        Fastfield
       </Link>
       <span aria-hidden="true" className="text-[var(--border-control)]">
         /

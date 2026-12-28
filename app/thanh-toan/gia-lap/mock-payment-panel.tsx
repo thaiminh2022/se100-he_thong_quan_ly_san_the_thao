@@ -166,7 +166,7 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
           </div>
 
           <div className="min-w-0 border-b border-[var(--border-hairline)] pb-3">
-            <dt className="text-xs font-medium text-[var(--ink-muted)]">Khung giờ chơi (GMT+7)</dt>
+            <dt className="text-xs font-medium text-[var(--ink-muted)]">Giờ chơi</dt>
             <dd className="mt-1 font-ledger font-semibold text-[var(--ink-primary)]">
               {thongTin.batDauFormatted}
             </dd>
@@ -414,7 +414,7 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
             <thead className="bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
               <tr>
                 <th className="px-4 py-3">Mã giao dịch</th>
-                <th className="px-4 py-3">Thời gian (GMT+7)</th>
+                <th className="px-4 py-3">Thời gian</th>
                 <th className="px-4 py-3 text-right">Số tiền</th>
                 <th className="px-4 py-3">Trạng thái</th>
               </tr>

@@ -4,7 +4,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 
 export const metadata: Metadata = {
-  title: "Không có quyền truy cập | Quản lý Sân Thể thao",
+  title: "Không có quyền truy cập | Fastfield",
 };
 
 export default function KhongCoQuyenPage() {

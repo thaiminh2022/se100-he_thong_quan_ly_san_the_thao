@@ -15,7 +15,7 @@ import {
 } from "./vat-tu-manager";
 
 export const metadata: Metadata = {
-  title: "Kho & Vật tư | Quản lý Sân Thể thao",
+  title: "Kho & Vật tư | Fastfield",
 };
 
 async function VatTuNoiDung() {
@@ -164,9 +164,6 @@ async function VatTuNoiDung() {
             <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
               Nhập, xuất kho &amp; Theo dõi dụng cụ cho thuê
             </h1>
-            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-              Mọi biến động tồn kho đều ghi qua phiếu truy vết và không cho phép tồn kho âm.
-            </p>
           </div>
           <a
             href="/api/xuat-bao-cao/vat-tu"

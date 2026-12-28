@@ -28,7 +28,7 @@ import { BookingActionsPanel } from "./booking-actions-panel";
 import { HoldCountdown } from "./hold-countdown";
 
 export const metadata: Metadata = {
-  title: "Chi tiết lượt đặt sân | Quản lý Sân Thể thao",
+  title: "Chi tiết lượt đặt sân | Fastfield",
   description: "Thông tin xác nhận lượt đặt sân, thời hạn giữ chỗ 10 phút và thanh toán cọc.",
 };
 
@@ -125,8 +125,7 @@ async function ChiTietDatSanNoiDung({
               <CopyButton value={chiTiet.ma_dat} label="Sao chép mã" />
             </div>
             <p className="mt-1 text-xs text-[var(--ink-muted)]">
-              Tạo lúc: <span className="font-ledger">{dinhDangNgayGioVN(chiTiet.created_at)}</span>{" "}
-              (Asia/Ho_Chi_Minh)
+              Tạo lúc: <span className="font-ledger">{dinhDangNgayGioVN(chiTiet.created_at)}</span>
             </p>
           </div>
 
@@ -223,7 +222,7 @@ async function ChiTietDatSanNoiDung({
       {/* Chi tiết sân, thời gian & tiền */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <Panel className="overflow-hidden">
-          <PanelHeader title="Thông tin sân & thời gian (GMT+7)" />
+          <PanelHeader title="Thông tin sân & thời gian" />
           <dl className="space-y-2 p-6 text-sm">
             <div className="flex justify-between gap-2">
               <dt className="text-[var(--ink-muted)]">Sân</dt>
@@ -358,7 +357,7 @@ async function ChiTietDatSanNoiDung({
                   <th className="px-4 py-2.5">Mã giao dịch</th>
                   <th className="px-4 py-2.5">Số tiền</th>
                   <th className="px-4 py-2.5">Trạng thái</th>
-                  <th className="px-4 py-2.5">Thời gian (GMT+7)</th>
+                  <th className="px-4 py-2.5">Thời gian</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-hairline)]">

@@ -7,7 +7,7 @@ import { chuanHoaDuongDanAnToan } from "@/lib/dat-san/booking-url";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
-  title: "Đăng nhập | Quản lý Sân Thể thao",
+  title: "Đăng nhập | Fastfield",
 };
 
 async function DangNhapNoiDung({

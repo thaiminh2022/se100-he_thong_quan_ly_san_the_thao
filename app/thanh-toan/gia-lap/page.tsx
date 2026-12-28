@@ -15,7 +15,7 @@ import {
 } from "./mock-payment-panel";
 
 export const metadata: Metadata = {
-  title: "Thanh toán thử nghiệm | Quản lý Sân Thể thao",
+  title: "Thanh toán thử nghiệm | Fastfield",
 };
 
 const DINH_DANG_NGAY_GIO_VN = new Intl.DateTimeFormat("vi-VN", {

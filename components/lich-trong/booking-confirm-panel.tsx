@@ -387,8 +387,7 @@ export function BookingConfirmPanel({
                         target="_blank"
                         className="font-semibold text-[var(--forest-primary)] underline hover:text-[var(--emerald-accent)]"
                       >
-                        Điều khoản sử dụng{" "}
-                        <span className="whitespace-nowrap">({thamSo.phienBanDieuKhoan})</span>
+                        Điều khoản sử dụng
                       </Link>
                       .
                     </span>
@@ -470,18 +469,26 @@ export function BookingConfirmPanel({
                 </div>
               ) : cheDo === "online" && nguoiDung?.loai === "nhan_vien" ? (
                 <div className="space-y-2.5 rounded-[var(--radius-control)] border border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] p-3.5 text-xs text-[var(--status-amber)]">
-                  <p>
-                    Bạn đang đăng nhập bằng tài khoản nhân viên ({nguoiDung.hoTen}). Để đặt hộ cho
-                    khách hàng, vui lòng chuyển sang trang Đặt sân tại quầy.
-                  </p>
                   {nguoiDung.vaiTro === "le_tan" || nguoiDung.vaiTro === "chu_trung_tam" ? (
-                    <Link
-                      href="/le-tan/dat-ho"
-                      className="inline-flex items-center rounded-[var(--radius-control)] bg-[var(--status-cobalt)] px-3 py-1.5 font-semibold text-white hover:bg-[var(--forest-primary)]"
-                    >
-                      Mở trang Đặt sân tại quầy →
-                    </Link>
-                  ) : null}
+                    <>
+                      <p>
+                        Bạn đang đăng nhập bằng tài khoản nhân viên ({nguoiDung.hoTen}). Để đặt hộ
+                        cho khách hàng, vui lòng chuyển sang trang Đặt sân tại quầy.
+                      </p>
+                      <Link
+                        href="/le-tan/dat-ho"
+                        className="inline-flex items-center rounded-[var(--radius-control)] bg-[var(--status-cobalt)] px-3 py-1.5 font-semibold text-white hover:bg-[var(--forest-primary)]"
+                      >
+                        Mở trang Đặt sân tại quầy →
+                      </Link>
+                    </>
+                  ) : (
+                    <p>
+                      Bạn đang đăng nhập bằng tài khoản nhân viên ({nguoiDung.hoTen}). Tài khoản này
+                      chỉ xem lịch sân; nếu cần đặt sân cá nhân, vui lòng đăng nhập bằng tài khoản
+                      khách hàng.
+                    </p>
+                  )}
                 </div>
               ) : (
                 <button

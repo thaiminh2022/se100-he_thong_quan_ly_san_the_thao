@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { LichLapLaiPanel } from "./lich-lap-lai-panel";
 
 export const metadata: Metadata = {
-  title: "Lịch lặp lại khách cố định | Quản lý Sân Thể thao",
+  title: "Lịch lặp lại khách cố định | Fastfield",
 };
 
 async function LichLapLaiNoiDung() {

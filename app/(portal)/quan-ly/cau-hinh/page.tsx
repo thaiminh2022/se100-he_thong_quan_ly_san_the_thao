@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { CauHinhPanel, type MucThamSoHienThi } from "./cau-hinh-panel";
 
 export const metadata: Metadata = {
-  title: "Cấu hình tham số hệ thống | Quản lý Sân Thể thao",
+  title: "Cấu hình tham số hệ thống | Fastfield",
 };
 
 const FORMATTER_VN = new Intl.DateTimeFormat("vi-VN", {

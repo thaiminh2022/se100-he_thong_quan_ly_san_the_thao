@@ -8,7 +8,7 @@ import { layDanhSachKhachHangChoLeTan, layDuLieuLichTrong } from "@/lib/dat-san/
 import type { LoaiMon } from "@/lib/dat-san/types";
 
 export const metadata: Metadata = {
-  title: "Đặt sân tại quầy | Quản lý Sân Thể thao",
+  title: "Đặt sân tại quầy | Fastfield",
   description: "Lễ tân và Chủ trung tâm đặt hộ sân cho khách có tài khoản hoặc khách vãng lai.",
 };
 

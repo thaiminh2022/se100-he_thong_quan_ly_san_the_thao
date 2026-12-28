@@ -23,16 +23,16 @@ export async function taoNhiemVuVeSinhAction(input: {
   });
 
   if (error) {
-    return { ok: false, thongBao: chuanHoaLoiCSDL(error, "Không thể giao chỉ thị vệ sinh.") };
+    return { ok: false, thongBao: chuanHoaLoiCSDL(error, "Không thể giao nhiệm vụ vệ sinh.") };
   }
 
   const res = data as { ok?: boolean; thong_bao?: string } | null;
   if (!res || res.ok !== true) {
-    return { ok: false, thongBao: res?.thong_bao ?? "Không thể giao chỉ thị vệ sinh." };
+    return { ok: false, thongBao: res?.thong_bao ?? "Không thể giao nhiệm vụ vệ sinh." };
   }
 
   revalidatePath("/ve-sinh");
-  return { ok: true, thongBao: "Đã giao chỉ thị vệ sinh sân." };
+  return { ok: true, thongBao: "Đã giao nhiệm vụ vệ sinh sân." };
 }
 
 export async function capNhatNhiemVuVeSinhAction(input: {

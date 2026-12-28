@@ -15,7 +15,7 @@ import { dinhDangNgayVN, layNgayHienTaiVN } from "@/lib/dat-san/types";
 import { layDuLieuDashboardTheoVaiTro } from "@/lib/quan-ly/dashboard-queries";
 
 export const metadata: Metadata = {
-  title: "Cổng nhân viên | Quản lý Sân Thể thao",
+  title: "Cổng nhân viên | Fastfield",
 };
 
 async function QuanLyNoiDung() {

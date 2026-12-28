@@ -18,7 +18,7 @@ import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: "Nhật ký thao tác | Quản lý Sân Thể thao",
+  title: "Nhật ký thao tác | Fastfield",
 };
 
 const KICH_THUOC_TRANG = 40;

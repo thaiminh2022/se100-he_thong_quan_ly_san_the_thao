@@ -49,7 +49,7 @@ export function FilterToolbar({
             htmlFor="chon-ngay-lich"
             className="sr-only sm:not-sr-only sm:text-xs sm:font-semibold"
           >
-            Ngày chơi (GMT+7)
+            Ngày chơi
           </label>
           <input
             id="chon-ngay-lich"
@@ -90,27 +90,20 @@ export function FilterToolbar({
           </button>
         </div>
 
-        <div role="status" className="flex flex-wrap items-center gap-2">
+        <div
+          role="status"
+          data-realtime-status={trangThaiRealtime}
+          className="flex flex-wrap items-center gap-2"
+        >
           <StatusBadge tone="neutral" shape="tag">
             <span className="max-[390px]:sr-only">{thuDangXem} · </span>
             {NHAN_LOAI_NGAY[loaiNgayDangXem]}
           </StatusBadge>
-          <StatusBadge
-            tone={
-              trangThaiRealtime === "da_ket_noi"
-                ? "emerald"
-                : trangThaiRealtime === "mat_ket_noi"
-                  ? "crimson"
-                  : "amber"
-            }
-            dot
-          >
-            {trangThaiRealtime === "da_ket_noi"
-              ? "Cập nhật trực tiếp"
-              : trangThaiRealtime === "mat_ket_noi"
-                ? "Mất kết nối"
-                : "Đang kết nối…"}
-          </StatusBadge>
+          {trangThaiRealtime === "mat_ket_noi" ? (
+            <StatusBadge tone="crimson" dot>
+              Mất kết nối
+            </StatusBadge>
+          ) : null}
           {dangTaiNgay ? (
             <span className="text-xs font-medium text-[var(--ink-muted)]">Đang tải lịch…</span>
           ) : null}

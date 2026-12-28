@@ -52,7 +52,7 @@ export function VeSinhPanel({
   return (
     <Panel className="overflow-hidden">
       <PanelHeader
-        title="Chỉ thị & Nhiệm vụ vệ sinh sân"
+        title="Nhiệm vụ vệ sinh"
         action={
           <span className="font-ledger text-xs text-[var(--ink-muted)]">
             {danhSachNhiemVu.length} nhiệm vụ
@@ -112,18 +112,18 @@ export function VeSinhPanel({
             />
             <Input
               type="text"
-              aria-label="Nội dung chỉ thị vệ sinh"
+              aria-label="Nội dung nhiệm vụ vệ sinh"
               required
               value={chiThi}
               onChange={(e) => setChiThi(e.target.value)}
-              placeholder="Nội dung chỉ thị vệ sinh…"
+              placeholder="Nội dung nhiệm vụ vệ sinh…"
             />
             <button
               type="submit"
               disabled={isPending}
               className={buttonClasses({ variant: "forest", size: "md" })}
             >
-              Giao chỉ thị
+              Giao nhiệm vụ
             </button>
           </form>
         ) : null}
