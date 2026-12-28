@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 interface PanelProps {
@@ -59,6 +60,7 @@ export interface MetricItem {
   readonly detail?: string;
   readonly accent?: "default" | "emerald" | "cobalt" | "crimson" | "amber";
   readonly testId?: string;
+  readonly href?: string;
 }
 
 const ACCENT_VALUE_CLASS: Record<NonNullable<MetricItem["accent"]>, string> = {
@@ -102,41 +104,70 @@ export function MetricStrip({
           : "border-[var(--border-hairline)] bg-[var(--border-hairline)]"
       }`}
     >
-      {items.map((item) => (
-        <div
-          key={item.label}
-          className={`flex flex-col justify-between px-4 py-3.5 sm:px-5 sm:py-4 ${
-            isForest ? "bg-[var(--forest-deep)]" : "bg-[var(--bg-surface)]"
-          }`}
-        >
-          <p
-            className={`text-xs font-medium ${
-              isForest ? "text-[var(--forest-muted)]" : "text-[var(--ink-muted)]"
-            }`}
-          >
-            {item.label}
-          </p>
-          <p
-            data-testid={item.testId}
-            className={`mt-1.5 font-ledger text-xl font-bold tracking-tight sm:text-2xl ${
-              isForest
-                ? DARK_ACCENT_VALUE_CLASS[item.accent ?? "default"]
-                : ACCENT_VALUE_CLASS[item.accent ?? "default"]
-            }`}
-          >
-            {item.value}
-          </p>
-          {item.detail ? (
+      {items.map((item) => {
+        const content = (
+          <>
             <p
-              className={`mt-1 text-xs leading-snug ${
+              className={`flex items-center justify-between gap-2 text-xs font-medium ${
                 isForest ? "text-[var(--forest-muted)]" : "text-[var(--ink-muted)]"
               }`}
             >
-              {item.detail}
+              <span>{item.label}</span>
+              {item.href ? (
+                <span
+                  aria-hidden="true"
+                  className="opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100"
+                >
+                  →
+                </span>
+              ) : null}
             </p>
-          ) : null}
-        </div>
-      ))}
+            <p
+              data-testid={item.testId}
+              className={`mt-1.5 font-ledger text-xl font-bold tracking-tight sm:text-2xl ${
+                isForest
+                  ? DARK_ACCENT_VALUE_CLASS[item.accent ?? "default"]
+                  : ACCENT_VALUE_CLASS[item.accent ?? "default"]
+              }`}
+            >
+              {item.value}
+            </p>
+            {item.detail ? (
+              <p
+                className={`mt-1 text-xs leading-snug ${
+                  isForest ? "text-[var(--forest-muted)]" : "text-[var(--ink-muted)]"
+                }`}
+              >
+                {item.detail}
+              </p>
+            ) : null}
+          </>
+        );
+
+        const baseClass = `flex flex-col justify-between px-4 py-3.5 sm:px-5 sm:py-4 ${
+          isForest ? "bg-[var(--forest-deep)]" : "bg-[var(--bg-surface)]"
+        }`;
+
+        if (item.href) {
+          return (
+            <Link
+              key={item.label}
+              href={item.href}
+              className={`group ${baseClass} transition-colors ${
+                isForest ? "hover:bg-[var(--forest-primary)]" : "hover:bg-[var(--bg-canvas)]"
+              }`}
+            >
+              {content}
+            </Link>
+          );
+        }
+
+        return (
+          <div key={item.label} className={baseClass}>
+            {content}
+          </div>
+        );
+      })}
     </div>
   );
 }

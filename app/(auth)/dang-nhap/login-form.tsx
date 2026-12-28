@@ -11,6 +11,7 @@ const TRANG_THAI_BAN_DAU: TrangThaiDangNhap = {};
 
 export function LoginForm({ redirectTo }: { redirectTo?: string }) {
   const [state, formAction, isPending] = useActionState(dangNhapAction, TRANG_THAI_BAN_DAU);
+  const [email, setEmail] = useState("");
   const [hienMatKhau, setHienMatKhau] = useState(false);
 
   return (
@@ -34,6 +35,8 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
           type="email"
           autoComplete="email"
           required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           placeholder="ten@example.com"
           className="mt-1"
         />

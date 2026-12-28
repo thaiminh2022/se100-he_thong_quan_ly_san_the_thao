@@ -31,6 +31,7 @@ async function QuanLyNoiDung() {
     value: m.value,
     detail: m.detail,
     accent: m.accent,
+    href: m.href,
   }));
 
   const coDatTaiQuay = nguoiDung.vaiTro === "le_tan" || nguoiDung.vaiTro === "chu_trung_tam";
