@@ -12,7 +12,6 @@ import {
   THU_TU_MON,
   congNgayYYYYMMDD,
 } from "@/lib/dat-san/types";
-import { MAU_SLOT } from "./helpers";
 
 export function FilterToolbar({
   ngay,
@@ -146,32 +145,6 @@ export function FilterToolbar({
               </button>
             );
           })}
-        </div>
-
-        <div className="hidden flex-wrap items-center gap-3.5 text-xs font-medium text-[var(--ink-secondary)] sm:flex">
-          {(["trong", "dang_giu_cho", "da_dat", "bao_tri"] as const).map((tt) => (
-            <span key={tt} className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className={`inline-block h-3.5 w-3.5 rounded-[var(--radius-slot)] border ${MAU_SLOT[tt].bg}`}
-              />
-              {MAU_SLOT[tt].nhan}
-            </span>
-          ))}
-          <span className="inline-flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className="inline-block h-3.5 w-3.5 rounded-[var(--radius-slot)] border border-[var(--forest-deep)] bg-[var(--forest-primary)]"
-            />
-            Đang chọn
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className="inline-block h-3.5 w-3.5 rounded-[var(--radius-slot)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
-            />
-            Đã qua giờ
-          </span>
         </div>
       </div>
     </Panel>

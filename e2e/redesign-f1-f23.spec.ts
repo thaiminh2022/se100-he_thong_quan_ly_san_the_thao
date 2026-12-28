@@ -34,6 +34,12 @@ test.describe("Hồi quy Thiết kế lại UI & F1–F23", () => {
     await expect(active).not.toHaveAttribute("data-testid", start!);
     await page.keyboard.press("Enter");
     await expect(active).toHaveAttribute("aria-pressed", "true");
+    // Nhấn lại vào ô đã chọn -> bỏ chọn
+    await page.keyboard.press("Enter");
+    await expect(active).toHaveAttribute("aria-pressed", "false");
+    // Nhấn lại lần nữa để chọn lại cho bước báo giá bên dưới
+    await page.keyboard.press("Enter");
+    await expect(active).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("link", { name: "Đến phần báo giá" }).focus();
     await page.keyboard.press("Enter");
     await expect(page.locator("#bang-xac-nhan-dat-san")).toBeFocused();

@@ -408,11 +408,58 @@ export function LuoiLichTrong({
       const buoc = thamSo.buocThoiGianPhut;
       const lichCuaSan = lichTheoSan.get(san.id) ?? [];
 
+      // Nhấn lại vào ô đang được chọn -> bỏ chọn hoặc thu gọn cạnh
       if (
         sanIdChon === san.id &&
         tuPhutChon !== null &&
         denPhutChon !== null &&
-        phut > tuPhutChon
+        phut >= tuPhutChon &&
+        phut < denPhutChon
+      ) {
+        if (denPhutChon - tuPhutChon <= buoc) {
+          setSanIdChon("");
+          setTuPhutChon(null);
+          setDenPhutChon(null);
+          return;
+        }
+        if (phut === tuPhutChon) {
+          setTuPhutChon(phut + buoc);
+          return;
+        }
+        if (phut === denPhutChon - buoc) {
+          setDenPhutChon(phut);
+          return;
+        }
+        setDenPhutChon(phut + buoc);
+        return;
+      }
+
+      // Nhấn vào ô trống liền trước khoảng đang chọn trên cùng sân -> mở rộng về trước
+      if (
+        sanIdChon === san.id &&
+        tuPhutChon !== null &&
+        denPhutChon !== null &&
+        phut === tuPhutChon - buoc &&
+        kiemTraKhoangSlotTrong({
+          san,
+          lichCuaSan,
+          ngayYYYYMMDD: ngay,
+          tuPhut: phut,
+          denPhut: denPhutChon,
+          buocPhut: buoc,
+          nowMs,
+        })
+      ) {
+        setTuPhutChon(phut);
+        return;
+      }
+
+      // Nhấn vào ô trống phía sau trên cùng sân -> kéo dài khoảng chọn nếu liền mạch
+      if (
+        sanIdChon === san.id &&
+        tuPhutChon !== null &&
+        denPhutChon !== null &&
+        phut >= denPhutChon
       ) {
         const denMoi = phut + buoc;
         if (
@@ -431,33 +478,12 @@ export function LuoiLichTrong({
         }
       }
 
+      // Chọn mới đúng 1 ô (30 phút)
       setSanIdChon(san.id);
       setTuPhutChon(phut);
-      const denHaiSlot = phut + buoc * 2;
-      const coTheChonHaiSlot =
-        gioMoNgay !== null &&
-        denHaiSlot <= gioMoNgay.gio_dong_phut &&
-        kiemTraKhoangSlotTrong({
-          san,
-          lichCuaSan,
-          ngayYYYYMMDD: ngay,
-          tuPhut: phut,
-          denPhut: denHaiSlot,
-          buocPhut: buoc,
-          nowMs,
-        });
-      setDenPhutChon(coTheChonHaiSlot ? denHaiSlot : phut + buoc);
+      setDenPhutChon(phut + buoc);
     },
-    [
-      denPhutChon,
-      gioMoNgay,
-      lichTheoSan,
-      ngay,
-      nowMs,
-      sanIdChon,
-      thamSo.buocThoiGianPhut,
-      tuPhutChon,
-    ],
+    [denPhutChon, lichTheoSan, ngay, nowMs, sanIdChon, thamSo.buocThoiGianPhut, tuPhutChon],
   );
 
   const onChangeSanNhanh = (idMoi: string) => {
@@ -672,7 +698,7 @@ export function LuoiLichTrong({
                 </p>
               </th>
 
-              {mocGio.map(({ phut, slotBatDauMs, slotKetThucMs, nhanGio }) => {
+              {mocGio.map(({ phut, slotBatDauMs, slotKetThucMs, nhanGio }, idx) => {
                 const trangThai = tinhTrangThaiSlot({
                   san,
                   lichCuaSan,
@@ -687,12 +713,38 @@ export function LuoiLichTrong({
                   denPhutChon !== null &&
                   phut >= tuPhutChon &&
                   phut < denPhutChon;
+                const laDauChon = dangDuocChon && phut === tuPhutChon;
+                const laCuoiChon =
+                  dangDuocChon &&
+                  denPhutChon !== null &&
+                  phut + thamSo.buocThoiGianPhut === denPhutChon;
                 const coTheBam = trangThai === "trong" && !daQuaGio;
                 const mau = MAU_SLOT[trangThai];
+
+                // Kiểm tra ô kế tiếp có cùng trạng thái khối đặc để nối liền mạch kiểu Alobo
+                const oKe = mocGio[idx + 1];
+                let noiLienPhai = false;
+                if (oKe) {
+                  if (dangDuocChon) {
+                    noiLienPhai = !laCuoiChon;
+                  } else if (trangThai !== "trong") {
+                    const ttKe = tinhTrangThaiSlot({
+                      san,
+                      lichCuaSan,
+                      slotBatDauMs: oKe.slotBatDauMs,
+                      slotKetThucMs: oKe.slotKetThucMs,
+                      nowMs,
+                    });
+                    noiLienPhai = ttKe === trangThai;
+                  }
+                }
+
                 return (
                   <td
                     key={phut}
-                    className="border-r border-[var(--border-hairline)] p-1 text-center align-middle"
+                    className={`p-0 text-center align-middle border-b border-[var(--border-hairline)] ${
+                      noiLienPhai ? "border-r-0" : "border-r border-[var(--border-hairline)]"
+                    }`}
                   >
                     {coTheBam ? (
                       <button
@@ -702,15 +754,33 @@ export function LuoiLichTrong({
                         data-testid={`slot-${san.ma_san}-${dinhDangPhut(phut)}`}
                         data-trang-thai={trangThai}
                         aria-pressed={dangDuocChon}
-                        aria-label={`${san.ma_san} ${nhanGio} ${mau.nhan}`}
-                        title={`${san.ma_san} (${nhanGio}): ${mau.nhan}`}
-                        className={`min-h-11 sm:min-h-0 scroll-mb-28 xl:scroll-mb-0 w-full cursor-pointer rounded-[var(--radius-slot)] border px-1 py-2 text-xs font-semibold transition-colors ${
+                        aria-label={`${san.ma_san} ${nhanGio} ${dangDuocChon ? "Đang chọn" : mau.nhan}`}
+                        title={`${san.ma_san} (${nhanGio}): ${dangDuocChon ? "Đang chọn – nhấn để bỏ chọn" : mau.nhan}`}
+                        className={`flex h-11 sm:h-10 scroll-mb-28 xl:scroll-mb-0 w-full cursor-pointer items-center justify-center transition-colors ${
                           dangDuocChon
-                            ? "border-[var(--forest-deep)] bg-[var(--forest-primary)] text-[var(--bg-surface)] ring-2 ring-[var(--emerald-bright)]/60"
+                            ? `bg-[var(--emerald-accent)] text-white border-y-2 border-[var(--forest-deep)] ${
+                                laDauChon ? "border-l-2" : ""
+                              } ${laCuoiChon ? "border-r-2" : ""}`
                             : mau.bg
                         }`}
                       >
-                        {dangDuocChon ? "Chọn" : mau.ngan}
+                        {laDauChon ? (
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M3.5 8.5 6.5 11.5 12.5 4.5"
+                              stroke="currentColor"
+                              strokeWidth="2.4"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        ) : null}
                       </button>
                     ) : (
                       <span
@@ -722,14 +792,10 @@ export function LuoiLichTrong({
                         title={`${san.ma_san} (${nhanGio}): ${
                           daQuaGio && trangThai === "trong" ? "Đã qua giờ" : mau.nhan
                         }`}
-                        className={`block w-full rounded-[var(--radius-slot)] border px-1 py-2 text-xs font-medium ${
-                          daQuaGio && trangThai === "trong"
-                            ? "border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--ink-secondary)]"
-                            : mau.bg
+                        className={`block h-11 sm:h-10 w-full ${
+                          daQuaGio && trangThai === "trong" ? "bg-[#e5e7eb]" : mau.bg
                         }`}
-                      >
-                        {daQuaGio && trangThai === "trong" ? "Qua" : mau.ngan}
-                      </span>
+                      />
                     )}
                   </td>
                 );
@@ -856,7 +922,6 @@ export function LuoiLichTrong({
           gioMoNgay={gioMoNgay}
           coLichMoCua={coLichMoCua}
           cacMocPhut={cacMocPhut}
-          buocPhut={thamSo.buocThoiGianPhut}
           datTruocToiDaNgay={thamSo.datTruocToiDaNgay}
           mocSangDauTien={mocSangDauTien}
           mocChieuDauTien={mocChieuDauTien}

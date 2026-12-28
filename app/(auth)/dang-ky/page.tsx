@@ -29,14 +29,14 @@ export default function DangKyPage({
       <div className="w-full max-w-md space-y-5">
         <div className="flex justify-center">
           <Link href="/" className="rounded-[var(--radius-control)] focus-visible:outline-2">
-            <BrandMark tone="light" />
+            <BrandMark tone="light" size="lg" />
           </Link>
         </div>
 
         <Panel className="p-6 sm:p-8">
           <div className="mb-6 border-b border-[var(--border-hairline)] pb-4">
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
-              Trung tâm Thể thao SE100
+              Fastfield
             </p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
               Đăng ký khách hàng
