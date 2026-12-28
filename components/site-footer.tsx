@@ -7,9 +7,9 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="space-y-4 md:col-span-4">
-            <BrandMark tone="dark" subtitle="Trung tâm Thể thao Đa sân" />
+            <BrandMark tone="dark" subtitle="Nhanh chóng - Thân thiện - Tin cậy" />
             <p className="max-w-sm text-sm leading-6 text-[var(--forest-muted)]">
-              Hệ thống sân Cầu lông trong nhà, Pickleball có mái che và Tennis ngoài trời.
+              Hệ thống sân đa môn thể thao hiện đại.
             </p>
           </div>
 
