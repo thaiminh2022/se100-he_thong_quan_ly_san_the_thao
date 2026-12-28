@@ -55,7 +55,7 @@ export default function DangKyPage({
                 Đăng ký khách hàng
               </h1>
               <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                Tạo tài khoản để đặt sân trực tuyến và theo dõi trạng thái thanh toán.
+                Tạo tài khoản để quản lý lịch sử đặt sân và hưởng các ưu đãi hội viên.
               </p>
             </div>
 
