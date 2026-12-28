@@ -587,32 +587,6 @@ export function LuoiLichTrong({
     }
   };
 
-  const onChangeGioBatDau = (val: number) => {
-    if (!gioMoNgay || !sanIdChon) return;
-    const thoiLuongCu =
-      tuPhutChon !== null && denPhutChon !== null && denPhutChon > tuPhutChon
-        ? denPhutChon - tuPhutChon
-        : thamSo.buocThoiGianPhut;
-    const denToiDa = Math.min(val + thoiLuongCu, gioMoNgay.gio_dong_phut);
-    const denMoi =
-      sanDangChon &&
-      kiemTraKhoangSlotTrong({
-        san: sanDangChon,
-        lichCuaSan: lichTheoSan.get(sanDangChon.id) ?? [],
-        ngayYYYYMMDD: ngay,
-        tuPhut: val,
-        denPhut: denToiDa,
-        buocPhut: thamSo.buocThoiGianPhut,
-        nowMs,
-      })
-        ? denToiDa
-        : val + thamSo.buocThoiGianPhut;
-    datMotKhoang(sanIdChon, val, denMoi);
-    setLoiDatSan(null);
-    setThongBaoKhoiPhuc(null);
-    setCacGoiY([]);
-  };
-
   const apDungGoiY = (goiY: GoiYDatSan) => {
     const batDauInfo = layThongTinGioVN(goiY.batDau);
     const ketThucInfo = layThongTinGioVN(goiY.ketThuc);
@@ -978,18 +952,10 @@ export function LuoiLichTrong({
             moChonNhanh={moChonNhanh}
             onToggleMo={() => setMoChonNhanh(!moChonNhanh)}
             dangTaiNgay={dangTaiNgay}
-            ngay={ngay}
-            nowMs={nowMs}
-            buocPhut={thamSo.buocThoiGianPhut}
-            gioMoNgay={gioMoNgay}
-            cacMocPhut={cacMocPhut}
             sanLoc={sanLoc}
-            sanDangChon={sanDangChon}
             sanIdChon={sanIdChon}
             tuPhutChon={tuPhutChon}
-            lichTheoSan={lichTheoSan}
             onChangeSan={onChangeSanNhanh}
-            onChangeGioBatDau={onChangeGioBatDau}
             onXoaLuaChon={xoaLuaChon}
           />
         ) : null}

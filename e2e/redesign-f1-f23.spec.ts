@@ -16,14 +16,13 @@ test.describe("Hồi quy Thiết kế lại UI & F1–F23", () => {
     const picker = page.locator("#chon-san-nhanh");
     if (isMobile) {
       await expect(picker).toBeHidden();
-      await page.getByRole("button", { name: "Chọn sân và giờ" }).click();
+      await page.getByRole("button", { name: "Chọn sân nhanh" }).click();
       expect((await picker.boundingBox())!.y).toBeLessThan((await table.boundingBox())!.y);
     }
     await picker.selectOption({ index: 1 });
     await expect(table.locator('[aria-pressed="true"]').first()).toBeVisible();
     await page.getByRole("button", { name: /^Tennis/ }).click();
     await expect(picker).toHaveValue("");
-    await expect(page.locator("#chon-gio-bat-dau")).toHaveValue("");
     await expect(page.locator('[aria-label="Tóm tắt khung giờ đang chọn"]')).toHaveCount(0);
     await expect(page).not.toHaveURL(/sanId=/);
     const active = table.locator('button[tabindex="0"]');
