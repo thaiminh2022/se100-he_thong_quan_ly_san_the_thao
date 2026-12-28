@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { buttonClasses } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export function PortalLogoutButton({
   coCaDangMo,
@@ -19,33 +20,20 @@ export function PortalLogoutButton({
   return (
     <>
       <form ref={formRef} action="/dang-xuat" method="post" className={className}>
-        {coCaDangMo ? (
-          <button
-            type="button"
-            onClick={() => setMoCanhBao(true)}
-            className={buttonClasses({
-              variant: "secondary",
-              size: "sm",
-              className: fullWidth ? "w-full" : undefined,
-            })}
-          >
-            Đăng xuất
-          </button>
-        ) : (
-          <button
-            type="submit"
-            className={buttonClasses({
-              variant: "secondary",
-              size: "sm",
-              className: fullWidth ? "w-full" : undefined,
-            })}
-          >
-            Đăng xuất
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setMoCanhBao(true)}
+          className={buttonClasses({
+            variant: "secondary",
+            size: "sm",
+            className: fullWidth ? "w-full" : undefined,
+          })}
+        >
+          Đăng xuất
+        </button>
       </form>
 
-      {moCanhBao ? (
+      {moCanhBao && coCaDangMo ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[1px]"
           onMouseDown={(e) => {
@@ -95,6 +83,20 @@ export function PortalLogoutButton({
           </div>
         </div>
       ) : null}
+
+      <ConfirmDialog
+        open={moCanhBao && !coCaDangMo}
+        title="Xác nhận đăng xuất"
+        description="Bạn chắc chắn muốn đăng xuất khỏi tài khoản hiện tại?"
+        confirmLabel="Đăng xuất"
+        cancelLabel="Hủy"
+        tone="danger"
+        onConfirm={() => {
+          setMoCanhBao(false);
+          formRef.current?.requestSubmit();
+        }}
+        onCancel={() => setMoCanhBao(false)}
+      />
     </>
   );
 }
