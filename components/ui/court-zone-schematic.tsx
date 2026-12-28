@@ -201,7 +201,6 @@ export function CourtZoneSchematic({
               Bảo trì
             </span>
           </div>
-          <span className="font-ledger text-[var(--forest-text)]">Bước đặt 30 phút</span>
         </div>
       )}
     </div>
