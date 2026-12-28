@@ -75,10 +75,7 @@ export function BieuDoDoanhThu({
                   rx="2"
                   fill={barFill}
                 >
-                  <title>
-                    {bar.nhan}: {dinhDangTienVnd(bar.giaTri)}
-                    {bar.phuDe ? ` (${bar.phuDe})` : ""}
-                  </title>
+                  <title>{`${bar.nhan}: ${dinhDangTienVnd(bar.giaTri)}${bar.phuDe ? ` (${bar.phuDe})` : ""}`}</title>
                 </rect>
 
                 {showValueLabels && bar.giaTri > 0 ? (

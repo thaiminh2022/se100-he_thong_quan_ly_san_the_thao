@@ -4,7 +4,7 @@ import { type ReactNode, type RefObject, useEffect, useState } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { type GioMoCuaItem, type SanItem, dinhDangNgayVN, dinhDangPhut } from "@/lib/dat-san/types";
-import { dieuHuongLich } from "./helpers";
+import { MAU_SLOT, dieuHuongLich } from "./helpers";
 
 export type CheDoXemLich = "luoi" | "agenda";
 
@@ -101,7 +101,7 @@ export function SlotMatrixTable({
           }
           action={
             <div className="flex flex-wrap items-center gap-2">
-              {coLichMoCua && cacMocPhut.length > 0 ? (
+              {!loiTaiLich && coLichMoCua && cacMocPhut.length > 0 ? (
                 <div
                   role="group"
                   aria-label="Chế độ xem lịch"
@@ -133,7 +133,7 @@ export function SlotMatrixTable({
                   </button>
                 </div>
               ) : null}
-              {cheDoXem === "luoi" && coLichMoCua && cacMocPhut.length > 0 ? (
+              {!loiTaiLich && cheDoXem === "luoi" && coLichMoCua && cacMocPhut.length > 0 ? (
                 <div
                   role="group"
                   aria-label="Nhảy nhanh tới buổi"
@@ -298,6 +298,33 @@ export function SlotMatrixTable({
             ) : null}
           </div>
         )}
+        {!loiTaiLich && coLichMoCua && cacMocPhut.length > 0 && sanLoc.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 px-3 py-2.5 text-xs font-medium text-[var(--ink-secondary)] sm:hidden">
+            {(["trong", "dang_giu_cho", "da_dat", "bao_tri"] as const).map((tt) => (
+              <span key={tt} className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className={`inline-block h-3.5 w-3.5 rounded-[var(--radius-slot)] border ${MAU_SLOT[tt].bg}`}
+                />
+                {MAU_SLOT[tt].nhan}
+              </span>
+            ))}
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="inline-block h-3.5 w-3.5 rounded-[var(--radius-slot)] border border-[var(--forest-deep)] bg-[var(--forest-primary)]"
+              />
+              Đang chọn
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="inline-block h-3.5 w-3.5 rounded-[var(--radius-slot)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
+              />
+              Đã qua giờ
+            </span>
+          </div>
+        ) : null}
       </Panel>
     </section>
   );

@@ -170,7 +170,7 @@ async function CourtsDirectory() {
               }
             />
 
-            <div className="grid grid-cols-1 gap-px bg-[var(--border-hairline)] sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-px bg-[var(--border-hairline)] md:grid-cols-2">
               {danhSach.map((san) => {
                 const badge = NHAN_TRANG_THAI[san.trang_thai];
                 return (
@@ -250,7 +250,7 @@ async function CourtsDirectory() {
 
 function CourtsFallback() {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-busy="true">
       {Array.from({ length: 6 }).map((_, index) => (
         <div
           key={index}
