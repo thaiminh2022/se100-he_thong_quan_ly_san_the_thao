@@ -4,6 +4,7 @@ interface BrandMarkProps {
   readonly tone?: "light" | "dark";
   readonly subtitle?: string;
   readonly compact?: boolean;
+  readonly size?: "md" | "lg";
   /** Lớp thêm cho phần chữ, ví dụ ẩn chữ ở khoảng màn hình chật. */
   readonly labelClassName?: string;
   /** Giữ tương thích chữ ký cũ nếu cần nhãn rút gọn. */
@@ -14,6 +15,7 @@ export function BrandMark({
   tone = "light",
   subtitle,
   compact = false,
+  size = "md",
   labelClassName = "",
 }: BrandMarkProps) {
   const isDark = tone === "dark";
@@ -60,14 +62,18 @@ export function BrandMark({
     );
   }
 
+  const isLarge = size === "lg";
+
   return (
     <span className="inline-flex flex-col leading-none shrink-0">
       <Image
         src={isDark ? "/brand/fastfield-wordmark-light.png" : "/brand/fastfield-wordmark-dark.png"}
         alt="Fastfield"
-        width={150}
-        height={24}
-        className="h-5 w-auto object-contain sm:h-[22px]"
+        width={isLarge ? 225 : 150}
+        height={isLarge ? 36 : 24}
+        className={
+          isLarge ? "h-8 w-auto object-contain sm:h-9" : "h-5 w-auto object-contain sm:h-[22px]"
+        }
         priority
       />
       {subtitle ? (

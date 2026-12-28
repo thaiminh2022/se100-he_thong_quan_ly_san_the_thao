@@ -21,7 +21,7 @@ export default function DatLaiMatKhauPage() {
       <div className="w-full max-w-md space-y-5">
         <div className="flex justify-center">
           <Link href="/" className="rounded-[var(--radius-control)] focus-visible:outline-2">
-            <BrandMark tone="light" />
+            <BrandMark tone="light" size="lg" />
           </Link>
         </div>
 
