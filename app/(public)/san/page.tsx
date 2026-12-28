@@ -145,6 +145,75 @@ async function CourtsDirectory() {
               {danhSach.map((san) => {
                 const badge = NHAN_TRANG_THAI[san.trang_thai];
                 const dangBaoTri = san.trang_thai === "bao_tri";
+                const duongDanDatSan = `/lich-trong?mon=${san.loai_mon}&sanId=${san.id}`;
+
+                const noiDungThe = (
+                  <>
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--forest-primary)]">
+                      <Image
+                        src={nhom.anh}
+                        alt={san.ten_san}
+                        fill
+                        sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                        className={
+                          dangBaoTri
+                            ? "object-cover grayscale opacity-75"
+                            : "object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        }
+                      />
+                      <span className="font-ledger absolute top-2.5 left-2.5 rounded-[var(--radius-control)] bg-black/60 px-2 py-0.5 text-xs font-bold text-white backdrop-blur-[2px]">
+                        {san.ma_san}
+                      </span>
+                      <div className="absolute top-2.5 right-2.5">
+                        <StatusBadge tone={badge.tone} dot>
+                          {badge.label}
+                        </StatusBadge>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2.5 p-5">
+                      <h3
+                        className={`text-base font-bold text-[var(--ink-primary)] ${
+                          dangBaoTri
+                            ? ""
+                            : "transition-colors group-hover:text-[var(--forest-primary)] group-hover:underline"
+                        }`}
+                      >
+                        {san.ten_san}
+                      </h3>
+
+                      <div className="space-y-1 text-sm text-[var(--ink-secondary)]">
+                        <p>
+                          Vị trí:{" "}
+                          <span className="font-medium text-[var(--ink-primary)]">
+                            {san.vi_tri}
+                          </span>
+                        </p>
+                        <p>
+                          Sức chứa tiêu chuẩn:{" "}
+                          <span className="font-ledger font-medium text-[var(--ink-primary)]">
+                            {san.suc_chua} người
+                          </span>
+                        </p>
+                        {san.dem_ve_sinh_phut > 0 ? (
+                          <p>
+                            Đệm vệ sinh:{" "}
+                            <span className="font-ledger font-medium text-[var(--ink-primary)]">
+                              {san.dem_ve_sinh_phut} phút
+                            </span>
+                          </p>
+                        ) : null}
+                      </div>
+
+                      {san.ghi_chu ? (
+                        <p className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--ink-secondary)]">
+                          Ghi chú: {san.ghi_chu}
+                        </p>
+                      ) : null}
+                    </div>
+                  </>
+                );
+
                 return (
                   <article
                     key={san.id}
@@ -154,81 +223,13 @@ async function CourtsDirectory() {
                         : "transition-all hover:border-[var(--forest-primary)]/40 hover:shadow-sm"
                     }`}
                   >
-                    <div>
-                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--forest-primary)]">
-                        {dangBaoTri ? (
-                          <Image
-                            src={nhom.anh}
-                            alt={san.ten_san}
-                            fill
-                            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                            className="object-cover grayscale opacity-75"
-                          />
-                        ) : (
-                          <Link href={`/lich-trong?mon=${san.loai_mon}`} className="block h-full">
-                            <Image
-                              src={nhom.anh}
-                              alt={san.ten_san}
-                              fill
-                              sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                            />
-                          </Link>
-                        )}
-                        <span className="font-ledger absolute top-2.5 left-2.5 rounded-[var(--radius-control)] bg-black/60 px-2 py-0.5 text-xs font-bold text-white backdrop-blur-[2px]">
-                          {san.ma_san}
-                        </span>
-                        <div className="absolute top-2.5 right-2.5">
-                          <StatusBadge tone={badge.tone} dot>
-                            {badge.label}
-                          </StatusBadge>
-                        </div>
-                      </div>
-
-                      <div className="space-y-2.5 p-5">
-                        <h3 className="text-base font-bold text-[var(--ink-primary)]">
-                          {dangBaoTri ? (
-                            san.ten_san
-                          ) : (
-                            <Link
-                              href={`/lich-trong?mon=${san.loai_mon}`}
-                              className="hover:text-[var(--forest-primary)] hover:underline"
-                            >
-                              {san.ten_san}
-                            </Link>
-                          )}
-                        </h3>
-
-                        <div className="space-y-1 text-sm text-[var(--ink-secondary)]">
-                          <p>
-                            Vị trí:{" "}
-                            <span className="font-medium text-[var(--ink-primary)]">
-                              {san.vi_tri}
-                            </span>
-                          </p>
-                          <p>
-                            Sức chứa tiêu chuẩn:{" "}
-                            <span className="font-ledger font-medium text-[var(--ink-primary)]">
-                              {san.suc_chua} người
-                            </span>
-                          </p>
-                          {san.dem_ve_sinh_phut > 0 ? (
-                            <p>
-                              Đệm vệ sinh:{" "}
-                              <span className="font-ledger font-medium text-[var(--ink-primary)]">
-                                {san.dem_ve_sinh_phut} phút
-                              </span>
-                            </p>
-                          ) : null}
-                        </div>
-
-                        {san.ghi_chu ? (
-                          <p className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--ink-secondary)]">
-                            Ghi chú: {san.ghi_chu}
-                          </p>
-                        ) : null}
-                      </div>
-                    </div>
+                    {dangBaoTri ? (
+                      <div>{noiDungThe}</div>
+                    ) : (
+                      <Link href={duongDanDatSan} className="block h-full">
+                        {noiDungThe}
+                      </Link>
+                    )}
 
                     {dangBaoTri ? (
                       <div className="border-t border-[var(--border-hairline)] px-5 py-3">

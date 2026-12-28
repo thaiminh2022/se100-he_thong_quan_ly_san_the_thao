@@ -80,6 +80,7 @@ interface LuoiLichTrongProps {
   readonly ngayToiDa: string;
   readonly initialNowIso: string;
   readonly initialMon?: LoaiMon | "tat_ca";
+  readonly initialFocusedSanId?: string;
   readonly initialSelection?: LuaChonKhoiPhuc;
   readonly cacSan: readonly SanItem[];
   readonly bangGia: readonly BangGiaItem[];
@@ -168,6 +169,7 @@ export function LuoiLichTrong({
   ngayToiDa,
   initialNowIso,
   initialMon = "tat_ca",
+  initialFocusedSanId,
   initialSelection,
   cacSan: initialCacSan,
   bangGia,
@@ -276,7 +278,13 @@ export function LuoiLichTrong({
   const sanIdChon = khoangDau?.sanId ?? "";
   const tuPhutChon = khoangDau?.tuPhut ?? null;
   const denPhutChon = khoangDau?.denPhut ?? null;
-  const [sanIdTapTrung, setSanIdTapTrung] = useState<string>("");
+  const [sanIdTapTrung, setSanIdTapTrung] = useState<string>(() => {
+    if (!initialFocusedSanId || khoiPhucBanDau.sanId) return "";
+    const hopLe = initialCacSan.some(
+      (s) => s.id === initialFocusedSanId && s.trang_thai !== "bao_tri",
+    );
+    return hopLe ? initialFocusedSanId : "";
+  });
 
   const datMotKhoang = useCallback(
     (sanId: string, tuPhut: number | null, denPhut: number | null) => {
@@ -312,6 +320,12 @@ export function LuoiLichTrong({
   useEffect(() => {
     ngayRef.current = ngay;
   }, [ngay]);
+
+  useEffect(() => {
+    if (!sanIdTapTrung || cheDoXem !== "luoi") return;
+    const row = luoiRef.current?.querySelector<HTMLElement>(`tr[data-san-id="${sanIdTapTrung}"]`);
+    row?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [cheDoXem, sanIdTapTrung]);
 
   // Đồng bộ lựa chọn đặt sân lên URL để reload hoặc quay lại sau đăng nhập không mất trạng thái
   useEffect(() => {

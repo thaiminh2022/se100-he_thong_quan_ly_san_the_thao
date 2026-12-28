@@ -71,6 +71,12 @@ async function LichTrongNoiDung({
     );
   }
 
+  const rawSanId = Array.isArray(params.sanId) ? params.sanId[0] : params.sanId;
+  const focusedSanId =
+    typeof rawSanId === "string" && rawSanId.trim().length > 0 && rawSanId.trim().length <= 64
+      ? rawSanId.trim()
+      : undefined;
+
   return (
     <LuoiLichTrong
       cheDo="online"
@@ -79,6 +85,7 @@ async function LichTrongNoiDung({
       ngayToiDa={duLieu.ngayToiDa}
       initialNowIso={initialNowIso}
       initialMon={luaChonUrl.mon}
+      initialFocusedSanId={focusedSanId}
       initialSelection={
         luaChonUrl.sanId && luaChonUrl.tuPhut !== null && luaChonUrl.denPhut !== null
           ? {
