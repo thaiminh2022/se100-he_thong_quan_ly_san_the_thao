@@ -362,11 +362,10 @@ export default function QuanLyNhatKyPage({
               Kiểm toán & Bảo mật · Chủ trung tâm & Kế toán
             </p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-              Nhật ký thao tác bất biến
+              Nhật ký thao tác
             </h1>
             <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-              Tra cứu lịch sử thay đổi tiền, lịch đặt, phân quyền và cấu hình (ai, lúc nào, giá trị
-              trước/sau). Bản ghi chỉ được ghi thêm tự động từ CSDL, không ai có quyền sửa hay xóa.
+              Tra cứu lịch sử thay đổi tiền, lịch đặt, phân quyền và cấu hình.
             </p>
           </div>
           <StatusBadge tone="emerald">Chỉ đọc · Bất biến</StatusBadge>
