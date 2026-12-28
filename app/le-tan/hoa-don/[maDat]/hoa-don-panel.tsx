@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, type KeyboardEvent, useMemo, useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/button";
+import { ThongBaoCoLink } from "@/components/ui/toast";
 import { HoaDon } from "@/domain/hoa-don";
 import type { VaiTroNhanVien } from "@/lib/auth/session";
 import { dinhDangTienVnd } from "@/lib/dat-san/types";
@@ -348,7 +349,7 @@ export function HoaDonPanel({
           role="alert"
           className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] px-4 py-3 text-sm text-[var(--status-crimson)] print:hidden"
         >
-          {loi}
+          <ThongBaoCoLink text={loi} />
         </div>
       ) : null}
 

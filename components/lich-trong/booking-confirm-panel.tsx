@@ -5,6 +5,7 @@ import type { FormEvent, RefObject } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { FieldLabel, Input, Select } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
+import { ThongBaoCoLink } from "@/components/ui/toast";
 import { taoDuongDanLichTrong } from "@/lib/dat-san/booking-url";
 import {
   type GoiYDatSan,
@@ -400,7 +401,9 @@ export function BookingConfirmPanel({
                   role="alert"
                   className="space-y-2.5 rounded-[var(--radius-control)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-3.5 text-xs text-[var(--status-crimson)]"
                 >
-                  <p className="font-semibold">{loiDatSan}</p>
+                  <p className="font-semibold">
+                    <ThongBaoCoLink text={loiDatSan} />
+                  </p>
                   {cacGoiY.length > 0 ? (
                     <div className="space-y-1.5">
                       <p className="font-semibold">Gợi ý sân hoặc khung giờ trống thay thế:</p>
