@@ -15,7 +15,6 @@ export function SlotMatrixTable({
   gioMoNgay,
   coLichMoCua,
   cacMocPhut,
-  buocPhut,
   datTruocToiDaNgay,
   mocSangDauTien,
   mocChieuDauTien,
@@ -38,7 +37,6 @@ export function SlotMatrixTable({
   readonly gioMoNgay: GioMoCuaItem | null;
   readonly coLichMoCua: boolean;
   readonly cacMocPhut: readonly number[];
-  readonly buocPhut: number;
   readonly datTruocToiDaNgay: number;
   readonly mocSangDauTien: number | null;
   readonly mocChieuDauTien: number | null;
@@ -168,9 +166,6 @@ export function SlotMatrixTable({
                   ) : null}
                 </div>
               ) : null}
-              <span className="hidden font-ledger text-xs font-semibold text-[var(--ink-muted)] sm:inline">
-                Bước {buocPhut} phút
-              </span>
             </div>
           }
         />

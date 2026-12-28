@@ -918,7 +918,6 @@ export function LuoiLichTrong({
           gioMoNgay={gioMoNgay}
           coLichMoCua={coLichMoCua}
           cacMocPhut={cacMocPhut}
-          buocPhut={thamSo.buocThoiGianPhut}
           datTruocToiDaNgay={thamSo.datTruocToiDaNgay}
           mocSangDauTien={mocSangDauTien}
           mocChieuDauTien={mocChieuDauTien}
