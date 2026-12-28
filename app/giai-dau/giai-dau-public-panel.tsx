@@ -107,7 +107,7 @@ export function GiaiDauPublicPanel({
                     >
                       Liên hệ trung tâm
                     </button>{" "}
-                    để đăng ký giải đấu.
+                    để đăng ký tham gia.
                   </p>
                 ) : null}
               </article>
