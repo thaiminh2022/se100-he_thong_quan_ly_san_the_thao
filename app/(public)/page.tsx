@@ -151,21 +151,6 @@ async function HeroLiveDataBand() {
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
       <div className="space-y-4 sm:space-y-5 lg:col-span-6">
-        <Link
-          href="/gioi-thieu"
-          className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/25 px-3.5 py-1.5 text-xs font-medium text-[var(--forest-text)] backdrop-blur-[2px] transition-colors hover:bg-black/40"
-        >
-          <span
-            aria-hidden="true"
-            className={`h-2 w-2 rounded-full ${dangMoCua ? "bg-[var(--emerald-highlight)]" : "bg-amber-400"}`}
-          />
-          <IconClock size={13} className="opacity-80" />
-          <span>
-            Giờ mở cửa hôm nay:{" "}
-            <strong className="font-ledger font-semibold text-white">{gioMoCuaText}</strong>
-          </span>
-        </Link>
-
         <h1 className="text-3xl font-bold tracking-[-0.025em] text-[var(--bg-surface)] sm:text-5xl sm:leading-[1.08]">
           Tìm sân trống. Đặt giờ chơi.
         </h1>
@@ -183,6 +168,23 @@ async function HeroLiveDataBand() {
           </Link>
           <Link href="/san" className={buttonClasses({ variant: "on-dark", size: "lg" })}>
             Khám phá hệ thống sân
+          </Link>
+        </div>
+
+        <div className="pt-1">
+          <Link
+            href="/gioi-thieu"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/25 px-3.5 py-1.5 text-xs font-medium text-[var(--forest-text)] backdrop-blur-[2px] transition-colors hover:bg-black/40"
+          >
+            <span
+              aria-hidden="true"
+              className={`h-2 w-2 rounded-full ${dangMoCua ? "bg-[var(--emerald-highlight)]" : "bg-amber-400"}`}
+            />
+            <IconClock size={13} className="opacity-80" />
+            <span>
+              Giờ mở cửa hôm nay:{" "}
+              <strong className="font-ledger font-semibold text-white">{gioMoCuaText}</strong>
+            </span>
           </Link>
         </div>
       </div>
