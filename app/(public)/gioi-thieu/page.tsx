@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -76,18 +75,13 @@ async function fetchGioMoCua(): Promise<{
 }
 
 async function OpeningHoursCard() {
-  const { rows, tuCoSoDuLieu } = await fetchGioMoCua();
+  const { rows } = await fetchGioMoCua();
 
   return (
     <Panel className="overflow-hidden">
       <PanelHeader
         title="Lịch mở cửa"
         description="Mọi lượt đặt sân chỉ được tiếp nhận khi nằm trọn trong khung giờ mở cửa dưới đây."
-        action={
-          <StatusBadge tone={tuCoSoDuLieu ? "emerald" : "neutral"} dot={tuCoSoDuLieu}>
-            {tuCoSoDuLieu ? "Dữ liệu trực tiếp" : "Lịch chuẩn mặc định"}
-          </StatusBadge>
-        }
       />
 
       <div className="p-5">
