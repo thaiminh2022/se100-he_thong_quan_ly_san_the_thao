@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { CustomerReviewsCarousel } from "@/components/home/customer-reviews-carousel";
 import { HeroPromoCarousel, type PromoSlide } from "@/components/home/hero-promo-carousel";
 import { buttonClasses } from "@/components/ui/button";
 import { IconArrowRight, IconClock } from "@/components/ui/icons";
@@ -401,6 +402,8 @@ export default function HomePage() {
           <DanhSachBoMonBand />
         </Suspense>
       </section>
+
+      <CustomerReviewsCarousel />
     </div>
   );
 }
