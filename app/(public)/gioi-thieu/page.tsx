@@ -79,10 +79,7 @@ async function OpeningHoursCard() {
 
   return (
     <Panel className="overflow-hidden">
-      <PanelHeader
-        title="Lịch mở cửa"
-        description="Mọi lượt đặt sân chỉ được tiếp nhận khi nằm trọn trong khung giờ mở cửa dưới đây."
-      />
+      <PanelHeader title="Lịch mở cửa" />
 
       <div className="p-5">
         <div className="divide-y divide-[var(--border-hairline)]">
