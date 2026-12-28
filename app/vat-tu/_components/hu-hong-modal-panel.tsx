@@ -39,7 +39,6 @@ export function HuHongModalPanel({ target, isPending, onClose, onConfirm }: HuHo
   );
   const [xacNhanDenBu, setXacNhanDenBu] = useState(false);
   const [lyDoHuHong, setLyDoHuHong] = useState("");
-  const [bangChungHuHong, setBangChungHuHong] = useState("");
   const [anhDinhKem, setAnhDinhKem] = useState<readonly string[]>([]);
 
   return (
@@ -57,7 +56,7 @@ export function HuHongModalPanel({ target, isPending, onClose, onConfirm }: HuHo
           Đóng
         </button>
       </div>
-      <div className="grid gap-3 sm:grid-cols-3 text-sm">
+      <div className="grid gap-3 sm:grid-cols-2 text-sm">
         <div>
           <FieldLabel htmlFor="mucDoHuHong">Mức độ hư hỏng</FieldLabel>
           <Select
@@ -93,17 +92,6 @@ export function HuHongModalPanel({ target, isPending, onClose, onConfirm }: HuHo
             value={mucDenXacNhan}
             onChange={(e) => setMucDenXacNhan(Number(e.target.value))}
             mono
-            className="mt-1"
-          />
-        </div>
-        <div>
-          <FieldLabel htmlFor="bangChungHuHong">Chứng cứ / Ghi nhận hiện trường</FieldLabel>
-          <Input
-            id="bangChungHuHong"
-            type="text"
-            value={bangChungHuHong}
-            onChange={(e) => setBangChungHuHong(e.target.value)}
-            placeholder="Ảnh biên bản / mô tả vết hỏng"
             className="mt-1"
           />
         </div>
@@ -147,7 +135,7 @@ export function HuHongModalPanel({ target, isPending, onClose, onConfirm }: HuHo
             mucDenXacNhan,
             xacNhanDenBu,
             lyDo: lyDoHuHong,
-            bangChung: bangChungHuHong,
+            bangChung: "",
             anhDinhKem,
           })
         }
