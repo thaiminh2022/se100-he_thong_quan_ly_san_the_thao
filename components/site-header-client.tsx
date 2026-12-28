@@ -24,6 +24,7 @@ const NAV_CHINH: readonly NavItem[] = [
   { href: "/san", label: "Sân thể thao" },
   { href: "/bang-gia", label: "Bảng giá" },
   { href: "/giai-dau", label: "Giải đấu" },
+  { href: "/tra-cuu", label: "Tra cứu đơn" },
   { href: "/gioi-thieu", label: "Giới thiệu" },
 ];
 
