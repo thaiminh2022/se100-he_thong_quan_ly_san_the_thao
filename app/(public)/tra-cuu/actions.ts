@@ -34,7 +34,7 @@ export async function traCuuLuotDatAction(
   const admin = createAdminClient();
   const { data: ld, error } = await admin
     .from("luot_dat")
-    .select("id, ma_dat, access_token, khach_hang:khach_hang_id ( user_id, so_dien_thoai )")
+    .select("id, ma_dat, access_token, khach_hang:khach_hang_id ( so_dien_thoai )")
     .eq("ma_dat", maDat)
     .maybeSingle();
 
@@ -52,14 +52,6 @@ export async function traCuuLuotDatAction(
   if (!sdtTrongDb || sdtTrongDb !== soDienThoai) {
     return {
       error: "Không tìm thấy lượt đặt khớp với mã đặt sân và số điện thoại đã nhập.",
-    };
-  }
-
-  const userId = (kh as { user_id?: string | null } | null)?.user_id ?? null;
-  if (userId) {
-    return {
-      error:
-        "Lượt đặt này thuộc tài khoản hội viên. Vui lòng đăng nhập để xem chi tiết trong Lịch sử đặt sân.",
     };
   }
 

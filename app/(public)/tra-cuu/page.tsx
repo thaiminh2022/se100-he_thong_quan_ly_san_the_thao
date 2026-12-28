@@ -14,14 +14,14 @@ export default function TraCuuPage() {
       <Panel className="p-6 sm:p-8">
         <div className="mb-6 border-b border-[var(--border-hairline)] pb-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-ink)]">
-            Khách vãng lai
+            Tra cứu nhanh
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
             Tra cứu đơn đặt sân
           </h1>
           <p className="mt-1.5 text-sm leading-6 text-[var(--ink-secondary)]">
-            Nhập mã đặt sân và số điện thoại bạn đã cung cấp khi đặt nhanh hoặc đặt tại quầy để xem
-            lại chi tiết lịch chơi và trạng thái thanh toán.
+            Nhập mã đặt sân và số điện thoại đã đăng ký đơn (đặt nhanh, đặt tại quầy hoặc đơn hội
+            viên) để xem lại lịch chơi và trạng thái thanh toán.
           </p>
         </div>
 
