@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { kiemTraVaiTroAction, layNguoiDungHienTai } from "@/lib/auth/session";
+import { yeuCauCaDangMoChoLeTan } from "@/lib/ca-lam/guards";
 import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -160,6 +161,11 @@ export async function datSanTaiQuayAction(input: DauVaoDatSanTaiQuay): Promise<K
       maLoi: "KHONG_CO_QUYEN",
       thongBao: auth.thongBao,
     };
+  }
+
+  const kiemTraCa = await yeuCauCaDangMoChoLeTan(auth.nguoiDung.vaiTro);
+  if (!kiemTraCa.ok) {
+    return { ok: false, maLoi: "CHUA_MO_CA", thongBao: kiemTraCa.thongBao };
   }
 
   if (!input.xacNhanDieuKhoan) {

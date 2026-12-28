@@ -33,6 +33,7 @@ export interface RoleDashboardData {
   readonly linkTatCa: string;
   readonly nhanLinkTatCa: string;
   readonly loiTaiDuLieu: string | null;
+  readonly coCaDangMo?: boolean;
 }
 
 /** Lỗi đầu tiên trong các truy vấn song song — không nuốt lỗi lệch lược đồ. */
@@ -297,6 +298,7 @@ export async function layDuLieuDashboardTheoVaiTro(
       linkTatCa: "/le-tan/hom-nay",
       nhanLinkTatCa: "Mở lịch hôm nay →",
       loiTaiDuLieu: loiDauTien(sanRes, caRes, luotRes, luotCountRes, choThuCountRes, tbRes),
+      coCaDangMo: Boolean(caDangMo),
     };
   }
 

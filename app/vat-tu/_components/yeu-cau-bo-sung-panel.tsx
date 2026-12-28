@@ -15,6 +15,7 @@ const NHAN_TRANG_THAI_YEU_CAU: Record<string, string> = {
 };
 
 interface YeuCauBoSungPanelProps {
+  readonly laChuTrungTam: boolean;
   readonly matHang: readonly HangHoaKhoRow[];
   readonly yeuCauBoSung: readonly YeuCauBoSungRow[];
   readonly isPending: boolean;
@@ -26,15 +27,19 @@ interface YeuCauBoSungPanelProps {
     },
     onSuccess: () => void,
   ) => void;
-  readonly onApprove: (yeuCauId: string) => void;
+  readonly onUpdateStatus: (
+    yeuCauId: string,
+    trangThai: "da_duyet" | "tu_choi" | "da_nhap_kho",
+  ) => void;
 }
 
 export function YeuCauBoSungPanel({
+  laChuTrungTam,
   matHang,
   yeuCauBoSung,
   isPending,
   onCreate,
-  onApprove,
+  onUpdateStatus,
 }: YeuCauBoSungPanelProps) {
   const matHangThap = matHang.filter((m) => m.so_luong_kha_dung <= m.muc_canh_bao);
   const [bsHangHoaId, setBsHangHoaId] = useState(matHangThap[0]?.id ?? matHang[0]?.id ?? "");
@@ -123,13 +128,36 @@ export function YeuCauBoSungPanel({
                   {NHAN_TRANG_THAI_YEU_CAU[yc.trang_thai] ?? yc.trang_thai})
                 </span>
                 {yc.trang_thai === "cho_duyet" ? (
+                  laChuTrungTam ? (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={isPending}
+                        onClick={() => onUpdateStatus(yc.id, "da_duyet")}
+                        className={buttonClasses({ variant: "accent", size: "sm" })}
+                      >
+                        Duyệt yêu cầu
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isPending}
+                        onClick={() => onUpdateStatus(yc.id, "tu_choi")}
+                        className={buttonClasses({ variant: "danger", size: "sm" })}
+                      >
+                        Từ chối
+                      </button>
+                    </div>
+                  ) : (
+                    <span className="text-[var(--ink-muted)]">Chờ Chủ trung tâm duyệt</span>
+                  )
+                ) : yc.trang_thai === "da_duyet" ? (
                   <button
                     type="button"
                     disabled={isPending}
-                    onClick={() => onApprove(yc.id)}
-                    className={buttonClasses({ variant: "accent", size: "sm" })}
+                    onClick={() => onUpdateStatus(yc.id, "da_nhap_kho")}
+                    className={buttonClasses({ variant: "forest", size: "sm" })}
                   >
-                    Duyệt yêu cầu
+                    Xác nhận đã nhập kho
                   </button>
                 ) : null}
               </li>

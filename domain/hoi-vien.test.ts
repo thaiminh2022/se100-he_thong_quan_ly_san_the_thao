@@ -57,4 +57,30 @@ describe("HoiVien", () => {
     });
     expect(thieuHang.ok).toBe(false);
   });
+
+  it("hỗ trợ checklist đối tượng áp dụng linh hoạt gồm cả khách vãng lai", () => {
+    const voucherVangLai: ThongTinVoucher = {
+      ...VOUCHER_MAU,
+      hangApDung: ["khach_vang_lai", "vang"],
+      giamToiDa: null,
+    };
+
+    expect(
+      hv.tinhGiamGiaVoucher({
+        voucher: voucherVangLai,
+        tongTruocGiam: 400_000,
+        hangKhachHang: "khach_vang_lai",
+        ngayHienTaiYYYYMMDD: "2026-12-15",
+      }),
+    ).toEqual({ ok: true, soTienGiam: 80_000 });
+
+    expect(
+      hv.tinhGiamGiaVoucher({
+        voucher: voucherVangLai,
+        tongTruocGiam: 400_000,
+        hangKhachHang: "bac",
+        ngayHienTaiYYYYMMDD: "2026-12-15",
+      }).ok,
+    ).toBe(false);
+  });
 });

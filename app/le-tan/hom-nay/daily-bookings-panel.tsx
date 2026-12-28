@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
+import { ThongBaoCoLink } from "@/components/ui/toast";
 import type { KetQuaPhuPhiQuaGio } from "@/domain/phu-phi-qua-gio";
 import {
   type TrangThaiLuotDat,
@@ -117,7 +118,7 @@ export function DailyBookingsPanel({
           role="alert"
           className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] px-4 py-3 text-sm text-[var(--status-crimson)]"
         >
-          {loi}
+          <ThongBaoCoLink text={loi} />
         </div>
       ) : null}
 

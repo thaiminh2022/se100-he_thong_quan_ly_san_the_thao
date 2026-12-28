@@ -1,7 +1,34 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { IconClose } from "@/components/ui/icons";
+
+const NHAN_LINK_CA_LAM = "Ca làm & Chốt ca";
+
+export function ThongBaoCoLink({ text }: { readonly text: string }) {
+  if (!text.includes(NHAN_LINK_CA_LAM)) {
+    return <>{text}</>;
+  }
+  const parts = text.split(NHAN_LINK_CA_LAM);
+  return (
+    <>
+      {parts.map((part, idx) => (
+        <span key={idx}>
+          {part}
+          {idx < parts.length - 1 ? (
+            <Link
+              href="/le-tan/ca-lam"
+              className="font-bold underline decoration-current underline-offset-2 hover:opacity-80"
+            >
+              {NHAN_LINK_CA_LAM}
+            </Link>
+          ) : null}
+        </span>
+      ))}
+    </>
+  );
+}
 
 export interface ToastMessage {
   readonly ok: boolean;
@@ -28,10 +55,20 @@ export function ToastNotice({
   const nextIdRef = useRef(1);
   const timersRef = useRef(new Map<number, { fade: number; remove: number }>());
   const onCloseRef = useRef(onClose);
+  const hadItemsRef = useRef(false);
 
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
+
+  useEffect(() => {
+    if (items.length > 0) {
+      hadItemsRef.current = true;
+    } else if (hadItemsRef.current) {
+      hadItemsRef.current = false;
+      onCloseRef.current();
+    }
+  }, [items.length]);
 
   useEffect(() => {
     const timers = timersRef.current;
@@ -76,13 +113,7 @@ export function ToastNotice({
 
     const remove = window.setTimeout(() => {
       timersRef.current.delete(id);
-      setItems((prev) => {
-        const remaining = prev.filter((it) => it.id !== id);
-        if (remaining.length === 0) {
-          onCloseRef.current();
-        }
-        return remaining;
-      });
+      setItems((prev) => prev.filter((it) => it.id !== id));
     }, durationMs);
 
     timersRef.current.set(id, { fade, remove });
@@ -99,13 +130,7 @@ export function ToastNotice({
       window.clearTimeout(t.remove);
       timersRef.current.delete(id);
     }
-    setItems((prev) => {
-      const remaining = prev.filter((it) => it.id !== id);
-      if (remaining.length === 0) {
-        onCloseRef.current();
-      }
-      return remaining;
-    });
+    setItems((prev) => prev.filter((it) => it.id !== id));
   }
 
   if (items.length === 0) return null;
@@ -139,7 +164,9 @@ export function ToastNotice({
                 : "border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] text-[var(--status-crimson)]"
             }`}
           >
-            <p className="min-w-0 flex-1 font-medium leading-snug">{item.msg}</p>
+            <p className="min-w-0 flex-1 font-medium leading-snug">
+              <ThongBaoCoLink text={item.msg} />
+            </p>
             <button
               type="button"
               onClick={() => dismissItem(item.id)}

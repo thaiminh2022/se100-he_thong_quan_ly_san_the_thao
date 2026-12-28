@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { kiemTraVaiTroAction } from "@/lib/auth/session";
+import { yeuCauCaDangMoChoLeTan } from "@/lib/ca-lam/guards";
 import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 
@@ -44,6 +45,11 @@ export async function taoYeuCauHoanTienAction(input: {
   const auth = await kiemTraVaiTroAction(["chu_trung_tam", "le_tan", "ke_toan"]);
   if (!auth.ok) {
     return { ok: false, maLoi: "KHONG_CO_QUYEN", thongBao: auth.thongBao };
+  }
+
+  const checkCa = await yeuCauCaDangMoChoLeTan(auth.nguoiDung.vaiTro);
+  if (!checkCa.ok) {
+    return { ok: false, maLoi: "CHUA_MO_CA", thongBao: checkCa.thongBao };
   }
 
   const supabase = await createClient();
