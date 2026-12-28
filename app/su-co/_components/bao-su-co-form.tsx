@@ -32,10 +32,19 @@ export function BaoSuCoForm({ laNhanVien, danhSachSan, isPending, onSubmit }: Ba
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    onSubmit({ sanId, viTriChiTiet, mucDo, moTa, chanDatSan }, () => {
-      setViTriChiTiet("");
-      setMoTa("");
-    });
+    onSubmit(
+      {
+        sanId,
+        viTriChiTiet,
+        mucDo: laNhanVien ? mucDo : "trung_binh",
+        moTa,
+        chanDatSan: laNhanVien ? chanDatSan : false,
+      },
+      () => {
+        setViTriChiTiet("");
+        setMoTa("");
+      },
+    );
   }
 
   return (
@@ -60,21 +69,23 @@ export function BaoSuCoForm({ laNhanVien, danhSachSan, isPending, onSubmit }: Ba
           </Select>
         </div>
 
-        <div>
-          <FieldLabel htmlFor="mucDoSuCo" className="sm:text-xs">
-            Mức độ
-          </FieldLabel>
-          <Select
-            id="mucDoSuCo"
-            value={mucDo}
-            onChange={(e) => setMucDo(e.target.value as "thap" | "trung_binh" | "nghiem_trong")}
-            className="mt-1"
-          >
-            <option value="thap">Thấp</option>
-            <option value="trung_binh">Trung bình</option>
-            <option value="nghiem_trong">Nghiêm trọng</option>
-          </Select>
-        </div>
+        {laNhanVien ? (
+          <div>
+            <FieldLabel htmlFor="mucDoSuCo" className="sm:text-xs">
+              Mức độ
+            </FieldLabel>
+            <Select
+              id="mucDoSuCo"
+              value={mucDo}
+              onChange={(e) => setMucDo(e.target.value as "thap" | "trung_binh" | "nghiem_trong")}
+              className="mt-1"
+            >
+              <option value="thap">Thấp</option>
+              <option value="trung_binh">Trung bình</option>
+              <option value="nghiem_trong">Nghiêm trọng</option>
+            </Select>
+          </div>
+        ) : null}
 
         <div>
           <FieldLabel htmlFor="viTriSuCo" className="sm:text-xs">
@@ -91,8 +102,8 @@ export function BaoSuCoForm({ laNhanVien, danhSachSan, isPending, onSubmit }: Ba
           />
         </div>
 
-        <div className="flex items-end pb-2">
-          {laNhanVien ? (
+        {laNhanVien ? (
+          <div className="flex items-end pb-2">
             <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[var(--ink-secondary)]">
               <input
                 type="checkbox"
@@ -102,12 +113,8 @@ export function BaoSuCoForm({ laNhanVien, danhSachSan, isPending, onSubmit }: Ba
               />
               Chuyển sân sang Bảo trì &amp; chặn đặt mới
             </label>
-          ) : (
-            <p className="text-xs text-[var(--ink-secondary)]">
-              Lễ tân sẽ kiểm tra và xác nhận trước khi sân chuyển sang Bảo trì.
-            </p>
-          )}
-        </div>
+          </div>
+        ) : null}
 
         <div className="sm:col-span-2">
           <FieldLabel htmlFor="moTaSuCo" className="sm:text-xs">
@@ -124,7 +131,14 @@ export function BaoSuCoForm({ laNhanVien, danhSachSan, isPending, onSubmit }: Ba
           />
         </div>
 
-        <div className="flex justify-end sm:col-span-2">
+        <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
+          {!laNhanVien ? (
+            <p className="text-xs text-[var(--ink-secondary)]">
+              Lễ tân sẽ kiểm tra, đánh giá mức độ sự cố và chuyển xử lý.
+            </p>
+          ) : (
+            <span />
+          )}
           <button
             type="submit"
             disabled={isPending}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { FieldLabel, Select } from "@/components/ui/field";
 import { ListSearchBar, khopTuKhoa } from "@/components/ui/list-search-bar";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { dinhDangNgayGioVN } from "@/lib/dat-san/types";
@@ -14,7 +15,11 @@ interface TicketListTableProps {
   readonly laQuanLyQuay: boolean;
   readonly isPending: boolean;
   readonly onCapNhatTicket: (suCoId: string, trangThai: "dang_xu_ly" | "da_khac_phuc") => void;
-  readonly onXacNhanTicket: (suCoId: string) => void;
+  readonly onXacNhanTicket: (
+    suCoId: string,
+    mucDo: "thap" | "trung_binh" | "nghiem_trong",
+    chanDatSan: boolean,
+  ) => void;
 }
 
 export function TicketListTable({
@@ -27,6 +32,9 @@ export function TicketListTable({
 }: TicketListTableProps) {
   const [tuKhoa, setTuKhoa] = useState("");
   const [locTrangThai, setLocTrangThai] = useState("tat_ca");
+  const [ticketDangPhanLoai, setTicketDangPhanLoai] = useState<SuCoRow | null>(null);
+  const [mucDoChon, setMucDoChon] = useState<"thap" | "trung_binh" | "nghiem_trong">("trung_binh");
+  const [chanSanChon, setChanSanChon] = useState(true);
 
   const danhSachLoc = danhSachTicket.filter((sc) => {
     if (locTrangThai !== "tat_ca" && sc.trang_thai !== locTrangThai) return false;
@@ -40,6 +48,18 @@ export function TicketListTable({
       sc.nguoi_bao_ten,
     );
   });
+
+  function moModalPhanLoai(sc: SuCoRow) {
+    setTicketDangPhanLoai(sc);
+    setMucDoChon(sc.muc_do ?? "trung_binh");
+    setChanSanChon(true);
+  }
+
+  function xacNhanPhanLoai() {
+    if (!ticketDangPhanLoai) return;
+    onXacNhanTicket(ticketDangPhanLoai.id, mucDoChon, chanSanChon);
+    setTicketDangPhanLoai(null);
+  }
 
   return (
     <Panel className="overflow-hidden">
@@ -90,10 +110,14 @@ export function TicketListTable({
             {danhSachLoc.map((sc) => {
               const md = NHAN_MUC_DO[sc.muc_do];
               const tt = NHAN_TRANG_THAI[sc.trang_thai];
-              const choXacNhan =
+              const choPhanLoai =
+                sc.nguoi_bao_vai_tro === "khach_hang" &&
+                sc.trang_thai === "moi" &&
+                !sc.chan_dat_san;
+              const choChanSan =
                 sc.nguoi_bao_vai_tro === "khach_hang" &&
                 !sc.chan_dat_san &&
-                sc.trang_thai !== "da_khac_phuc";
+                sc.trang_thai === "dang_xu_ly";
               return (
                 <tr key={sc.id} className="transition-colors hover:bg-[var(--bg-subtle)]/40">
                   <td className="px-4 py-2.5">
@@ -109,16 +133,22 @@ export function TicketListTable({
                     <p className="text-[var(--ink-secondary)]">{sc.mo_ta}</p>
                   </td>
                   <td className="px-4 py-2.5 text-xs">
-                    <StatusBadge tone={md.tone} shape="tag">
-                      {md.label}
-                    </StatusBadge>
+                    {choPhanLoai ? (
+                      <StatusBadge tone="neutral" shape="tag">
+                        Chờ phân loại
+                      </StatusBadge>
+                    ) : (
+                      <StatusBadge tone={md.tone} shape="tag">
+                        {md.label}
+                      </StatusBadge>
+                    )}
                   </td>
                   <td className="space-y-1 px-4 py-2.5 text-xs">
                     <StatusBadge tone={tt.tone} dot>
                       {tt.label}
                     </StatusBadge>
-                    {choXacNhan ? (
-                      <p className="text-[var(--status-amber)]">Chờ xác nhận chặn sân</p>
+                    {choPhanLoai ? (
+                      <p className="text-[var(--status-amber)]">Chờ lễ tân phân loại mức độ</p>
                     ) : null}
                   </td>
                   <td className="px-4 py-2.5 text-xs text-[var(--ink-secondary)]">
@@ -129,7 +159,7 @@ export function TicketListTable({
                   </td>
                   {laNhanVien ? (
                     <td className="space-x-1 whitespace-nowrap px-4 py-2.5 text-right">
-                      {sc.trang_thai === "moi" ? (
+                      {sc.trang_thai === "moi" && !choPhanLoai ? (
                         <button
                           type="button"
                           disabled={isPending}
@@ -139,14 +169,24 @@ export function TicketListTable({
                           Tiếp nhận
                         </button>
                       ) : null}
-                      {laQuanLyQuay && choXacNhan ? (
+                      {laQuanLyQuay && choPhanLoai ? (
                         <button
                           type="button"
                           disabled={isPending}
-                          onClick={() => onXacNhanTicket(sc.id)}
+                          onClick={() => moModalPhanLoai(sc)}
+                          className={buttonClasses({ variant: "forest", size: "sm" })}
+                        >
+                          Phân loại &amp; xác nhận
+                        </button>
+                      ) : null}
+                      {laQuanLyQuay && choChanSan ? (
+                        <button
+                          type="button"
+                          disabled={isPending}
+                          onClick={() => moModalPhanLoai(sc)}
                           className={buttonClasses({ variant: "danger", size: "sm" })}
                         >
-                          Xác nhận &amp; chặn sân
+                          Chặn sân
                         </button>
                       ) : null}
                       {laQuanLyQuay && sc.trang_thai !== "da_khac_phuc" ? (
@@ -177,6 +217,106 @@ export function TicketListTable({
           </tbody>
         </table>
       </div>
+
+      {ticketDangPhanLoai ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[1px]"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !isPending) {
+              setTicketDangPhanLoai(null);
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="phan-loai-su-co-title"
+            style={{ boxShadow: "var(--shadow-overlay)" }}
+            className="w-full max-w-md rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5"
+          >
+            <h2
+              id="phan-loai-su-co-title"
+              className="text-base font-bold text-[var(--ink-primary)]"
+            >
+              Phân loại &amp; xác nhận sự cố
+            </h2>
+            <p className="mt-1 text-xs text-[var(--ink-secondary)]">
+              Ticket{" "}
+              <strong className="font-ledger text-[var(--ink-primary)]">
+                {ticketDangPhanLoai.ma_ticket}
+              </strong>{" "}
+              ·{" "}
+              {ticketDangPhanLoai.san
+                ? `${ticketDangPhanLoai.san.ma_san} – ${ticketDangPhanLoai.san.ten_san}`
+                : ticketDangPhanLoai.san_id}
+            </p>
+            <p className="mt-2 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3 text-xs text-[var(--ink-secondary)]">
+              <strong className="text-[var(--ink-primary)]">
+                {ticketDangPhanLoai.vi_tri_chi_tiet}:
+              </strong>{" "}
+              {ticketDangPhanLoai.mo_ta}
+            </p>
+
+            <div className="mt-4 space-y-3">
+              <div>
+                <FieldLabel htmlFor="mucDoPhanLoai" className="sm:text-xs">
+                  Đánh giá mức độ sự cố
+                </FieldLabel>
+                <Select
+                  id="mucDoPhanLoai"
+                  value={mucDoChon}
+                  onChange={(e) =>
+                    setMucDoChon(e.target.value as "thap" | "trung_binh" | "nghiem_trong")
+                  }
+                  className="mt-1"
+                >
+                  <option value="thap">Thấp (không ảnh hưởng ngay đến thi đấu)</option>
+                  <option value="trung_binh">Trung bình (cần kiểm tra sớm)</option>
+                  <option value="nghiem_trong">Nghiêm trọng (cần dừng sân ngay)</option>
+                </Select>
+              </div>
+
+              <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[var(--ink-secondary)]">
+                <input
+                  type="checkbox"
+                  checked={chanSanChon}
+                  onChange={(e) => setChanSanChon(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-[var(--border-control)] text-[var(--emerald-accent)]"
+                />
+                <span>
+                  Chuyển sân sang <strong>Bảo trì</strong> và tạm chặn đặt lịch mới
+                </span>
+              </label>
+            </div>
+
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() => setTicketDangPhanLoai(null)}
+                className={buttonClasses({ variant: "secondary", size: "md" })}
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={xacNhanPhanLoai}
+                className={buttonClasses({
+                  variant: chanSanChon ? "danger" : "forest",
+                  size: "md",
+                })}
+              >
+                {isPending
+                  ? "Đang xử lý…"
+                  : chanSanChon
+                    ? "Xác nhận & chặn sân"
+                    : "Xác nhận & chuyển xử lý"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </Panel>
   );
 }
