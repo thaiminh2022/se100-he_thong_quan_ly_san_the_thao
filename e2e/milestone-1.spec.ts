@@ -337,9 +337,11 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
       await pageKhach2.goto("/lich-trong");
       await pageKhach2.getByRole("button", { name: "Ngày mai" }).click();
 
+      await expect(pageKhach2.getByText(/Cập nhật trực tiếp/i)).toBeVisible({ timeout: 15_000 });
       const slotRealtimeKhach2 = pageKhach2.getByTestId(`slot-${maSanRealtime}-${gioSlotRealtime}`);
       await expect(slotRealtimeKhach2).toHaveAttribute("data-trang-thai", "trong");
       await slotRealtimeKhach2.click();
+      await expect(slotRealtimeKhach2).toHaveAttribute("aria-pressed", "true");
       await pageKhach2.getByRole("checkbox").check();
       await pageKhach2.getByRole("button", { name: /Xác nhận đặt sân/i }).click();
       await expect(pageKhach2).toHaveURL(/\/dat-san\/LD-/);
@@ -378,19 +380,18 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
 
       await page.getByRole("button", { name: "Thanh toán thành công" }).click();
       await expect(page.getByRole("status")).toContainText("Đã xác nhận");
-      await expect(page.getByText("Lượt đặt: Đã xác nhận")).toBeVisible();
-      await expect(page.getByText("Thanh toán: Đã thu cọc")).toBeVisible();
+      await expect(page.getByText("Lượt đặt: Đã xác nhận", { exact: true })).toBeVisible();
+      await expect(page.getByText("Thanh toán: Đã thu cọc", { exact: true })).toBeVisible();
       await expect(page.getByRole("button", { name: "Thanh toán thành công" })).toHaveCount(0);
 
-      const soGiaoDichTextTruoc = await page
-        .getByRole("heading", { name: /Lịch sử giao dịch của lượt đặt/i })
-        .textContent();
+      const lichSuGiaoDichHeading = page.getByRole("heading", {
+        name: /Lịch sử giao dịch của lượt đặt/i,
+      });
+      await expect(lichSuGiaoDichHeading).toHaveText("Lịch sử giao dịch của lượt đặt (1)");
 
       await page.getByRole("button", { name: /Gửi lại webhook cùng mã/i }).click();
       await expect(page.getByRole("status")).toContainText(/không ghi tiền lần 2/i);
-      await expect(
-        page.getByRole("heading", { name: /Lịch sử giao dịch của lượt đặt/i }),
-      ).toHaveText(soGiaoDichTextTruoc ?? "");
+      await expect(lichSuGiaoDichHeading).toHaveText("Lịch sử giao dịch của lượt đặt (1)");
       await page.getByRole("link", { name: /Về chi tiết lượt đặt/ }).click();
       await expect(page.getByTestId("trang-thai-thanh-toan")).toContainText("Đã thu cọc");
       await expect(page.getByRole("link", { name: /Thanh toán cọc/ })).toHaveCount(0);

@@ -62,7 +62,7 @@ export function CourtZoneSchematic({
         <span className="font-semibold text-[var(--bg-surface)]">Sơ đồ 3 phân khu mặt sân</span>
         <span className="font-ledger text-balance text-[var(--court-open-line)]">
           {tuCoSoDuLieu
-            ? `${sanTrong} sẵn sàng · ${sanDangDung} đang chơi · ${sanBaoTri} bảo\u00a0trì`
+            ? `${sanTrong} sẵn sàng · ${sanDangDung} đang dùng · ${sanBaoTri} bảo\u00a0trì`
             : "Chưa cập nhật tình trạng sân"}
         </span>
       </div>
@@ -73,10 +73,10 @@ export function CourtZoneSchematic({
           <Link
             href="/lich-trong?mon=cau_long"
             aria-label="Xem lịch trống 10 sân Cầu lông tại Nhà A"
-            className="group block rounded-[3px] border border-[var(--court-border)] bg-[var(--court-surface)] p-3 transition-colors hover:border-[var(--court-open-line)] focus-visible:outline-2 focus-visible:outline-[var(--court-open-line)] sm:col-span-7"
+            className="group block rounded-[3px] border border-[var(--court-border)] bg-[var(--court-surface)] p-3 transition-colors hover:border-[var(--court-open-line)] focus-visible:outline-2 focus-visible:outline-[var(--court-open-line)] sm:col-span-6"
           >
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-bold tracking-wide text-[var(--emerald-tint)] group-hover:text-[var(--court-open-line)]">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs">
+              <span className="whitespace-nowrap font-bold tracking-wide text-[var(--emerald-tint)] group-hover:text-[var(--court-open-line)]">
                 NHÀ A · CẦU LÔNG
               </span>
               <span className="font-ledger font-semibold text-[var(--court-open-line)] whitespace-nowrap">
@@ -108,14 +108,14 @@ export function CourtZoneSchematic({
           <Link
             href="/lich-trong?mon=pickleball"
             aria-label="Xem lịch trống 6 sân Pickleball tại Khu B"
-            className="group block rounded-[3px] border border-[var(--court-border)] bg-[var(--court-surface)] p-3 transition-colors hover:border-[var(--court-open-line)] focus-visible:outline-2 focus-visible:outline-[var(--court-open-line)] sm:col-span-5"
+            className="group block rounded-[3px] border border-[var(--court-border)] bg-[var(--court-surface)] p-3 transition-colors hover:border-[var(--court-open-line)] focus-visible:outline-2 focus-visible:outline-[var(--court-open-line)] sm:col-span-6"
           >
-            <div className="flex items-center justify-between gap-1.5 text-xs">
-              <span className="font-bold tracking-wide text-[var(--emerald-tint)] group-hover:text-[var(--court-open-line)]">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs">
+              <span className="whitespace-nowrap font-bold tracking-wide text-[var(--emerald-tint)] group-hover:text-[var(--court-open-line)]">
                 KHU B · PICKLEBALL
               </span>
               <span className="font-ledger font-semibold text-[var(--court-open-line)] whitespace-nowrap">
-                PB-01–06
+                PB-01 – PB-06
               </span>
             </div>
             <div className="mt-2.5 grid grid-cols-3 gap-1.5">
@@ -191,7 +191,7 @@ export function CourtZoneSchematic({
                 aria-hidden="true"
                 className="h-2.5 w-2.5 rounded-[2px] border border-[var(--court-busy-line)] bg-[var(--court-busy)]"
               />
-              Đang chơi
+              Đang dùng
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span

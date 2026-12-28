@@ -192,8 +192,7 @@ async function LivePricingSection() {
                               </span>
                             </div>
                             <p className="mt-1 text-xs text-[var(--ink-muted)]">
-                              Mã: <span className="font-ledger">{row.ma_bang_gia}</span> · Hiệu lực
-                              từ {formatNgay(row.hieu_luc_tu)}
+                              Hiệu lực từ {formatNgay(row.hieu_luc_tu)}
                               {row.het_han_tu ? ` đến trước ${formatNgay(row.het_han_tu)}` : ""}
                             </p>
                           </li>

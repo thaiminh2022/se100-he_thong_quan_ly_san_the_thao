@@ -99,7 +99,7 @@ export function CourtAgendaList({
                 {mocTrongTheoBuoi.map((nhom) => (
                   <div key={nhom.id} className="space-y-1.5">
                     <p className="text-xs font-semibold text-[var(--ink-secondary)]">{nhom.nhan}</p>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6">
                       {nhom.slotsTrong.map((phut) => {
                         const dangDuocChon =
                           sanIdChon === san.id &&
