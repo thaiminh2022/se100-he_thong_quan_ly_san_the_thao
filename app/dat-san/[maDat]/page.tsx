@@ -19,12 +19,14 @@ import {
   dinhDangTienVnd,
 } from "@/lib/dat-san/types";
 import { createPublicClient } from "@/lib/supabase/public";
+import { createClient } from "@/lib/supabase/server";
 import {
   nhanTrangThaiGiaoDich,
   nhanTrangThaiLuotDat,
   nhanTrangThaiThanhToan,
 } from "@/lib/ui/status-labels";
 import { BookingActionsPanel } from "./booking-actions-panel";
+import { CustomerRentalDamagePanel, type PhieuThueKhachItem } from "./customer-rental-damage-panel";
 import { HoldCountdown } from "./hold-countdown";
 
 export const metadata: Metadata = {
@@ -113,6 +115,30 @@ async function ChiTietDatSanNoiDung({
 
   const trangThaiDat = nhanTrangThaiLuotDat(chiTiet.trang_thai);
   const trangThaiThanhToan = nhanTrangThaiThanhToan(chiTiet.trang_thai_thanh_toan);
+
+  let phieuThueKhach: PhieuThueKhachItem[] = [];
+  if (nguoiDung?.loai === "khach_hang") {
+    const supabase = await createClient();
+    const { data: ptRows } = await supabase
+      .from("phieu_thue_dung_cu")
+      .select(
+        "id, ma_phieu_thue, so_luong, tien_coc_dung_cu, trang_thai, hang_hoa:hang_hoa_id(ten_hang)",
+      )
+      .eq("luot_dat_id", chiTiet.id)
+      .order("created_at", { ascending: true });
+
+    phieuThueKhach = (ptRows ?? []).map((p) => {
+      const hh = Array.isArray(p.hang_hoa) ? p.hang_hoa[0] : p.hang_hoa;
+      return {
+        id: p.id,
+        ma_phieu_thue: p.ma_phieu_thue,
+        ten_hang: (hh as { ten_hang?: string } | null)?.ten_hang ?? "Dụng cụ",
+        so_luong: p.so_luong,
+        tien_coc_dung_cu: p.tien_coc_dung_cu,
+        trang_thai: p.trang_thai,
+      };
+    });
+  }
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -424,6 +450,11 @@ async function ChiTietDatSanNoiDung({
           </div>
         </Panel>
       </div>
+
+      {/* Dụng cụ thuê kèm lượt đặt (khách hàng có thể báo hư hỏng / mất) */}
+      {nguoiDung?.loai === "khach_hang" && phieuThueKhach.length > 0 ? (
+        <CustomerRentalDamagePanel maDat={chiTiet.ma_dat} phieuThue={phieuThueKhach} />
+      ) : null}
 
       {/* Lịch sử giao dịch gắn với lượt đặt (nếu có) */}
       {chiTiet.giao_dich_thanh_toan.length > 0 ? (

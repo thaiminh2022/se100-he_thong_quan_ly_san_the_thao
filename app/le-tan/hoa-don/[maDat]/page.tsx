@@ -74,7 +74,7 @@ async function HoaDonNoiDung({ params }: { readonly params: Promise<{ readonly m
     supabase
       .from("phieu_thue_dung_cu")
       .select(
-        "id, ma_phieu_thue, so_luong, don_gia_thue, tien_coc_dung_cu, trang_thai, da_hoan_coc_dung_cu, hang_hoa:hang_hoa_id ( ten_hang )",
+        "id, ma_phieu_thue, so_luong, don_gia_thue, tien_coc_dung_cu, trang_thai, da_hoan_coc_dung_cu, hang_hoa:hang_hoa_id ( ten_hang, gia_thue, tien_coc_mac_dinh, gia_tri_mua_moi )",
       )
       .eq("luot_dat_id", ld.id)
       .order("created_at", { ascending: true }),
@@ -104,13 +104,22 @@ async function HoaDonNoiDung({ params }: { readonly params: Promise<{ readonly m
 
   const phieuThue: PhieuThueRow[] = (ptRes.data ?? []).map((p) => {
     const hh = Array.isArray(p.hang_hoa) ? p.hang_hoa[0] : p.hang_hoa;
+    const hhObj = hh as {
+      ten_hang?: string;
+      gia_thue?: number;
+      tien_coc_mac_dinh?: number;
+      gia_tri_mua_moi?: number;
+    } | null;
     return {
       id: p.id,
       ma_phieu_thue: p.ma_phieu_thue,
-      ten_hang: (hh as { ten_hang?: string } | null)?.ten_hang ?? "Dụng cụ",
+      ten_hang: hhObj?.ten_hang ?? "Dụng cụ",
       so_luong: p.so_luong,
       don_gia_thue: p.don_gia_thue,
       tien_coc_dung_cu: p.tien_coc_dung_cu,
+      gia_thue: hhObj?.gia_thue ?? p.don_gia_thue,
+      tien_coc_mac_dinh: hhObj?.tien_coc_mac_dinh ?? p.tien_coc_dung_cu,
+      gia_tri_mua_moi: hhObj?.gia_tri_mua_moi ?? 0,
       trang_thai: p.trang_thai,
       da_hoan_coc_dung_cu: p.da_hoan_coc_dung_cu,
     };

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { kiemTraVaiTroAction } from "@/lib/auth/session";
+import { kiemTraVaiTroAction, layNguoiDungHienTai } from "@/lib/auth/session";
 import { yeuCauCaDangMoChoLeTan } from "@/lib/ca-lam/guards";
 import { chuanHoaDanhSachAnh } from "@/lib/storage/anh-dinh-kem";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -140,6 +140,7 @@ export async function capNhatYeuCauBoSungAction(input: {
 
 export async function xuLyHuHongDungCuAction(input: {
   readonly phieuThueId: string;
+  readonly maDat?: string;
   readonly tinhTrang: "hu_hong" | "mat";
   readonly mucDoHuHong: "nhe" | "nang" | "mat";
   readonly mucDenXacNhan: number;
@@ -198,8 +199,94 @@ export async function xuLyHuHongDungCuAction(input: {
 
   revalidatePath("/vat-tu");
   revalidatePath("/le-tan/hom-nay");
+  if (input.maDat) {
+    revalidatePath(`/le-tan/hoa-don/${encodeURIComponent(input.maDat)}`);
+  }
   return {
     ok: true,
     thongBao: `Đã lập phiếu báo hỏng ${res.ma_phieu_bao_hong ?? ""} và cộng ${res.muc_den_xac_nhan?.toLocaleString("vi-VN") ?? 0} đ vào hóa đơn.`,
+  };
+}
+
+export async function khachBaoHuHongDungCuAction(input: {
+  readonly phieuThueId: string;
+  readonly maDat: string;
+  readonly moTa: string;
+  readonly anhDinhKem?: readonly string[];
+}): Promise<{ ok: boolean; thongBao: string }> {
+  const nguoiDung = await layNguoiDungHienTai();
+  if (!nguoiDung || nguoiDung.loai !== "khach_hang" || !nguoiDung.khachHangId) {
+    return { ok: false, thongBao: "Vui lòng đăng nhập bằng tài khoản khách hàng." };
+  }
+
+  const moTa = input.moTa.trim();
+  if (!moTa) {
+    return { ok: false, thongBao: "Vui lòng mô tả tình trạng hư hỏng / mất dụng cụ." };
+  }
+
+  const admin = createAdminClient();
+  const { data: pt, error: ptErr } = await admin
+    .from("phieu_thue_dung_cu")
+    .select(
+      "id, ma_phieu_thue, trang_thai, hang_hoa:hang_hoa_id(ten_hang), luot_dat:luot_dat_id(id, ma_dat, khach_hang_id, san_id)",
+    )
+    .eq("id", input.phieuThueId)
+    .maybeSingle();
+
+  if (ptErr || !pt) {
+    return { ok: false, thongBao: "Không tìm thấy phiếu thuê dụng cụ." };
+  }
+
+  const ld = Array.isArray(pt.luot_dat) ? pt.luot_dat[0] : pt.luot_dat;
+  const hh = Array.isArray(pt.hang_hoa) ? pt.hang_hoa[0] : pt.hang_hoa;
+  if (!ld || ld.khach_hang_id !== nguoiDung.khachHangId) {
+    return { ok: false, thongBao: "Bạn không có quyền báo cáo trên phiếu thuê này." };
+  }
+
+  if (pt.trang_thai !== "dang_thue") {
+    return { ok: false, thongBao: "Phiếu thuê này đã được xử lý trước đó." };
+  }
+
+  const anhHopLe = chuanHoaDanhSachAnh(input.anhDinhKem);
+  const tenHang = (hh as { ten_hang?: string } | null)?.ten_hang ?? "Dụng cụ thuê";
+  const tieuDe = `Khách báo hỏng dụng cụ ${pt.ma_phieu_thue} (${ld.ma_dat})`;
+  const noiDung = `${nguoiDung.hoTen} báo hư hỏng/mất ${tenHang}: ${moTa}${
+    anhHopLe.length > 0 ? ` (${anhHopLe.length} ảnh minh chứng đính kèm: ${anhHopLe[0]})` : ""
+  }`;
+  const ts = Date.now();
+
+  const { error: tbErr } = await admin.from("thong_bao_noi_bo").insert([
+    {
+      ma_chong_trung: `khach_bao_hong:${pt.id}:${ts}:le_tan`,
+      loai: "bao_hong_dung_cu_khach",
+      vai_tro_nhan: "le_tan",
+      tieu_de: tieuDe,
+      noi_dung: noiDung,
+      san_id: ld.san_id,
+    },
+    {
+      ma_chong_trung: `khach_bao_hong:${pt.id}:${ts}:quan_ly_vat_tu`,
+      loai: "bao_hong_dung_cu_khach",
+      vai_tro_nhan: "quan_ly_vat_tu",
+      tieu_de: tieuDe,
+      noi_dung: noiDung,
+      san_id: ld.san_id,
+    },
+  ]);
+
+  if (tbErr) {
+    return {
+      ok: false,
+      thongBao: chuanHoaLoiCSDL(tbErr, "Không thể gửi thông báo báo hỏng dụng cụ."),
+    };
+  }
+
+  revalidatePath(`/dat-san/${encodeURIComponent(input.maDat)}`);
+  revalidatePath(`/le-tan/hoa-don/${encodeURIComponent(input.maDat)}`);
+  revalidatePath("/vat-tu");
+  return {
+    ok: true,
+    thongBao:
+      "Đã gửi báo cáo hư hỏng dụng cụ tới Lễ tân và Quản lý vật tư. Nhân viên sẽ kiểm tra và xác nhận tại quầy.",
   };
 }
