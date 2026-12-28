@@ -56,7 +56,7 @@ export function DanhGiaForm({
               "border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] text-[var(--status-amber)] hover:bg-[var(--status-amber-tint)]",
           })}
         >
-          Đánh giá lượt chơi (1–5 sao)
+          Đánh giá
         </button>
       ) : (
         <form
