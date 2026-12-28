@@ -81,8 +81,8 @@ export default function GiaiDauPage() {
                 Giải đấu thể thao &amp; Đăng ký tham gia
               </h1>
               <p className="text-sm text-[var(--forest-text)]">
-                Đăng ký đội/VĐV và thanh toán lệ phí thử nghiệm. Lịch thi đấu giải dùng chung cơ chế
-                khóa sân chống trùng với lịch đặt sân thường.
+                Đăng ký tham gia giải đấu trực tuyến và thanh toán lệ phí thử nghiệm. Lịch thi đấu
+                giải dùng chung cơ chế khóa sân chống trùng với lịch đặt sân thường.
               </p>
             </div>
           </div>

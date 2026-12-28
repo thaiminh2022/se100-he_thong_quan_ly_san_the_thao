@@ -93,8 +93,8 @@ export function GiaiDauPublicPanel({
                   </p>
                   <p>
                     Lệ phí: <strong className="font-ledger">{dinhDangTienVnd(g.le_phi)}</strong> ·
-                    Quy mô tối đa: <strong className="font-ledger">{g.so_luong_toi_da}</strong>{" "}
-                    đội/VĐV
+                    Giới hạn: <strong className="font-ledger">{g.so_luong_toi_da}</strong> suất đăng
+                    ký
                   </p>
                   {g.mo_ta ? <p className="text-[var(--ink-muted)]">{g.mo_ta}</p> : null}
                 </div>
@@ -131,7 +131,7 @@ export function GiaiDauPublicPanel({
                         onChange={(e) =>
                           setTenDoiMap((prev) => ({ ...prev, [g.id]: e.target.value }))
                         }
-                        placeholder="Tên đội / VĐV"
+                        placeholder="Tên đội hoặc vận động viên"
                         className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--ink-primary)]"
                       />
                       <input
