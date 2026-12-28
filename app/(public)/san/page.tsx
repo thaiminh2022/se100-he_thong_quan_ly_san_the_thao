@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
-import { MetricStrip, Panel, PanelHeader, type MetricItem } from "@/components/ui/panel";
+import { Panel, PanelHeader } from "@/components/ui/panel";
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const metadata: Metadata = {
@@ -115,41 +115,8 @@ async function CourtsDirectory() {
     );
   }
 
-  const countTrong = courts.filter((c) => c.trang_thai === "trong").length;
-  const countDangDung = courts.filter((c) => c.trang_thai === "dang_dung").length;
-  const countBaoTri = courts.filter((c) => c.trang_thai === "bao_tri").length;
-
-  const summaryMetrics: readonly MetricItem[] = [
-    {
-      label: "Tổng số sân",
-      value: String(courts.length),
-      detail: "3 khu vực thi đấu",
-      accent: "default",
-    },
-    {
-      label: "Sẵn sàng",
-      value: String(countTrong),
-      detail: "Có thể chọn đặt lịch",
-      accent: "emerald",
-    },
-    {
-      label: "Đang sử dụng",
-      value: String(countDangDung),
-      detail: "Đang có khách trên sân",
-      accent: "amber",
-    },
-    {
-      label: "Bảo trì",
-      value: String(countBaoTri),
-      detail: "Tạm khóa đặt mới",
-      accent: countBaoTri > 0 ? "crimson" : "default",
-    },
-  ];
-
   return (
     <div className="space-y-8">
-      <MetricStrip items={summaryMetrics} tone="surface" columns={4} />
-
       {THONG_TIN_MON.map((nhom) => {
         const danhSach = courts.filter((c) => c.loai_mon === nhom.loai);
         if (danhSach.length === 0) return null;
