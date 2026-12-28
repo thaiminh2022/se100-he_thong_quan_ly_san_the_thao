@@ -408,7 +408,7 @@ export function LuoiLichTrong({
       const buoc = thamSo.buocThoiGianPhut;
       const lichCuaSan = lichTheoSan.get(san.id) ?? [];
 
-      // Nhấn lại vào ô đang được chọn -> bỏ chọn hoặc thu gọn khoảng chọn
+      // Nhấn lại vào ô đang được chọn -> bỏ chọn hoặc thu gọn cạnh
       if (
         sanIdChon === san.id &&
         tuPhutChon !== null &&
@@ -416,10 +416,14 @@ export function LuoiLichTrong({
         phut >= tuPhutChon &&
         phut < denPhutChon
       ) {
-        if (phut === tuPhutChon || denPhutChon - tuPhutChon <= buoc) {
+        if (denPhutChon - tuPhutChon <= buoc) {
           setSanIdChon("");
           setTuPhutChon(null);
           setDenPhutChon(null);
+          return;
+        }
+        if (phut === tuPhutChon) {
+          setTuPhutChon(phut + buoc);
           return;
         }
         if (phut === denPhutChon - buoc) {
@@ -430,6 +434,27 @@ export function LuoiLichTrong({
         return;
       }
 
+      // Nhấn vào ô trống liền trước khoảng đang chọn trên cùng sân -> mở rộng về trước
+      if (
+        sanIdChon === san.id &&
+        tuPhutChon !== null &&
+        denPhutChon !== null &&
+        phut === tuPhutChon - buoc &&
+        kiemTraKhoangSlotTrong({
+          san,
+          lichCuaSan,
+          ngayYYYYMMDD: ngay,
+          tuPhut: phut,
+          denPhut: denPhutChon,
+          buocPhut: buoc,
+          nowMs,
+        })
+      ) {
+        setTuPhutChon(phut);
+        return;
+      }
+
+      // Nhấn vào ô trống phía sau trên cùng sân -> kéo dài khoảng chọn nếu liền mạch
       if (
         sanIdChon === san.id &&
         tuPhutChon !== null &&
@@ -453,33 +478,12 @@ export function LuoiLichTrong({
         }
       }
 
+      // Chọn mới đúng 1 ô (30 phút)
       setSanIdChon(san.id);
       setTuPhutChon(phut);
-      const denHaiSlot = phut + buoc * 2;
-      const coTheChonHaiSlot =
-        gioMoNgay !== null &&
-        denHaiSlot <= gioMoNgay.gio_dong_phut &&
-        kiemTraKhoangSlotTrong({
-          san,
-          lichCuaSan,
-          ngayYYYYMMDD: ngay,
-          tuPhut: phut,
-          denPhut: denHaiSlot,
-          buocPhut: buoc,
-          nowMs,
-        });
-      setDenPhutChon(coTheChonHaiSlot ? denHaiSlot : phut + buoc);
+      setDenPhutChon(phut + buoc);
     },
-    [
-      denPhutChon,
-      gioMoNgay,
-      lichTheoSan,
-      ngay,
-      nowMs,
-      sanIdChon,
-      thamSo.buocThoiGianPhut,
-      tuPhutChon,
-    ],
+    [denPhutChon, lichTheoSan, ngay, nowMs, sanIdChon, thamSo.buocThoiGianPhut, tuPhutChon],
   );
 
   const onChangeSanNhanh = (idMoi: string) => {
