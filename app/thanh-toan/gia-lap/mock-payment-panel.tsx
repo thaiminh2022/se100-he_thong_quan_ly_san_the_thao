@@ -17,6 +17,7 @@ import {
   batTatLoiCongAction,
   chuyenGiuChoTraQuayAction,
   moPhongThanhToanAction,
+  moPhongThanhToanNhomAction,
   type KetQuaThanhToanGiaLap,
 } from "./actions";
 
@@ -48,6 +49,13 @@ export interface ThongTinThanhToanGiaLap {
   readonly giaoDichGanDay: readonly GiaoDichGanDayItem[];
   readonly congDangLoi: boolean;
   readonly laNhanVienQuay: boolean;
+  readonly nhomThanhToan?: {
+    readonly maNhomDat: string;
+    readonly tongSoLuot: number;
+    readonly soLuotChoCoc: number;
+    readonly tongCocChoThanhToan: number;
+    readonly tongDuKienChoThanhToan: number;
+  } | null;
 }
 
 const DINH_DANG_VND = new Intl.NumberFormat("vi-VN");
@@ -72,18 +80,40 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
   );
   const [phanHoi, setPhanHoi] = useState<KetQuaThanhToanGiaLap | null>(null);
 
-  const choThanhToan = thongTin.trangThai === "cho_coc" || thongTin.laNhanVienQuay;
+  const nhom = thongTin.nhomThanhToan;
+  const laThanhToanNhom = Boolean(nhom && nhom.soLuotChoCoc > 0);
+  const choThanhToan =
+    laThanhToanNhom || thongTin.trangThai === "cho_coc" || thongTin.laNhanVienQuay;
   const badgeDat = nhanTrangThaiLuotDat(thongTin.trangThai);
   const badgeTT = nhanTrangThaiThanhToan(thongTin.trangThaiThanhToan);
 
+  const tienCocHienThi = laThanhToanNhom ? nhom!.tongCocChoThanhToan : thongTin.tienCocYeuCau;
+  const tongDuKienHienThi = laThanhToanNhom ? nhom!.tongDuKienChoThanhToan : thongTin.tongDuKien;
+
   const soTienSeThanhToan =
     mucThanhToan === "toan_bo"
-      ? thongTin.tongDuKien
-      : thongTin.tienCocYeuCau > 0
-        ? thongTin.tienCocYeuCau
-        : thongTin.tongDuKien;
+      ? tongDuKienHienThi
+      : tienCocHienThi > 0
+        ? tienCocHienThi
+        : tongDuKienHienThi;
 
   function guiMoPhong(ketQua: KetQuaGiaoDichWebhook, dungLaiMaCu: boolean) {
+    if (laThanhToanNhom && nhom && !dungLaiMaCu) {
+      startTransition(async () => {
+        const res = await moPhongThanhToanNhomAction({
+          maNhomDat: nhom.maNhomDat,
+          ketQua,
+          mucThanhToan,
+        });
+        setPhanHoi(res);
+        if (res.ketQuaGiaoDich) {
+          setKetQuaGanNhat(res.ketQuaGiaoDich);
+        }
+        router.refresh();
+      });
+      return;
+    }
+
     const maGiaoDich =
       dungLaiMaCu && maGiaoDichGanNhat ? maGiaoDichGanNhat : taoMaGiaoDichMoi(thongTin.maDat);
     const ketQuaGui = dungLaiMaCu && maGiaoDichGanNhat ? ketQuaGanNhat : ketQua;
@@ -129,6 +159,19 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
       </div>
 
       <Panel className="space-y-5 p-6">
+        {nhom ? (
+          <div className="rounded-[var(--radius-control)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] px-4 py-3 text-sm text-[var(--emerald-ink)]">
+            <p className="font-semibold">
+              Thanh toán gộp nhóm <span className="font-ledger">{nhom.maNhomDat}</span> (
+              {nhom.soLuotChoCoc}/{nhom.tongSoLuot} khung giờ đang chờ cọc)
+            </p>
+            <p className="mt-0.5 text-xs">
+              Một lần bấm sẽ xác nhận thanh toán thử nghiệm cho toàn bộ các khung giờ chưa cọc trong
+              nhóm.
+            </p>
+          </div>
+        ) : null}
+
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
@@ -194,16 +237,20 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
           </div>
 
           <div className="min-w-0 border-b border-[var(--border-hairline)] pb-3">
-            <dt className="text-xs font-medium text-[var(--ink-muted)]">Tiền sân (tổng dự kiến)</dt>
+            <dt className="text-xs font-medium text-[var(--ink-muted)]">
+              {laThanhToanNhom ? "Tổng tiền sân cả nhóm" : "Tiền sân (tổng dự kiến)"}
+            </dt>
             <dd className="mt-1 font-ledger text-lg font-bold text-[var(--ink-primary)]">
-              {DINH_DANG_VND.format(thongTin.tongDuKien)} đ
+              {DINH_DANG_VND.format(tongDuKienHienThi)} đ
             </dd>
           </div>
 
           <div className="border-l-2 border-[var(--emerald-line)] bg-[var(--emerald-tint)] p-3.5 sm:col-span-2">
-            <dt className="text-xs font-medium text-[var(--emerald-ink)]">Tiền cọc tối thiểu</dt>
+            <dt className="text-xs font-medium text-[var(--emerald-ink)]">
+              {laThanhToanNhom ? "Tổng tiền cọc cả nhóm" : "Tiền cọc tối thiểu"}
+            </dt>
             <dd className="mt-1 font-ledger text-2xl font-bold text-[var(--emerald-ink)]">
-              {DINH_DANG_VND.format(thongTin.tienCocYeuCau)} đ
+              {DINH_DANG_VND.format(tienCocHienThi)} đ
             </dd>
           </div>
         </dl>
@@ -225,13 +272,11 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
               />
               <span>
                 Đặt cọc tối thiểu:{" "}
-                <strong className="font-ledger">
-                  {DINH_DANG_VND.format(thongTin.tienCocYeuCau)} đ
-                </strong>
+                <strong className="font-ledger">{DINH_DANG_VND.format(tienCocHienThi)} đ</strong>
               </span>
             </label>
 
-            {thongTin.tongDuKien > thongTin.tienCocYeuCau ? (
+            {tongDuKienHienThi > tienCocHienThi ? (
               <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm sm:min-h-9">
                 <input
                   type="radio"
@@ -242,7 +287,7 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
                 <span>
                   Thanh toán toàn bộ:{" "}
                   <strong className="font-ledger">
-                    {DINH_DANG_VND.format(thongTin.tongDuKien)} đ
+                    {DINH_DANG_VND.format(tongDuKienHienThi)} đ
                   </strong>
                 </span>
               </label>

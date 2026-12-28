@@ -46,6 +46,7 @@ function formatGioVn(iso: string): string {
 async function taiDuLieuThanhToan(
   maDat: string,
   nguoiDung: NonNullable<Awaited<ReturnType<typeof layNguoiDungHienTai>>>,
+  thanhToanCaNhom: boolean,
 ): Promise<
   | { ok: true; thongTin: ThongTinThanhToanGiaLap }
   | { ok: false; lyDo: "KHONG_TIM_THAY" | "KHONG_CO_QUYEN" }
@@ -54,7 +55,7 @@ async function taiDuLieuThanhToan(
   const { data: luotDat, error } = await supabase
     .from("luot_dat")
     .select(
-      "id, ma_dat, khach_hang_id, bat_dau, ket_thuc, tien_san, tien_coc_yeu_cau, tong_du_kien, het_han_giu_cho, trang_thai, trang_thai_thanh_toan, san:san_id(ma_san, ten_san, vi_tri), khach_hang:khach_hang_id(ho_ten)",
+      "id, ma_dat, ma_nhom_dat, khach_hang_id, bat_dau, ket_thuc, tien_san, tien_coc_yeu_cau, tong_du_kien, het_han_giu_cho, trang_thai, trang_thai_thanh_toan, san:san_id(ma_san, ten_san, vi_tri), khach_hang:khach_hang_id(ho_ten)",
     )
     .eq("ma_dat", maDat)
     .maybeSingle();
@@ -75,7 +76,8 @@ async function taiDuLieuThanhToan(
     return { ok: false, lyDo: "KHONG_CO_QUYEN" };
   }
 
-  const [{ data: giaoDichRows }, { data: congLoiRow }] = await Promise.all([
+  const maNhomDat = typeof luotDat.ma_nhom_dat === "string" ? luotDat.ma_nhom_dat : null;
+  const [{ data: giaoDichRows }, { data: congLoiRow }, { data: nhomRows }] = await Promise.all([
     supabase
       .from("thanh_toan")
       .select("id, ma_giao_dich, so_tien, trang_thai, phuong_thuc, created_at")
@@ -87,7 +89,26 @@ async function taiDuLieuThanhToan(
       .select("gia_tri")
       .eq("khoa", "cong_thanh_toan_dang_loi")
       .maybeSingle(),
+    thanhToanCaNhom && maNhomDat
+      ? supabase
+          .from("luot_dat")
+          .select("ma_dat, tien_san, tien_coc_yeu_cau, tong_du_kien, trang_thai")
+          .eq("ma_nhom_dat", maNhomDat)
+          .order("bat_dau", { ascending: true })
+      : Promise.resolve({ data: null }),
   ]);
+
+  const luotNhomChoCoc = (nhomRows ?? []).filter((r) => r.trang_thai === "cho_coc");
+  const nhomThanhToan =
+    thanhToanCaNhom && maNhomDat && (nhomRows?.length ?? 0) > 1
+      ? {
+          maNhomDat,
+          tongSoLuot: nhomRows!.length,
+          soLuotChoCoc: luotNhomChoCoc.length,
+          tongCocChoThanhToan: luotNhomChoCoc.reduce((s, r) => s + Number(r.tien_coc_yeu_cau), 0),
+          tongDuKienChoThanhToan: luotNhomChoCoc.reduce((s, r) => s + Number(r.tong_du_kien), 0),
+        }
+      : null;
 
   const sanInfo = layBanGhiDon(luotDat.san as SanLienKet | SanLienKet[] | null);
   const khachInfo = layBanGhiDon(
@@ -128,6 +149,7 @@ async function taiDuLieuThanhToan(
       giaoDichGanDay,
       congDangLoi: congLoiRow?.gia_tri === "true",
       laNhanVienQuay,
+      nhomThanhToan,
     },
   };
 }
@@ -135,10 +157,11 @@ async function taiDuLieuThanhToan(
 async function ThanhToanGiaLapNoiDung({
   searchParams,
 }: {
-  searchParams: Promise<{ maDat?: string }>;
+  searchParams: Promise<{ maDat?: string; nhom?: string }>;
 }) {
   const params = await searchParams;
   const maDat = typeof params.maDat === "string" ? params.maDat.trim() : "";
+  const thanhToanCaNhom = params.nhom === "1";
 
   const nguoiDung = await layNguoiDungHienTai();
   if (!nguoiDung) {
@@ -167,7 +190,7 @@ async function ThanhToanGiaLapNoiDung({
     );
   }
 
-  const ketQua = await taiDuLieuThanhToan(maDat, nguoiDung);
+  const ketQua = await taiDuLieuThanhToan(maDat, nguoiDung, thanhToanCaNhom);
   if (!ketQua.ok) {
     if (ketQua.lyDo === "KHONG_CO_QUYEN") {
       redirect("/khong-co-quyen");
@@ -199,7 +222,7 @@ async function ThanhToanGiaLapNoiDung({
 export default function ThanhToanGiaLapPage({
   searchParams,
 }: {
-  searchParams: Promise<{ maDat?: string }>;
+  searchParams: Promise<{ maDat?: string; nhom?: string }>;
 }) {
   return (
     <main

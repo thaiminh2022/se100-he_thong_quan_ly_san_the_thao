@@ -910,6 +910,7 @@ export type Database = {
           lich_lap_lai_id: string | null;
           ly_do_huy: string | null;
           ma_dat: string;
+          ma_nhom_dat: string | null;
           nhan_vien_tao_id: string | null;
           phi_huy: number;
           phien_ban_dieu_khoan: string;
@@ -942,6 +943,7 @@ export type Database = {
           lich_lap_lai_id?: string | null;
           ly_do_huy?: string | null;
           ma_dat: string;
+          ma_nhom_dat?: string | null;
           nhan_vien_tao_id?: string | null;
           phi_huy?: number;
           phien_ban_dieu_khoan: string;
@@ -973,6 +975,7 @@ export type Database = {
           lich_lap_lai_id?: string | null;
           ly_do_huy?: string | null;
           ma_dat?: string;
+          ma_nhom_dat?: string | null;
           nhan_vien_tao_id?: string | null;
           phi_huy?: number;
           phien_ban_dieu_khoan?: string;
@@ -2577,6 +2580,17 @@ export type Database = {
           ten_san: string;
           trang_thai: Database["public"]["Enums"]["trang_thai_luot_dat"];
         }[];
+      };
+      dat_nhieu_khung_gio: {
+        Args: {
+          p_cac_khung_gio: Json;
+          p_ghi_chu?: string;
+          p_kenh_dat?: Database["public"]["Enums"]["kenh_dat"];
+          p_khach_hang_id?: string;
+          p_khach_vang_lai?: Json;
+          p_xac_nhan_dieu_khoan?: boolean;
+        };
+        Returns: Json;
       };
       dat_san: {
         Args: {
