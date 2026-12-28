@@ -13,6 +13,7 @@ import {
 import {
   datNhieuKhungGioOnlineAction,
   datNhieuKhungGioTaiQuayAction,
+  datSanKhachVangLaiOnlineAction,
   datSanOnlineAction,
   datSanTaiQuayAction,
 } from "@/lib/dat-san/actions";
@@ -664,6 +665,31 @@ export function LuoiLichTrong({
     }
 
     startTransition(async () => {
+      if (cheDo === "online" && !nguoiDung) {
+        const cacKhungGio = cacKhoangChon.map((k) => ({
+          sanId: k.sanId,
+          batDauIso: taoMocThoiGianVN(ngay, k.tuPhut).toISOString(),
+          ketThucIso: taoMocThoiGianVN(ngay, k.denPhut).toISOString(),
+        }));
+        const ketQua = await datSanKhachVangLaiOnlineAction({
+          cacKhungGio,
+          hoTen: khachVangLaiHoTen,
+          soDienThoai: khachVangLaiSdt,
+          xacNhanDieuKhoan: dongYDieuKhoan,
+          ghiChu,
+        });
+        if (ketQua.ok) {
+          const nhomParam = ketQua.maNhomDat ? "&nhom=1" : "";
+          router.push(
+            `/thanh-toan/gia-lap?maDat=${encodeURIComponent(ketQua.maDat)}&token=${encodeURIComponent(ketQua.accessToken)}${nhomParam}`,
+          );
+          return;
+        }
+        setLoiDatSan(ketQua.thongBao);
+        void taiLichGiuChoTheoNgay(ngayRef.current);
+        return;
+      }
+
       if (cacKhoangChon.length === 1) {
         const khoang = cacKhoangChon[0]!;
         const batDauIso = taoMocThoiGianVN(ngay, khoang.tuPhut).toISOString();

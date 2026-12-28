@@ -504,41 +504,115 @@ export function BookingConfirmPanel({
               ) : null}
 
               {cheDo === "online" && !nguoiDung ? (
-                <div className="space-y-3 border-t border-[var(--border-hairline)] pt-3.5">
-                  <p className="text-xs leading-5 text-[var(--ink-secondary)]">
-                    Đăng nhập để giữ chỗ. Sân và giờ đã chọn sẽ được giữ nguyên.{" "}
-                    <strong>Thanh toán thử nghiệm</strong>.
-                  </p>
-                  <p className="text-xs text-[var(--ink-muted)]">
-                    Hoặc đặt sân trực tiếp qua lễ tân:{" "}
-                    <a
-                      href="tel:02837252002"
-                      className="font-ledger font-semibold text-[var(--forest-primary)] hover:underline"
-                    >
-                      028 3725 2002
-                    </a>
-                  </p>
-                  <div className="flex flex-col gap-2">
-                    <Link
-                      href={`/dang-nhap?redirectTo=${redirectUrl}`}
-                      className={buttonClasses({
-                        variant: "forest",
-                        size: "md",
-                        className: "w-full",
-                      })}
-                    >
-                      Đăng nhập để đặt sân
-                    </Link>
-                    <Link
-                      href={`/dang-ky?redirectTo=${redirectUrl}`}
-                      className={buttonClasses({
-                        variant: "secondary",
-                        size: "md",
-                        className: "w-full",
-                      })}
-                    >
-                      Đăng ký tài khoản mới
-                    </Link>
+                <div className="space-y-3.5 border-t border-[var(--border-hairline)] pt-3.5">
+                  {duToan?.ok ? (
+                    <div className="space-y-3 rounded-[var(--radius-control)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)]/45 p-3.5">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-wide text-[var(--emerald-ink)]">
+                          Đặt nhanh không cần tài khoản
+                        </p>
+                        <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+                          Khách vãng lai thanh toán trước <strong>100%</strong> (
+                          <span className="font-ledger font-semibold text-[var(--ink-primary)]">
+                            {dinhDangTienVnd(duToan.tienSan)}
+                          </span>
+                          ) qua cổng thanh toán thử nghiệm.
+                        </p>
+                      </div>
+
+                      <div className="space-y-2.5">
+                        <div>
+                          <FieldLabel htmlFor="guest-online-ten" className="font-medium sm:text-xs">
+                            Họ và tên <span className="text-[var(--status-crimson)]">*</span>
+                          </FieldLabel>
+                          <Input
+                            id="guest-online-ten"
+                            required
+                            type="text"
+                            value={khachVangLaiHoTen}
+                            onChange={(e) => onChangeKhachVangLaiHoTen(e.target.value)}
+                            placeholder="Ví dụ: Nguyễn Văn Bình"
+                            className="mt-1"
+                          />
+                        </div>
+                        <div>
+                          <FieldLabel htmlFor="guest-online-sdt" className="font-medium sm:text-xs">
+                            Số điện thoại <span className="text-[var(--status-crimson)]">*</span>
+                          </FieldLabel>
+                          <Input
+                            id="guest-online-sdt"
+                            required
+                            type="tel"
+                            value={khachVangLaiSdt}
+                            onChange={(e) => onChangeKhachVangLaiSdt(e.target.value)}
+                            placeholder="09xxxxxxxx"
+                            className="mt-1"
+                          />
+                        </div>
+                      </div>
+
+                      <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-[var(--ink-secondary)]">
+                        <input
+                          type="checkbox"
+                          checked={dongYDieuKhoan}
+                          onChange={(e) => onChangeDongYDieuKhoan(e.target.checked)}
+                          className="mt-0.5 h-4 w-4 shrink-0 rounded-[2px] border-[var(--border-control)] accent-[var(--forest-primary)]"
+                        />
+                        <span>
+                          Tôi xác nhận đã xem giá sân, yêu cầu thanh toán 100%, chính sách hủy và
+                          đồng ý với{" "}
+                          <Link
+                            href="/dieu-khoan"
+                            target="_blank"
+                            className="font-semibold text-[var(--forest-primary)] underline hover:text-[var(--emerald-accent)]"
+                          >
+                            Điều khoản sử dụng
+                          </Link>
+                          .
+                        </span>
+                      </label>
+
+                      <button
+                        type="submit"
+                        disabled={isPending}
+                        className={buttonClasses({
+                          variant: "accent",
+                          size: "md",
+                          className: "w-full",
+                        })}
+                      >
+                        {isPending ? "Đang tạo lượt đặt…" : "Đặt sân & Thanh toán 100%"}
+                      </button>
+                    </div>
+                  ) : null}
+
+                  <div className="space-y-2">
+                    <p className="text-xs leading-5 text-[var(--ink-secondary)]">
+                      Có tài khoản hội viên? Đăng nhập để chỉ cần cọc{" "}
+                      <strong>{thamSo.tyLeCocToiThieu}%</strong> và tích điểm.
+                    </p>
+                    <div className="flex flex-col gap-2">
+                      <Link
+                        href={`/dang-nhap?redirectTo=${redirectUrl}`}
+                        className={buttonClasses({
+                          variant: "forest",
+                          size: "md",
+                          className: "w-full",
+                        })}
+                      >
+                        Đăng nhập để đặt sân
+                      </Link>
+                      <Link
+                        href={`/dang-ky?redirectTo=${redirectUrl}`}
+                        className={buttonClasses({
+                          variant: "secondary",
+                          size: "md",
+                          className: "w-full",
+                        })}
+                      >
+                        Đăng ký tài khoản mới
+                      </Link>
+                    </div>
                   </div>
                 </div>
               ) : cheDo === "online" && nguoiDung?.loai === "nhan_vien" ? (
