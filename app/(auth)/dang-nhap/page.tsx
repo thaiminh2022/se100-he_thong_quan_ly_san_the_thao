@@ -66,8 +66,8 @@ export default function DangNhapPage({
               alt="Người chơi sẵn sàng ra sân tại Fastfield"
               fill
               priority
-              sizes="450px"
-              className="object-cover"
+              unoptimized
+              className="object-cover object-[72%_center]"
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--forest-primary)]/90 via-[var(--forest-primary)]/20 to-transparent" />
             <div className="absolute inset-x-6 bottom-6 space-y-1 text-white">
