@@ -141,15 +141,17 @@ async function CourtsDirectory() {
               }
             />
 
-            <div className="grid grid-cols-1 gap-px bg-[var(--border-hairline)] md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 bg-[var(--bg-surface)] p-5 md:grid-cols-2 lg:grid-cols-3">
               {danhSach.map((san) => {
                 const badge = NHAN_TRANG_THAI[san.trang_thai];
                 const dangBaoTri = san.trang_thai === "bao_tri";
                 return (
                   <article
                     key={san.id}
-                    className={`group flex flex-col justify-between bg-[var(--bg-surface)] ${
-                      dangBaoTri ? "" : "transition-colors hover:bg-[var(--bg-canvas)]/60"
+                    className={`group flex flex-col justify-between overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] ${
+                      dangBaoTri
+                        ? ""
+                        : "transition-all hover:border-[var(--forest-primary)]/40 hover:shadow-sm"
                     }`}
                   >
                     <div>
