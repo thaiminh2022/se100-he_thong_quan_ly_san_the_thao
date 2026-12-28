@@ -561,8 +561,7 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
             </h2>
             <p className="mt-2 text-sm leading-6 text-[var(--ink-secondary)]">
               Lượt đặt <strong className="font-ledger">{thongTin.maDat}</strong> đã được xác nhận.
-              Tạo tài khoản ngay (đã điền sẵn Họ tên &amp; SĐT) để tự động gắn đơn này vào lịch sử,
-              dời/hủy chủ động và chỉ cần cọc 30% cho các lần đặt sau.
+              Tạo tài khoản để quản lý lịch sử đặt và nhận ưu đãi?
             </p>
             <div className="mt-5 flex flex-wrap justify-end gap-2">
               <button
@@ -576,7 +575,7 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
                 href={`/dang-ky?hoTen=${encodeURIComponent(guestInfo.hoTen)}&sdt=${encodeURIComponent(guestInfo.soDienThoai)}&claimToken=${encodeURIComponent(guestInfo.token)}&redirectTo=${encodeURIComponent("/lich-su-dat-san")}`}
                 className={buttonClasses({ variant: "forest", size: "md" })}
               >
-                Tạo tài khoản ngay →
+                Tạo tài khoản
               </Link>
             </div>
           </div>
