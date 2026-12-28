@@ -694,7 +694,7 @@ export function LuoiLichTrong({
                 </p>
               </th>
 
-              {mocGio.map(({ phut, slotBatDauMs, slotKetThucMs, nhanGio }) => {
+              {mocGio.map(({ phut, slotBatDauMs, slotKetThucMs, nhanGio }, idx) => {
                 const trangThai = tinhTrangThaiSlot({
                   san,
                   lichCuaSan,
@@ -709,12 +709,38 @@ export function LuoiLichTrong({
                   denPhutChon !== null &&
                   phut >= tuPhutChon &&
                   phut < denPhutChon;
+                const laDauChon = dangDuocChon && phut === tuPhutChon;
+                const laCuoiChon =
+                  dangDuocChon &&
+                  denPhutChon !== null &&
+                  phut + thamSo.buocThoiGianPhut === denPhutChon;
                 const coTheBam = trangThai === "trong" && !daQuaGio;
                 const mau = MAU_SLOT[trangThai];
+
+                // Kiểm tra ô kế tiếp có cùng trạng thái khối đặc để nối liền mạch kiểu Alobo
+                const oKe = mocGio[idx + 1];
+                let noiLienPhai = false;
+                if (oKe) {
+                  if (dangDuocChon) {
+                    noiLienPhai = !laCuoiChon;
+                  } else if (trangThai !== "trong") {
+                    const ttKe = tinhTrangThaiSlot({
+                      san,
+                      lichCuaSan,
+                      slotBatDauMs: oKe.slotBatDauMs,
+                      slotKetThucMs: oKe.slotKetThucMs,
+                      nowMs,
+                    });
+                    noiLienPhai = ttKe === trangThai;
+                  }
+                }
+
                 return (
                   <td
                     key={phut}
-                    className="border-r border-[var(--border-hairline)] p-1 text-center align-middle"
+                    className={`p-0 text-center align-middle border-b border-[var(--border-hairline)] ${
+                      noiLienPhai ? "border-r-0" : "border-r border-[var(--border-hairline)]"
+                    }`}
                   >
                     {coTheBam ? (
                       <button
@@ -726,13 +752,15 @@ export function LuoiLichTrong({
                         aria-pressed={dangDuocChon}
                         aria-label={`${san.ma_san} ${nhanGio} ${dangDuocChon ? "Đang chọn" : mau.nhan}`}
                         title={`${san.ma_san} (${nhanGio}): ${dangDuocChon ? "Đang chọn – nhấn để bỏ chọn" : mau.nhan}`}
-                        className={`flex h-11 sm:h-8 scroll-mb-28 xl:scroll-mb-0 w-full cursor-pointer items-center justify-center rounded-[var(--radius-slot)] border transition-colors ${
+                        className={`flex h-11 sm:h-10 scroll-mb-28 xl:scroll-mb-0 w-full cursor-pointer items-center justify-center transition-colors ${
                           dangDuocChon
-                            ? "border-[var(--emerald-ink)] bg-[var(--emerald-accent)] text-white ring-2 ring-[var(--emerald-bright)]/45"
+                            ? `bg-[var(--emerald-accent)] text-white border-y-2 border-[var(--forest-deep)] ${
+                                laDauChon ? "border-l-2" : ""
+                              } ${laCuoiChon ? "border-r-2" : ""}`
                             : mau.bg
                         }`}
                       >
-                        {dangDuocChon ? (
+                        {laDauChon ? (
                           <svg
                             width="14"
                             height="14"
@@ -760,10 +788,8 @@ export function LuoiLichTrong({
                         title={`${san.ma_san} (${nhanGio}): ${
                           daQuaGio && trangThai === "trong" ? "Đã qua giờ" : mau.nhan
                         }`}
-                        className={`block h-11 sm:h-8 w-full rounded-[var(--radius-slot)] border ${
-                          daQuaGio && trangThai === "trong"
-                            ? "border-[#d1d5db] bg-[#e5e7eb]"
-                            : mau.bg
+                        className={`block h-11 sm:h-10 w-full ${
+                          daQuaGio && trangThai === "trong" ? "bg-[#e5e7eb]" : mau.bg
                         }`}
                       />
                     )}

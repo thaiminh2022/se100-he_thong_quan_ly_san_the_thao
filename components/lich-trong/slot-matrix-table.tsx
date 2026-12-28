@@ -304,7 +304,7 @@ export function SlotMatrixTable({
               <span key={tt} className="inline-flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className={`inline-block h-4 w-4 rounded-[var(--radius-slot)] border ${MAU_SLOT[tt].bg}`}
+                  className={`inline-block h-4 w-4 rounded-[var(--radius-slot)] border border-[var(--border-control)] ${MAU_SLOT[tt].bg}`}
                 />
                 {MAU_SLOT[tt].nhan}
               </span>
@@ -312,7 +312,7 @@ export function SlotMatrixTable({
             <span className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className="inline-flex h-4 w-4 items-center justify-center rounded-[var(--radius-slot)] border border-[var(--emerald-ink)] bg-[var(--emerald-accent)] text-white"
+                className="inline-flex h-4 w-4 items-center justify-center rounded-[var(--radius-slot)] border-2 border-[var(--forest-deep)] bg-[var(--emerald-accent)] text-white"
               >
                 <svg width="10" height="10" viewBox="0 0 16 16" fill="none">
                   <path

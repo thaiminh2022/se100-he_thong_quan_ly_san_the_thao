@@ -6,22 +6,22 @@ export const MAU_SLOT: Record<
   { readonly bg: string; readonly nhan: string; readonly ngan: string }
 > = {
   trong: {
-    bg: "border-[var(--border-control)] bg-white hover:border-[var(--emerald-accent)] hover:bg-[var(--emerald-tint)]",
+    bg: "bg-white hover:bg-[var(--emerald-tint)]",
     nhan: "Trống",
     ngan: "Trống",
   },
   dang_giu_cho: {
-    bg: "border-[#d97706] bg-[#f59e0b]",
+    bg: "bg-[#f59e0b]",
     nhan: "Đang giữ chỗ",
     ngan: "Giữ chỗ",
   },
   da_dat: {
-    bg: "border-[#dc2626] bg-[#ef5350]",
+    bg: "bg-[#ef5350]",
     nhan: "Đã đặt",
     ngan: "Đã đặt",
   },
   bao_tri: {
-    bg: "border-[#6b7280] bg-[#9ca3af] [background-image:repeating-linear-gradient(-45deg,transparent,transparent_4px,rgba(255,255,255,0.28)_4px,rgba(255,255,255,0.28)_8px)]",
+    bg: "bg-[#9ca3af] [background-image:repeating-linear-gradient(-45deg,transparent,transparent_4px,rgba(255,255,255,0.28)_4px,rgba(255,255,255,0.28)_8px)]",
     nhan: "Bảo trì",
     ngan: "Bảo trì",
   },
