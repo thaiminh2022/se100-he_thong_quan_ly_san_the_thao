@@ -267,19 +267,48 @@ export function SlotMatrixTable({
                   <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
                     <th
                       scope="col"
-                      className="sticky left-0 z-10 min-w-[84px] border-r border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)] sm:min-w-[144px]"
+                      className="sticky left-0 z-30 min-w-[84px] border-r border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)] sm:min-w-[144px]"
                     >
                       Sân
                     </th>
-                    {cacMocPhut.map((phut) => (
-                      <th
-                        key={phut}
-                        scope="col"
-                        className="min-w-[max(54px,calc((100cqw-84px)/4))] min-[390px]:min-w-[calc((100cqw-84px)/5)] border-r border-[var(--border-hairline)] px-1.5 py-2.5 text-center font-ledger text-xs font-semibold text-[var(--ink-secondary)] sm:min-w-[54px]"
-                      >
-                        {dinhDangPhut(phut)}
-                      </th>
-                    ))}
+                    {cacMocPhut.map((phut, idx) => {
+                      const laCotCuoi = idx === cacMocPhut.length - 1;
+                      const mocKetThuc =
+                        laCotCuoi && gioMoNgay ? dinhDangPhut(gioMoNgay.gio_dong_phut) : null;
+                      return (
+                        <th
+                          key={phut}
+                          scope="col"
+                          className="relative h-9 min-w-[max(54px,calc((100cqw-84px)/4))] min-[390px]:min-w-[calc((100cqw-84px)/5)] overflow-visible bg-[var(--bg-subtle)] p-0 font-ledger text-xs font-semibold text-[var(--ink-secondary)] sm:min-w-[56px]"
+                        >
+                          <span
+                            className={`absolute top-1.5 whitespace-nowrap leading-none ${
+                              idx === 0 ? "left-1" : "left-0 -translate-x-1/2"
+                            }`}
+                          >
+                            {dinhDangPhut(phut)}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="absolute bottom-0 left-0 h-1.5 w-[2px] -translate-x-1/2 bg-[var(--emerald-accent)]"
+                          />
+                          {mocKetThuc ? (
+                            <>
+                              <span
+                                aria-hidden="true"
+                                className="absolute top-1.5 right-1 whitespace-nowrap leading-none"
+                              >
+                                {mocKetThuc}
+                              </span>
+                              <span
+                                aria-hidden="true"
+                                className="absolute right-0 bottom-0 h-1.5 w-[2px] bg-[var(--emerald-accent)]"
+                              />
+                            </>
+                          ) : null}
+                        </th>
+                      );
+                    })}
                   </tr>
                 </thead>
                 {hangLich}
