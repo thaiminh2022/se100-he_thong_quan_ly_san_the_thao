@@ -23,7 +23,10 @@ async function QuanLyGiaiDauNoiDung() {
       )
       .order("ngay_bat_dau", { ascending: false })
       .limit(30),
-    supabase.from("san").select("id, ma_san, ten_san").order("ma_san", { ascending: true }),
+    supabase
+      .from("san")
+      .select("id, ma_san, ten_san, loai_mon, trang_thai")
+      .order("ma_san", { ascending: true }),
     supabase
       .from("giai_dau_lich")
       .select("id, giai_dau_id, san_id, bat_dau, ket_thuc, ten_tran_dau")

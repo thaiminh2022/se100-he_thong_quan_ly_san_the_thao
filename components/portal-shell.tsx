@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PortalLogoutButton } from "@/components/portal-logout-button";
 import {
   PortalBreadcrumb,
   PortalDesktopNav,
@@ -8,9 +9,9 @@ import {
 import { ThongBaoNoiBoBell } from "@/components/thong-bao-noi-bo-bell";
 import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { BrandMark } from "@/components/ui/brand-mark";
-import { buttonClasses } from "@/components/ui/button";
 import { IconArrowLeft } from "@/components/ui/icons";
 import { NHAN_VAI_TRO, layMenuTheoVaiTro, type VaiTroNhanVien } from "@/lib/auth/session";
+import { kiemTraCoCaDangMo } from "@/lib/ca-lam/guards";
 
 interface PortalShellProps {
   readonly nguoiDung: {
@@ -31,7 +32,7 @@ const TONE_VAI_TRO: Record<VaiTroNhanVien, BadgeTone> = {
   nhan_vien_ve_sinh: "teal",
 };
 
-export function PortalShell({
+export async function PortalShell({
   nguoiDung,
   tieuDe = "Cổng nhân viên",
   duongDanHienTai,
@@ -40,6 +41,7 @@ export function PortalShell({
   const menu = layMenuTheoVaiTro(nguoiDung.vaiTro);
   const nhanVaiTro = NHAN_VAI_TRO[nguoiDung.vaiTro];
   const toneVaiTro = TONE_VAI_TRO[nguoiDung.vaiTro];
+  const coCaDangMo = await kiemTraCoCaDangMo(nguoiDung.vaiTro);
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] flex">
@@ -97,11 +99,7 @@ export function PortalShell({
               <StatusBadge tone={toneVaiTro}>{nhanVaiTro}</StatusBadge>
             </div>
 
-            <form action="/dang-xuat" method="post" className="hidden md:block">
-              <button type="submit" className={buttonClasses({ variant: "secondary", size: "sm" })}>
-                Đăng xuất
-              </button>
-            </form>
+            <PortalLogoutButton coCaDangMo={coCaDangMo} className="hidden md:block" />
 
             <PortalMobileMenu
               menu={menu}
@@ -110,6 +108,7 @@ export function PortalShell({
               email={nguoiDung.email}
               nhanVaiTro={nhanVaiTro}
               toneVaiTro={toneVaiTro}
+              coCaDangMo={coCaDangMo}
             />
           </div>
         </header>

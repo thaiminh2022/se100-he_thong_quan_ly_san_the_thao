@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PortalLogoutButton } from "@/components/portal-logout-button";
 import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
-import { buttonClasses } from "@/components/ui/button";
 import { controlClasses } from "@/components/ui/field";
 import {
   IconAlert,
@@ -224,6 +224,7 @@ export function PortalMobileMenu({
   email,
   nhanVaiTro,
   toneVaiTro,
+  coCaDangMo = false,
 }: {
   readonly menu: readonly MucMenuPortal[];
   readonly duongDanHienTai?: string;
@@ -231,6 +232,7 @@ export function PortalMobileMenu({
   readonly email: string;
   readonly nhanVaiTro: string;
   readonly toneVaiTro: BadgeTone;
+  readonly coCaDangMo?: boolean;
 }) {
   const pathname = usePathname();
   const [openedPathname, setOpenedPathname] = useState<string | null>(null);
@@ -337,22 +339,9 @@ export function PortalMobileMenu({
             </Link>
           </nav>
 
-          <form
-            action="/dang-xuat"
-            method="post"
-            className="mt-3 border-t border-[var(--border-hairline)] pt-3"
-          >
-            <button
-              type="submit"
-              className={buttonClasses({
-                variant: "secondary",
-                size: "sm",
-                className: "w-full",
-              })}
-            >
-              Đăng xuất
-            </button>
-          </form>
+          <div className="mt-3 border-t border-[var(--border-hairline)] pt-3">
+            <PortalLogoutButton coCaDangMo={coCaDangMo} className="block" fullWidth />
+          </div>
         </div>
       ) : null}
     </div>

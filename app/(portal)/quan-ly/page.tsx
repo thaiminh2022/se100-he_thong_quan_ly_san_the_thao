@@ -35,6 +35,7 @@ async function QuanLyNoiDung() {
   }));
 
   const coDatTaiQuay = nguoiDung.vaiTro === "le_tan" || nguoiDung.vaiTro === "chu_trung_tam";
+  const leTanChuaMoCa = nguoiDung.vaiTro === "le_tan" && dashboard.coCaDangMo === false;
 
   return (
     <div className="space-y-6">
@@ -53,6 +54,14 @@ async function QuanLyNoiDung() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {leTanChuaMoCa ? (
+            <Link
+              href="/le-tan/ca-lam"
+              className={buttonClasses({ variant: "forest", size: "md" })}
+            >
+              Mở ca ngay
+            </Link>
+          ) : null}
           {coDatTaiQuay ? (
             <Link
               href="/le-tan/dat-ho"
@@ -69,6 +78,29 @@ async function QuanLyNoiDung() {
           </Link>
         </div>
       </div>
+
+      {leTanChuaMoCa ? (
+        <div
+          role="status"
+          className="flex flex-col gap-3 rounded-[var(--radius-panel)] border border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div>
+            <p className="text-sm font-bold text-[var(--status-amber)]">
+              Bạn chưa mở ca làm hiện tại
+            </p>
+            <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+              Vui lòng mở ca làm trước khi thực hiện đặt sân tại quầy, check-in/check-out, thu tiền
+              hoặc tạo lịch lặp lại.
+            </p>
+          </div>
+          <Link
+            href="/le-tan/ca-lam"
+            className={buttonClasses({ variant: "forest", size: "sm", className: "shrink-0" })}
+          >
+            Đi tới Mở ca →
+          </Link>
+        </div>
+      ) : null}
 
       {dashboard.loiTaiDuLieu ? (
         <div

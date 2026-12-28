@@ -34,6 +34,7 @@ export type {
 };
 
 interface VatTuManagerProps {
+  readonly laChuTrungTam: boolean;
   readonly matHang: readonly HangHoaKhoRow[];
   readonly dangThue: readonly PhieuThueDangMoRow[];
   readonly lichSuPhieu: readonly PhieuKhoLichSuRow[];
@@ -42,6 +43,7 @@ interface VatTuManagerProps {
 }
 
 export function VatTuManager({
+  laChuTrungTam,
   matHang,
   dangThue,
   lichSuPhieu,
@@ -53,7 +55,10 @@ export function VatTuManager({
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [huHongTarget, setHuHongTarget] = useState<PhieuThueDangMoRow | null>(null);
   const [xacNhanTra, setXacNhanTra] = useState<{ phieuThueId: string; maDat: string } | null>(null);
-  const [xacNhanDuyetId, setXacNhanDuyetId] = useState<string | null>(null);
+  const [xacNhanYeuCau, setXacNhanYeuCau] = useState<{
+    yeuCauId: string;
+    trangThai: "da_duyet" | "tu_choi" | "da_nhap_kho";
+  } | null>(null);
 
   function handleLapPhieu(
     payload: {
@@ -135,12 +140,15 @@ export function VatTuManager({
     });
   }
 
-  function thucHienDuyetYeuCau(yeuCauId: string) {
-    setXacNhanDuyetId(null);
+  function thucHienCapNhatYeuCau(
+    yeuCauId: string,
+    trangThai: "da_duyet" | "tu_choi" | "da_nhap_kho",
+  ) {
+    setXacNhanYeuCau(null);
     startTransition(async () => {
       const res = await capNhatYeuCauBoSungAction({
         yeuCauId,
-        trangThai: "da_duyet",
+        trangThai,
       });
       setToast({ ok: res.ok, msg: res.thongBao });
       router.refresh();
@@ -164,11 +172,12 @@ export function VatTuManager({
       ) : null}
 
       <YeuCauBoSungPanel
+        laChuTrungTam={laChuTrungTam}
         matHang={matHang}
         yeuCauBoSung={yeuCauBoSung}
         isPending={isPending}
         onCreate={handleTaoYeuCauBoSung}
-        onApprove={(id) => setXacNhanDuyetId(id)}
+        onUpdateStatus={(yeuCauId, trangThai) => setXacNhanYeuCau({ yeuCauId, trangThai })}
       />
 
       <BangPhuVatTu
@@ -200,15 +209,35 @@ export function VatTuManager({
       />
 
       <ConfirmDialog
-        open={Boolean(xacNhanDuyetId)}
-        title="Duyệt yêu cầu bổ sung kho?"
-        description="Xác nhận phê duyệt đề xuất nhập bổ sung vật tư này?"
-        confirmLabel="Xác nhận duyệt"
-        tone="primary"
+        open={Boolean(xacNhanYeuCau)}
+        title={
+          xacNhanYeuCau?.trangThai === "tu_choi"
+            ? "Từ chối yêu cầu bổ sung kho?"
+            : xacNhanYeuCau?.trangThai === "da_nhap_kho"
+              ? "Xác nhận đã nhập kho?"
+              : "Duyệt yêu cầu bổ sung kho?"
+        }
+        description={
+          xacNhanYeuCau?.trangThai === "tu_choi"
+            ? "Từ chối đề xuất nhập bổ sung vật tư này? Thao tác không thể hoàn tác."
+            : xacNhanYeuCau?.trangThai === "da_nhap_kho"
+              ? "Đánh dấu đề xuất bổ sung này đã hoàn tất nhập hàng vào kho?"
+              : "Xác nhận phê duyệt đề xuất nhập bổ sung vật tư này?"
+        }
+        confirmLabel={
+          xacNhanYeuCau?.trangThai === "tu_choi"
+            ? "Xác nhận từ chối"
+            : xacNhanYeuCau?.trangThai === "da_nhap_kho"
+              ? "Xác nhận đã nhập kho"
+              : "Xác nhận duyệt"
+        }
+        tone={xacNhanYeuCau?.trangThai === "tu_choi" ? "danger" : "primary"}
         isPending={isPending}
-        onCancel={() => setXacNhanDuyetId(null)}
+        onCancel={() => setXacNhanYeuCau(null)}
         onConfirm={() => {
-          if (xacNhanDuyetId) thucHienDuyetYeuCau(xacNhanDuyetId);
+          if (xacNhanYeuCau) {
+            thucHienCapNhatYeuCau(xacNhanYeuCau.yeuCauId, xacNhanYeuCau.trangThai);
+          }
         }}
       />
     </div>

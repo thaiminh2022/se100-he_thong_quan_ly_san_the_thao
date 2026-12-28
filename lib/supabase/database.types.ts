@@ -2088,6 +2088,7 @@ export type Database = {
           don_toi_thieu: number;
           gia_tri: number;
           giam_toi_da: number | null;
+          hang_ap_dung: string[] | null;
           hang_toi_thieu: Database["public"]["Enums"]["hang_hoi_vien"];
           het_han_tu: string | null;
           hieu_luc_tu: string;
@@ -2109,6 +2110,7 @@ export type Database = {
           don_toi_thieu?: number;
           gia_tri: number;
           giam_toi_da?: number | null;
+          hang_ap_dung?: string[] | null;
           hang_toi_thieu?: Database["public"]["Enums"]["hang_hoi_vien"];
           het_han_tu?: string | null;
           hieu_luc_tu: string;
@@ -2129,6 +2131,7 @@ export type Database = {
           don_toi_thieu?: number;
           gia_tri?: number;
           giam_toi_da?: number | null;
+          hang_ap_dung?: string[] | null;
           hang_toi_thieu?: Database["public"]["Enums"]["hang_hoi_vien"];
           het_han_tu?: string | null;
           hieu_luc_tu?: string;
@@ -2734,6 +2737,7 @@ export type Database = {
           p_don_toi_thieu?: number;
           p_gia_tri: number;
           p_giam_toi_da?: number;
+          p_hang_ap_dung?: string[];
           p_hang_toi_thieu?: Database["public"]["Enums"]["hang_hoi_vien"];
           p_het_han_tu?: string;
           p_hieu_luc_tu?: string;

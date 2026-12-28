@@ -60,6 +60,7 @@ export async function moCaLamAction(input: {
 
   const kq = phanTichRpc(data, "Không thể mở ca làm.");
   if (kq.ok) {
+    revalidatePath("/quan-ly");
     revalidatePath("/le-tan/ca-lam");
     revalidatePath("/le-tan/hom-nay");
   }
@@ -102,6 +103,7 @@ export async function chotCaLamAction(input: {
   const kq = phanTichRpc(data, "Không thể chốt ca làm.");
   if (kq.ok) {
     revalidatePath("/le-tan/ca-lam");
+    revalidatePath("/quan-ly");
     revalidatePath("/ke-toan");
   }
   return kq;

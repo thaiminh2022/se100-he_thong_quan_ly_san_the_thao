@@ -183,6 +183,7 @@ async function VatTuNoiDung() {
           </div>
         ) : (
           <VatTuManager
+            laChuTrungTam={nguoiDung.vaiTro === "chu_trung_tam"}
             matHang={(hhRes.data ?? []) as readonly HangHoaKhoRow[]}
             dangThue={dangThue}
             lichSuPhieu={lichSuPhieu}

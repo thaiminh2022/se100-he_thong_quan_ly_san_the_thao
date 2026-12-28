@@ -188,3 +188,23 @@ export async function xoaSanVaDuLieuLienQuan(maSan: string): Promise<void> {
   await restDelete(`luot_dat?san_id=eq.${sanId}`);
   await restDelete(`san?id=eq.${sanId}`);
 }
+
+/** Đảm bảo nhân viên lễ tân mẫu đang có một ca làm ở trạng thái `dang_mo` trên Supabase local. */
+export async function damBaoLeTanDaMoCa(maNhanVien = "NV-002"): Promise<void> {
+  if (!isLocalSupabase || process.env.PLAYWRIGHT_BASE_URL) return;
+  const [nv] = await restGet<{ id: string }>(
+    `nhan_vien?ma_nhan_vien=eq.${encodeURIComponent(maNhanVien)}&select=id`,
+  );
+  if (!nv) return;
+  const caDangMo = await restGet<{ id: string }>(
+    `ca_lam?nhan_vien_id=eq.${nv.id}&trang_thai=eq.dang_mo&select=id`,
+  );
+  if (caDangMo.length > 0) return;
+  await restPost("ca_lam", {
+    ma_ca: `CA-E2E-${Date.now().toString().slice(-6)}`,
+    nhan_vien_id: nv.id,
+    trang_thai: "dang_mo",
+    tien_mat_dau_ca: 500_000,
+    ghi_chu: "Mở ca tự động cho kiểm thử E2E",
+  });
+}
