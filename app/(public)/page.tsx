@@ -334,24 +334,6 @@ async function DanhSachBoMonBand() {
   );
 }
 
-const CAC_BUOC_DAT_SAN = [
-  {
-    buoc: "Bước 1",
-    tieuDe: "Chọn sân & khung giờ 30 phút",
-    moTa: "Xem trạng thái Trống, Giữ chỗ, Đã đặt và Bảo trì đồng bộ tức thì.",
-  },
-  {
-    buoc: "Bước 2",
-    tieuDe: "Giữ chỗ và đặt cọc",
-    moTa: "Xem chính sách hủy trước khi xác nhận và thanh toán trong thời hạn giữ chỗ.",
-  },
-  {
-    buoc: "Bước 3",
-    tieuDe: "Nhận sân và thanh toán tại quầy",
-    moTa: "Bạn có thể mua đồ uống và thuê dụng cụ khi đến sân.",
-  },
-] as const;
-
 export default function HomePage() {
   return (
     <div>
@@ -405,50 +387,41 @@ export default function HomePage() {
         </Suspense>
       </section>
 
-      {/* Warm Stone Editorial Booking Protocol Band */}
-      <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] py-14 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
-            <div className="space-y-4 lg:col-span-5">
-              <h2 className="text-2xl font-bold tracking-[-0.02em] text-[var(--ink-primary)] sm:text-[28px]">
-                Quy trình đặt sân đơn giản, không trùng lịch
+      {/* Compact Booking CTA Banner */}
+      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-2xl border border-[var(--forest-deep)] bg-[var(--forest-primary)]">
+          <Image
+            src="/images/khong-gian-san.webp"
+            alt=""
+            fill
+            sizes="(min-width: 1280px) 1216px, 100vw"
+            className="object-cover object-center opacity-25"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--forest-primary)]/95 via-[var(--forest-primary)]/85 to-[var(--forest-primary)]/70"
+          />
+          <div className="relative flex flex-col gap-6 px-6 py-10 sm:px-10 sm:py-12 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-xl space-y-2">
+              <h2 className="text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
+                Quy trình đặt sân đơn giản
               </h2>
-              <p className="text-sm leading-6 text-[var(--ink-secondary)]">
-                Khách vãng lai có thể xem lịch trống, bảng giá và quy định bất cứ lúc nào. Tạo tài
-                khoản để tự giữ chỗ trực tuyến hoặc nhờ lễ tân đặt hộ trực tiếp tại quầy trên cùng
-                cơ chế chống xung đột.
+              <p className="text-sm leading-6 text-[var(--forest-text)]">
+                Chọn sân trống theo giờ thực tế, giữ chỗ tức thì và nhận sân nhanh tại quầy.
               </p>
-              <div className="flex flex-wrap gap-3 pt-2">
-                <Link href="/dang-ky" className={buttonClasses({ variant: "forest", size: "md" })}>
-                  Đăng ký tài khoản
-                </Link>
-                <Link
-                  href="/quy-dinh"
-                  className={buttonClasses({ variant: "secondary", size: "md" })}
-                >
-                  Đọc quy định đặt sân
-                </Link>
-              </div>
             </div>
-
-            <ol className="divide-y divide-[var(--border-hairline)] overflow-hidden rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] lg:col-span-7">
-              {CAC_BUOC_DAT_SAN.map((item) => (
-                <li
-                  key={item.buoc}
-                  className="grid grid-cols-1 gap-2 px-5 py-4 sm:grid-cols-12 sm:items-baseline sm:gap-4"
-                >
-                  <span className="font-ledger text-xs font-bold uppercase tracking-wider text-[var(--emerald-ink)] sm:col-span-2">
-                    {item.buoc}
-                  </span>
-                  <div className="sm:col-span-10">
-                    <p className="text-sm font-semibold text-[var(--ink-primary)]">{item.tieuDe}</p>
-                    <p className="mt-1 text-sm leading-6 text-[var(--ink-secondary)]">
-                      {item.moTa}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link
+                href="/lich-trong"
+                className={buttonClasses({ variant: "hero-accent", size: "lg" })}
+              >
+                <span>Đặt sân ngay</span>
+                <IconArrowRight size={16} />
+              </Link>
+              <Link href="/quy-dinh" className={buttonClasses({ variant: "on-dark", size: "lg" })}>
+                Xem quy định
+              </Link>
+            </div>
           </div>
         </div>
       </section>
