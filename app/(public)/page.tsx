@@ -74,6 +74,21 @@ const SLIDE_MAC_DINH: readonly PromoSlide[] = [
     gradientClass: "bg-gradient-to-r from-[#0b2942]/92 via-[#123d5e]/78 to-black/25",
     badgeClass: "bg-emerald-400 text-[#092c21]",
   },
+  {
+    id: "promo-quy-trinh",
+    eyebrow: "Hướng dẫn đặt sân",
+    title: "QUY TRÌNH ĐẶT SÂN ĐƠN GIẢN",
+    subtitle: "Chọn sân trống theo giờ thực tế, giữ chỗ tức thì và nhận sân nhanh tại quầy.",
+    ctaLabel: "Đặt sân ngay",
+    href: "/lich-trong",
+    secondaryCta: {
+      label: "Xem quy định",
+      href: "/quy-dinh",
+    },
+    imageSrc: "/images/khong-gian-san.webp",
+    imageAlt: "Quy trình đặt sân đơn giản tại Fastfield",
+    gradientClass: "bg-gradient-to-r from-[#092c21]/92 via-[#0f3d2e]/78 to-black/25",
+  },
 ];
 
 async function fetchHeroLiveData(): Promise<HeroLiveData> {
@@ -385,45 +400,6 @@ export default function HomePage() {
         >
           <DanhSachBoMonBand />
         </Suspense>
-      </section>
-
-      {/* Compact Booking CTA Banner */}
-      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-2xl border border-[var(--forest-deep)] bg-[var(--forest-primary)]">
-          <Image
-            src="/images/khong-gian-san.webp"
-            alt=""
-            fill
-            sizes="(min-width: 1280px) 1216px, 100vw"
-            className="object-cover object-center opacity-25"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--forest-primary)]/95 via-[var(--forest-primary)]/85 to-[var(--forest-primary)]/70"
-          />
-          <div className="relative flex flex-col gap-6 px-6 py-10 sm:px-10 sm:py-12 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-xl space-y-2">
-              <h2 className="text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
-                Quy trình đặt sân đơn giản
-              </h2>
-              <p className="text-sm leading-6 text-[var(--forest-text)]">
-                Chọn sân trống theo giờ thực tế, giữ chỗ tức thì và nhận sân nhanh tại quầy.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Link
-                href="/lich-trong"
-                className={buttonClasses({ variant: "hero-accent", size: "lg" })}
-              >
-                <span>Đặt sân ngay</span>
-                <IconArrowRight size={16} />
-              </Link>
-              <Link href="/quy-dinh" className={buttonClasses({ variant: "on-dark", size: "lg" })}>
-                Xem quy định
-              </Link>
-            </div>
-          </div>
-        </div>
       </section>
     </div>
   );

@@ -10,13 +10,17 @@ export interface PromoSlide {
   readonly eyebrow: string;
   readonly title: string;
   readonly subtitle: string;
-  readonly badge: string;
+  readonly badge?: string;
   readonly ctaLabel: string;
   readonly href: string;
+  readonly secondaryCta?: {
+    readonly label: string;
+    readonly href: string;
+  };
   readonly imageSrc: string;
   readonly imageAlt: string;
   readonly gradientClass: string;
-  readonly badgeClass: string;
+  readonly badgeClass?: string;
 }
 
 export function HeroPromoCarousel({
@@ -107,19 +111,34 @@ export function HeroPromoCarousel({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                  <span
-                    className={`font-ledger inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold tracking-wide shadow-sm ${slide.badgeClass}`}
-                  >
-                    {slide.badge}
-                  </span>
+                  {slide.badge ? (
+                    <span
+                      className={`font-ledger inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold tracking-wide shadow-sm ${slide.badgeClass ?? "bg-white text-[var(--forest-primary)]"}`}
+                    >
+                      {slide.badge}
+                    </span>
+                  ) : null}
                   <Link
                     href={slide.href}
                     tabIndex={idx === chiSoHopLe ? 0 : -1}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-black/35 px-3.5 py-1 text-xs font-semibold text-white backdrop-blur-[2px] transition-colors hover:bg-white hover:text-[var(--forest-primary)]"
+                    className={
+                      slide.secondaryCta && !slide.badge
+                        ? "inline-flex items-center gap-1.5 rounded-full bg-[var(--emerald-highlight)] px-4 py-1.5 text-xs font-bold text-[#06241b] shadow-sm transition-colors hover:bg-white"
+                        : "inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-black/35 px-3.5 py-1 text-xs font-semibold text-white backdrop-blur-[2px] transition-colors hover:bg-white hover:text-[var(--forest-primary)]"
+                    }
                   >
                     <span>{slide.ctaLabel}</span>
                     <IconArrowRight size={13} />
                   </Link>
+                  {slide.secondaryCta ? (
+                    <Link
+                      href={slide.secondaryCta.href}
+                      tabIndex={idx === chiSoHopLe ? 0 : -1}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-black/35 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-[2px] transition-colors hover:bg-white hover:text-[var(--forest-primary)]"
+                    >
+                      <span>{slide.secondaryCta.label}</span>
+                    </Link>
+                  ) : null}
                 </div>
               </div>
             </div>
