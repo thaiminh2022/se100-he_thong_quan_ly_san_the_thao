@@ -1,4 +1,5 @@
 import { buttonClasses } from "@/components/ui/button";
+import { ImageAttachmentGallery } from "@/components/ui/image-attachment-picker";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { dinhDangNgayGioVN, dinhDangTienVnd } from "@/lib/dat-san/types";
 import {
@@ -85,7 +86,10 @@ export function BangPhuVatTu({
                     <td className="px-4 py-2.5 text-right font-ledger font-semibold text-[var(--status-crimson)]">
                       {dinhDangTienVnd(bh.muc_den_xac_nhan)}
                     </td>
-                    <td className="px-4 py-2.5 text-[var(--ink-secondary)]">{bh.ly_do}</td>
+                    <td className="px-4 py-2.5 text-[var(--ink-secondary)]">
+                      <p>{bh.ly_do}</p>
+                      <ImageAttachmentGallery urls={bh.anh_dinh_kem} />
+                    </td>
                   </tr>
                 ))}
               </tbody>

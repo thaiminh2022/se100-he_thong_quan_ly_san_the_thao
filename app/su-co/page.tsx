@@ -35,7 +35,7 @@ async function SuCoNoiDung() {
       .select(
         `
         id, ma_ticket, san_id, vi_tri_chi_tiet, muc_do, chan_dat_san, mo_ta,
-        trang_thai, nguoi_bao_ten, nguoi_bao_vai_tro, chi_phi, ket_qua_xu_ly, created_at,
+        trang_thai, nguoi_bao_ten, nguoi_bao_vai_tro, chi_phi, ket_qua_xu_ly, anh_dinh_kem, created_at,
         san:san_id ( ma_san, ten_san )
       `,
       )

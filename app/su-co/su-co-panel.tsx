@@ -46,6 +46,7 @@ export function SuCoPanel({
       readonly mucDo: "thap" | "trung_binh" | "nghiem_trong";
       readonly moTa: string;
       readonly chanDatSan: boolean;
+      readonly anhDinhKem: readonly string[];
     },
     onSuccess: () => void,
   ) {

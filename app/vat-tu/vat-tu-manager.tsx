@@ -107,6 +107,7 @@ export function VatTuManager({
     readonly xacNhanDenBu: boolean;
     readonly lyDo: string;
     readonly bangChung: string;
+    readonly anhDinhKem: readonly string[];
   }) {
     startTransition(async () => {
       const res = await xuLyHuHongDungCuAction(payload);

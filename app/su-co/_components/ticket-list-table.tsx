@@ -4,6 +4,7 @@ import { useState } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { FieldLabel, Select } from "@/components/ui/field";
+import { ImageAttachmentGallery } from "@/components/ui/image-attachment-picker";
 import { ListSearchBar, khopTuKhoa } from "@/components/ui/list-search-bar";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { dinhDangNgayGioVN } from "@/lib/dat-san/types";
@@ -131,6 +132,7 @@ export function TicketListTable({
                   <td className="px-4 py-2.5 text-xs">
                     <p className="font-semibold text-[var(--ink-primary)]">{sc.vi_tri_chi_tiet}</p>
                     <p className="text-[var(--ink-secondary)]">{sc.mo_ta}</p>
+                    <ImageAttachmentGallery urls={sc.anh_dinh_kem} />
                   </td>
                   <td className="px-4 py-2.5 text-xs">
                     {choPhanLoai ? (
@@ -256,6 +258,7 @@ export function TicketListTable({
               </strong>{" "}
               {ticketDangPhanLoai.mo_ta}
             </p>
+            <ImageAttachmentGallery urls={ticketDangPhanLoai.anh_dinh_kem} size="md" />
 
             <div className="mt-4 space-y-3">
               <div>

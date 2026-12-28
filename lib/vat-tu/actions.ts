@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { kiemTraVaiTroAction } from "@/lib/auth/session";
 import { yeuCauCaDangMoChoLeTan } from "@/lib/ca-lam/guards";
+import { chuanHoaDanhSachAnh } from "@/lib/storage/anh-dinh-kem";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 
@@ -144,6 +146,7 @@ export async function xuLyHuHongDungCuAction(input: {
   readonly xacNhanDenBu: boolean;
   readonly lyDo: string;
   readonly bangChung?: string;
+  readonly anhDinhKem?: readonly string[];
 }): Promise<{ ok: boolean; thongBao: string }> {
   const auth = await kiemTraVaiTroAction(["chu_trung_tam", "le_tan", "quan_ly_vat_tu"]);
   if (!auth.ok) {
@@ -182,6 +185,15 @@ export async function xuLyHuHongDungCuAction(input: {
 
   if (!res || res.ok !== true) {
     return { ok: false, thongBao: res?.thong_bao ?? "Không thể xử lý dụng cụ hư hỏng/mất." };
+  }
+
+  const anhHopLe = chuanHoaDanhSachAnh(input.anhDinhKem);
+  if (anhHopLe.length > 0 && res.ma_phieu_bao_hong) {
+    const admin = createAdminClient();
+    await admin
+      .from("phieu_bao_hong_tai_san")
+      .update({ anh_dinh_kem: anhHopLe })
+      .eq("ma_phieu", res.ma_phieu_bao_hong);
   }
 
   revalidatePath("/vat-tu");
