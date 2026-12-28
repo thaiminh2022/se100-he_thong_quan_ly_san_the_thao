@@ -90,11 +90,9 @@ export function SlotMatrixTable({
             cacSan.length === 0
               ? "Chưa có dữ liệu sân khả dụng trong hệ thống"
               : gioMoNgay && gioMoNgay.dang_mo_cua
-                ? `${dinhDangPhut(gioMoNgay.gio_mo_phut)}–${dinhDangPhut(gioMoNgay.gio_dong_phut)} · ${
-                    cheDoXem === "agenda"
-                      ? "Chọn khung giờ trống theo từng sân."
-                      : "Chọn thêm ô để kéo dài."
-                  }`
+                ? cheDoXem === "agenda"
+                  ? `${dinhDangPhut(gioMoNgay.gio_mo_phut)}–${dinhDangPhut(gioMoNgay.gio_dong_phut)} · Chọn khung giờ trống theo từng sân.`
+                  : `${dinhDangPhut(gioMoNgay.gio_mo_phut)}–${dinhDangPhut(gioMoNgay.gio_dong_phut)}`
                 : "Trung tâm đóng cửa trong ngày này"
           }
           action={
