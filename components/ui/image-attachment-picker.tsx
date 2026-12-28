@@ -204,7 +204,6 @@ export function ImageAttachmentPicker({
             }`}
           >
             <span>{dangTai ? "Đang tải…" : "+ Thêm ảnh"}</span>
-            <span className="text-[10px] text-[var(--ink-muted)]">JPG, PNG, WebP</span>
             <input
               ref={inputRef}
               id={inputId}
