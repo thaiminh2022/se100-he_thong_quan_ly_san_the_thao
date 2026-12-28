@@ -384,10 +384,7 @@ async function ChiTietDatSanNoiDung({
             </dl>
 
             <div className="space-y-1 border-l-2 border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5 text-xs leading-5 text-[var(--ink-secondary)]">
-              <p className="font-semibold text-[var(--ink-primary)]">
-                Chính sách hủy lưu kèm đơn (
-                <span className="font-ledger">{chiTiet.phien_ban_dieu_khoan}</span>):
-              </p>
+              <p className="font-semibold text-[var(--ink-primary)]">Chính sách hủy lưu kèm đơn:</p>
               <p>
                 • Hủy trước ≥ <strong>{gioHuyMienPhi} giờ</strong>: hoàn 100% tiền cọc đã thu (phí
                 hủy 0 đ).
