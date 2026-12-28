@@ -129,12 +129,19 @@ export async function capNhatYeuCauBoSungAction(input: {
     };
   }
 
-  const res = data as { ok?: boolean; thong_bao?: string } | null;
+  const res = data as { ok?: boolean; thong_bao?: string; ma_phieu?: string } | null;
   if (!res || res.ok !== true) {
     return { ok: false, thongBao: res?.thong_bao ?? "Không thể cập nhật yêu cầu bổ sung." };
   }
 
   revalidatePath("/vat-tu");
+  revalidatePath("/quan-ly");
+  if (input.trangThai === "da_nhap_kho" && res.ma_phieu) {
+    return {
+      ok: true,
+      thongBao: `Đã xác nhận nhập kho, tự động lập phiếu ${res.ma_phieu} và cập nhật tồn kho.`,
+    };
+  }
   return { ok: true, thongBao: "Đã cập nhật trạng thái yêu cầu bổ sung." };
 }
 
