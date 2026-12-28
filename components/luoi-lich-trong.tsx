@@ -728,7 +728,7 @@ export function LuoiLichTrong({
                         title={`${san.ma_san} (${nhanGio}): ${dangDuocChon ? "Đang chọn – nhấn để bỏ chọn" : mau.nhan}`}
                         className={`flex h-11 sm:h-8 scroll-mb-28 xl:scroll-mb-0 w-full cursor-pointer items-center justify-center rounded-[var(--radius-slot)] border transition-colors ${
                           dangDuocChon
-                            ? "border-[var(--forest-deep)] bg-[var(--forest-primary)] text-[var(--bg-surface)] ring-2 ring-[var(--emerald-bright)]/60"
+                            ? "border-[var(--emerald-ink)] bg-[var(--emerald-accent)] text-white ring-2 ring-[var(--emerald-bright)]/45"
                             : mau.bg
                         }`}
                       >
@@ -743,7 +743,7 @@ export function LuoiLichTrong({
                             <path
                               d="M3.5 8.5 6.5 11.5 12.5 4.5"
                               stroke="currentColor"
-                              strokeWidth="2.2"
+                              strokeWidth="2.4"
                               strokeLinecap="round"
                               strokeLinejoin="round"
                             />
@@ -762,7 +762,7 @@ export function LuoiLichTrong({
                         }`}
                         className={`block h-11 sm:h-8 w-full rounded-[var(--radius-slot)] border ${
                           daQuaGio && trangThai === "trong"
-                            ? "border-[var(--border-hairline)] bg-[var(--bg-subtle)]/65 opacity-60"
+                            ? "border-[#d1d5db] bg-[#e5e7eb]"
                             : mau.bg
                         }`}
                       />

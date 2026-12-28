@@ -312,7 +312,7 @@ export function SlotMatrixTable({
             <span className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className="inline-flex h-4 w-4 items-center justify-center rounded-[var(--radius-slot)] border border-[var(--forest-deep)] bg-[var(--forest-primary)] text-[var(--bg-surface)]"
+                className="inline-flex h-4 w-4 items-center justify-center rounded-[var(--radius-slot)] border border-[var(--emerald-ink)] bg-[var(--emerald-accent)] text-white"
               >
                 <svg width="10" height="10" viewBox="0 0 16 16" fill="none">
                   <path
@@ -329,7 +329,7 @@ export function SlotMatrixTable({
             <span className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className="inline-block h-4 w-4 rounded-[var(--radius-slot)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/65 opacity-60"
+                className="inline-block h-4 w-4 rounded-[var(--radius-slot)] border border-[#d1d5db] bg-[#e5e7eb]"
               />
               Đã qua giờ
             </span>
