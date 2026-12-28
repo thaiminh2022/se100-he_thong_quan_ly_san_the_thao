@@ -3,11 +3,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { HeroPromoCarousel, type PromoSlide } from "@/components/home/hero-promo-carousel";
 import { buttonClasses } from "@/components/ui/button";
-import { CourtZoneSchematic, type CourtSchematicItem } from "@/components/ui/court-zone-schematic";
-import { IconArrowRight } from "@/components/ui/icons";
-import { MetricStrip, type MetricItem } from "@/components/ui/panel";
+import { IconArrowRight, IconClock } from "@/components/ui/icons";
 import {
+  dinhDangNgayVN,
   dinhDangPhut,
   dinhDangTienVnd,
   layNgayHienTaiVN,
@@ -27,43 +27,62 @@ interface GioMoCuaSummaryRow {
   readonly dang_mo_cua: boolean;
 }
 
-interface LiveStats {
-  readonly tongSan: number | null;
-  readonly sanTrong: number | null;
-  readonly sanDangDung: number | null;
-  readonly sanBaoTri: number | null;
-  readonly sanRows: readonly CourtSchematicItem[];
+interface HeroLiveData {
   readonly gioMoCuaText: string;
-  readonly chinhSachCoc: string;
-  readonly tuCoSoDuLieu: boolean;
+  readonly dangMoCua: boolean;
+  readonly slides: readonly PromoSlide[];
 }
 
-const FALLBACK_STATS: LiveStats = {
-  tongSan: null,
-  sanTrong: null,
-  sanDangDung: null,
-  sanBaoTri: null,
-  sanRows: [],
-  gioMoCuaText: "06:00 – 22:00",
-  chinhSachCoc: "Xem khi đặt sân",
-  tuCoSoDuLieu: false,
-};
+const SLIDE_MAC_DINH: readonly PromoSlide[] = [
+  {
+    id: "promo-khach-moi",
+    eyebrow: "Ưu đãi chào mừng",
+    title: "GIẢM 10% ĐƠN ĐẶT SÂN",
+    subtitle: "Áp dụng cho khách hàng mới lần đầu trải nghiệm hệ thống sân Fastfield.",
+    badge: "KHÁCH MỚI -10%",
+    ctaLabel: "Đặt sân ngay",
+    href: "/lich-trong",
+    imageSrc: "/images/auth-cover.webp",
+    imageAlt: "Ưu đãi giảm 10% cho khách hàng mới tại Fastfield",
+    gradientClass: "bg-gradient-to-r from-[#092c21]/92 via-[#0f3d2e]/75 to-[#0f3d2e]/25",
+    badgeClass: "bg-white text-[var(--forest-primary)]",
+  },
+  {
+    id: "promo-giai-dau",
+    eyebrow: "Giải đấu & Sự kiện",
+    title: "GIẢI ĐẤU PHONG TRÀO FASTFIELD",
+    subtitle: "Đăng ký đội/VĐV trực tuyến, thi đấu chuyên nghiệp trên 3 bộ môn chuẩn.",
+    badge: "ĐANG MỞ ĐĂNG KÝ",
+    ctaLabel: "Xem giải đấu",
+    href: "/giai-dau",
+    imageSrc: "/images/giai-dau-banner.webp",
+    imageAlt: "Giải đấu thể thao phong trào tại Fastfield",
+    gradientClass: "bg-gradient-to-r from-[#1c1917]/92 via-[#292524]/75 to-black/25",
+    badgeClass: "bg-amber-400 text-[#1c1917]",
+  },
+  {
+    id: "promo-hoi-vien",
+    eyebrow: "Đặc quyền hội viên",
+    title: "CỌC CHỈ 30% · TÍCH ĐIỂM ĐỔI QUÀ",
+    subtitle:
+      "Tạo tài khoản hội viên để giữ sân nhanh, dời lịch linh hoạt và hưởng ưu đãi theo hạng.",
+    badge: "HỘI VIÊN FASTFIELD",
+    ctaLabel: "Đăng ký ngay",
+    href: "/dang-ky",
+    imageSrc: "/images/san-pickleball.webp",
+    imageAlt: "Đặc quyền hội viên Fastfield",
+    gradientClass: "bg-gradient-to-r from-[#0b2942]/92 via-[#123d5e]/78 to-black/25",
+    badgeClass: "bg-emerald-400 text-[#092c21]",
+  },
+];
 
-async function fetchLiveStats(): Promise<LiveStats> {
+async function fetchHeroLiveData(): Promise<HeroLiveData> {
   await connection();
   try {
     const homNay = layNgayHienTaiVN();
     const thuHomNay = layThuTrongTuanVN(homNay);
     const supabase = createPublicClient();
-    const [
-      { data: sanRows, error: sanError },
-      { data: gioRows, error: gioError },
-      { data: thamSo },
-    ] = await Promise.all([
-      supabase
-        .from("san")
-        .select("ma_san, loai_mon, trang_thai")
-        .order("ma_san", { ascending: true }),
+    const [{ data: gioRows }, { data: giaiRows }] = await Promise.all([
       supabase
         .from("gio_mo_cua")
         .select("gio_mo_phut, gio_dong_phut, dang_mo_cua")
@@ -73,135 +92,119 @@ async function fetchLiveStats(): Promise<LiveStats> {
         .order("hieu_luc_tu", { ascending: false })
         .limit(1),
       supabase
-        .from("tham_so_he_thong")
-        .select("khoa, gia_tri")
-        .in("khoa", ["thoi_gian_giu_cho_phut", "ty_le_coc_toi_thieu"]),
+        .from("giai_dau")
+        .select("id, ten_giai, ngay_bat_dau, le_phi, trang_thai")
+        .in("trang_thai", ["mo_dang_ky", "dang_dien_ra"])
+        .order("ngay_bat_dau", { ascending: true })
+        .limit(1),
     ]);
 
-    if (sanError || !sanRows || sanRows.length === 0) {
-      return FALLBACK_STATS;
-    }
-
-    const cauHinh = new Map(thamSo?.map((row) => [row.khoa, row.gia_tri]));
-    const phut = Number(cauHinh.get("thoi_gian_giu_cho_phut"));
-    const tyLe = Number(cauHinh.get("ty_le_coc_toi_thieu"));
-    const typedSanRows = sanRows as readonly CourtSchematicItem[];
-    const sanTrong = typedSanRows.filter((s) => s.trang_thai === "trong").length;
-    const sanDangDung = typedSanRows.filter((s) => s.trang_thai === "dang_dung").length;
-    const sanBaoTri = typedSanRows.filter((s) => s.trang_thai === "bao_tri").length;
-
-    let gioMoCuaText = FALLBACK_STATS.gioMoCuaText;
-    if (!gioError && gioRows && gioRows.length > 0) {
+    let gioMoCuaText = "06:00 – 22:00";
+    let dangMoCua = true;
+    if (gioRows && gioRows.length > 0) {
       const todayHours = gioRows[0] as GioMoCuaSummaryRow;
+      dangMoCua = todayHours.dang_mo_cua;
       gioMoCuaText = todayHours.dang_mo_cua
         ? `${dinhDangPhut(todayHours.gio_mo_phut)} – ${dinhDangPhut(todayHours.gio_dong_phut)}`
         : "Đóng cửa hôm nay";
     }
 
-    return {
-      tongSan: typedSanRows.length,
-      sanTrong,
-      sanDangDung,
-      sanBaoTri,
-      sanRows: typedSanRows,
-      gioMoCuaText,
-      chinhSachCoc: phut > 0 && tyLe > 0 ? `${phut} phút · ${tyLe}%` : FALLBACK_STATS.chinhSachCoc,
-      tuCoSoDuLieu: true,
-    };
+    const slides: PromoSlide[] = [...SLIDE_MAC_DINH];
+    const giaiNoiBat = giaiRows?.[0] as
+      | {
+          id: string;
+          ten_giai: string;
+          ngay_bat_dau: string;
+          le_phi: number;
+          trang_thai: string;
+        }
+      | undefined;
+    if (giaiNoiBat) {
+      slides[1] = {
+        id: `giai-${giaiNoiBat.id}`,
+        eyebrow: "Giải đấu đang mở",
+        title: giaiNoiBat.ten_giai,
+        subtitle: `Khởi tranh ${dinhDangNgayVN(giaiNoiBat.ngay_bat_dau)} · Lệ phí ${dinhDangTienVnd(giaiNoiBat.le_phi)}.`,
+        badge: giaiNoiBat.trang_thai === "dang_dien_ra" ? "ĐANG DIỄN RA" : "MỞ ĐĂNG KÝ",
+        ctaLabel: "Tham gia ngay",
+        href: "/giai-dau",
+        imageSrc: "/images/giai-dau-banner.webp",
+        imageAlt: giaiNoiBat.ten_giai,
+        gradientClass: "bg-gradient-to-r from-[#1c1917]/92 via-[#292524]/75 to-black/25",
+        badgeClass: "bg-amber-400 text-[#1c1917]",
+      };
+    }
+
+    return { gioMoCuaText, dangMoCua, slides };
   } catch {
-    return FALLBACK_STATS;
+    return {
+      gioMoCuaText: "06:00 – 22:00",
+      dangMoCua: true,
+      slides: SLIDE_MAC_DINH,
+    };
   }
 }
 
 async function HeroLiveDataBand() {
-  const stats = await fetchLiveStats();
-
-  const metrics: readonly MetricItem[] = [
-    {
-      label: "Tổng quy mô sân",
-      value: stats.tongSan !== null ? `${stats.tongSan} sân` : "Đa bộ môn",
-      detail: "3 bộ môn thi đấu chuẩn",
-      accent: "default",
-    },
-    {
-      label: "Sân sẵn sàng",
-      value:
-        stats.tuCoSoDuLieu && stats.sanTrong !== null && stats.tongSan !== null
-          ? `${stats.sanTrong} / ${stats.tongSan}`
-          : "Chưa đồng bộ",
-      detail:
-        stats.tuCoSoDuLieu && stats.sanDangDung !== null && stats.sanBaoTri !== null
-          ? `${stats.sanDangDung} đang dùng · ${stats.sanBaoTri} bảo trì`
-          : "Xem trạng thái trực tiếp tại Lịch trống",
-      accent: "emerald",
-    },
-    {
-      label: "Giờ mở cửa hôm nay",
-      value: stats.gioMoCuaText,
-      detail: "Mở cửa tất cả các ngày",
-      accent: "default",
-    },
-    {
-      label: "Giữ chỗ & Cọc tối thiểu",
-      value: stats.chinhSachCoc,
-      detail: "Sau khi xác nhận đặt sân",
-      accent: "default",
-    },
-  ];
+  const { gioMoCuaText, dangMoCua, slides } = await fetchHeroLiveData();
 
   return (
-    <div className="space-y-8">
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-        <div className="space-y-4 sm:space-y-6 lg:col-span-7">
-          <h1 className="text-3xl font-bold tracking-[-0.025em] text-[var(--bg-surface)] sm:text-5xl sm:leading-[1.08]">
-            Tìm sân trống. Đặt giờ chơi.
-          </h1>
-          <p className="max-w-xl text-base leading-7 text-[var(--forest-text)]">
-            Cầu lông, Pickleball và Tennis tại Linh Trung, TP. Thủ Đức. Xem giá và tiền cọc trước
-            khi đặt.
-          </p>
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center pt-1">
-            <Link
-              href="/lich-trong"
-              className={buttonClasses({ variant: "hero-accent", size: "lg" })}
-            >
-              <span>Xem lịch trống &amp; Đặt sân</span>
-              <IconArrowRight size={16} />
-            </Link>
-            <Link href="/san" className={buttonClasses({ variant: "on-dark", size: "lg" })}>
-              Khám phá hệ thống sân
-            </Link>
-          </div>
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+      <div className="space-y-4 sm:space-y-5 lg:col-span-6">
+        <h1 className="text-3xl font-bold tracking-[-0.025em] text-[var(--bg-surface)] sm:text-5xl sm:leading-[1.08]">
+          Tìm sân trống. Đặt giờ chơi.
+        </h1>
+        <p className="max-w-xl text-base leading-7 text-[var(--forest-text)]">
+          Cầu lông, Pickleball và Tennis tại Linh Trung, TP. Thủ Đức. Xem giá và tiền cọc trước khi
+          đặt.
+        </p>
+        <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
+          <Link
+            href="/lich-trong"
+            className={buttonClasses({ variant: "hero-accent", size: "lg" })}
+          >
+            <span>Xem lịch trống &amp; Đặt sân</span>
+            <IconArrowRight size={16} />
+          </Link>
+          <Link href="/san" className={buttonClasses({ variant: "on-dark", size: "lg" })}>
+            Khám phá hệ thống sân
+          </Link>
         </div>
 
-        <div className="lg:col-span-5">
-          <CourtZoneSchematic
-            sanTrong={stats.sanTrong ?? 0}
-            sanDangDung={stats.sanDangDung ?? 0}
-            sanBaoTri={stats.sanBaoTri ?? 0}
-            sanRows={stats.sanRows}
-            tuCoSoDuLieu={stats.tuCoSoDuLieu}
-          />
+        <div className="pt-1">
+          <Link
+            href="/gioi-thieu"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/25 px-3.5 py-1.5 text-xs font-medium text-[var(--forest-text)] backdrop-blur-[2px] transition-colors hover:bg-black/40"
+          >
+            <span
+              aria-hidden="true"
+              className={`h-2 w-2 rounded-full ${dangMoCua ? "bg-[var(--emerald-highlight)]" : "bg-amber-400"}`}
+            />
+            <IconClock size={13} className="opacity-80" />
+            <span>
+              Giờ mở cửa hôm nay:{" "}
+              <strong className="font-ledger font-semibold text-white">{gioMoCuaText}</strong>
+            </span>
+          </Link>
         </div>
       </div>
 
-      <MetricStrip items={metrics} tone="forest" columns={4} />
+      <div className="lg:col-span-6">
+        <HeroPromoCarousel slides={slides} />
+      </div>
     </div>
   );
 }
 
 function HeroLiveFallback() {
   return (
-    <div className="space-y-8" aria-busy="true">
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-        <div className="space-y-5 lg:col-span-7">
-          <div className="h-12 w-5/6 animate-pulse rounded-[var(--radius-control)] bg-white/10" />
-          <div className="h-12 w-3/4 animate-pulse rounded-[var(--radius-control)] bg-white/10" />
-          <div className="h-16 w-full max-w-xl animate-pulse rounded-[var(--radius-control)] bg-white/8" />
-        </div>
-        <div className="h-64 animate-pulse rounded-[var(--radius-panel)] bg-white/8 lg:col-span-5" />
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center" aria-busy="true">
+      <div className="space-y-5 lg:col-span-6">
+        <div className="h-7 w-56 animate-pulse rounded-full bg-white/10" />
+        <div className="h-12 w-5/6 animate-pulse rounded-[var(--radius-control)] bg-white/10" />
+        <div className="h-16 w-full max-w-xl animate-pulse rounded-[var(--radius-control)] bg-white/8" />
       </div>
-      <div className="h-24 animate-pulse rounded-[var(--radius-panel)] bg-white/8" />
+      <div className="aspect-[16/10] animate-pulse rounded-[var(--radius-panel)] bg-white/10 lg:col-span-6" />
     </div>
   );
 }
