@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -58,15 +59,33 @@ export default function GiaiDauPage() {
         id="main-content"
         className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6"
       >
-        <header>
-          <p className="text-sm font-semibold text-[var(--emerald-ink)]">Giải đấu & Sự kiện</p>
-          <h1 className="text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
-            Giải đấu thể thao &amp; Đăng ký tham gia
-          </h1>
-          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Đăng ký đội/VĐV và thanh toán lệ phí thử nghiệm. Lịch thi đấu giải dùng chung cơ chế
-            khóa sân chống trùng với lịch đặt sân thường.
-          </p>
+        <header className="relative overflow-hidden rounded-[var(--radius-panel)] border border-[var(--forest-deep)] bg-[var(--forest-primary)]">
+          <div className="relative min-h-[210px] sm:min-h-[250px] flex items-end p-6 sm:p-8">
+            <Image
+              src="/images/giai-dau-banner.webp"
+              alt="Không khí thi đấu giải thể thao tại Fastfield"
+              fill
+              priority
+              sizes="(min-width: 1152px) 1152px, 100vw"
+              className="object-cover object-center opacity-55"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--forest-primary)]/95 via-[var(--forest-primary)]/60 to-black/20"
+            />
+            <div className="relative max-w-2xl space-y-1.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--emerald-highlight)]">
+                Giải đấu &amp; Sự kiện
+              </p>
+              <h1 className="text-2xl font-bold text-white sm:text-3xl">
+                Giải đấu thể thao &amp; Đăng ký tham gia
+              </h1>
+              <p className="text-sm text-[var(--forest-text)]">
+                Đăng ký đội/VĐV và thanh toán lệ phí thử nghiệm. Lịch thi đấu giải dùng chung cơ chế
+                khóa sân chống trùng với lịch đặt sân thường.
+              </p>
+            </div>
+          </div>
         </header>
 
         <Suspense

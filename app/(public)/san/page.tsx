@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
@@ -30,21 +31,25 @@ const THONG_TIN_MON: readonly {
   readonly loai: LoaiMon;
   readonly ten: string;
   readonly moTa: string;
+  readonly anh: string;
 }[] = [
   {
     loai: "cau_long",
     ten: "Cầu lông",
     moTa: "Sân thảm tiêu chuẩn trong nhà (Nhà A · Tầng 1 & Tầng 2).",
+    anh: "/images/san-cau-long.webp",
   },
   {
     loai: "pickleball",
     ten: "Pickleball",
     moTa: "Sân ngoài trời có mái che thoáng mát (Khu B).",
+    anh: "/images/san-pickleball.webp",
   },
   {
     loai: "tennis",
     ten: "Tennis",
     moTa: "Sân cứng ngoài trời đạt chuẩn tập luyện & thi đấu (Khu C).",
+    anh: "/images/san-tennis.webp",
   },
 ];
 
@@ -169,73 +174,95 @@ async function CourtsDirectory() {
               }
             />
 
-            <div className="grid grid-cols-1 gap-px bg-[var(--border-hairline)] md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-px bg-[var(--border-hairline)] md:grid-cols-2 lg:grid-cols-3">
               {danhSach.map((san) => {
                 const badge = NHAN_TRANG_THAI[san.trang_thai];
                 const dangBaoTri = san.trang_thai === "bao_tri";
                 return (
                   <article
                     key={san.id}
-                    className={`flex flex-col justify-between bg-[var(--bg-surface)] p-5 ${
+                    className={`group flex flex-col justify-between bg-[var(--bg-surface)] ${
                       dangBaoTri ? "" : "transition-colors hover:bg-[var(--bg-canvas)]/60"
                     }`}
                   >
-                    <div className="space-y-2.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <span className="font-ledger text-xs font-semibold text-[var(--ink-muted)]">
-                            {san.ma_san}
-                          </span>
-                          <h3 className="text-base font-bold text-[var(--ink-primary)]">
-                            {dangBaoTri ? (
-                              san.ten_san
-                            ) : (
-                              <Link
-                                href={`/lich-trong?mon=${san.loai_mon}`}
-                                className="hover:text-[var(--forest-primary)] hover:underline"
-                              >
-                                {san.ten_san}
-                              </Link>
-                            )}
-                          </h3>
+                    <div>
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--forest-primary)]">
+                        {dangBaoTri ? (
+                          <Image
+                            src={nhom.anh}
+                            alt={san.ten_san}
+                            fill
+                            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                            className="object-cover grayscale opacity-75"
+                          />
+                        ) : (
+                          <Link href={`/lich-trong?mon=${san.loai_mon}`} className="block h-full">
+                            <Image
+                              src={nhom.anh}
+                              alt={san.ten_san}
+                              fill
+                              sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                            />
+                          </Link>
+                        )}
+                        <span className="font-ledger absolute top-2.5 left-2.5 rounded-[var(--radius-control)] bg-black/60 px-2 py-0.5 text-xs font-bold text-white backdrop-blur-[2px]">
+                          {san.ma_san}
+                        </span>
+                        <div className="absolute top-2.5 right-2.5">
+                          <StatusBadge tone={badge.tone} dot>
+                            {badge.label}
+                          </StatusBadge>
                         </div>
-                        <StatusBadge tone={badge.tone} dot>
-                          {badge.label}
-                        </StatusBadge>
                       </div>
 
-                      <div className="space-y-1 text-sm text-[var(--ink-secondary)]">
-                        <p>
-                          Vị trí:{" "}
-                          <span className="font-medium text-[var(--ink-primary)]">
-                            {san.vi_tri}
-                          </span>
-                        </p>
-                        <p>
-                          Sức chứa tiêu chuẩn:{" "}
-                          <span className="font-ledger font-medium text-[var(--ink-primary)]">
-                            {san.suc_chua} người
-                          </span>
-                        </p>
-                        {san.dem_ve_sinh_phut > 0 ? (
+                      <div className="space-y-2.5 p-5">
+                        <h3 className="text-base font-bold text-[var(--ink-primary)]">
+                          {dangBaoTri ? (
+                            san.ten_san
+                          ) : (
+                            <Link
+                              href={`/lich-trong?mon=${san.loai_mon}`}
+                              className="hover:text-[var(--forest-primary)] hover:underline"
+                            >
+                              {san.ten_san}
+                            </Link>
+                          )}
+                        </h3>
+
+                        <div className="space-y-1 text-sm text-[var(--ink-secondary)]">
                           <p>
-                            Đệm vệ sinh:{" "}
-                            <span className="font-ledger font-medium text-[var(--ink-primary)]">
-                              {san.dem_ve_sinh_phut} phút
+                            Vị trí:{" "}
+                            <span className="font-medium text-[var(--ink-primary)]">
+                              {san.vi_tri}
                             </span>
+                          </p>
+                          <p>
+                            Sức chứa tiêu chuẩn:{" "}
+                            <span className="font-ledger font-medium text-[var(--ink-primary)]">
+                              {san.suc_chua} người
+                            </span>
+                          </p>
+                          {san.dem_ve_sinh_phut > 0 ? (
+                            <p>
+                              Đệm vệ sinh:{" "}
+                              <span className="font-ledger font-medium text-[var(--ink-primary)]">
+                                {san.dem_ve_sinh_phut} phút
+                              </span>
+                            </p>
+                          ) : null}
+                        </div>
+
+                        {san.ghi_chu ? (
+                          <p className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--ink-secondary)]">
+                            Ghi chú: {san.ghi_chu}
                           </p>
                         ) : null}
                       </div>
-
-                      {san.ghi_chu ? (
-                        <p className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--ink-secondary)]">
-                          Ghi chú: {san.ghi_chu}
-                        </p>
-                      ) : null}
                     </div>
 
                     {dangBaoTri ? (
-                      <div className="mt-4 border-t border-[var(--border-hairline)] pt-3">
+                      <div className="border-t border-[var(--border-hairline)] px-5 py-3">
                         <span className="text-xs font-medium text-[var(--status-crimson)]">
                           Sân đang bảo trì — tạm ngưng nhận đặt mới
                         </span>

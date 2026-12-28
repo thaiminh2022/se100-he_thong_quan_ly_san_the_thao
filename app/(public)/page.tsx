@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { buttonClasses } from "@/components/ui/button";
@@ -212,6 +213,7 @@ const CAC_BO_MON = [
     maKhu: "Nhà A",
     soSan: "Sân thảm trong nhà",
     viTri: "Nhà A · Tầng 1 & Tầng 2",
+    anh: "/images/san-cau-long.webp",
     moTa: "Thảm PVC tiêu chuẩn thi đấu, hệ thống đèn chống chói và thông gió ổn định suốt khung giờ tối.",
   },
   {
@@ -220,6 +222,7 @@ const CAC_BO_MON = [
     maKhu: "Khu B",
     soSan: "Sân có mái che",
     viTri: "Khu B · Ngoài trời có mái che",
+    anh: "/images/san-pickleball.webp",
     moTa: "Mặt sân acrylic độ nảy đồng đều, vạch khu vực kitchen sắc nét và mái che thoáng khí cả ngày lẫn tối.",
   },
   {
@@ -228,6 +231,7 @@ const CAC_BO_MON = [
     maKhu: "Khu C",
     soSan: "Sân cứng ngoài trời",
     viTri: "Khu C · Sân cứng ngoài trời",
+    anh: "/images/san-tennis.webp",
     moTa: "Sân cứng tiêu chuẩn khoảng chạy biên rộng, hàng rào an toàn và đèn chiếu sáng công suất cao.",
   },
 ] as const;
@@ -269,37 +273,43 @@ async function DanhSachBoMonBand() {
       {CAC_BO_MON.map((mon) => {
         const giaThapNhat = giaTuTheoMon[mon.slug];
         return (
-          <article key={mon.ten} className="flex flex-col justify-between p-6">
+          <article key={mon.ten} className="group flex flex-col justify-between">
             <div>
-              <div className="flex items-baseline justify-between gap-3 border-b border-[var(--border-hairline)] pb-3.5">
-                <h3 className="text-lg font-bold tracking-tight text-[var(--ink-primary)]">
-                  {mon.ten}
-                </h3>
-                <span className="font-ledger text-sm font-bold text-[var(--emerald-ink)]">
-                  {giaThapNhat !== undefined
-                    ? `Từ ${dinhDangTienVnd(giaThapNhat)}/giờ`
-                    : "Theo khung giờ"}
+              <Link
+                href={`/lich-trong?mon=${mon.slug}`}
+                className="relative block aspect-[16/10] w-full overflow-hidden bg-[var(--forest-primary)]"
+              >
+                <Image
+                  src={mon.anh}
+                  alt={`Sân ${mon.ten} tại Fastfield`}
+                  fill
+                  sizes="(min-width: 768px) 33vw, 100vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+                <span className="font-ledger absolute bottom-3 left-4 rounded-[var(--radius-control)] bg-black/55 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-[2px]">
+                  {mon.maKhu} · {mon.soSan}
                 </span>
+              </Link>
+
+              <div className="p-6 pb-0">
+                <div className="flex items-baseline justify-between gap-3 border-b border-[var(--border-hairline)] pb-3.5">
+                  <h3 className="text-lg font-bold tracking-tight text-[var(--ink-primary)]">
+                    {mon.ten}
+                  </h3>
+                  <span className="font-ledger text-sm font-bold text-[var(--emerald-ink)]">
+                    {giaThapNhat !== undefined
+                      ? `Từ ${dinhDangTienVnd(giaThapNhat)}/giờ`
+                      : "Theo khung giờ"}
+                  </span>
+                </div>
+
+                <p className="mt-3 text-xs font-medium text-[var(--ink-muted)]">{mon.viTri}</p>
+                <p className="mt-2.5 text-sm leading-6 text-[var(--ink-secondary)]">{mon.moTa}</p>
               </div>
-
-              <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
-                <div>
-                  <dt className="text-[var(--ink-muted)]">Mã phân khu</dt>
-                  <dd className="mt-0.5 font-ledger font-semibold text-[var(--ink-primary)]">
-                    {mon.maKhu}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[var(--ink-muted)]">Quy mô</dt>
-                  <dd className="mt-0.5 font-semibold text-[var(--ink-primary)]">{mon.soSan}</dd>
-                </div>
-              </dl>
-
-              <p className="mt-3 text-xs font-medium text-[var(--ink-muted)]">{mon.viTri}</p>
-              <p className="mt-3 text-sm leading-6 text-[var(--ink-secondary)]">{mon.moTa}</p>
             </div>
 
-            <div className="mt-6 flex items-center justify-between border-t border-[var(--border-hairline)] pt-4 text-sm font-semibold">
+            <div className="mt-6 flex items-center justify-between border-t border-[var(--border-hairline)] px-6 py-4 text-sm font-semibold">
               <Link
                 href={`/lich-trong?mon=${mon.slug}`}
                 className="inline-flex items-center gap-1.5 text-[var(--forest-primary)] hover:text-[var(--emerald-accent)] hover:underline"
@@ -343,8 +353,20 @@ export default function HomePage() {
   return (
     <div>
       {/* Committed Forest Green Architectural Opening */}
-      <section className="border-b border-[var(--forest-deep)] bg-[var(--forest-primary)] py-10 sm:py-14 lg:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden border-b border-[var(--forest-deep)] bg-[var(--forest-primary)] py-10 sm:py-14 lg:py-16">
+        <Image
+          src="/images/hero-trung-tam.webp"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center opacity-30"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--forest-primary)]/95 via-[var(--forest-primary)]/85 to-[var(--forest-primary)]/72"
+        />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Suspense fallback={<HeroLiveFallback />}>
             <HeroLiveDataBand />
           </Suspense>
