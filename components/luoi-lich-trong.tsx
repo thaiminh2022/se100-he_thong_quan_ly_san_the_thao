@@ -183,7 +183,7 @@ export function LuoiLichTrong({
   const router = useRouter();
   const [cacSan, setCacSan] = useState<readonly SanItem[]>(initialCacSan);
   const [ngay, setNgay] = useState<string>(initialNgay);
-  const [moChonNhanh, setMoChonNhanh] = useState(false);
+  const [moChonNhanh, setMoChonNhanh] = useState<boolean>(Boolean(initialFocusedSanId));
   const [cheDoXem, setCheDoXem] = useState<CheDoXemLich>("luoi");
   const [monLoc, setMonLoc] = useState<LoaiMon | "tat_ca">(initialMon);
   const [lichGiuCho, setLichGiuCho] = useState<readonly LichGiuChoItem[]>(initialLichGiuCho);
@@ -323,25 +323,33 @@ export function LuoiLichTrong({
 
   useEffect(() => {
     if (!sanIdTapTrung || cheDoXem !== "luoi") return;
-    const row = luoiRef.current?.querySelector<HTMLElement>(`tr[data-san-id="${sanIdTapTrung}"]`);
-    row?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const id = window.requestAnimationFrame(() => {
+      const row = luoiRef.current?.querySelector<HTMLElement>(`tr[data-san-id="${sanIdTapTrung}"]`);
+      row?.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" });
+    });
+    return () => window.cancelAnimationFrame(id);
   }, [cheDoXem, sanIdTapTrung]);
 
   // Đồng bộ lựa chọn đặt sân lên URL để reload hoặc quay lại sau đăng nhập không mất trạng thái
   useEffect(() => {
     if (cheDo !== "online" || typeof window === "undefined") return;
-    const urlMoi = taoDuongDanLichTrong({
+    const baseUrl = taoDuongDanLichTrong({
       ngay,
       mon: monLoc,
       sanId: sanIdChon || null,
       tuPhut: tuPhutChon,
       denPhut: denPhutChon,
     });
+    const urlObj = new URL(baseUrl, window.location.origin);
+    if (!sanIdChon && sanIdTapTrung) {
+      urlObj.searchParams.set("sanId", sanIdTapTrung);
+    }
+    const urlMoi = `${urlObj.pathname}${urlObj.search}`;
     const hienTai = `${window.location.pathname}${window.location.search}`;
     if (hienTai !== urlMoi) {
       window.history.replaceState(null, "", urlMoi);
     }
-  }, [cheDo, denPhutChon, monLoc, ngay, sanIdChon, tuPhutChon]);
+  }, [cheDo, denPhutChon, monLoc, ngay, sanIdChon, sanIdTapTrung, tuPhutChon]);
 
   const taiLichGiuChoTheoNgay = useCallback(async (ngayCanTai: string) => {
     const seq = ++requestSeqRef.current;
@@ -755,7 +763,11 @@ export function LuoiLichTrong({
             >
               <th
                 scope="row"
-                className="sticky left-0 z-10 border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-left align-middle"
+                className={`sticky left-0 z-10 border-r border-[var(--border-hairline)] px-3 py-2 text-left align-middle transition-colors ${
+                  dangTapTrung
+                    ? "border-l-4 border-l-[var(--emerald-accent)] bg-[var(--emerald-tint)]"
+                    : "bg-[var(--bg-surface)]"
+                }`}
               >
                 <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center">
                   <span className="font-ledger font-bold text-[var(--ink-primary)]">
@@ -831,7 +843,9 @@ export function LuoiLichTrong({
                             ? `bg-[var(--emerald-accent)] text-white border-y-2 border-[var(--forest-deep)] ${
                                 laDauChon ? "border-l-2" : ""
                               } ${laCuoiChon ? "border-r-2" : ""}`
-                            : mau.bg
+                            : dangTapTrung
+                              ? "bg-[var(--emerald-tint)]/40 hover:bg-[var(--emerald-tint)]"
+                              : mau.bg
                         }`}
                       >
                         {laDauChon ? (

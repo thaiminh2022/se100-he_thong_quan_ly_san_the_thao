@@ -79,6 +79,7 @@ async function LichTrongNoiDung({
 
   return (
     <LuoiLichTrong
+      key={`${duLieu.ngay}-${luaChonUrl.mon}-${focusedSanId ?? ""}`}
       cheDo="online"
       initialNgay={duLieu.ngay}
       homNay={duLieu.homNay}
