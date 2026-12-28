@@ -1,4 +1,8 @@
+"use client";
+
+import { useState } from "react";
 import { buttonClasses } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Select } from "@/components/ui/field";
 import { Panel } from "@/components/ui/panel";
 import { dinhDangNgayGioVN, type SanItem } from "@/lib/dat-san/types";
@@ -16,6 +20,8 @@ interface LuotAnhHuongTableProps {
   ) => void;
 }
 
+type PhuongAnXuLy = "doi_san_gio" | "huy_hoan_tien" | "cong_vi_diem";
+
 export function LuotAnhHuongTable({
   luotAnhHuong,
   sanHoatDong,
@@ -24,6 +30,54 @@ export function LuotAnhHuongTable({
   onChangeSanDoi,
   onXuLy,
 }: LuotAnhHuongTableProps) {
+  const [choXacNhan, setChoXacNhan] = useState<{
+    readonly item: LuotAnhHuongRow;
+    readonly phuongAn: PhuongAnXuLy;
+  } | null>(null);
+
+  const sanMoiDuocChon = choXacNhan
+    ? sanHoatDong.find((s) => s.id === (sanDoiMap[choXacNhan.item.id] ?? sanHoatDong[0]?.id))
+    : undefined;
+
+  function moTaXacNhan(): {
+    title: string;
+    description: string;
+    confirmLabel: string;
+    tone: "primary" | "danger";
+  } {
+    if (!choXacNhan) {
+      return { title: "", description: "", confirmLabel: "Xác nhận", tone: "primary" };
+    }
+    const { item, phuongAn } = choXacNhan;
+    if (phuongAn === "doi_san_gio") {
+      const tenSanMoi = sanMoiDuocChon
+        ? `${sanMoiDuocChon.ma_san} (${sanMoiDuocChon.ten_san})`
+        : "sân thay thế";
+      return {
+        title: "Xác nhận đổi sân cho khách",
+        description: `Chuyển lượt đặt ${item.ma_dat} của khách ${item.khach_ten} (${dinhDangNgayGioVN(item.bat_dau)}) sang ${tenSanMoi} và gửi thông báo cho khách?`,
+        confirmLabel: "Xác nhận đổi sân",
+        tone: "primary",
+      };
+    }
+    if (phuongAn === "huy_hoan_tien") {
+      return {
+        title: "Xác nhận hủy lượt & hoàn 100%",
+        description: `Hủy lượt đặt ${item.ma_dat} của khách ${item.khach_ten} và tạo yêu cầu hoàn tiền 100% do sự cố đóng sân? Thao tác này không thể hoàn tác.`,
+        confirmLabel: "Hủy & Hoàn 100%",
+        tone: "danger",
+      };
+    }
+    return {
+      title: "Xác nhận hủy lượt & cộng điểm bù",
+      description: `Hủy lượt đặt ${item.ma_dat} của khách ${item.khach_ten} và cộng điểm bù vào tài khoản hội viên do sự cố đóng sân?`,
+      confirmLabel: "Xác nhận cộng điểm bù",
+      tone: "primary",
+    };
+  }
+
+  const infoXacNhan = moTaXacNhan();
+
   return (
     <Panel className="overflow-hidden border-[var(--status-amber-line)]">
       <div className="border-b border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] px-6 py-3.5">
@@ -88,7 +142,7 @@ export function LuotAnhHuongTable({
                   <button
                     type="button"
                     disabled={isPending}
-                    onClick={() => onXuLy(item, "doi_san_gio")}
+                    onClick={() => setChoXacNhan({ item, phuongAn: "doi_san_gio" })}
                     className={buttonClasses({ variant: "accent", size: "sm" })}
                   >
                     Đổi sân
@@ -96,7 +150,7 @@ export function LuotAnhHuongTable({
                   <button
                     type="button"
                     disabled={isPending}
-                    onClick={() => onXuLy(item, "huy_hoan_tien")}
+                    onClick={() => setChoXacNhan({ item, phuongAn: "huy_hoan_tien" })}
                     className={buttonClasses({ variant: "danger", size: "sm" })}
                   >
                     Hủy &amp; Hoàn 100%
@@ -104,7 +158,7 @@ export function LuotAnhHuongTable({
                   <button
                     type="button"
                     disabled={isPending}
-                    onClick={() => onXuLy(item, "cong_vi_diem")}
+                    onClick={() => setChoXacNhan({ item, phuongAn: "cong_vi_diem" })}
                     className={buttonClasses({ variant: "forest", size: "sm" })}
                   >
                     Cộng điểm bù
@@ -115,6 +169,23 @@ export function LuotAnhHuongTable({
           </tbody>
         </table>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(choXacNhan)}
+        title={infoXacNhan.title}
+        description={infoXacNhan.description}
+        confirmLabel={infoXacNhan.confirmLabel}
+        cancelLabel="Quay lại"
+        tone={infoXacNhan.tone}
+        isPending={isPending}
+        onConfirm={() => {
+          if (choXacNhan) {
+            onXuLy(choXacNhan.item, choXacNhan.phuongAn);
+          }
+          setChoXacNhan(null);
+        }}
+        onCancel={() => setChoXacNhan(null)}
+      />
     </Panel>
   );
 }
