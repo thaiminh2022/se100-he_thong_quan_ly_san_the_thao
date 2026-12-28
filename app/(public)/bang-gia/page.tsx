@@ -235,8 +235,7 @@ export default function BangGiaPage() {
             Bảng giá thuê sân theo khung giờ
           </h1>
           <p className="text-sm leading-6 text-[var(--ink-secondary)] sm:text-base">
-            Giá hiển thị theo đơn vị VNĐ/giờ và được tính theo từng bước 30 phút. Ngày lễ được ưu
-            tiên áp dụng trước Cuối tuần và Ngày thường.
+            Ngày lễ được ưu tiên áp dụng trước Cuối tuần và Ngày thường.
           </p>
         </div>
 

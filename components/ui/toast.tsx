@@ -55,10 +55,20 @@ export function ToastNotice({
   const nextIdRef = useRef(1);
   const timersRef = useRef(new Map<number, { fade: number; remove: number }>());
   const onCloseRef = useRef(onClose);
+  const hadItemsRef = useRef(false);
 
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
+
+  useEffect(() => {
+    if (items.length > 0) {
+      hadItemsRef.current = true;
+    } else if (hadItemsRef.current) {
+      hadItemsRef.current = false;
+      onCloseRef.current();
+    }
+  }, [items.length]);
 
   useEffect(() => {
     const timers = timersRef.current;
@@ -103,13 +113,7 @@ export function ToastNotice({
 
     const remove = window.setTimeout(() => {
       timersRef.current.delete(id);
-      setItems((prev) => {
-        const remaining = prev.filter((it) => it.id !== id);
-        if (remaining.length === 0) {
-          onCloseRef.current();
-        }
-        return remaining;
-      });
+      setItems((prev) => prev.filter((it) => it.id !== id));
     }, durationMs);
 
     timersRef.current.set(id, { fade, remove });
@@ -126,13 +130,7 @@ export function ToastNotice({
       window.clearTimeout(t.remove);
       timersRef.current.delete(id);
     }
-    setItems((prev) => {
-      const remaining = prev.filter((it) => it.id !== id);
-      if (remaining.length === 0) {
-        onCloseRef.current();
-      }
-      return remaining;
-    });
+    setItems((prev) => prev.filter((it) => it.id !== id));
   }
 
   if (items.length === 0) return null;
