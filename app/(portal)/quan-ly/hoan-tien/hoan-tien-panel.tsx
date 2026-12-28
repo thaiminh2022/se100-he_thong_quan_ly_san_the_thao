@@ -6,6 +6,7 @@ import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FieldLabel, Input, Select } from "@/components/ui/field";
+import { ListSearchBar, khopTuKhoa } from "@/components/ui/list-search-bar";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { ToastNotice, type ToastMessage } from "@/components/ui/toast";
 import type { VaiTroNhanVien } from "@/lib/auth/session";
@@ -68,8 +69,23 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
   const [soTien, setSoTien] = useState(50000);
   const [lyDo, setLyDo] = useState("");
   const [chungTuMap, setChungTuMap] = useState<Record<string, string>>({});
+  const [tuKhoa, setTuKhoa] = useState("");
+  const [locTrangThai, setLocTrangThai] = useState("tat_ca");
 
   const laChu = vaiTro === "chu_trung_tam";
+
+  const danhSachLoc = danhSach.filter((yc) => {
+    if (locTrangThai !== "tat_ca" && yc.trang_thai !== locTrangThai) return false;
+    return khopTuKhoa(
+      tuKhoa,
+      yc.ma_yeu_cau,
+      yc.luot_dat?.ma_dat,
+      yc.ly_do,
+      yc.nguoi_yeu_cau?.ho_ten,
+      yc.nguoi_duyet?.ho_ten,
+      yc.chung_tu_xac_nhan,
+    );
+  });
 
   function handleTao(e: React.FormEvent) {
     e.preventDefault();
@@ -198,6 +214,23 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
 
       <Panel className="overflow-hidden">
         <PanelHeader title="Danh sách yêu cầu hoàn tiền" />
+        <ListSearchBar
+          tuKhoa={tuKhoa}
+          onChangeTuKhoa={setTuKhoa}
+          placeholder="Tìm theo mã yêu cầu, mã đặt sân, lý do, chứng từ…"
+          ariaLabel="Tìm yêu cầu hoàn tiền"
+          boLoc={locTrangThai}
+          onChangeBoLoc={setLocTrangThai}
+          cacTuyChonLoc={[
+            { value: "tat_ca", label: "Tất cả trạng thái" },
+            { value: "cho_duyet", label: "Chờ duyệt" },
+            { value: "da_duyet", label: "Đã duyệt (chờ chi)" },
+            { value: "da_hoan", label: "Đã hoàn" },
+            { value: "tu_choi", label: "Từ chối" },
+          ]}
+          soKetQua={danhSachLoc.length}
+          tongSo={danhSach.length}
+        />
         <div tabIndex={0} className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
             <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
@@ -223,7 +256,7 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-hairline)] bg-[var(--bg-surface)]">
-              {danhSach.map((yc) => {
+              {danhSachLoc.map((yc) => {
                 const tt = NHAN_TRANG_THAI[yc.trang_thai];
                 return (
                   <tr key={yc.id} className="hover:bg-[var(--bg-subtle)]/40 transition-colors">

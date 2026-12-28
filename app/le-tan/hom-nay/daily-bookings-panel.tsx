@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { ListSearchBar, khopTuKhoa } from "@/components/ui/list-search-bar";
 import { Panel } from "@/components/ui/panel";
 import { ThongBaoCoLink } from "@/components/ui/toast";
 import type { KetQuaPhuPhiQuaGio } from "@/domain/phu-phi-qua-gio";
@@ -60,6 +61,21 @@ export function DailyBookingsPanel({
   const [isPending, startTransition] = useTransition();
   const [loi, setLoi] = useState<string | null>(null);
   const [thongBao, setThongBao] = useState<string | null>(null);
+  const [tuKhoa, setTuKhoa] = useState("");
+  const [locTrangThai, setLocTrangThai] = useState("tat_ca");
+
+  const danhSachLoc = danhSach.filter((item) => {
+    if (locTrangThai !== "tat_ca" && item.trang_thai !== locTrangThai) return false;
+    return khopTuKhoa(
+      tuKhoa,
+      item.ma_dat,
+      item.san?.ma_san,
+      item.san?.ten_san,
+      item.khach_hang?.ho_ten,
+      item.khach_hang?.so_dien_thoai,
+      item.khach_hang?.ma_khach,
+    );
+  });
 
   function handleCheckIn(item: LuotDatTrongNgayItem) {
     setLoi(null);
@@ -129,6 +145,26 @@ export function DailyBookingsPanel({
       ) : null}
 
       <Panel className="overflow-hidden">
+        <ListSearchBar
+          tuKhoa={tuKhoa}
+          onChangeTuKhoa={setTuKhoa}
+          placeholder="Tìm theo mã đặt, tên/SĐT khách, mã sân…"
+          ariaLabel="Tìm lượt đặt trong ngày"
+          boLoc={locTrangThai}
+          onChangeBoLoc={setLocTrangThai}
+          cacTuyChonLoc={[
+            { value: "tat_ca", label: "Tất cả trạng thái" },
+            { value: "cho_coc", label: "Chờ cọc" },
+            { value: "da_xac_nhan", label: "Đã xác nhận" },
+            { value: "dang_su_dung", label: "Đang sử dụng" },
+            { value: "hoan_thanh", label: "Hoàn thành" },
+            { value: "da_huy", label: "Đã hủy" },
+            { value: "het_han", label: "Hết hạn" },
+            { value: "vang_mat", label: "Vắng mặt" },
+          ]}
+          soKetQua={danhSachLoc.length}
+          tongSo={danhSach.length}
+        />
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
             <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
@@ -157,7 +193,7 @@ export function DailyBookingsPanel({
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-hairline)] bg-[var(--bg-surface)]">
-              {danhSach.map((item) => {
+              {danhSachLoc.map((item) => {
                 const ttLuot = nhanTrangThaiLuotDat(item.trang_thai);
                 const ttThanhToan = nhanTrangThaiThanhToan(item.trang_thai_thanh_toan);
                 const cbQuaGio = canhBaoQuaGio[item.id];

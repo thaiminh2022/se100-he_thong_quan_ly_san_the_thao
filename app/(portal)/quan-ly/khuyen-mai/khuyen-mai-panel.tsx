@@ -5,6 +5,7 @@ import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FieldLabel, Input, Select } from "@/components/ui/field";
+import { ListSearchBar, khopTuKhoa } from "@/components/ui/list-search-bar";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { ToastNotice, type ToastMessage } from "@/components/ui/toast";
 import {
@@ -67,7 +68,14 @@ export function KhuyenMaiPanel({
     voucher: VoucherItem;
     trangThai: "da_duyet" | "tam_dung";
   } | null>(null);
+  const [tuKhoa, setTuKhoa] = useState("");
+  const [locTrangThai, setLocTrangThai] = useState("tat_ca");
   const [isPending, startTransition] = useTransition();
+
+  const danhSachLoc = danhSach.filter((v) => {
+    if (locTrangThai !== "tat_ca" && v.trang_thai !== locTrangThai) return false;
+    return khopTuKhoa(tuKhoa, v.ma_voucher, v.ten_chuong_trinh);
+  });
 
   function toggleDoiTuong(dt: DoiTuongVoucher) {
     setHangApDung((prev) =>
@@ -305,6 +313,23 @@ export function KhuyenMaiPanel({
 
       <Panel className="overflow-hidden">
         <PanelHeader title={`Danh sách voucher (${danhSach.length})`} />
+        <ListSearchBar
+          tuKhoa={tuKhoa}
+          onChangeTuKhoa={setTuKhoa}
+          placeholder="Tìm theo mã voucher hoặc tên chương trình…"
+          ariaLabel="Tìm voucher"
+          boLoc={locTrangThai}
+          onChangeBoLoc={setLocTrangThai}
+          cacTuyChonLoc={[
+            { value: "tat_ca", label: "Tất cả trạng thái" },
+            { value: "cho_duyet", label: "Chờ chủ duyệt" },
+            { value: "da_duyet", label: "Đang hiệu lực" },
+            { value: "tam_dung", label: "Tạm dừng" },
+            { value: "het_han", label: "Hết hạn" },
+          ]}
+          soKetQua={danhSachLoc.length}
+          tongSo={danhSach.length}
+        />
         <div tabIndex={0} className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
             <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
@@ -335,7 +360,7 @@ export function KhuyenMaiPanel({
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-hairline)] bg-[var(--bg-surface)]">
-              {danhSach.map((v) => {
+              {danhSachLoc.map((v) => {
                 const tt = NHAN_TRANG_THAI[v.trang_thai] ?? {
                   label: v.trang_thai,
                   tone: "neutral" as BadgeTone,

@@ -5,6 +5,7 @@ import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FieldLabel, Input, Select } from "@/components/ui/field";
+import { ListSearchBar, khopTuKhoa } from "@/components/ui/list-search-bar";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { ToastNotice, type ToastMessage } from "@/components/ui/toast";
 import {
@@ -71,10 +72,19 @@ export function BaoTriPanel({
     item: LichBaoTriItem;
     trangThai: "hoan_thanh" | "da_huy";
   } | null>(null);
+  const [tuKhoa, setTuKhoa] = useState("");
+  const [locTrangThai, setLocTrangThai] = useState("tat_ca");
   const [isPending, startTransition] = useTransition();
 
   const sanMap = new Map(cacSan.map((s) => [s.id, s]));
   const nvMap = new Map(cacNhanVien.map((nv) => [nv.id, nv]));
+
+  const danhSachLoc = danhSach.filter((item) => {
+    if (locTrangThai !== "tat_ca" && item.trang_thai !== locTrangThai) return false;
+    const san = sanMap.get(item.san_id);
+    const nv = item.nhan_vien_phu_trach_id ? nvMap.get(item.nhan_vien_phu_trach_id) : null;
+    return khopTuKhoa(tuKhoa, item.ma_bao_tri, item.mo_ta, san?.ma_san, san?.ten_san, nv?.ho_ten);
+  });
 
   function handleTao(e: React.FormEvent) {
     e.preventDefault();
@@ -296,6 +306,23 @@ export function BaoTriPanel({
 
       <Panel className="overflow-hidden">
         <PanelHeader title={`Danh sách lịch bảo trì (${danhSach.length})`} />
+        <ListSearchBar
+          tuKhoa={tuKhoa}
+          onChangeTuKhoa={setTuKhoa}
+          placeholder="Tìm theo mã bảo trì, sân, nội dung, nhân viên…"
+          ariaLabel="Tìm lịch bảo trì"
+          boLoc={locTrangThai}
+          onChangeBoLoc={setLocTrangThai}
+          cacTuyChonLoc={[
+            { value: "tat_ca", label: "Tất cả trạng thái" },
+            { value: "len_lich", label: "Đã lên lịch" },
+            { value: "dang_thuc_hien", label: "Đang thực hiện" },
+            { value: "hoan_thanh", label: "Hoàn thành" },
+            { value: "da_huy", label: "Đã hủy" },
+          ]}
+          soKetQua={danhSachLoc.length}
+          tongSo={danhSach.length}
+        />
         <div tabIndex={0} className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
             <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
@@ -324,7 +351,7 @@ export function BaoTriPanel({
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-hairline)] bg-[var(--bg-surface)]">
-              {danhSach.map((item) => {
+              {danhSachLoc.map((item) => {
                 const san = sanMap.get(item.san_id);
                 const nv = item.nhan_vien_phu_trach_id
                   ? nvMap.get(item.nhan_vien_phu_trach_id)

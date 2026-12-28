@@ -1,5 +1,9 @@
+"use client";
+
+import { useState } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { ListSearchBar, khopTuKhoa } from "@/components/ui/list-search-bar";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { dinhDangNgayGioVN } from "@/lib/dat-san/types";
 import { NHAN_MUC_DO, NHAN_TRANG_THAI, type SuCoRow } from "./types";
@@ -21,9 +25,41 @@ export function TicketListTable({
   onCapNhatTicket,
   onXacNhanTicket,
 }: TicketListTableProps) {
+  const [tuKhoa, setTuKhoa] = useState("");
+  const [locTrangThai, setLocTrangThai] = useState("tat_ca");
+
+  const danhSachLoc = danhSachTicket.filter((sc) => {
+    if (locTrangThai !== "tat_ca" && sc.trang_thai !== locTrangThai) return false;
+    return khopTuKhoa(
+      tuKhoa,
+      sc.ma_ticket,
+      sc.san?.ma_san,
+      sc.san?.ten_san,
+      sc.vi_tri_chi_tiet,
+      sc.mo_ta,
+      sc.nguoi_bao_ten,
+    );
+  });
+
   return (
     <Panel className="overflow-hidden">
       <PanelHeader title="Danh sách ticket sự cố" />
+      <ListSearchBar
+        tuKhoa={tuKhoa}
+        onChangeTuKhoa={setTuKhoa}
+        placeholder="Tìm theo mã ticket, sân, vị trí, mô tả, người báo…"
+        ariaLabel="Tìm ticket sự cố"
+        boLoc={locTrangThai}
+        onChangeBoLoc={setLocTrangThai}
+        cacTuyChonLoc={[
+          { value: "tat_ca", label: "Tất cả trạng thái" },
+          { value: "moi", label: "Mới tiếp nhận" },
+          { value: "dang_xu_ly", label: "Đang xử lý" },
+          { value: "da_khac_phuc", label: "Đã khắc phục" },
+        ]}
+        soKetQua={danhSachLoc.length}
+        tongSo={danhSachTicket.length}
+      />
       <div tabIndex={0} className="overflow-x-auto">
         <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
           <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
@@ -51,7 +87,7 @@ export function TicketListTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border-hairline)] bg-[var(--bg-surface)]">
-            {danhSachTicket.map((sc) => {
+            {danhSachLoc.map((sc) => {
               const md = NHAN_MUC_DO[sc.muc_do];
               const tt = NHAN_TRANG_THAI[sc.trang_thai];
               const choXacNhan =

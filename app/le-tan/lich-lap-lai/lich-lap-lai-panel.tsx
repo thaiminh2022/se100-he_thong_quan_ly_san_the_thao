@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ListSearchBar, khopTuKhoa } from "@/components/ui/list-search-bar";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { ToastNotice, type ToastMessage } from "@/components/ui/toast";
 import { dinhDangNgayVN, dinhDangPhut, dinhDangTienVnd } from "@/lib/dat-san/types";
@@ -63,10 +64,28 @@ export function LichLapLaiPanel({
   const [ketQua, setKetQua] = useState<KetQuaLichLapLai | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [chuoiCanHuy, setChuoiCanHuy] = useState<ChuoiLichItem | null>(null);
+  const [tuKhoa, setTuKhoa] = useState("");
+  const [locTrangThai, setLocTrangThai] = useState("tat_ca");
   const [isPending, startTransition] = useTransition();
 
   const sanMap = new Map(cacSan.map((s) => [s.id, s]));
   const khachMap = new Map(cacKhach.map((k) => [k.id, k]));
+
+  const danhSachChuoiLoc = danhSachChuoi.filter((chuoi) => {
+    if (locTrangThai !== "tat_ca" && chuoi.trang_thai !== locTrangThai) return false;
+    const san = sanMap.get(chuoi.san_id);
+    const khach = khachMap.get(chuoi.khach_hang_id);
+    return khopTuKhoa(
+      tuKhoa,
+      chuoi.ma_chuoi,
+      chuoi.ghi_chu,
+      san?.ma_san,
+      san?.ten_san,
+      khach?.ho_ten,
+      khach?.ma_khach,
+      khach?.so_dien_thoai,
+    );
+  });
 
   function handleTaoChuoi(e: React.FormEvent) {
     e.preventDefault();
@@ -323,6 +342,21 @@ export function LichLapLaiPanel({
 
       <Panel className="overflow-hidden">
         <PanelHeader title={`Danh sách chuỗi lịch lặp lại (${danhSachChuoi.length})`} />
+        <ListSearchBar
+          tuKhoa={tuKhoa}
+          onChangeTuKhoa={setTuKhoa}
+          placeholder="Tìm theo mã chuỗi, khách hàng, sân, ghi chú…"
+          ariaLabel="Tìm chuỗi lịch lặp lại"
+          boLoc={locTrangThai}
+          onChangeBoLoc={setLocTrangThai}
+          cacTuyChonLoc={[
+            { value: "tat_ca", label: "Tất cả trạng thái" },
+            { value: "dang_hoat_dong", label: "Đang hoạt động" },
+            { value: "da_huy", label: "Đã hủy" },
+          ]}
+          soKetQua={danhSachChuoiLoc.length}
+          tongSo={danhSachChuoi.length}
+        />
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
             <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
@@ -348,7 +382,7 @@ export function LichLapLaiPanel({
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-hairline)] bg-[var(--bg-surface)]">
-              {danhSachChuoi.map((chuoi) => {
+              {danhSachChuoiLoc.map((chuoi) => {
                 const san = sanMap.get(chuoi.san_id);
                 const khach = khachMap.get(chuoi.khach_hang_id);
                 return (
