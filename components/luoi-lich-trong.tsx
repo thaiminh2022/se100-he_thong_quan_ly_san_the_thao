@@ -276,6 +276,7 @@ export function LuoiLichTrong({
   const sanIdChon = khoangDau?.sanId ?? "";
   const tuPhutChon = khoangDau?.tuPhut ?? null;
   const denPhutChon = khoangDau?.denPhut ?? null;
+  const [sanIdTapTrung, setSanIdTapTrung] = useState<string>("");
 
   const datMotKhoang = useCallback(
     (sanId: string, tuPhut: number | null, denPhut: number | null) => {
@@ -423,6 +424,7 @@ export function LuoiLichTrong({
   const xoaLuaChon = () => {
     setDongYDieuKhoan(false);
     setCacOChon([]);
+    setSanIdTapTrung("");
     setLoiDatSan(null);
     setThongBaoKhoiPhuc(null);
     setCacGoiY([]);
@@ -526,6 +528,7 @@ export function LuoiLichTrong({
     (san: SanItem, phut: number) => {
       setLoiDatSan(null);
       setCacGoiY([]);
+      setSanIdTapTrung("");
       const buoc = thamSo.buocThoiGianPhut;
       setCacOChon((prev) => {
         const next = daoTrangThaiOChon(prev, san.id, phut);
@@ -543,6 +546,7 @@ export function LuoiLichTrong({
     setLoiDatSan(null);
     setThongBaoKhoiPhuc(null);
     setCacGoiY([]);
+    setSanIdTapTrung(idMoi);
     if (!idMoi) {
       setCacOChon([]);
       return;
@@ -564,27 +568,12 @@ export function LuoiLichTrong({
       })
     ) {
       datMotKhoang(idMoi, tuPhutChon, denPhutChon);
-      return;
-    }
-    const mocHopLe = cacMocPhut.find((m) => {
-      const batDauMs = taoMocThoiGianVN(ngay, m).getTime();
-      if (batDauMs < nowMs - 60_000 || !sanMoi) return false;
-      return kiemTraKhoangSlotTrong({
-        san: sanMoi,
-        lichCuaSan: lichSanMoi,
-        ngayYYYYMMDD: ngay,
-        tuPhut: m,
-        denPhut: m + thamSo.buocThoiGianPhut,
-        buocPhut: thamSo.buocThoiGianPhut,
-        nowMs,
-      });
-    });
-    if (mocHopLe !== undefined) {
-      datMotKhoang(idMoi, mocHopLe, mocHopLe + thamSo.buocThoiGianPhut);
-    } else {
+    } else if (cacOChon.length > 0) {
       setCacOChon([]);
-      setThongBaoKhoiPhuc("Sân này đã hết giờ trống. Vui lòng chọn sân khác.");
     }
+
+    const row = luoiRef.current?.querySelector<HTMLElement>(`tr[data-san-id="${idMoi}"]`);
+    row?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   };
 
   const apDungGoiY = (goiY: GoiYDatSan) => {
@@ -739,8 +728,17 @@ export function LuoiLichTrong({
       <tbody>
         {sanLoc.map((san) => {
           const lichCuaSan = lichTheoSan.get(san.id) ?? [];
+          const dangTapTrung = san.id === sanIdTapTrung && !sanIdChon;
           return (
-            <tr key={san.id} className="hover:bg-[var(--bg-canvas)]/70">
+            <tr
+              key={san.id}
+              data-san-id={san.id}
+              className={
+                dangTapTrung
+                  ? "bg-[var(--emerald-tint)]/45 hover:bg-[var(--emerald-tint)]/60"
+                  : "hover:bg-[var(--bg-canvas)]/70"
+              }
+            >
               <th
                 scope="row"
                 className="sticky left-0 z-10 border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-left align-middle"
@@ -870,6 +868,8 @@ export function LuoiLichTrong({
     lichTheoSan,
     ngay,
     nowMs,
+    sanIdChon,
+    sanIdTapTrung,
     sanLoc,
     thamSo.buocThoiGianPhut,
   ]);
@@ -953,7 +953,7 @@ export function LuoiLichTrong({
             onToggleMo={() => setMoChonNhanh(!moChonNhanh)}
             dangTaiNgay={dangTaiNgay}
             sanLoc={sanLoc}
-            sanIdChon={sanIdChon}
+            sanIdChon={sanIdChon || sanIdTapTrung}
             tuPhutChon={tuPhutChon}
             onChangeSan={onChangeSanNhanh}
             onXoaLuaChon={xoaLuaChon}
