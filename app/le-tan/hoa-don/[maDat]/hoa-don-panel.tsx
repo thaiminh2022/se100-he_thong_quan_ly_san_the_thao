@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, type KeyboardEvent, useMemo, useState, useTransition } from "react";
+import { HuHongModalPanel } from "@/app/vat-tu/_components/hu-hong-modal-panel";
 import { buttonClasses } from "@/components/ui/button";
+import { ThongBaoCoLink } from "@/components/ui/toast";
+import type { MucDoHuHong } from "@/domain/den-bu-dung-cu";
 import { HoaDon } from "@/domain/hoa-don";
 import type { VaiTroNhanVien } from "@/lib/auth/session";
 import { dinhDangTienVnd } from "@/lib/dat-san/types";
@@ -17,6 +20,7 @@ import {
   thuTienTaiQuayAction,
   tichDiemLuotDatAction,
 } from "@/lib/hoa-don/actions";
+import { xuLyHuHongDungCuAction } from "@/lib/vat-tu/actions";
 import { DiscountVoucherLoyalty } from "./_components/discount-voucher-loyalty";
 import { InvoiceReceipt } from "./_components/invoice-receipt";
 import { PaymentCollectForm } from "./_components/payment-collect-form";
@@ -57,6 +61,7 @@ export function HoaDonPanel({
   const [isPending, startTransition] = useTransition();
   const [loi, setLoi] = useState<string | null>(null);
   const [thongBao, setThongBao] = useState<string | null>(null);
+  const [huHongTarget, setHuHongTarget] = useState<PhieuThueRow | null>(null);
 
   const hoaDon = useMemo(() => {
     const cocDungCu = phieuThue
@@ -252,6 +257,33 @@ export function HoaDonPanel({
     });
   }
 
+  function handleConfirmHuHong(payload: {
+    readonly phieuThueId: string;
+    readonly tinhTrang: "hu_hong" | "mat";
+    readonly mucDoHuHong: MucDoHuHong;
+    readonly mucDenXacNhan: number;
+    readonly xacNhanDenBu: boolean;
+    readonly lyDo: string;
+    readonly bangChung: string;
+    readonly anhDinhKem: readonly string[];
+  }) {
+    setLoi(null);
+    setThongBao(null);
+    startTransition(async () => {
+      const res = await xuLyHuHongDungCuAction({
+        ...payload,
+        maDat: luotDat.ma_dat,
+      });
+      if (!res.ok) {
+        setLoi(res.thongBao);
+        return;
+      }
+      setThongBao(res.thongBao);
+      setHuHongTarget(null);
+      router.refresh();
+    });
+  }
+
   function handleGiamGia(e: FormEvent) {
     e.preventDefault();
     setLoi(null);
@@ -348,7 +380,7 @@ export function HoaDonPanel({
           role="alert"
           className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] px-4 py-3 text-sm text-[var(--status-crimson)] print:hidden"
         >
-          {loi}
+          <ThongBaoCoLink text={loi} />
         </div>
       ) : null}
 
@@ -457,12 +489,34 @@ export function HoaDonPanel({
         </div>
       </div>
 
+      {huHongTarget ? (
+        <HuHongModalPanel
+          key={huHongTarget.id}
+          target={{
+            id: huHongTarget.id,
+            ma_phieu_thue: huHongTarget.ma_phieu_thue,
+            so_luong: huHongTarget.so_luong,
+            tien_coc_dung_cu: huHongTarget.tien_coc_dung_cu,
+            thoi_diem_thue: luotDat.bat_dau,
+            ma_dat: luotDat.ma_dat,
+            ten_hang: huHongTarget.ten_hang,
+            gia_thue: huHongTarget.gia_thue,
+            tien_coc_mac_dinh: huHongTarget.tien_coc_mac_dinh,
+            gia_tri_mua_moi: huHongTarget.gia_tri_mua_moi,
+          }}
+          isPending={isPending}
+          onClose={() => setHuHongTarget(null)}
+          onConfirm={handleConfirmHuHong}
+        />
+      ) : null}
+
       <RentalAndLedgerTables
         phieuThue={phieuThue}
         giaoDich={giaoDich}
         maGiaoDichDaDongBo={maGiaoDichDaDongBo}
         isPending={isPending}
         onNhanTra={handleNhanTra}
+        onOpenHuHong={setHuHongTarget}
         onDongBoGiaoDich={handleDongBoGiaoDich}
       />
     </div>

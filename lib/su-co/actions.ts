@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { kiemTraVaiTroAction, layNguoiDungHienTai } from "@/lib/auth/session";
 import { guiEmailThongBaoDongSan } from "@/lib/email/mailer";
+import { chuanHoaDanhSachAnh } from "@/lib/storage/anh-dinh-kem";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 
@@ -42,6 +44,7 @@ export async function taoTicketSuCoAction(input: {
   readonly mucDo: "thap" | "trung_binh" | "nghiem_trong";
   readonly moTa: string;
   readonly chanDatSan: boolean;
+  readonly anhDinhKem?: readonly string[];
 }): Promise<KetQuaSuCo> {
   const nguoiDung = await layNguoiDungHienTai();
   if (!nguoiDung) {
@@ -71,6 +74,12 @@ export async function taoTicketSuCoAction(input: {
 
   const kq = phanTichRpc(data, "Không thể tạo ticket sự cố.");
   if (kq.ok) {
+    const anhHopLe = chuanHoaDanhSachAnh(input.anhDinhKem);
+    const suCoId = typeof kq.duLieu["su_co_id"] === "string" ? kq.duLieu["su_co_id"] : null;
+    if (anhHopLe.length > 0 && suCoId) {
+      const admin = createAdminClient();
+      await admin.from("su_co").update({ anh_dinh_kem: anhHopLe }).eq("id", suCoId);
+    }
     revalidatePath("/su-co");
     revalidatePath("/lich-trong");
     revalidatePath("/quan-ly/san");
@@ -120,14 +129,27 @@ export async function capNhatTicketSuCoAction(input: {
   return kq;
 }
 
-export async function xacNhanTicketSuCoAction(suCoId: string): Promise<KetQuaSuCo> {
+export async function xacNhanTicketSuCoAction(input: {
+  readonly suCoId: string;
+  readonly mucDo?: "thap" | "trung_binh" | "nghiem_trong";
+  readonly chanDatSan?: boolean;
+}): Promise<KetQuaSuCo> {
   const auth = await kiemTraVaiTroAction(["chu_trung_tam", "le_tan"]);
   if (!auth.ok) {
     return { ok: false, maLoi: "KHONG_CO_QUYEN", thongBao: auth.thongBao };
   }
 
+  const chanDatSan = input.chanDatSan ?? true;
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("xac_nhan_ticket_su_co", { p_su_co_id: suCoId });
+
+  const { data, error } = chanDatSan
+    ? await supabase.rpc("xac_nhan_ticket_su_co", { p_su_co_id: input.suCoId })
+    : await supabase.rpc("cap_nhat_ticket_su_co", {
+        p_su_co_id: input.suCoId,
+        p_trang_thai: "dang_xu_ly",
+        p_ket_qua_xu_ly: null,
+        p_chi_phi: 0,
+      });
 
   if (error) {
     return {
@@ -139,6 +161,13 @@ export async function xacNhanTicketSuCoAction(suCoId: string): Promise<KetQuaSuC
 
   const kq = phanTichRpc(data, "Không thể xác nhận ticket sự cố.");
   if (kq.ok) {
+    if (input.mucDo) {
+      const admin = createAdminClient();
+      await admin
+        .from("su_co")
+        .update({ muc_do: input.mucDo, updated_at: new Date().toISOString() })
+        .eq("id", input.suCoId);
+    }
     revalidatePath("/su-co");
     revalidatePath("/lich-trong");
     revalidatePath("/quan-ly/san");

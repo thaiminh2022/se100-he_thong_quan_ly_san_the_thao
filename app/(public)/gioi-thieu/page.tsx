@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const metadata: Metadata = {
-  title: "Giới thiệu | Quản lý Sân Thể thao",
+  title: "Giới thiệu | Fastfield",
   description:
     "Thông tin tổng quan, địa chỉ, giờ mở cửa và liên hệ của Trung tâm Thể thao Đa sân SE100.",
 };
@@ -75,19 +75,11 @@ async function fetchGioMoCua(): Promise<{
 }
 
 async function OpeningHoursCard() {
-  const { rows, tuCoSoDuLieu } = await fetchGioMoCua();
+  const { rows } = await fetchGioMoCua();
 
   return (
     <Panel className="overflow-hidden">
-      <PanelHeader
-        title="Lịch mở cửa theo ngày (Asia/Ho_Chi_Minh)"
-        description="Mọi lượt đặt sân chỉ được tiếp nhận khi nằm trọn trong khung giờ mở cửa dưới đây."
-        action={
-          <StatusBadge tone={tuCoSoDuLieu ? "emerald" : "neutral"} dot={tuCoSoDuLieu}>
-            {tuCoSoDuLieu ? "Dữ liệu trực tiếp" : "Lịch chuẩn mặc định"}
-          </StatusBadge>
-        }
-      />
+      <PanelHeader title="Lịch mở cửa" />
 
       <div className="p-5">
         <div className="divide-y divide-[var(--border-hairline)]">
@@ -123,20 +115,47 @@ function OpeningHoursFallback() {
 export default function GioiThieuPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
-      <header className="max-w-xl space-y-3">
+      <header className="max-w-2xl space-y-3">
         <p className="text-sm font-semibold text-[var(--emerald-ink)]">Về trung tâm</p>
         <h1 className="text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
-          Trung tâm Thể thao Đa sân SE100
+          Trung tâm Thể thao Đa sân Fastfield
         </h1>
         <p className="text-base leading-7 text-[var(--ink-secondary)]">
-          Trung tâm phục vụ tập luyện và thi đấu phong trào với 20 sân thể thao thuộc 3 bộ môn Cầu
-          lông, Pickleball và Tennis. Hệ thống hỗ trợ đặt sân trực tuyến, đặt tại quầy, canteen đồ
-          uống và cho thuê dụng cụ đồng bộ.
+          Trung tâm phục vụ tập luyện và thi đấu phong trào với hệ thống sân thể thao thuộc 3 bộ môn
+          Cầu lông, Pickleball và Tennis. Hệ thống hỗ trợ đặt sân trực tuyến, đặt tại quầy, canteen
+          đồ uống và cho thuê dụng cụ đồng bộ.
         </p>
       </header>
 
+      <Panel className="overflow-hidden">
+        <div className="relative aspect-[16/9] max-h-[420px] w-full bg-[var(--forest-primary)]">
+          <Image
+            src="/images/khong-gian-san.webp"
+            alt="Toàn cảnh không gian cụm sân thể thao Fastfield"
+            fill
+            priority
+            sizes="(min-width: 1280px) 1216px, 100vw"
+            className="object-cover"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+          <p className="absolute bottom-4 left-5 right-5 text-sm font-semibold text-white">
+            Khu liên hợp thể thao đa môn — Sân Cầu lông trong nhà, Pickleball có mái che &amp;
+            Tennis ngoài trời
+          </p>
+        </div>
+      </Panel>
+
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <Panel className="overflow-hidden">
+          <div className="relative aspect-[3/2] max-h-56 w-full bg-[var(--bg-subtle)]">
+            <Image
+              src="/images/tien-ich-quay.webp"
+              alt="Quầy lễ tân và dịch vụ hỗ trợ tại Fastfield"
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+            />
+          </div>
           <PanelHeader title="Thông tin địa chỉ & Liên hệ" />
 
           <div className="space-y-6 p-6">
@@ -160,16 +179,16 @@ export default function GioiThieuPage() {
               <div>
                 <dt className="font-semibold text-[var(--ink-primary)]">Quy mô &amp; Tiện ích</dt>
                 <dd className="mt-1 leading-6 text-[var(--ink-secondary)]">
-                  10 sân Cầu lông trong nhà (Nhà A), 6 sân Pickleball có mái che (Khu B), 4 sân
-                  Tennis ngoài trời (Khu C), quầy lễ tân check-in nhanh, quầy nước giải khát, dịch
-                  vụ cho thuê vợt – giày – bóng và bãi giữ xe rộng rãi.
+                  Sân Cầu lông trong nhà (Nhà A), sân Pickleball có mái che (Khu B), sân Tennis
+                  ngoài trời (Khu C), quầy lễ tân check-in nhanh, quầy nước giải khát, dịch vụ cho
+                  thuê vợt – giày – bóng và bãi giữ xe rộng rãi.
                 </dd>
               </div>
             </dl>
 
             <div className="flex flex-wrap gap-3 pt-2">
               <Link href="/san" className={buttonClasses({ variant: "forest" })}>
-                Xem danh sách 20 sân
+                Xem danh sách sân
               </Link>
               <Link href="/lich-trong" className={buttonClasses({ variant: "secondary" })}>
                 Kiểm tra lịch trống

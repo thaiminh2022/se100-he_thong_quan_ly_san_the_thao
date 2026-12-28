@@ -46,6 +46,7 @@ export function SuCoPanel({
       readonly mucDo: "thap" | "trung_binh" | "nghiem_trong";
       readonly moTa: string;
       readonly chanDatSan: boolean;
+      readonly anhDinhKem: readonly string[];
     },
     onSuccess: () => void,
   ) {
@@ -86,17 +87,23 @@ export function SuCoPanel({
     });
   }
 
-  function handleXacNhanTicket(suCoId: string) {
+  function handleXacNhanTicket(
+    suCoId: string,
+    mucDo: "thap" | "trung_binh" | "nghiem_trong",
+    chanDatSan: boolean,
+  ) {
     setLoi(null);
     setThongBao(null);
     startTransition(async () => {
-      const kq = await xacNhanTicketSuCoAction(suCoId);
+      const kq = await xacNhanTicketSuCoAction({ suCoId, mucDo, chanDatSan });
       if (!kq.ok) {
         setLoi(kq.thongBao);
         return;
       }
       setThongBao(
-        `Đã xác nhận ticket, sân chuyển sang Bảo trì. Số lượt tương lai bị ảnh hưởng: ${String(kq.duLieu["so_luot_anh_huong"] ?? 0)}.`,
+        chanDatSan
+          ? `Đã phân loại & xác nhận ticket, sân chuyển sang Bảo trì. Số lượt tương lai bị ảnh hưởng: ${String(kq.duLieu["so_luot_anh_huong"] ?? 0)}.`
+          : "Đã phân loại mức độ và chuyển ticket sang trạng thái Đang xử lý.",
       );
       router.refresh();
     });

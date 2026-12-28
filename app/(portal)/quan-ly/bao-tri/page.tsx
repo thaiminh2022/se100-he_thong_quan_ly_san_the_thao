@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { BaoTriPanel } from "./bao-tri-panel";
 
 export const metadata: Metadata = {
-  title: "Lịch bảo trì định kỳ | Quản lý Sân Thể thao",
+  title: "Lịch bảo trì định kỳ | Fastfield",
 };
 
 async function BaoTriNoiDung() {

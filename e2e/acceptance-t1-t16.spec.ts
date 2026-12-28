@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+  damBaoLeTanDaMoCa,
   dangNhapTaiKhoan,
   datSanVaThanhToanCocUI,
   isLocalSupabase,
@@ -26,7 +27,9 @@ async function giaiPhongLuotDatTest(maDatList: readonly string[]) {
 }
 
 async function chonSlotTrenLich(page: import("@playwright/test").Page, maSan: string, gio: string) {
-  await expect(page.getByText(/Cập nhật trực tiếp/i)).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('[data-realtime-status="da_ket_noi"]')).toBeAttached({
+    timeout: 15_000,
+  });
   const slot = page.getByTestId(`slot-${maSan}-${gio}`);
   await expect(slot).toHaveAttribute("data-trang-thai", "trong", { timeout: 15_000 });
   await slot.click();
@@ -108,7 +111,9 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
 
       // Tạo lượt đặt hợp lệ 21:00 - 22:00 (sát giờ đóng cửa 22:00)
       await page.goto(`/lich-trong?ngay=${ngay}`);
-      await expect(page.getByText(/Cập nhật trực tiếp/i)).toBeVisible({ timeout: 15_000 });
+      await expect(page.locator('[data-realtime-status="da_ket_noi"]')).toBeAttached({
+        timeout: 15_000,
+      });
       const slot = page.getByTestId(`slot-${maSan}-21:00`);
       await expect(slot).toHaveAttribute("data-trang-thai", "trong");
       await slot.click();
@@ -244,9 +249,11 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
       const dongYc = ownerPage.locator("tr", { hasText: maDatSom }).first();
       await expect(dongYc).toBeVisible();
       await dongYc.getByRole("button", { name: "Duyệt" }).click();
+      await ownerPage.getByRole("dialog").getByRole("button", { name: "Xác nhận duyệt" }).click();
       await expect(dongYc).toContainText("Đã duyệt");
       await dongYc.getByPlaceholder("Mã chứng từ / UNC").fill(`UNC-T6-${isMobile ? "M" : "D"}`);
       await dongYc.getByRole("button", { name: "Xác nhận Đã hoàn" }).click();
+      await ownerPage.getByRole("dialog").getByRole("button", { name: "Xác nhận đã hoàn" }).click();
       await expect(dongYc).toContainText("Đã hoàn");
 
       await page.reload();
@@ -327,6 +334,7 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
       await expect(page.getByText("Lượt đặt: Đã xác nhận", { exact: true })).toBeVisible();
 
       // Lễ tân mở hóa đơn gộp và thêm 2 nước (2 x 10.000 = 20.000), 1 vợt thuê (40.000), 1 voucher (-15.000)
+      await damBaoLeTanDaMoCa();
       await dangNhapTaiKhoan(staffPage, "letan@test.local");
       await expect(staffPage).toHaveURL(/\/quan-ly/);
       await staffPage.goto(`/le-tan/hoa-don/${encodeURIComponent(maDat)}`);
@@ -660,6 +668,7 @@ test.describe("Nghiệm thu Đặc tả P1 (T9, T15)", () => {
       });
 
       // Lễ tân lập phiếu cho thuê 1 vợt DC-01 (Yonex Astrox 77)
+      await damBaoLeTanDaMoCa();
       await dangNhapTaiKhoan(staffPage, "letan@test.local");
       await expect(staffPage).toHaveURL(/\/quan-ly/);
       await staffPage.goto(`/le-tan/hoa-don/${encodeURIComponent(maDat)}`);
@@ -768,6 +777,7 @@ test.describe("Nghiệm thu Đặc tả P1 (T9, T15)", () => {
       await page.getByRole("button", { name: "Giao dịch treo" }).click();
       await expect(page.getByRole("status")).toContainText(/cho_xu_ly|Chờ xử lý/i);
 
+      await damBaoLeTanDaMoCa();
       await dangNhapTaiKhoan(staffPage, "letan@test.local");
       await expect(staffPage).toHaveURL(/\/quan-ly/);
       await staffPage.goto(`/le-tan/hoa-don/${encodeURIComponent(maDatTreo)}`);

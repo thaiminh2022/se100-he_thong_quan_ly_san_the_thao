@@ -15,7 +15,6 @@ export function SlotMatrixTable({
   gioMoNgay,
   coLichMoCua,
   cacMocPhut,
-  buocPhut,
   datTruocToiDaNgay,
   mocSangDauTien,
   mocChieuDauTien,
@@ -38,7 +37,6 @@ export function SlotMatrixTable({
   readonly gioMoNgay: GioMoCuaItem | null;
   readonly coLichMoCua: boolean;
   readonly cacMocPhut: readonly number[];
-  readonly buocPhut: number;
   readonly datTruocToiDaNgay: number;
   readonly mocSangDauTien: number | null;
   readonly mocChieuDauTien: number | null;
@@ -92,11 +90,9 @@ export function SlotMatrixTable({
             cacSan.length === 0
               ? "Chưa có dữ liệu sân khả dụng trong hệ thống"
               : gioMoNgay && gioMoNgay.dang_mo_cua
-                ? `${dinhDangPhut(gioMoNgay.gio_mo_phut)}–${dinhDangPhut(gioMoNgay.gio_dong_phut)} · ${
-                    cheDoXem === "agenda"
-                      ? "Chọn khung giờ trống theo từng sân."
-                      : "Chọn thêm ô để kéo dài."
-                  }`
+                ? cheDoXem === "agenda"
+                  ? `${dinhDangPhut(gioMoNgay.gio_mo_phut)}–${dinhDangPhut(gioMoNgay.gio_dong_phut)} · Chọn khung giờ trống theo từng sân.`
+                  : `${dinhDangPhut(gioMoNgay.gio_mo_phut)}–${dinhDangPhut(gioMoNgay.gio_dong_phut)}`
                 : "Trung tâm đóng cửa trong ngày này"
           }
           action={
@@ -168,9 +164,6 @@ export function SlotMatrixTable({
                   ) : null}
                 </div>
               ) : null}
-              <span className="hidden font-ledger text-xs font-semibold text-[var(--ink-muted)] sm:inline">
-                Bước {buocPhut} phút
-              </span>
             </div>
           }
         />
@@ -261,7 +254,7 @@ export function SlotMatrixTable({
                   if (cu) cu.tabIndex = -1;
                   nut.tabIndex = 0;
                 }}
-                aria-label={`Lịch sân ${dinhDangNgayVN(ngay)} (giờ Việt Nam)`}
+                aria-label={`Lịch sân ${dinhDangNgayVN(ngay)}`}
                 className="min-w-full border-separate border-spacing-0 text-xs [&_td]:border-b [&_th]:border-b"
               >
                 <caption id="huong-dan-ban-phim" className="sr-only">
@@ -272,19 +265,48 @@ export function SlotMatrixTable({
                   <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
                     <th
                       scope="col"
-                      className="sticky left-0 z-10 min-w-[84px] border-r border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)] sm:min-w-[144px]"
+                      className="sticky left-0 z-30 min-w-[84px] border-r border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)] sm:min-w-[144px]"
                     >
                       Sân
                     </th>
-                    {cacMocPhut.map((phut) => (
-                      <th
-                        key={phut}
-                        scope="col"
-                        className="min-w-[max(54px,calc((100cqw-84px)/4))] min-[390px]:min-w-[calc((100cqw-84px)/5)] border-r border-[var(--border-hairline)] px-1.5 py-2.5 text-center font-ledger text-xs font-semibold text-[var(--ink-secondary)] sm:min-w-[54px]"
-                      >
-                        {dinhDangPhut(phut)}
-                      </th>
-                    ))}
+                    {cacMocPhut.map((phut, idx) => {
+                      const laCotCuoi = idx === cacMocPhut.length - 1;
+                      const mocKetThuc =
+                        laCotCuoi && gioMoNgay ? dinhDangPhut(gioMoNgay.gio_dong_phut) : null;
+                      return (
+                        <th
+                          key={phut}
+                          scope="col"
+                          className="relative h-9 min-w-[max(54px,calc((100cqw-84px)/4))] min-[390px]:min-w-[calc((100cqw-84px)/5)] overflow-visible bg-[var(--bg-subtle)] p-0 font-ledger text-xs font-semibold text-[var(--ink-secondary)] sm:min-w-[56px]"
+                        >
+                          <span
+                            className={`absolute top-1.5 whitespace-nowrap leading-none ${
+                              idx === 0 ? "left-1" : "left-0 -translate-x-1/2"
+                            }`}
+                          >
+                            {dinhDangPhut(phut)}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="absolute bottom-0 left-0 h-1.5 w-[2px] -translate-x-1/2 bg-[var(--emerald-accent)]"
+                          />
+                          {mocKetThuc ? (
+                            <>
+                              <span
+                                aria-hidden="true"
+                                className="absolute top-1.5 right-1 whitespace-nowrap leading-none"
+                              >
+                                {mocKetThuc}
+                              </span>
+                              <span
+                                aria-hidden="true"
+                                className="absolute right-0 bottom-0 h-1.5 w-[2px] bg-[var(--emerald-accent)]"
+                              />
+                            </>
+                          ) : null}
+                        </th>
+                      );
+                    })}
                   </tr>
                 </thead>
                 {hangLich}
@@ -299,12 +321,12 @@ export function SlotMatrixTable({
           </div>
         )}
         {!loiTaiLich && coLichMoCua && cacMocPhut.length > 0 && sanLoc.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 px-3 py-2.5 text-xs font-medium text-[var(--ink-secondary)] sm:hidden">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 px-4 py-3 text-xs font-medium text-[var(--ink-secondary)] sm:px-5">
             {(["trong", "dang_giu_cho", "da_dat", "bao_tri"] as const).map((tt) => (
               <span key={tt} className="inline-flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className={`inline-block h-3.5 w-3.5 rounded-[var(--radius-slot)] border ${MAU_SLOT[tt].bg}`}
+                  className={`inline-block h-4 w-4 rounded-[var(--radius-slot)] border border-[var(--border-control)] ${MAU_SLOT[tt].bg}`}
                 />
                 {MAU_SLOT[tt].nhan}
               </span>
@@ -312,14 +334,24 @@ export function SlotMatrixTable({
             <span className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className="inline-block h-3.5 w-3.5 rounded-[var(--radius-slot)] border border-[var(--forest-deep)] bg-[var(--forest-primary)]"
-              />
+                className="inline-flex h-4 w-4 items-center justify-center rounded-[var(--radius-slot)] border-2 border-[var(--forest-deep)] bg-[var(--emerald-accent)] text-white"
+              >
+                <svg width="10" height="10" viewBox="0 0 16 16" fill="none">
+                  <path
+                    d="M3.5 8.5 6.5 11.5 12.5 4.5"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
               Đang chọn
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className="inline-block h-3.5 w-3.5 rounded-[var(--radius-slot)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
+                className="inline-block h-4 w-4 rounded-[var(--radius-slot)] border border-[#d1d5db] bg-[#e5e7eb]"
               />
               Đã qua giờ
             </span>

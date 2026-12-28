@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { IconBell } from "@/components/ui/icons";
 import type { VaiTroNhanVien } from "@/lib/auth/session";
@@ -8,13 +9,27 @@ import { createClient } from "@/lib/supabase/client";
 
 interface ThongBaoNoiBoItem {
   readonly id: string;
+  readonly loai: string;
   readonly tieu_de: string;
   readonly noi_dung: string;
+  readonly su_co_id: string | null;
+  readonly san_id: string | null;
   readonly da_doc: boolean;
   readonly created_at: string;
 }
 
+function layDuongDanThongBao(tb: ThongBaoNoiBoItem): string | null {
+  if (tb.su_co_id || tb.loai.startsWith("su_co")) return "/su-co";
+  if (tb.loai.includes("hoan")) return "/quan-ly/hoan-tien";
+  if (tb.loai.includes("kho") || tb.loai.includes("vat_tu")) return "/vat-tu";
+  if (tb.loai.includes("ve_sinh")) return "/ve-sinh";
+  if (tb.loai.includes("dat_san") || tb.loai.includes("luot_dat")) return "/le-tan/hom-nay";
+  if (tb.san_id) return "/su-co";
+  return null;
+}
+
 export function ThongBaoNoiBoBell({ vaiTro }: { readonly vaiTro: VaiTroNhanVien }) {
+  const router = useRouter();
   const [moDanhSach, setMoDanhSach] = useState(false);
   const [danhSach, setDanhSach] = useState<ThongBaoNoiBoItem[]>([]);
   const [loiTaiThongBao, setLoiTaiThongBao] = useState<string | null>(null);
@@ -30,7 +45,7 @@ export function ThongBaoNoiBoBell({ vaiTro }: { readonly vaiTro: VaiTroNhanVien 
     const supabase = createClient();
     const { data, error } = await supabase
       .from("thong_bao_noi_bo")
-      .select("id, tieu_de, noi_dung, da_doc, created_at")
+      .select("id, loai, tieu_de, noi_dung, su_co_id, san_id, da_doc, created_at")
       .eq("vai_tro_nhan", vaiTro)
       .order("created_at", { ascending: false })
       .limit(15);
@@ -53,7 +68,7 @@ export function ThongBaoNoiBoBell({ vaiTro }: { readonly vaiTro: VaiTroNhanVien 
     async function khoiTaoThongBao() {
       const { data, error } = await supabase
         .from("thong_bao_noi_bo")
-        .select("id, tieu_de, noi_dung, da_doc, created_at")
+        .select("id, loai, tieu_de, noi_dung, su_co_id, san_id, da_doc, created_at")
         .eq("vai_tro_nhan", vaiTro)
         .order("created_at", { ascending: false })
         .limit(15);
@@ -259,34 +274,67 @@ export function ThongBaoNoiBoBell({ vaiTro }: { readonly vaiTro: VaiTroNhanVien 
             </p>
           ) : (
             <ul className="max-h-72 space-y-2 overflow-y-auto">
-              {danhSach.map((tb) => (
-                <li
-                  key={tb.id}
-                  className={`rounded-[var(--radius-control)] border p-2.5 text-xs ${
-                    tb.da_doc
-                      ? "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)]"
-                      : "border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] text-[var(--ink-primary)]"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-semibold">{tb.tieu_de}</p>
-                    {!tb.da_doc ? (
-                      <button
-                        type="button"
-                        disabled={isPending}
-                        onClick={() => handleDanhDauDaDoc(tb.id)}
-                        className="shrink-0 text-xs font-semibold text-[var(--emerald-ink)] underline cursor-pointer"
-                      >
-                        Đã đọc
-                      </button>
-                    ) : null}
-                  </div>
-                  <p className="mt-1 text-[var(--ink-secondary)]">{tb.noi_dung}</p>
-                  <p className="mt-1 font-ledger text-xs text-[var(--ink-muted)]">
-                    {dinhDangNgayGioVN(tb.created_at)}
-                  </p>
-                </li>
-              ))}
+              {danhSach.map((tb) => {
+                const href = layDuongDanThongBao(tb);
+                return (
+                  <li
+                    key={tb.id}
+                    className={`rounded-[var(--radius-control)] border text-xs transition-colors ${
+                      tb.da_doc
+                        ? "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)]"
+                        : "border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] text-[var(--ink-primary)]"
+                    } ${href ? "hover:border-[var(--forest-primary)]/40" : ""}`}
+                  >
+                    <div className="flex items-start justify-between gap-2 p-2.5">
+                      {href ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!tb.da_doc) {
+                              handleDanhDauDaDoc(tb.id);
+                            }
+                            setMoDanhSach(false);
+                            router.push(href);
+                          }}
+                          className="min-w-0 flex-1 text-left cursor-pointer focus-visible:outline-2"
+                        >
+                          <p className="font-semibold hover:text-[var(--forest-primary)] hover:underline">
+                            {tb.tieu_de}
+                          </p>
+                          <p className="mt-1 text-[var(--ink-secondary)]">{tb.noi_dung}</p>
+                          <p className="mt-1 flex items-center gap-2 font-ledger text-xs text-[var(--ink-muted)]">
+                            <span>{dinhDangNgayGioVN(tb.created_at)}</span>
+                            <span className="font-sans font-semibold text-[var(--forest-primary)]">
+                              Mở trang →
+                            </span>
+                          </p>
+                        </button>
+                      ) : (
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold">{tb.tieu_de}</p>
+                          <p className="mt-1 text-[var(--ink-secondary)]">{tb.noi_dung}</p>
+                          <p className="mt-1 font-ledger text-xs text-[var(--ink-muted)]">
+                            {dinhDangNgayGioVN(tb.created_at)}
+                          </p>
+                        </div>
+                      )}
+                      {!tb.da_doc ? (
+                        <button
+                          type="button"
+                          disabled={isPending}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDanhDauDaDoc(tb.id);
+                          }}
+                          className="shrink-0 text-xs font-semibold text-[var(--emerald-ink)] underline cursor-pointer"
+                        >
+                          Đã đọc
+                        </button>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

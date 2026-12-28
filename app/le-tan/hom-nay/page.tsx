@@ -16,7 +16,7 @@ import { createClient } from "@/lib/supabase/server";
 import { DailyBookingsPanel, type LuotDatTrongNgayItem } from "./daily-bookings-panel";
 
 export const metadata: Metadata = {
-  title: "Lịch hôm nay & Check-in | Quản lý Sân Thể thao",
+  title: "Lịch hôm nay & Check-in | Fastfield",
 };
 
 interface LuotDatTruyVan extends LuotDatTrongNgayItem {
@@ -48,6 +48,7 @@ async function LichHomNayNoiDung({
         tien_san,
         bat_dau,
         ket_thuc,
+        created_at,
         trang_thai,
         trang_thai_thanh_toan,
         tong_du_kien,

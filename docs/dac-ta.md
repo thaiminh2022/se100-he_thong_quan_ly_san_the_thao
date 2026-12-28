@@ -130,15 +130,15 @@ Cột cuối là điều kiện nghiệm thu: thấy đúng kết quả đó tr�
 
 Hệ thống có 6 loại người dùng và 3 tác nhân hệ thống; mỗi người dùng phải làm được việc chính của mình và không làm được việc của vai trò khác.
 
-| Vai trò                  | Phải làm được                                                                         | Không được làm                                              |
-| ------------------------ | ------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Chủ trung tâm            | Xem mọi báo cáo; đặt bảng giá; phê duyệt khuyến mãi và hoàn tiền; cấp quyền nhân viên | —                                                           |
-| Lễ tân                   | Đặt, dời, hủy lịch; check-in/out; thu tiền; lập hóa đơn gộp; tạo ticket               | Sửa bảng giá; tự duyệt hoàn tiền; xem lãi lỗ toàn trung tâm |
-| Kế toán                  | Đối soát ca; theo dõi công nợ khách cố định; nhập chi phí; xem báo cáo tài chính      | Tạo/hủy lịch đặt sân                                        |
-| Quản lý vật tư / Canteen | Nhập xuất kho; quản lý dụng cụ thuê; bán F\&B; nhận cảnh báo tồn                      | Xem báo cáo doanh thu; đổi giá sân                          |
-| Nhân viên vệ sinh        | Xem lịch sân; nhận chỉ thị; báo sự cố                                                 | Xem dữ liệu khách hàng hay tiền                             |
-| Khách hàng có tài khoản  | Đặt sân online; xem lịch sử; xem hội viên/điểm; đánh giá                              | Xem lượt đặt của người khác                                 |
-| Khách vãng lai           | Xem thông tin công khai; được lễ tân đặt hộ và trả bằng QR tĩnh                       | Tự đặt online                                               |
+| Vai trò                  | Phải làm được                                                                                                             | Không được làm                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Chủ trung tâm            | Xem mọi báo cáo; đặt bảng giá; phê duyệt khuyến mãi và hoàn tiền; cấp quyền nhân viên                                     | —                                                                       |
+| Lễ tân                   | Đặt, dời, hủy lịch; check-in/out; thu tiền; lập hóa đơn gộp; tạo ticket                                                   | Sửa bảng giá; tự duyệt hoàn tiền; xem lãi lỗ toàn trung tâm             |
+| Kế toán                  | Đối soát ca; theo dõi công nợ khách cố định; nhập chi phí; xem báo cáo tài chính                                          | Tạo/hủy lịch đặt sân                                                    |
+| Quản lý vật tư / Canteen | Nhập xuất kho; quản lý dụng cụ thuê; bán F\&B; nhận cảnh báo tồn                                                          | Xem báo cáo doanh thu; đổi giá sân                                      |
+| Nhân viên vệ sinh        | Xem lịch sân; nhận chỉ thị; báo sự cố                                                                                     | Xem dữ liệu khách hàng hay tiền                                         |
+| Khách hàng có tài khoản  | Đặt sân online; xem lịch sử; xem hội viên/điểm; đánh giá                                                                  | Xem lượt đặt của người khác                                             |
+| Khách vãng lai           | Xem thông tin công khai; tự đặt online (Họ tên + SĐT, thanh toán trước 100%, tra cứu qua mã token) hoặc nhờ lễ tân đặt hộ | Đặt cọc 30%, dời/hủy tự phục vụ, tích điểm hội viên (cần tạo tài khoản) |
 
 Tác nhân hệ thống: **Cổng thanh toán / QR ngân hàng** (trong đồ án dùng môi trường thử nghiệm hoặc bản giả lập), **Dịch vụ thông báo** (Web/Email/SMS/Zalo, có thể giả lập), và **Bộ hẹn giờ** tự giải phóng giữ chỗ và đánh dấu vắng mặt. Bộ phận bảo trì, nhà cung cấp vật tư và huấn luyện viên là bên ngoài; hệ thống chỉ cần ghi nhận kết quả họ đã làm.
 
@@ -150,7 +150,7 @@ Có 6 luồng chính, mỗi luồng phải chạy từ đầu đến cuối trê
 
 | Luồng                             | Các bước tối thiểu                                                                                                                                      | Xong khi                                                                            |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| 1. Tham khảo thông tin            | Khách xem danh sách sân, bảng giá, lịch trống; chưa có tài khoản thì đăng ký hoặc nhờ lễ tân đặt hộ                                                     | Khách vãng lai xem được lịch trống mà không đăng nhập                               |
+| 1. Tham khảo thông tin            | Khách xem danh sách sân, bảng giá, lịch trống; có thể đăng nhập/đăng ký, đặt nhanh không cần tài khoản (trả trước 100%) hoặc nhờ lễ tân đặt hộ          | Khách vãng lai xem được lịch trống mà không đăng nhập                               |
 | 2. Đặt sân (online hoặc tại quầy) | Chọn sân và giờ → hệ thống kiểm tra hợp lệ và xung đột → tính giá và cọc → khách xác nhận → mã đặt, Chờ cọc → đủ điều kiện thì Đã xác nhận và khóa slot | Đặt online và đặt tại quầy đi qua cùng một bước kiểm tra, không tạo được lịch trùng |
 | 3. Xử lý đơn trong ngày           | Danh sách lịch hôm nay → nhắc lịch → check-in → chơi → check-out ghi nhận dịch vụ phát sinh → chốt thanh toán; đơn quá hạn giữ chỗ tự giải phóng        | Một lượt đi hết vòng đời trong sơ đồ bên dưới                                       |
 | 4. Thanh toán                     | Cọc online, thu tại quầy (tiền mặt, POS, QR tĩnh), hóa đơn gộp, hoàn tiền, chốt ca và đối soát                                                          | Số còn phải thu đúng công thức mục 6.3; chốt ca khớp hoặc có lý do chênh lệch       |

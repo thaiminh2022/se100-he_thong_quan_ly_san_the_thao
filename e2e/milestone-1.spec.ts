@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { coDuLieuMau, restDelete } from "./helpers/local-supabase";
+import { coDuLieuMau, damBaoLeTanDaMoCa, restDelete } from "./helpers/local-supabase";
 
 const isLocalSupabase = /^https?:\/\/(127\.0\.0\.1|localhost):54321/.test(
   process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
@@ -32,7 +32,7 @@ test.describe("Nhóm 1 — Kiểm thử công khai, bảo mật webhook và RBAC
       readonly bodyText?: RegExp;
     }[] = [
       { path: "/", heading: /Tìm sân trống/i },
-      { path: "/gioi-thieu", heading: /Trung tâm Thể thao Đa sân SE100/i },
+      { path: "/gioi-thieu", heading: /Trung tâm Thể thao Đa sân Fastfield/i },
       { path: "/san", heading: /Danh sách sân thể thao/i },
       { path: "/bang-gia", heading: /Bảng giá thuê sân theo khung giờ/i },
       { path: "/quy-dinh", heading: /Quy định trung tâm & Đặt sân/i },
@@ -300,6 +300,7 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
 
     try {
       // Lễ tân chuẩn bị sẵn biểu mẫu đặt hộ vào đúng slot đang trống (mô phỏng 2 phiên cùng chọn 1 slot - T3/N4)
+      await damBaoLeTanDaMoCa();
       await dangNhapTaiKhoan(pageLeTan, "letan@test.local");
       await expect(pageLeTan).toHaveURL(/\/quan-ly/);
       await pageLeTan.goto("/le-tan/dat-ho");
@@ -327,7 +328,7 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
       await expect(page).toHaveURL(/\/$/);
       await page.goto("/lich-trong");
       await page.getByRole("button", { name: "Ngày mai" }).click();
-      await expect(page.getByText(/Cập nhật trực tiếp/i)).toBeVisible({
+      await expect(page.locator('[data-realtime-status="da_ket_noi"]')).toBeAttached({
         timeout: 15_000,
       });
 
@@ -337,7 +338,9 @@ test.describe("Nhóm 2 — Luồng tích hợp đầy đủ trên Supabase local
       await pageKhach2.goto("/lich-trong");
       await pageKhach2.getByRole("button", { name: "Ngày mai" }).click();
 
-      await expect(pageKhach2.getByText(/Cập nhật trực tiếp/i)).toBeVisible({ timeout: 15_000 });
+      await expect(pageKhach2.locator('[data-realtime-status="da_ket_noi"]')).toBeAttached({
+        timeout: 15_000,
+      });
       const slotRealtimeKhach2 = pageKhach2.getByTestId(`slot-${maSanRealtime}-${gioSlotRealtime}`);
       await expect(slotRealtimeKhach2).toHaveAttribute("data-trang-thai", "trong");
       await slotRealtimeKhach2.click();

@@ -10,8 +10,23 @@ import {
   useState,
   useTransition,
 } from "react";
-import { datSanOnlineAction, datSanTaiQuayAction } from "@/lib/dat-san/actions";
+import {
+  datNhieuKhungGioOnlineAction,
+  datNhieuKhungGioTaiQuayAction,
+  datSanKhachVangLaiOnlineAction,
+  datSanOnlineAction,
+  datSanTaiQuayAction,
+} from "@/lib/dat-san/actions";
 import { taoDuongDanLichTrong, timNgayMoCuaGanNhat } from "@/lib/dat-san/booking-url";
+import {
+  type KhoangChonSlot,
+  type OChonSlot,
+  daoTrangThaiOChon,
+  gomOChonThanhCacKhoang,
+  khoaOChon,
+  tachKhoangThanhCacO,
+  xoaKhoangKhoiOChon,
+} from "@/lib/dat-san/nhom-khung-gio";
 import {
   kiemTraKhoangSlotTrong,
   taoDanhSachMocPhut,
@@ -27,6 +42,7 @@ import {
   type KhachHangOption,
   type LichGiuChoItem,
   type LoaiMon,
+  type LoaiNgay,
   NHAN_THU_TRONG_TUAN,
   type SanItem,
   type ThamSoDatSan,
@@ -39,6 +55,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import {
   BookingConfirmPanel,
+  type KhoangChonHienThi,
   type ThongTinNguoiDungLuoi,
 } from "./lich-trong/booking-confirm-panel";
 import { CourtAgendaList } from "./lich-trong/court-agenda-list";
@@ -63,6 +80,7 @@ interface LuoiLichTrongProps {
   readonly ngayToiDa: string;
   readonly initialNowIso: string;
   readonly initialMon?: LoaiMon | "tat_ca";
+  readonly initialFocusedSanId?: string;
   readonly initialSelection?: LuaChonKhoiPhuc;
   readonly cacSan: readonly SanItem[];
   readonly bangGia: readonly BangGiaItem[];
@@ -74,6 +92,76 @@ interface LuoiLichTrongProps {
   readonly danhSachKhachHang?: readonly KhachHangOption[];
 }
 
+function tinhDuToanNhieuKhoang(params: {
+  readonly cacKhoangChon: readonly KhoangChonSlot[];
+  readonly cacSan: readonly SanItem[];
+  readonly bangGia: readonly BangGiaItem[];
+  readonly ngayLe: readonly string[];
+  readonly thamSo: ThamSoDatSan;
+  readonly ngay: string;
+  readonly nowMs: number;
+  readonly loaiNgayMacDinh: LoaiNgay;
+  readonly tamNgung: boolean;
+}) {
+  if (params.cacKhoangChon.length === 0 || params.tamNgung) {
+    return { duToan: null, cacKhoangHienThi: [] as KhoangChonHienThi[] };
+  }
+  const sanMap = new Map(params.cacSan.map((s) => [s.id, s]));
+  const danhSach: KhoangChonHienThi[] = [];
+  let tongTienSan = 0;
+  let tongTienCoc = 0;
+  let tongHuySomPhi = 0;
+  let tongHuySomHoan = 0;
+  let tongHuyMuonPhi = 0;
+  let tongHuyMuonHoan = 0;
+  let daQuaMocHuyMienPhi = false;
+  let loaiNgayChung = params.loaiNgayMacDinh;
+
+  for (const khoang of params.cacKhoangChon) {
+    const san = sanMap.get(khoang.sanId);
+    if (!san) continue;
+    const kq = tinhDuToanDatSan({
+      loaiMon: san.loai_mon,
+      bangGia: params.bangGia,
+      ngayLe: params.ngayLe,
+      thamSo: params.thamSo,
+      ngayYYYYMMDD: params.ngay,
+      tuPhut: khoang.tuPhut,
+      denPhut: khoang.denPhut,
+      nowMs: params.nowMs,
+    });
+    if (!kq.ok) {
+      return { duToan: kq, cacKhoangHienThi: [] as KhoangChonHienThi[] };
+    }
+    loaiNgayChung = kq.loaiNgay;
+    tongTienSan += kq.tienSan;
+    tongTienCoc += kq.tienCocYeuCau;
+    tongHuySomPhi += kq.huySom.phiHuy;
+    tongHuySomHoan += kq.huySom.tienHoan;
+    tongHuyMuonPhi += kq.huyMuon.phiHuy;
+    tongHuyMuonHoan += kq.huyMuon.tienHoan;
+    if (kq.daQuaMocHuyMienPhi) daQuaMocHuyMienPhi = true;
+    danhSach.push({ khoang, san, tienSan: kq.tienSan });
+  }
+
+  if (danhSach.length === 0) {
+    return { duToan: null, cacKhoangHienThi: [] as KhoangChonHienThi[] };
+  }
+
+  return {
+    cacKhoangHienThi: danhSach,
+    duToan: {
+      ok: true as const,
+      loaiNgay: loaiNgayChung,
+      tienSan: tongTienSan,
+      tienCocYeuCau: tongTienCoc,
+      huySom: { phiHuy: tongHuySomPhi, tienHoan: tongHuySomHoan },
+      huyMuon: { phiHuy: tongHuyMuonPhi, tienHoan: tongHuyMuonHoan },
+      daQuaMocHuyMienPhi,
+    },
+  };
+}
+
 export function LuoiLichTrong({
   cheDo,
   initialNgay,
@@ -81,6 +169,7 @@ export function LuoiLichTrong({
   ngayToiDa,
   initialNowIso,
   initialMon = "tat_ca",
+  initialFocusedSanId,
   initialSelection,
   cacSan: initialCacSan,
   bangGia,
@@ -94,7 +183,7 @@ export function LuoiLichTrong({
   const router = useRouter();
   const [cacSan, setCacSan] = useState<readonly SanItem[]>(initialCacSan);
   const [ngay, setNgay] = useState<string>(initialNgay);
-  const [moChonNhanh, setMoChonNhanh] = useState(false);
+  const [moChonNhanh, setMoChonNhanh] = useState<boolean>(Boolean(initialFocusedSanId));
   const [cheDoXem, setCheDoXem] = useState<CheDoXemLich>("luoi");
   const [monLoc, setMonLoc] = useState<LoaiMon | "tat_ca">(initialMon);
   const [lichGiuCho, setLichGiuCho] = useState<readonly LichGiuChoItem[]>(initialLichGiuCho);
@@ -167,9 +256,47 @@ export function LuoiLichTrong({
     thamSo.buocThoiGianPhut,
   ]);
 
-  const [sanIdChon, setSanIdChon] = useState<string>(khoiPhucBanDau.sanId);
-  const [tuPhutChon, setTuPhutChon] = useState<number | null>(khoiPhucBanDau.tuPhut);
-  const [denPhutChon, setDenPhutChon] = useState<number | null>(khoiPhucBanDau.denPhut);
+  const [cacOChon, setCacOChon] = useState<readonly OChonSlot[]>(() =>
+    khoiPhucBanDau.sanId && khoiPhucBanDau.tuPhut !== null && khoiPhucBanDau.denPhut !== null
+      ? tachKhoangThanhCacO(
+          khoiPhucBanDau.sanId,
+          khoiPhucBanDau.tuPhut,
+          khoiPhucBanDau.denPhut,
+          thamSo.buocThoiGianPhut,
+        )
+      : [],
+  );
+  const cacOChonSet = useMemo(
+    () => new Set(cacOChon.map((o) => khoaOChon(o.sanId, o.phut))),
+    [cacOChon],
+  );
+  const cacKhoangChon = useMemo(
+    () => gomOChonThanhCacKhoang(cacOChon, thamSo.buocThoiGianPhut),
+    [cacOChon, thamSo.buocThoiGianPhut],
+  );
+  const khoangDau = cacKhoangChon[0] ?? null;
+  const sanIdChon = khoangDau?.sanId ?? "";
+  const tuPhutChon = khoangDau?.tuPhut ?? null;
+  const denPhutChon = khoangDau?.denPhut ?? null;
+  const [sanIdTapTrung, setSanIdTapTrung] = useState<string>(() => {
+    if (!initialFocusedSanId || khoiPhucBanDau.sanId) return "";
+    const hopLe = initialCacSan.some(
+      (s) => s.id === initialFocusedSanId && s.trang_thai !== "bao_tri",
+    );
+    return hopLe ? initialFocusedSanId : "";
+  });
+
+  const datMotKhoang = useCallback(
+    (sanId: string, tuPhut: number | null, denPhut: number | null) => {
+      if (!sanId || tuPhut === null || denPhut === null || tuPhut >= denPhut) {
+        setCacOChon([]);
+        return;
+      }
+      setCacOChon(tachKhoangThanhCacO(sanId, tuPhut, denPhut, thamSo.buocThoiGianPhut));
+    },
+    [thamSo.buocThoiGianPhut],
+  );
+
   const [thongBaoKhoiPhuc, setThongBaoKhoiPhuc] = useState<string | null>(khoiPhucBanDau.canhBao);
   const [dongYDieuKhoan, setDongYDieuKhoan] = useState(false);
   const [ghiChu, setGhiChu] = useState("");
@@ -194,21 +321,35 @@ export function LuoiLichTrong({
     ngayRef.current = ngay;
   }, [ngay]);
 
+  useEffect(() => {
+    if (!sanIdTapTrung || cheDoXem !== "luoi") return;
+    const id = window.requestAnimationFrame(() => {
+      const row = luoiRef.current?.querySelector<HTMLElement>(`tr[data-san-id="${sanIdTapTrung}"]`);
+      row?.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [cheDoXem, sanIdTapTrung]);
+
   // Đồng bộ lựa chọn đặt sân lên URL để reload hoặc quay lại sau đăng nhập không mất trạng thái
   useEffect(() => {
     if (cheDo !== "online" || typeof window === "undefined") return;
-    const urlMoi = taoDuongDanLichTrong({
+    const baseUrl = taoDuongDanLichTrong({
       ngay,
       mon: monLoc,
       sanId: sanIdChon || null,
       tuPhut: tuPhutChon,
       denPhut: denPhutChon,
     });
+    const urlObj = new URL(baseUrl, window.location.origin);
+    if (!sanIdChon && sanIdTapTrung) {
+      urlObj.searchParams.set("sanId", sanIdTapTrung);
+    }
+    const urlMoi = `${urlObj.pathname}${urlObj.search}`;
     const hienTai = `${window.location.pathname}${window.location.search}`;
     if (hienTai !== urlMoi) {
       window.history.replaceState(null, "", urlMoi);
     }
-  }, [cheDo, denPhutChon, monLoc, ngay, sanIdChon, tuPhutChon]);
+  }, [cheDo, denPhutChon, monLoc, ngay, sanIdChon, sanIdTapTrung, tuPhutChon]);
 
   const taiLichGiuChoTheoNgay = useCallback(async (ngayCanTai: string) => {
     const seq = ++requestSeqRef.current;
@@ -293,9 +434,7 @@ export function LuoiLichTrong({
     ngayRef.current = ngayMoi;
     setNgay(ngayMoi);
     setDongYDieuKhoan(false);
-    setSanIdChon("");
-    setTuPhutChon(null);
-    setDenPhutChon(null);
+    setCacOChon([]);
     setLoiDatSan(null);
     setThongBaoKhoiPhuc(null);
     setLoiTaiLich(null);
@@ -306,11 +445,16 @@ export function LuoiLichTrong({
 
   const xoaLuaChon = () => {
     setDongYDieuKhoan(false);
-    setSanIdChon("");
-    setTuPhutChon(null);
-    setDenPhutChon(null);
+    setCacOChon([]);
+    setSanIdTapTrung("");
     setLoiDatSan(null);
     setThongBaoKhoiPhuc(null);
+    setCacGoiY([]);
+  };
+
+  const xoaMotKhoang = (khoang: KhoangChonSlot) => {
+    setCacOChon((prev) => xoaKhoangKhoiOChon(prev, khoang));
+    setLoiDatSan(null);
     setCacGoiY([]);
   };
 
@@ -361,33 +505,34 @@ export function LuoiLichTrong({
   const loaiNgayDangXem = useMemo(() => xacDinhLoaiNgay(ngay, ngayLe), [ngay, ngayLe]);
   const thuDangXem = NHAN_THU_TRONG_TUAN[layThuTrongTuanVN(ngay)] ?? "";
 
-  const duToan = useMemo(() => {
-    if (!sanDangChon || tuPhutChon === null || denPhutChon === null || tuPhutChon >= denPhutChon) {
-      return null;
-    }
-    if (dangTaiNgay || loiTaiLich) return null;
-    return tinhDuToanDatSan({
-      loaiMon: sanDangChon.loai_mon,
+  const ketQuaDuToan = useMemo(
+    () =>
+      tinhDuToanNhieuKhoang({
+        cacKhoangChon,
+        cacSan,
+        bangGia,
+        ngayLe,
+        thamSo,
+        ngay,
+        nowMs,
+        loaiNgayMacDinh: loaiNgayDangXem,
+        tamNgung: dangTaiNgay || Boolean(loiTaiLich),
+      }),
+    [
       bangGia,
+      cacKhoangChon,
+      cacSan,
+      dangTaiNgay,
+      loaiNgayDangXem,
+      loiTaiLich,
+      ngay,
       ngayLe,
-      thamSo,
-      ngayYYYYMMDD: ngay,
-      tuPhut: tuPhutChon,
-      denPhut: denPhutChon,
       nowMs,
-    });
-  }, [
-    dangTaiNgay,
-    loiTaiLich,
-    bangGia,
-    denPhutChon,
-    ngay,
-    ngayLe,
-    nowMs,
-    sanDangChon,
-    thamSo,
-    tuPhutChon,
-  ]);
+      thamSo,
+    ],
+  );
+  const duToan = ketQuaDuToan.duToan;
+  const cacKhoangHienThi = ketQuaDuToan.cacKhoangHienThi;
 
   const danhSachKhachLoc = useMemo(() => {
     const tuKhoa = timKhach.trim().toLowerCase();
@@ -405,69 +550,27 @@ export function LuoiLichTrong({
     (san: SanItem, phut: number) => {
       setLoiDatSan(null);
       setCacGoiY([]);
+      setSanIdTapTrung("");
       const buoc = thamSo.buocThoiGianPhut;
-      const lichCuaSan = lichTheoSan.get(san.id) ?? [];
-
-      if (
-        sanIdChon === san.id &&
-        tuPhutChon !== null &&
-        denPhutChon !== null &&
-        phut > tuPhutChon
-      ) {
-        const denMoi = phut + buoc;
-        if (
-          kiemTraKhoangSlotTrong({
-            san,
-            lichCuaSan,
-            ngayYYYYMMDD: ngay,
-            tuPhut: tuPhutChon,
-            denPhut: denMoi,
-            buocPhut: buoc,
-            nowMs,
-          })
-        ) {
-          setDenPhutChon(denMoi);
-          return;
+      setCacOChon((prev) => {
+        const next = daoTrangThaiOChon(prev, san.id, phut);
+        if (gomOChonThanhCacKhoang(next, buoc).length > 10) {
+          setLoiDatSan("Mỗi lần đặt chỉ hỗ trợ tối đa 10 khung giờ riêng biệt.");
+          return prev;
         }
-      }
-
-      setSanIdChon(san.id);
-      setTuPhutChon(phut);
-      const denHaiSlot = phut + buoc * 2;
-      const coTheChonHaiSlot =
-        gioMoNgay !== null &&
-        denHaiSlot <= gioMoNgay.gio_dong_phut &&
-        kiemTraKhoangSlotTrong({
-          san,
-          lichCuaSan,
-          ngayYYYYMMDD: ngay,
-          tuPhut: phut,
-          denPhut: denHaiSlot,
-          buocPhut: buoc,
-          nowMs,
-        });
-      setDenPhutChon(coTheChonHaiSlot ? denHaiSlot : phut + buoc);
+        return next;
+      });
     },
-    [
-      denPhutChon,
-      gioMoNgay,
-      lichTheoSan,
-      ngay,
-      nowMs,
-      sanIdChon,
-      thamSo.buocThoiGianPhut,
-      tuPhutChon,
-    ],
+    [thamSo.buocThoiGianPhut],
   );
 
   const onChangeSanNhanh = (idMoi: string) => {
-    setSanIdChon(idMoi);
     setLoiDatSan(null);
     setThongBaoKhoiPhuc(null);
     setCacGoiY([]);
+    setSanIdTapTrung(idMoi);
     if (!idMoi) {
-      setTuPhutChon(null);
-      setDenPhutChon(null);
+      setCacOChon([]);
       return;
     }
     const sanMoi = cacSan.find((s) => s.id === idMoi);
@@ -486,63 +589,13 @@ export function LuoiLichTrong({
         nowMs,
       })
     ) {
-      return;
+      datMotKhoang(idMoi, tuPhutChon, denPhutChon);
+    } else if (cacOChon.length > 0) {
+      setCacOChon([]);
     }
-    const mocHopLe = cacMocPhut.find((m) => {
-      const batDauMs = taoMocThoiGianVN(ngay, m).getTime();
-      if (batDauMs < nowMs - 60_000 || !sanMoi) return false;
-      return kiemTraKhoangSlotTrong({
-        san: sanMoi,
-        lichCuaSan: lichSanMoi,
-        ngayYYYYMMDD: ngay,
-        tuPhut: m,
-        denPhut: m + thamSo.buocThoiGianPhut,
-        buocPhut: thamSo.buocThoiGianPhut,
-        nowMs,
-      });
-    });
-    if (mocHopLe !== undefined) {
-      setTuPhutChon(mocHopLe);
-      setDenPhutChon(mocHopLe + thamSo.buocThoiGianPhut);
-    } else {
-      setTuPhutChon(null);
-      setDenPhutChon(null);
-      setThongBaoKhoiPhuc("Sân này đã hết giờ trống. Vui lòng chọn sân khác.");
-    }
-  };
 
-  const onChangeGioBatDau = (val: number) => {
-    if (!gioMoNgay) return;
-    setTuPhutChon(val);
-    const thoiLuongCu =
-      tuPhutChon !== null && denPhutChon !== null && denPhutChon > tuPhutChon
-        ? denPhutChon - tuPhutChon
-        : thamSo.buocThoiGianPhut;
-    const denToiDa = Math.min(val + thoiLuongCu, gioMoNgay.gio_dong_phut);
-    const denMoi =
-      sanDangChon &&
-      kiemTraKhoangSlotTrong({
-        san: sanDangChon,
-        lichCuaSan: lichTheoSan.get(sanDangChon.id) ?? [],
-        ngayYYYYMMDD: ngay,
-        tuPhut: val,
-        denPhut: denToiDa,
-        buocPhut: thamSo.buocThoiGianPhut,
-        nowMs,
-      })
-        ? denToiDa
-        : val + thamSo.buocThoiGianPhut;
-    setDenPhutChon(denMoi);
-    setLoiDatSan(null);
-    setThongBaoKhoiPhuc(null);
-    setCacGoiY([]);
-  };
-
-  const onChangeThoiLuong = (tl: number) => {
-    if (tuPhutChon === null) return;
-    setDenPhutChon(tuPhutChon + tl);
-    setLoiDatSan(null);
-    setCacGoiY([]);
+    const row = luoiRef.current?.querySelector<HTMLElement>(`tr[data-san-id="${idMoi}"]`);
+    row?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   };
 
   const apDungGoiY = (goiY: GoiYDatSan) => {
@@ -555,30 +608,17 @@ export function LuoiLichTrong({
       void doiNgay(batDauInfo.ngay);
     }
     if (!sanLoc.some((san) => san.id === goiY.sanId)) setMonLoc("tat_ca");
-    setSanIdChon(goiY.sanId);
-    setTuPhutChon(batDauInfo.phut);
-    setDenPhutChon(denPhut);
+    datMotKhoang(goiY.sanId, batDauInfo.phut, denPhut);
     setLoiDatSan(null);
     setCacGoiY([]);
   };
-
-  const cacThoiLuongHopLe = useMemo(() => {
-    if (!gioMoNgay || tuPhutChon === null) return [thamSo.buocThoiGianPhut];
-    const buoc = thamSo.buocThoiGianPhut;
-    const toiDa = Math.min(240, gioMoNgay.gio_dong_phut - tuPhutChon);
-    const ds: number[] = [];
-    for (let tl = buoc; tl <= toiDa; tl += buoc) {
-      ds.push(tl);
-    }
-    return ds.length > 0 ? ds : [buoc];
-  }, [gioMoNgay, thamSo.buocThoiGianPhut, tuPhutChon]);
 
   const xuLyDatSan = (e: FormEvent) => {
     e.preventDefault();
     setLoiDatSan(null);
     setCacGoiY([]);
 
-    if (!sanDangChon || tuPhutChon === null || denPhutChon === null || tuPhutChon >= denPhutChon) {
+    if (cacKhoangChon.length === 0) {
       setLoiDatSan("Vui lòng chọn sân và khung giờ muốn đặt trên lưới lịch.");
       return;
     }
@@ -591,23 +631,82 @@ export function LuoiLichTrong({
       return;
     }
 
-    const batDauIso = taoMocThoiGianVN(ngay, tuPhutChon).toISOString();
-    const ketThucIso = taoMocThoiGianVN(ngay, denPhutChon).toISOString();
-
     startTransition(async () => {
+      if (cheDo === "online" && !nguoiDung) {
+        const cacKhungGio = cacKhoangChon.map((k) => ({
+          sanId: k.sanId,
+          batDauIso: taoMocThoiGianVN(ngay, k.tuPhut).toISOString(),
+          ketThucIso: taoMocThoiGianVN(ngay, k.denPhut).toISOString(),
+        }));
+        const ketQua = await datSanKhachVangLaiOnlineAction({
+          cacKhungGio,
+          hoTen: khachVangLaiHoTen,
+          soDienThoai: khachVangLaiSdt,
+          xacNhanDieuKhoan: dongYDieuKhoan,
+          ghiChu,
+        });
+        if (ketQua.ok) {
+          const nhomParam = ketQua.maNhomDat ? "&nhom=1" : "";
+          router.push(
+            `/thanh-toan/gia-lap?maDat=${encodeURIComponent(ketQua.maDat)}&token=${encodeURIComponent(ketQua.accessToken)}${nhomParam}`,
+          );
+          return;
+        }
+        setLoiDatSan(ketQua.thongBao);
+        void taiLichGiuChoTheoNgay(ngayRef.current);
+        return;
+      }
+
+      if (cacKhoangChon.length === 1) {
+        const khoang = cacKhoangChon[0]!;
+        const batDauIso = taoMocThoiGianVN(ngay, khoang.tuPhut).toISOString();
+        const ketThucIso = taoMocThoiGianVN(ngay, khoang.denPhut).toISOString();
+        const ketQua =
+          cheDo === "online"
+            ? await datSanOnlineAction({
+                sanId: khoang.sanId,
+                batDauIso,
+                ketThucIso,
+                xacNhanDieuKhoan: dongYDieuKhoan,
+                ghiChu,
+              })
+            : await datSanTaiQuayAction({
+                sanId: khoang.sanId,
+                batDauIso,
+                ketThucIso,
+                xacNhanDieuKhoan: dongYDieuKhoan,
+                loaiKhach,
+                khachHangId: loaiKhach === "tai_khoan" ? khachHangId : undefined,
+                khachVangLaiHoTen: loaiKhach === "vang_lai" ? khachVangLaiHoTen : undefined,
+                khachVangLaiSoDienThoai: loaiKhach === "vang_lai" ? khachVangLaiSdt : undefined,
+                ghiChu,
+              });
+
+        if (ketQua.ok) {
+          router.push(`/dat-san/${encodeURIComponent(ketQua.maDat)}`);
+          return;
+        }
+        setLoiDatSan(ketQua.thongBao);
+        setCacGoiY(ketQua.goiY ?? []);
+        void taiLichGiuChoTheoNgay(ngayRef.current);
+        return;
+      }
+
+      const cacKhungGio = cacKhoangChon.map((k) => ({
+        sanId: k.sanId,
+        batDauIso: taoMocThoiGianVN(ngay, k.tuPhut).toISOString(),
+        ketThucIso: taoMocThoiGianVN(ngay, k.denPhut).toISOString(),
+      }));
+
       const ketQua =
         cheDo === "online"
-          ? await datSanOnlineAction({
-              sanId: sanDangChon.id,
-              batDauIso,
-              ketThucIso,
+          ? await datNhieuKhungGioOnlineAction({
+              cacKhungGio,
               xacNhanDieuKhoan: dongYDieuKhoan,
               ghiChu,
             })
-          : await datSanTaiQuayAction({
-              sanId: sanDangChon.id,
-              batDauIso,
-              ketThucIso,
+          : await datNhieuKhungGioTaiQuayAction({
+              cacKhungGio,
               xacNhanDieuKhoan: dongYDieuKhoan,
               loaiKhach,
               khachHangId: loaiKhach === "tai_khoan" ? khachHangId : undefined,
@@ -617,7 +716,7 @@ export function LuoiLichTrong({
             });
 
       if (ketQua.ok) {
-        router.push(`/dat-san/${encodeURIComponent(ketQua.maDat)}`);
+        router.push(`/dat-san/${encodeURIComponent(ketQua.maDatDauTien)}`);
         return;
       }
 
@@ -651,11 +750,24 @@ export function LuoiLichTrong({
       <tbody>
         {sanLoc.map((san) => {
           const lichCuaSan = lichTheoSan.get(san.id) ?? [];
+          const dangTapTrung = san.id === sanIdTapTrung && !sanIdChon;
           return (
-            <tr key={san.id} className="hover:bg-[var(--bg-canvas)]/70">
+            <tr
+              key={san.id}
+              data-san-id={san.id}
+              className={
+                dangTapTrung
+                  ? "bg-[var(--emerald-tint)]/45 hover:bg-[var(--emerald-tint)]/60"
+                  : "hover:bg-[var(--bg-canvas)]/70"
+              }
+            >
               <th
                 scope="row"
-                className="sticky left-0 z-10 border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-left align-middle"
+                className={`sticky left-0 z-10 border-r border-[var(--border-hairline)] px-3 py-2 text-left align-middle transition-colors ${
+                  dangTapTrung
+                    ? "border-l-4 border-l-[var(--emerald-accent)] bg-[var(--emerald-tint)]"
+                    : "bg-[var(--bg-surface)]"
+                }`}
               >
                 <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center">
                   <span className="font-ledger font-bold text-[var(--ink-primary)]">
@@ -672,7 +784,7 @@ export function LuoiLichTrong({
                 </p>
               </th>
 
-              {mocGio.map(({ phut, slotBatDauMs, slotKetThucMs, nhanGio }) => {
+              {mocGio.map(({ phut, slotBatDauMs, slotKetThucMs, nhanGio }, idx) => {
                 const trangThai = tinhTrangThaiSlot({
                   san,
                   lichCuaSan,
@@ -681,18 +793,40 @@ export function LuoiLichTrong({
                   nowMs,
                 });
                 const daQuaGio = slotBatDauMs < nowMs - 60_000;
-                const dangDuocChon =
-                  sanIdChon === san.id &&
-                  tuPhutChon !== null &&
-                  denPhutChon !== null &&
-                  phut >= tuPhutChon &&
-                  phut < denPhutChon;
+                const dangDuocChon = cacOChonSet.has(khoaOChon(san.id, phut));
+                const laDauChon =
+                  dangDuocChon &&
+                  !cacOChonSet.has(khoaOChon(san.id, phut - thamSo.buocThoiGianPhut));
+                const laCuoiChon =
+                  dangDuocChon &&
+                  !cacOChonSet.has(khoaOChon(san.id, phut + thamSo.buocThoiGianPhut));
                 const coTheBam = trangThai === "trong" && !daQuaGio;
                 const mau = MAU_SLOT[trangThai];
+
+                // Kiểm tra ô kế tiếp có cùng trạng thái khối đặc để nối liền mạch kiểu Alobo
+                const oKe = mocGio[idx + 1];
+                let noiLienPhai = false;
+                if (oKe) {
+                  if (dangDuocChon) {
+                    noiLienPhai = !laCuoiChon;
+                  } else if (trangThai !== "trong") {
+                    const ttKe = tinhTrangThaiSlot({
+                      san,
+                      lichCuaSan,
+                      slotBatDauMs: oKe.slotBatDauMs,
+                      slotKetThucMs: oKe.slotKetThucMs,
+                      nowMs,
+                    });
+                    noiLienPhai = ttKe === trangThai;
+                  }
+                }
+
                 return (
                   <td
                     key={phut}
-                    className="border-r border-[var(--border-hairline)] p-1 text-center align-middle"
+                    className={`p-0 text-center align-middle border-b border-[var(--border-hairline)] ${
+                      noiLienPhai ? "border-r-0" : "border-r border-[var(--border-hairline)]"
+                    }`}
                   >
                     {coTheBam ? (
                       <button
@@ -702,15 +836,35 @@ export function LuoiLichTrong({
                         data-testid={`slot-${san.ma_san}-${dinhDangPhut(phut)}`}
                         data-trang-thai={trangThai}
                         aria-pressed={dangDuocChon}
-                        aria-label={`${san.ma_san} ${nhanGio} ${mau.nhan}`}
-                        title={`${san.ma_san} (${nhanGio}): ${mau.nhan}`}
-                        className={`min-h-11 sm:min-h-0 scroll-mb-28 xl:scroll-mb-0 w-full cursor-pointer rounded-[var(--radius-slot)] border px-1 py-2 text-xs font-semibold transition-colors ${
+                        aria-label={`${san.ma_san} ${nhanGio} ${dangDuocChon ? "Đang chọn" : mau.nhan}`}
+                        title={`${san.ma_san} (${nhanGio}): ${dangDuocChon ? "Đang chọn – nhấn để bỏ chọn" : mau.nhan}`}
+                        className={`flex h-11 sm:h-10 scroll-mb-28 xl:scroll-mb-0 w-full cursor-pointer items-center justify-center transition-colors ${
                           dangDuocChon
-                            ? "border-[var(--forest-deep)] bg-[var(--forest-primary)] text-[var(--bg-surface)] ring-2 ring-[var(--emerald-bright)]/60"
-                            : mau.bg
+                            ? `bg-[var(--emerald-accent)] text-white border-y-2 border-[var(--forest-deep)] ${
+                                laDauChon ? "border-l-2" : ""
+                              } ${laCuoiChon ? "border-r-2" : ""}`
+                            : dangTapTrung
+                              ? "bg-[var(--emerald-tint)]/40 hover:bg-[var(--emerald-tint)]"
+                              : mau.bg
                         }`}
                       >
-                        {dangDuocChon ? "Chọn" : mau.ngan}
+                        {laDauChon ? (
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M3.5 8.5 6.5 11.5 12.5 4.5"
+                              stroke="currentColor"
+                              strokeWidth="2.4"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        ) : null}
                       </button>
                     ) : (
                       <span
@@ -722,14 +876,10 @@ export function LuoiLichTrong({
                         title={`${san.ma_san} (${nhanGio}): ${
                           daQuaGio && trangThai === "trong" ? "Đã qua giờ" : mau.nhan
                         }`}
-                        className={`block w-full rounded-[var(--radius-slot)] border px-1 py-2 text-xs font-medium ${
-                          daQuaGio && trangThai === "trong"
-                            ? "border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--ink-secondary)]"
-                            : mau.bg
+                        className={`block h-11 sm:h-10 w-full ${
+                          daQuaGio && trangThai === "trong" ? "bg-[#e5e7eb]" : mau.bg
                         }`}
-                      >
-                        {daQuaGio && trangThai === "trong" ? "Qua" : mau.ngan}
-                      </span>
+                      />
                     )}
                   </td>
                 );
@@ -741,15 +891,15 @@ export function LuoiLichTrong({
     );
   }, [
     cacMocPhut,
+    cacOChonSet,
     chonSlot,
-    denPhutChon,
     lichTheoSan,
     ngay,
     nowMs,
     sanIdChon,
+    sanIdTapTrung,
     sanLoc,
     thamSo.buocThoiGianPhut,
-    tuPhutChon,
   ]);
 
   useEffect(() => {
@@ -830,21 +980,10 @@ export function LuoiLichTrong({
             moChonNhanh={moChonNhanh}
             onToggleMo={() => setMoChonNhanh(!moChonNhanh)}
             dangTaiNgay={dangTaiNgay}
-            ngay={ngay}
-            nowMs={nowMs}
-            buocPhut={thamSo.buocThoiGianPhut}
-            gioMoNgay={gioMoNgay}
-            cacMocPhut={cacMocPhut}
-            cacThoiLuongHopLe={cacThoiLuongHopLe}
             sanLoc={sanLoc}
-            sanDangChon={sanDangChon}
-            sanIdChon={sanIdChon}
+            sanIdChon={sanIdChon || sanIdTapTrung}
             tuPhutChon={tuPhutChon}
-            denPhutChon={denPhutChon}
-            lichTheoSan={lichTheoSan}
             onChangeSan={onChangeSanNhanh}
-            onChangeGioBatDau={onChangeGioBatDau}
-            onChangeThoiLuong={onChangeThoiLuong}
             onXoaLuaChon={xoaLuaChon}
           />
         ) : null}
@@ -856,7 +995,6 @@ export function LuoiLichTrong({
           gioMoNgay={gioMoNgay}
           coLichMoCua={coLichMoCua}
           cacMocPhut={cacMocPhut}
-          buocPhut={thamSo.buocThoiGianPhut}
           datTruocToiDaNgay={thamSo.datTruocToiDaNgay}
           mocSangDauTien={mocSangDauTien}
           mocChieuDauTien={mocChieuDauTien}
@@ -906,6 +1044,9 @@ export function LuoiLichTrong({
           sanIdChon={sanIdChon}
           tuPhutChon={tuPhutChon}
           denPhutChon={denPhutChon}
+          cacKhoangHienThi={cacKhoangHienThi}
+          onXoaKhoang={xoaMotKhoang}
+          onXoaTatCa={xoaLuaChon}
           duToan={duToan}
           thongBaoKhoiPhuc={thongBaoKhoiPhuc}
           loaiKhach={loaiKhach}

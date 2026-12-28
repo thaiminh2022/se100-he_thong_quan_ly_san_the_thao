@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FieldLabel, Input, Select } from "@/components/ui/field";
+import { ListSearchBar, khopTuKhoa } from "@/components/ui/list-search-bar";
 import { Panel, PanelHeader } from "@/components/ui/panel";
+import { ToastNotice, type ToastMessage } from "@/components/ui/toast";
 import type { VaiTroNhanVien } from "@/lib/auth/session";
 import { dinhDangNgayGioVN, dinhDangTienVnd } from "@/lib/dat-san/types";
 import {
@@ -55,23 +57,39 @@ const NHAN_TRANG_THAI: Record<
 };
 
 export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelProps) {
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [loi, setLoi] = useState<string | null>(null);
-  const [thongBao, setThongBao] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [xacNhan, setXacNhan] = useState<
+    | { loai: "duyet" | "tu_choi"; yc: YeuCauHoanTienRow }
+    | { loai: "xac_nhan_hoan"; yc: YeuCauHoanTienRow }
+    | null
+  >(null);
 
   const [luotDatId, setLuotDatId] = useState(cacLuotDat[0]?.id ?? "");
   const [soTien, setSoTien] = useState(50000);
   const [lyDo, setLyDo] = useState("");
   const [chungTuMap, setChungTuMap] = useState<Record<string, string>>({});
+  const [tuKhoa, setTuKhoa] = useState("");
+  const [locTrangThai, setLocTrangThai] = useState("tat_ca");
 
   const laChu = vaiTro === "chu_trung_tam";
+
+  const danhSachLoc = danhSach.filter((yc) => {
+    if (locTrangThai !== "tat_ca" && yc.trang_thai !== locTrangThai) return false;
+    return khopTuKhoa(
+      tuKhoa,
+      yc.ma_yeu_cau,
+      yc.luot_dat?.ma_dat,
+      yc.ly_do,
+      yc.nguoi_yeu_cau?.ho_ten,
+      yc.nguoi_duyet?.ho_ten,
+      yc.chung_tu_xac_nhan,
+    );
+  });
 
   function handleTao(e: React.FormEvent) {
     e.preventDefault();
     if (!luotDatId) return;
-    setLoi(null);
-    setThongBao(null);
     startTransition(async () => {
       const kq = await taoYeuCauHoanTienAction({
         luotDatId,
@@ -80,18 +98,19 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
         nguonGoc: "dieu_chinh",
       });
       if (!kq.ok) {
-        setLoi(kq.thongBao);
+        setToast({ ok: false, msg: kq.thongBao });
         return;
       }
-      setThongBao(`Đã tạo yêu cầu hoàn tiền ${String(kq.duLieu["ma_yeu_cau"] ?? "")}.`);
+      setToast({
+        ok: true,
+        msg: `Đã tạo yêu cầu hoàn tiền ${String(kq.duLieu["ma_yeu_cau"] ?? "")}.`,
+      });
       setLyDo("");
-      router.refresh();
     });
   }
 
   function handleDuyet(id: string, chapThuan: boolean) {
-    setLoi(null);
-    setThongBao(null);
+    setXacNhan(null);
     startTransition(async () => {
       const kq = await duyetYeuCauHoanTienAction({
         yeuCauId: id,
@@ -99,17 +118,18 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
         lyDoTuChoi: chapThuan ? undefined : "Không đủ điều kiện hoàn tiền",
       });
       if (!kq.ok) {
-        setLoi(kq.thongBao);
+        setToast({ ok: false, msg: kq.thongBao });
         return;
       }
-      setThongBao(chapThuan ? "Đã phê duyệt yêu cầu hoàn tiền." : "Đã từ chối yêu cầu.");
-      router.refresh();
+      setToast({
+        ok: true,
+        msg: chapThuan ? "Đã phê duyệt yêu cầu hoàn tiền." : "Đã từ chối yêu cầu.",
+      });
     });
   }
 
   function handleXacNhanHoan(id: string) {
-    setLoi(null);
-    setThongBao(null);
+    setXacNhan(null);
     const chungTu = chungTuMap[id] ?? "";
     startTransition(async () => {
       const kq = await xacNhanDaHoanTienAction({
@@ -118,30 +138,18 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
         phuongThuc: "qr_tinh_gia_lap",
       });
       if (!kq.ok) {
-        setLoi(kq.thongBao);
+        setToast({ ok: false, msg: kq.thongBao });
         return;
       }
-      setThongBao("Đã ghi nhận giao dịch hoàn tiền bất biến và đánh dấu Đã hoàn.");
-      router.refresh();
+      setToast({
+        ok: true,
+        msg: "Đã ghi nhận giao dịch hoàn tiền bất biến và đánh dấu Đã hoàn.",
+      });
     });
   }
 
   return (
     <div className="space-y-6">
-      {loi ? (
-        <div
-          role="alert"
-          className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] px-4 py-3 text-sm text-[var(--status-crimson)]"
-        >
-          {loi}
-        </div>
-      ) : null}
-      {thongBao ? (
-        <div className="rounded-[var(--radius-panel)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] px-4 py-3 text-sm text-[var(--emerald-ink)]">
-          {thongBao}
-        </div>
-      ) : null}
-
       <Panel className="overflow-hidden">
         <PanelHeader title="Tạo yêu cầu hoàn tiền mới" />
         <form onSubmit={handleTao} className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3">
@@ -206,6 +214,23 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
 
       <Panel className="overflow-hidden">
         <PanelHeader title="Danh sách yêu cầu hoàn tiền" />
+        <ListSearchBar
+          tuKhoa={tuKhoa}
+          onChangeTuKhoa={setTuKhoa}
+          placeholder="Tìm theo mã yêu cầu, mã đặt sân, lý do, chứng từ…"
+          ariaLabel="Tìm yêu cầu hoàn tiền"
+          boLoc={locTrangThai}
+          onChangeBoLoc={setLocTrangThai}
+          cacTuyChonLoc={[
+            { value: "tat_ca", label: "Tất cả trạng thái" },
+            { value: "cho_duyet", label: "Chờ duyệt" },
+            { value: "da_duyet", label: "Đã duyệt (chờ chi)" },
+            { value: "da_hoan", label: "Đã hoàn" },
+            { value: "tu_choi", label: "Từ chối" },
+          ]}
+          soKetQua={danhSachLoc.length}
+          tongSo={danhSach.length}
+        />
         <div tabIndex={0} className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
             <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
@@ -231,7 +256,7 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-hairline)] bg-[var(--bg-surface)]">
-              {danhSach.map((yc) => {
+              {danhSachLoc.map((yc) => {
                 const tt = NHAN_TRANG_THAI[yc.trang_thai];
                 return (
                   <tr key={yc.id} className="hover:bg-[var(--bg-subtle)]/40 transition-colors">
@@ -279,7 +304,7 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
                           <button
                             type="button"
                             disabled={isPending}
-                            onClick={() => handleDuyet(yc.id, true)}
+                            onClick={() => setXacNhan({ loai: "duyet", yc })}
                             className={buttonClasses({ variant: "accent", size: "sm" })}
                           >
                             Duyệt
@@ -287,7 +312,7 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
                           <button
                             type="button"
                             disabled={isPending}
-                            onClick={() => handleDuyet(yc.id, false)}
+                            onClick={() => setXacNhan({ loai: "tu_choi", yc })}
                             className={buttonClasses({ variant: "danger", size: "sm" })}
                           >
                             Từ chối
@@ -311,7 +336,7 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
                           <button
                             type="button"
                             disabled={isPending}
-                            onClick={() => handleXacNhanHoan(yc.id)}
+                            onClick={() => setXacNhan({ loai: "xac_nhan_hoan", yc })}
                             className={buttonClasses({ variant: "forest", size: "sm" })}
                           >
                             Xác nhận Đã hoàn
@@ -336,6 +361,44 @@ export function HoanTienPanel({ vaiTro, danhSach, cacLuotDat }: HoanTienPanelPro
           </table>
         </div>
       </Panel>
+
+      <ToastNotice thongBao={toast} onClose={() => setToast(null)} />
+
+      <ConfirmDialog
+        open={Boolean(xacNhan)}
+        title={
+          xacNhan?.loai === "tu_choi"
+            ? "Từ chối yêu cầu hoàn tiền?"
+            : xacNhan?.loai === "xac_nhan_hoan"
+              ? "Xác nhận đã chi hoàn tiền?"
+              : "Phê duyệt yêu cầu hoàn tiền?"
+        }
+        description={
+          xacNhan
+            ? xacNhan.loai === "tu_choi"
+              ? `Từ chối yêu cầu ${xacNhan.yc.ma_yeu_cau} (${dinhDangTienVnd(xacNhan.yc.so_tien)})? Thao tác này không thể hoàn tác.`
+              : xacNhan.loai === "xac_nhan_hoan"
+                ? `Ghi nhận giao dịch hoàn tiền ${dinhDangTienVnd(xacNhan.yc.so_tien)} cho ${xacNhan.yc.ma_yeu_cau} vào sổ cái thanh toán (không thể xóa/sửa)?`
+                : `Phê duyệt yêu cầu hoàn tiền ${xacNhan.yc.ma_yeu_cau} với số tiền ${dinhDangTienVnd(xacNhan.yc.so_tien)}?`
+            : ""
+        }
+        confirmLabel={
+          xacNhan?.loai === "tu_choi"
+            ? "Xác nhận từ chối"
+            : xacNhan?.loai === "xac_nhan_hoan"
+              ? "Xác nhận đã hoàn"
+              : "Xác nhận duyệt"
+        }
+        tone={xacNhan?.loai === "tu_choi" ? "danger" : "primary"}
+        isPending={isPending}
+        onCancel={() => setXacNhan(null)}
+        onConfirm={() => {
+          if (!xacNhan) return;
+          if (xacNhan.loai === "duyet") handleDuyet(xacNhan.yc.id, true);
+          else if (xacNhan.loai === "tu_choi") handleDuyet(xacNhan.yc.id, false);
+          else handleXacNhanHoan(xacNhan.yc.id);
+        }}
+      />
     </div>
   );
 }

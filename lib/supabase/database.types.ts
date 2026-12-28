@@ -1,4 +1,4 @@
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+﻿export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   graphql_public: {
@@ -894,6 +894,7 @@ export type Database = {
       };
       luot_dat: {
         Row: {
+          access_token: string | null;
           ban_chup_bang_gia: NonNullable<Json>;
           ban_chup_chinh_sach: NonNullable<Json>;
           bat_dau: string;
@@ -910,6 +911,7 @@ export type Database = {
           lich_lap_lai_id: string | null;
           ly_do_huy: string | null;
           ma_dat: string;
+          ma_nhom_dat: string | null;
           nhan_vien_tao_id: string | null;
           phi_huy: number;
           phien_ban_dieu_khoan: string;
@@ -926,6 +928,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          access_token?: string | null;
           ban_chup_bang_gia?: NonNullable<Json>;
           ban_chup_chinh_sach?: NonNullable<Json>;
           bat_dau: string;
@@ -942,6 +945,7 @@ export type Database = {
           lich_lap_lai_id?: string | null;
           ly_do_huy?: string | null;
           ma_dat: string;
+          ma_nhom_dat?: string | null;
           nhan_vien_tao_id?: string | null;
           phi_huy?: number;
           phien_ban_dieu_khoan: string;
@@ -957,6 +961,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          access_token?: string | null;
           ban_chup_bang_gia?: NonNullable<Json>;
           ban_chup_chinh_sach?: NonNullable<Json>;
           bat_dau?: string;
@@ -973,6 +978,7 @@ export type Database = {
           lich_lap_lai_id?: string | null;
           ly_do_huy?: string | null;
           ma_dat?: string;
+          ma_nhom_dat?: string | null;
           nhan_vien_tao_id?: string | null;
           phi_huy?: number;
           phien_ban_dieu_khoan?: string;
@@ -1326,6 +1332,7 @@ export type Database = {
       };
       phan_hoi_danh_gia: {
         Row: {
+          anh_dinh_kem: string[];
           created_at: string;
           id: string;
           khach_hang_id: string;
@@ -1341,6 +1348,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          anh_dinh_kem?: string[];
           created_at?: string;
           id?: string;
           khach_hang_id: string;
@@ -1355,6 +1363,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          anh_dinh_kem?: string[];
           created_at?: string;
           id?: string;
           khach_hang_id?: string;
@@ -1446,6 +1455,7 @@ export type Database = {
       };
       phieu_bao_hong_tai_san: {
         Row: {
+          anh_dinh_kem: string[];
           bang_chung: string | null;
           chi_tiet_hoa_don_id: string | null;
           created_at: string;
@@ -1469,6 +1479,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          anh_dinh_kem?: string[];
           bang_chung?: string | null;
           chi_tiet_hoa_don_id?: string | null;
           created_at?: string;
@@ -1491,6 +1502,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          anh_dinh_kem?: string[];
           bang_chung?: string | null;
           chi_tiet_hoa_don_id?: string | null;
           created_at?: string;
@@ -1834,6 +1846,7 @@ export type Database = {
       };
       su_co: {
         Row: {
+          anh_dinh_kem: string[];
           chan_dat_san: boolean;
           chi_phi: number;
           created_at: string;
@@ -1854,6 +1867,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          anh_dinh_kem?: string[];
           chan_dat_san?: boolean;
           chi_phi?: number;
           created_at?: string;
@@ -1873,6 +1887,7 @@ export type Database = {
           vi_tri_chi_tiet: string;
         };
         Update: {
+          anh_dinh_kem?: string[];
           chan_dat_san?: boolean;
           chi_phi?: number;
           created_at?: string;
@@ -2088,6 +2103,7 @@ export type Database = {
           don_toi_thieu: number;
           gia_tri: number;
           giam_toi_da: number | null;
+          hang_ap_dung: string[] | null;
           hang_toi_thieu: Database["public"]["Enums"]["hang_hoi_vien"];
           het_han_tu: string | null;
           hieu_luc_tu: string;
@@ -2109,6 +2125,7 @@ export type Database = {
           don_toi_thieu?: number;
           gia_tri: number;
           giam_toi_da?: number | null;
+          hang_ap_dung?: string[] | null;
           hang_toi_thieu?: Database["public"]["Enums"]["hang_hoi_vien"];
           het_han_tu?: string | null;
           hieu_luc_tu: string;
@@ -2129,6 +2146,7 @@ export type Database = {
           don_toi_thieu?: number;
           gia_tri?: number;
           giam_toi_da?: number | null;
+          hang_ap_dung?: string[] | null;
           hang_toi_thieu?: Database["public"]["Enums"]["hang_hoi_vien"];
           het_han_tu?: string | null;
           hieu_luc_tu?: string;
@@ -2575,6 +2593,17 @@ export type Database = {
           trang_thai: Database["public"]["Enums"]["trang_thai_luot_dat"];
         }[];
       };
+      dat_nhieu_khung_gio: {
+        Args: {
+          p_cac_khung_gio: Json;
+          p_ghi_chu?: string;
+          p_kenh_dat?: Database["public"]["Enums"]["kenh_dat"];
+          p_khach_hang_id?: string;
+          p_khach_vang_lai?: Json;
+          p_xac_nhan_dieu_khoan?: boolean;
+        };
+        Returns: Json;
+      };
       dat_san: {
         Args: {
           p_bat_dau: string;
@@ -2584,6 +2613,16 @@ export type Database = {
           p_khach_hang_id?: string;
           p_khach_vang_lai?: Json;
           p_san_id: string;
+          p_xac_nhan_dieu_khoan?: boolean;
+        };
+        Returns: Json;
+      };
+      dat_san_khach_vang_lai_online: {
+        Args: {
+          p_cac_khung_gio: Json;
+          p_ghi_chu?: string;
+          p_ho_ten: string;
+          p_so_dien_thoai: string;
           p_xac_nhan_dieu_khoan?: boolean;
         };
         Returns: Json;
@@ -2614,6 +2653,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      gan_luot_dat_vang_lai_vao_tai_khoan: { Args: { p_access_token: string }; Returns: Json };
       gia_han_luot_dat: {
         Args: { p_ghi_chu?: string; p_ket_thuc_moi: string; p_luot_dat_id: string };
         Returns: Json;
@@ -2734,6 +2774,7 @@ export type Database = {
           p_don_toi_thieu?: number;
           p_gia_tri: number;
           p_giam_toi_da?: number;
+          p_hang_ap_dung?: string[];
           p_hang_toi_thieu?: Database["public"]["Enums"]["hang_hoi_vien"];
           p_het_han_tu?: string;
           p_hieu_luc_tu?: string;

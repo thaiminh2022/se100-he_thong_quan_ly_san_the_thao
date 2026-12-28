@@ -5,7 +5,10 @@ import type { FormEvent, RefObject } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { FieldLabel, Input, Select } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
+import { ThongBaoCoLink } from "@/components/ui/toast";
+import { dinhDangThoiLuong } from "./helpers";
 import { taoDuongDanLichTrong } from "@/lib/dat-san/booking-url";
+import type { KhoangChonSlot } from "@/lib/dat-san/nhom-khung-gio";
 import {
   type GoiYDatSan,
   type KhachHangOption,
@@ -24,6 +27,12 @@ export interface ThongTinNguoiDungLuoi {
   readonly loai: "khach_hang" | "nhan_vien";
   readonly hoTen: string;
   readonly vaiTro?: string;
+}
+
+export interface KhoangChonHienThi {
+  readonly khoang: KhoangChonSlot;
+  readonly san: SanItem;
+  readonly tienSan: number;
 }
 
 export type DuToanHienThi =
@@ -56,6 +65,9 @@ export function BookingConfirmPanel({
   sanIdChon,
   tuPhutChon,
   denPhutChon,
+  cacKhoangHienThi = [],
+  onXoaKhoang,
+  onXoaTatCa,
   duToan,
   thongBaoKhoiPhuc,
   loaiKhach,
@@ -95,6 +107,9 @@ export function BookingConfirmPanel({
   readonly sanIdChon: string;
   readonly tuPhutChon: number | null;
   readonly denPhutChon: number | null;
+  readonly cacKhoangHienThi?: readonly KhoangChonHienThi[];
+  readonly onXoaKhoang?: (k: KhoangChonSlot) => void;
+  readonly onXoaTatCa?: () => void;
   readonly duToan: DuToanHienThi | null;
   readonly thongBaoKhoiPhuc: string | null;
   readonly loaiKhach: "tai_khoan" | "vang_lai";
@@ -281,17 +296,88 @@ export function BookingConfirmPanel({
                   duToan.ok ? (
                     <div className="space-y-3 border-y border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-3.5 text-sm">
                       <div className="border-b border-[var(--border-hairline)] pb-2.5">
-                        <p className="font-semibold text-[var(--ink-primary)]">
-                          <span className="font-ledger">{sanDangChon.ma_san}</span> ·{" "}
-                          {sanDangChon.ten_san}
-                        </p>
-                        <p className="mt-0.5 font-ledger text-xs text-[var(--ink-muted)]">
-                          {dinhDangNgayVN(ngay)} · {dinhDangPhut(tuPhutChon)} –{" "}
-                          {dinhDangPhut(denPhutChon)} ({NHAN_LOAI_NGAY[duToan.loaiNgay]})
-                        </p>
+                        {cacKhoangHienThi.length > 1 ? (
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="font-semibold text-[var(--ink-primary)]">
+                                {cacKhoangHienThi.length} khung giờ đã chọn · {dinhDangNgayVN(ngay)}
+                              </p>
+                              {onXoaTatCa ? (
+                                <button
+                                  type="button"
+                                  onClick={onXoaTatCa}
+                                  className="cursor-pointer text-xs font-semibold text-[var(--status-crimson)] hover:underline"
+                                >
+                                  Xóa tất cả
+                                </button>
+                              ) : null}
+                            </div>
+                            <ul className="space-y-1.5">
+                              {cacKhoangHienThi.map((item) => (
+                                <li
+                                  key={`${item.khoang.sanId}-${item.khoang.tuPhut}-${item.khoang.denPhut}`}
+                                  className="flex items-center justify-between gap-2 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs"
+                                >
+                                  <span className="min-w-0 truncate">
+                                    <span className="font-ledger font-bold text-[var(--ink-primary)]">
+                                      {item.san.ma_san}
+                                    </span>{" "}
+                                    ·{" "}
+                                    <span className="font-ledger text-[var(--ink-secondary)]">
+                                      {dinhDangPhut(item.khoang.tuPhut)}–
+                                      {dinhDangPhut(item.khoang.denPhut)}
+                                    </span>
+                                  </span>
+                                  <span className="flex shrink-0 items-center gap-2">
+                                    <span className="font-ledger font-semibold text-[var(--ink-primary)]">
+                                      {dinhDangTienVnd(item.tienSan)}
+                                    </span>
+                                    {onXoaKhoang ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => onXoaKhoang(item.khoang)}
+                                        aria-label={`Bỏ chọn ${item.san.ma_san} ${dinhDangPhut(item.khoang.tuPhut)}-${dinhDangPhut(item.khoang.denPhut)}`}
+                                        className="cursor-pointer rounded px-1 text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--status-crimson)]"
+                                      >
+                                        ×
+                                      </button>
+                                    ) : null}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                            <p className="font-ledger text-xs text-[var(--ink-muted)]">
+                              Áp dụng giá {NHAN_LOAI_NGAY[duToan.loaiNgay]}
+                            </p>
+                          </div>
+                        ) : (
+                          <>
+                            <p className="font-semibold text-[var(--ink-primary)]">
+                              <span className="font-ledger">{sanDangChon.ma_san}</span> ·{" "}
+                              {sanDangChon.ten_san}
+                            </p>
+                            <p className="mt-0.5 font-ledger text-xs text-[var(--ink-muted)]">
+                              {dinhDangNgayVN(ngay)} · {dinhDangPhut(tuPhutChon)} –{" "}
+                              {dinhDangPhut(denPhutChon)} ({NHAN_LOAI_NGAY[duToan.loaiNgay]})
+                            </p>
+                          </>
+                        )}
                       </div>
 
                       <dl className="space-y-1.5 text-sm">
+                        <div className="flex items-center justify-between">
+                          <dt className="text-[var(--ink-secondary)]">Tổng thời gian</dt>
+                          <dd className="font-ledger font-semibold text-[var(--ink-primary)]">
+                            {dinhDangThoiLuong(
+                              cacKhoangHienThi.length > 0
+                                ? cacKhoangHienThi.reduce(
+                                    (sum, item) => sum + (item.khoang.denPhut - item.khoang.tuPhut),
+                                    0,
+                                  )
+                                : denPhutChon - tuPhutChon,
+                            )}
+                          </dd>
+                        </div>
                         <div className="flex items-center justify-between">
                           <dt className="text-[var(--ink-secondary)]">Tiền sân dự kiến</dt>
                           <dd className="font-ledger font-bold text-[var(--ink-primary)]">
@@ -387,8 +473,7 @@ export function BookingConfirmPanel({
                         target="_blank"
                         className="font-semibold text-[var(--forest-primary)] underline hover:text-[var(--emerald-accent)]"
                       >
-                        Điều khoản sử dụng{" "}
-                        <span className="whitespace-nowrap">({thamSo.phienBanDieuKhoan})</span>
+                        Điều khoản sử dụng
                       </Link>
                       .
                     </span>
@@ -401,7 +486,9 @@ export function BookingConfirmPanel({
                   role="alert"
                   className="space-y-2.5 rounded-[var(--radius-control)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] p-3.5 text-xs text-[var(--status-crimson)]"
                 >
-                  <p className="font-semibold">{loiDatSan}</p>
+                  <p className="font-semibold">
+                    <ThongBaoCoLink text={loiDatSan} />
+                  </p>
                   {cacGoiY.length > 0 ? (
                     <div className="space-y-1.5">
                       <p className="font-semibold">Gợi ý sân hoặc khung giờ trống thay thế:</p>
@@ -431,57 +518,138 @@ export function BookingConfirmPanel({
               ) : null}
 
               {cheDo === "online" && !nguoiDung ? (
-                <div className="space-y-3 border-t border-[var(--border-hairline)] pt-3.5">
-                  <p className="text-xs leading-5 text-[var(--ink-secondary)]">
-                    Đăng nhập để giữ chỗ. Sân và giờ đã chọn sẽ được giữ nguyên.{" "}
-                    <strong>Thanh toán thử nghiệm</strong>.
-                  </p>
-                  <p className="text-xs text-[var(--ink-muted)]">
-                    Hoặc đặt sân trực tiếp qua lễ tân:{" "}
-                    <a
-                      href="tel:02837252002"
-                      className="font-ledger font-semibold text-[var(--forest-primary)] hover:underline"
-                    >
-                      028 3725 2002
-                    </a>
-                  </p>
-                  <div className="flex flex-col gap-2">
-                    <Link
-                      href={`/dang-nhap?redirectTo=${redirectUrl}`}
-                      className={buttonClasses({
-                        variant: "forest",
-                        size: "md",
-                        className: "w-full",
-                      })}
-                    >
-                      Đăng nhập để đặt sân
-                    </Link>
-                    <Link
-                      href={`/dang-ky?redirectTo=${redirectUrl}`}
-                      className={buttonClasses({
-                        variant: "secondary",
-                        size: "md",
-                        className: "w-full",
-                      })}
-                    >
-                      Đăng ký tài khoản mới
-                    </Link>
+                <div className="space-y-3.5 border-t border-[var(--border-hairline)] pt-3.5">
+                  {duToan?.ok ? (
+                    <div className="space-y-3 rounded-[var(--radius-control)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)]/45 p-3.5">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-wide text-[var(--emerald-ink)]">
+                          Đặt nhanh
+                        </p>
+                        <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+                          Khách vãng lai thanh toán trước <strong>100%</strong> (
+                          <span className="font-ledger font-semibold text-[var(--ink-primary)]">
+                            {dinhDangTienVnd(duToan.tienSan)}
+                          </span>
+                          ) qua cổng thanh toán thử nghiệm.
+                        </p>
+                      </div>
+
+                      <div className="space-y-2.5">
+                        <div>
+                          <FieldLabel htmlFor="guest-online-ten" className="font-medium sm:text-xs">
+                            Họ và tên <span className="text-[var(--status-crimson)]">*</span>
+                          </FieldLabel>
+                          <Input
+                            id="guest-online-ten"
+                            required
+                            type="text"
+                            value={khachVangLaiHoTen}
+                            onChange={(e) => onChangeKhachVangLaiHoTen(e.target.value)}
+                            placeholder="Ví dụ: Nguyễn Văn Bình"
+                            className="mt-1"
+                          />
+                        </div>
+                        <div>
+                          <FieldLabel htmlFor="guest-online-sdt" className="font-medium sm:text-xs">
+                            Số điện thoại <span className="text-[var(--status-crimson)]">*</span>
+                          </FieldLabel>
+                          <Input
+                            id="guest-online-sdt"
+                            required
+                            type="tel"
+                            value={khachVangLaiSdt}
+                            onChange={(e) => onChangeKhachVangLaiSdt(e.target.value)}
+                            placeholder="09xxxxxxxx"
+                            className="mt-1"
+                          />
+                        </div>
+                      </div>
+
+                      <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-[var(--ink-secondary)]">
+                        <input
+                          type="checkbox"
+                          checked={dongYDieuKhoan}
+                          onChange={(e) => onChangeDongYDieuKhoan(e.target.checked)}
+                          className="mt-0.5 h-4 w-4 shrink-0 rounded-[2px] border-[var(--border-control)] accent-[var(--forest-primary)]"
+                        />
+                        <span>
+                          Tôi xác nhận đã xem giá sân, yêu cầu thanh toán 100%, chính sách hủy và
+                          đồng ý với{" "}
+                          <Link
+                            href="/dieu-khoan"
+                            target="_blank"
+                            className="font-semibold text-[var(--forest-primary)] underline hover:text-[var(--emerald-accent)]"
+                          >
+                            Điều khoản sử dụng
+                          </Link>
+                          .
+                        </span>
+                      </label>
+
+                      <button
+                        type="submit"
+                        disabled={isPending}
+                        className={buttonClasses({
+                          variant: "accent",
+                          size: "md",
+                          className: "w-full",
+                        })}
+                      >
+                        {isPending ? "Đang tạo lượt đặt…" : "Đặt sân & Thanh toán"}
+                      </button>
+                    </div>
+                  ) : null}
+
+                  <div className="space-y-2">
+                    <p className="text-xs leading-5 text-[var(--ink-secondary)]">
+                      Đã có tài khoản? Đăng nhập để sử dụng các ưu đãi hội viên.
+                    </p>
+                    <div className="flex flex-col gap-2">
+                      <Link
+                        href={`/dang-nhap?redirectTo=${redirectUrl}`}
+                        className={buttonClasses({
+                          variant: "forest",
+                          size: "md",
+                          className: "w-full",
+                        })}
+                      >
+                        Đăng nhập
+                      </Link>
+                      <Link
+                        href={`/dang-ky?redirectTo=${redirectUrl}`}
+                        className={buttonClasses({
+                          variant: "secondary",
+                          size: "md",
+                          className: "w-full",
+                        })}
+                      >
+                        Đăng ký
+                      </Link>
+                    </div>
                   </div>
                 </div>
               ) : cheDo === "online" && nguoiDung?.loai === "nhan_vien" ? (
                 <div className="space-y-2.5 rounded-[var(--radius-control)] border border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] p-3.5 text-xs text-[var(--status-amber)]">
-                  <p>
-                    Bạn đang đăng nhập bằng tài khoản nhân viên ({nguoiDung.hoTen}). Để đặt hộ cho
-                    khách hàng, vui lòng chuyển sang trang Đặt sân tại quầy.
-                  </p>
                   {nguoiDung.vaiTro === "le_tan" || nguoiDung.vaiTro === "chu_trung_tam" ? (
-                    <Link
-                      href="/le-tan/dat-ho"
-                      className="inline-flex items-center rounded-[var(--radius-control)] bg-[var(--status-cobalt)] px-3 py-1.5 font-semibold text-white hover:bg-[var(--forest-primary)]"
-                    >
-                      Mở trang Đặt sân tại quầy →
-                    </Link>
-                  ) : null}
+                    <>
+                      <p>
+                        Bạn đang đăng nhập bằng tài khoản nhân viên ({nguoiDung.hoTen}). Để đặt hộ
+                        cho khách hàng, vui lòng chuyển sang trang Đặt sân tại quầy.
+                      </p>
+                      <Link
+                        href="/le-tan/dat-ho"
+                        className="inline-flex items-center rounded-[var(--radius-control)] bg-[var(--status-cobalt)] px-3 py-1.5 font-semibold text-white hover:bg-[var(--forest-primary)]"
+                      >
+                        Mở trang Đặt sân tại quầy →
+                      </Link>
+                    </>
+                  ) : (
+                    <p>
+                      Bạn đang đăng nhập bằng tài khoản nhân viên ({nguoiDung.hoTen}). Tài khoản này
+                      chỉ xem lịch sân; nếu cần đặt sân cá nhân, vui lòng đăng nhập bằng tài khoản
+                      khách hàng.
+                    </p>
+                  )}
                 </div>
               ) : (
                 <button

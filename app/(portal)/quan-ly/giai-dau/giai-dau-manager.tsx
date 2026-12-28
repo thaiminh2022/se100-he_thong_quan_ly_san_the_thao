@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { FieldLabel, Input, Select } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
+import { ToastNotice, type ToastMessage } from "@/components/ui/toast";
 import {
   NHAN_MON,
   dinhDangNgayGioVN,
@@ -19,6 +20,8 @@ export interface SanGiaiDauOption {
   readonly id: string;
   readonly ma_san: string;
   readonly ten_san: string;
+  readonly loai_mon: LoaiMon;
+  readonly trang_thai: string;
 }
 
 export interface LichGiaiDauItem {
@@ -51,13 +54,20 @@ export function GiaiDauManager({
   const [moTa, setMoTa] = useState("");
 
   const [lichGiaiId, setLichGiaiId] = useState(danhSachGiai[0]?.id ?? "");
-  const [lichSanId, setLichSanId] = useState(cacSan[0]?.id ?? "");
+  const giaiDangChon = danhSachGiai.find((g) => g.id === lichGiaiId) ?? null;
+  const cacSanHopLe = cacSan.filter(
+    (s) => s.trang_thai !== "bao_tri" && (!giaiDangChon || s.loai_mon === giaiDangChon.loai_mon),
+  );
+  const [lichSanId, setLichSanId] = useState(cacSanHopLe[0]?.id ?? "");
+  const lichSanIdHieuLuc = cacSanHopLe.some((s) => s.id === lichSanId)
+    ? lichSanId
+    : (cacSanHopLe[0]?.id ?? "");
   const [lichNgay, setLichNgay] = useState(ngayMacDinh);
   const [lichGioBd, setLichGioBd] = useState("08:00");
   const [lichGioKt, setLichGioKt] = useState("11:00");
   const [tenTranDau, setTenTranDau] = useState("");
 
-  const [thongBao, setThongBao] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [thongBao, setThongBao] = useState<ToastMessage | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const sanMap = new Map(cacSan.map((s) => [s.id, s]));
@@ -65,18 +75,7 @@ export function GiaiDauManager({
 
   return (
     <div className="space-y-6">
-      {thongBao ? (
-        <div
-          role={thongBao.ok ? "status" : "alert"}
-          className={`rounded-[var(--radius-panel)] border px-4 py-3 text-sm ${
-            thongBao.ok
-              ? "border-[var(--emerald-line)] bg-[var(--emerald-tint)] text-[var(--emerald-ink)]"
-              : "border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] text-[var(--status-crimson)]"
-          }`}
-        >
-          {thongBao.msg}
-        </div>
-      ) : null}
+      <ToastNotice thongBao={thongBao} onClose={() => setThongBao(null)} />
 
       <Panel className="overflow-hidden">
         <PanelHeader title="Tạo giải đấu mới" />
@@ -212,7 +211,7 @@ export function GiaiDauManager({
               startTransition(async () => {
                 const res = await ganLichSanGiaiDauAction({
                   giaiDauId: lichGiaiId,
-                  sanId: lichSanId,
+                  sanId: lichSanIdHieuLuc,
                   batDauIso: `${lichNgay}T${lichGioBd}:00+07:00`,
                   ketThucIso: `${lichNgay}T${lichGioKt}:00+07:00`,
                   tenTranDau,
@@ -239,14 +238,18 @@ export function GiaiDauManager({
             </Select>
             <Select
               aria-label="Sân thi đấu"
-              value={lichSanId}
+              value={lichSanIdHieuLuc}
               onChange={(e) => setLichSanId(e.target.value)}
             >
-              {cacSan.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.ma_san} - {s.ten_san}
-                </option>
-              ))}
+              {cacSanHopLe.length === 0 ? (
+                <option value="">Không có sân khả dụng cùng bộ môn</option>
+              ) : (
+                cacSanHopLe.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.ma_san} - {s.ten_san}
+                  </option>
+                ))
+              )}
             </Select>
             <Input
               type="text"
@@ -286,7 +289,7 @@ export function GiaiDauManager({
             </div>
             <button
               type="submit"
-              disabled={isPending || !lichGiaiId || !lichSanId}
+              disabled={isPending || !lichGiaiId || !lichSanIdHieuLuc}
               className={buttonClasses({ variant: "forest", size: "md" })}
             >
               Gán lịch &amp; khóa sân

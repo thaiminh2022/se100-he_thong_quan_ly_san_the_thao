@@ -1,9 +1,10 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { chuanHoaDuongDanAnToan } from "@/lib/dat-san/booking-url";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { COOKIE_PHIEN_TAM, createClient } from "@/lib/supabase/server";
 
 export interface TrangThaiDangNhap {
   error?: string;
@@ -17,13 +18,32 @@ export async function dangNhapAction(
     .trim()
     .toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const ghiNho = formData.get("rememberMe") === "on";
   const redirectTo = chuanHoaDuongDanAnToan(formData.get("redirectTo")) ?? null;
 
   if (!email || !password) {
     return { error: "Vui lòng nhập đầy đủ email và mật khẩu." };
   }
 
-  const supabase = await createClient();
+  const cookieStore = await cookies();
+  if (!ghiNho) {
+    cookieStore.set(COOKIE_PHIEN_TAM, "1", {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+    });
+    cookieStore.delete("ff_remembered_email");
+  } else {
+    cookieStore.delete(COOKIE_PHIEN_TAM);
+    cookieStore.set("ff_remembered_email", email, {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30,
+    });
+  }
+
+  const supabase = await createClient({ sessionOnly: !ghiNho });
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,

@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { type HangQuay, type LuotDatQuay, QuayPanel } from "./quay-panel";
 
 export const metadata: Metadata = {
-  title: "Quầy F&B & thuê dụng cụ | Quản lý Sân Thể thao",
+  title: "Quầy F&B & thuê dụng cụ | Fastfield",
 };
 
 async function QuayNoiDung() {

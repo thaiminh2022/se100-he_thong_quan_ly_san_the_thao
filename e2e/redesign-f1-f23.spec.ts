@@ -16,14 +16,13 @@ test.describe("Hồi quy Thiết kế lại UI & F1–F23", () => {
     const picker = page.locator("#chon-san-nhanh");
     if (isMobile) {
       await expect(picker).toBeHidden();
-      await page.getByRole("button", { name: "Chọn sân và giờ" }).click();
+      await page.getByRole("button", { name: "Chọn sân nhanh" }).click();
       expect((await picker.boundingBox())!.y).toBeLessThan((await table.boundingBox())!.y);
     }
     await picker.selectOption({ index: 1 });
     await expect(table.locator('[aria-pressed="true"]').first()).toBeVisible();
     await page.getByRole("button", { name: /^Tennis/ }).click();
     await expect(picker).toHaveValue("");
-    await expect(page.locator("#chon-gio-bat-dau")).toHaveValue("");
     await expect(page.locator('[aria-label="Tóm tắt khung giờ đang chọn"]')).toHaveCount(0);
     await expect(page).not.toHaveURL(/sanId=/);
     const active = table.locator('button[tabindex="0"]');
@@ -32,6 +31,12 @@ test.describe("Hồi quy Thiết kế lại UI & F1–F23", () => {
     const start = await active.getAttribute("data-testid");
     await page.keyboard.press("ArrowRight");
     await expect(active).not.toHaveAttribute("data-testid", start!);
+    await page.keyboard.press("Enter");
+    await expect(active).toHaveAttribute("aria-pressed", "true");
+    // Nhấn lại vào ô đã chọn -> bỏ chọn
+    await page.keyboard.press("Enter");
+    await expect(active).toHaveAttribute("aria-pressed", "false");
+    // Nhấn lại lần nữa để chọn lại cho bước báo giá bên dưới
     await page.keyboard.press("Enter");
     await expect(active).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("link", { name: "Đến phần báo giá" }).focus();
@@ -81,7 +86,7 @@ test.describe("Hồi quy Thiết kế lại UI & F1–F23", () => {
       await bar.getByRole("button", { name: "Tiếp tục" }).click();
       await expect(bar).toBeHidden();
       await expect(page.locator("#bang-xac-nhan-dat-san")).toBeFocused();
-      await expect(page.getByRole("link", { name: "Đăng nhập để đặt sân" })).toBeVisible();
+      await expect(page.locator('#bang-xac-nhan-dat-san a[href^="/dang-nhap"]')).toBeVisible();
     }
   });
 
@@ -123,8 +128,8 @@ test.describe("Hồi quy Thiết kế lại UI & F1–F23", () => {
       .click();
     await expect(page).toHaveURL(/mon=pickleball/);
 
-    // Chuyển qua đăng nhập nếu có nút Đăng nhập để đặt sân
-    const loginCta = page.getByRole("link", { name: /Đăng nhập để đặt sân/i });
+    // Chuyển qua đăng nhập nếu có nút Đăng nhập trong bảng xác nhận
+    const loginCta = page.locator('#bang-xac-nhan-dat-san a[href^="/dang-nhap"]');
     if (await loginCta.isVisible()) {
       const href = await loginCta.getAttribute("href");
       expect(href).toContain("/dang-nhap?redirectTo=");

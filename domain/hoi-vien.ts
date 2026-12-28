@@ -1,5 +1,22 @@
 export type HangHoiVien = "thuong" | "dong" | "bac" | "vang";
+export type DoiTuongVoucher = "khach_vang_lai" | HangHoiVien;
 export type LoaiGiamVoucher = "phan_tram" | "so_tien";
+
+export const TAT_CA_DOI_TUONG_VOUCHER: readonly DoiTuongVoucher[] = [
+  "khach_vang_lai",
+  "thuong",
+  "dong",
+  "bac",
+  "vang",
+];
+
+export const NHAN_DOI_TUONG_VOUCHER: Record<DoiTuongVoucher, string> = {
+  khach_vang_lai: "Khách vãng lai",
+  thuong: "Thường",
+  dong: "Đồng",
+  bac: "Bạc",
+  vang: "Vàng",
+};
 
 export interface CauHinhHoiVien {
   readonly vndMoiDiem: number;
@@ -15,6 +32,7 @@ export interface ThongTinVoucher {
   readonly giamToiDa: number | null;
   readonly donToiThieu: number;
   readonly hangToiThieu: HangHoiVien;
+  readonly hangApDung?: readonly DoiTuongVoucher[] | null;
   readonly soLuotToiDa: number | null;
   readonly daDung: number;
   readonly hieuLucTu: string; // YYYY-MM-DD
@@ -78,7 +96,7 @@ export class HoiVien {
   tinhGiamGiaVoucher(input: {
     readonly voucher: ThongTinVoucher;
     readonly tongTruocGiam: number;
-    readonly hangKhachHang: HangHoiVien;
+    readonly hangKhachHang: DoiTuongVoucher;
     readonly ngayHienTaiYYYYMMDD: string;
   }):
     | { readonly ok: true; readonly soTienGiam: number }
@@ -99,7 +117,18 @@ export class HoiVien {
     if (voucher.soLuotToiDa !== null && voucher.daDung >= voucher.soLuotToiDa) {
       return { ok: false, lyDo: "Voucher đã hết lượt sử dụng." };
     }
-    if (THU_TU_HANG[hangKhachHang] < THU_TU_HANG[voucher.hangToiThieu]) {
+    if (voucher.hangApDung && voucher.hangApDung.length > 0) {
+      if (!voucher.hangApDung.includes(hangKhachHang)) {
+        return {
+          ok: false,
+          lyDo: "Đối tượng hoặc hạng hội viên chưa thuộc phạm vi áp dụng voucher.",
+        };
+      }
+    } else if (
+      hangKhachHang === "khach_vang_lai"
+        ? voucher.hangToiThieu !== "thuong"
+        : THU_TU_HANG[hangKhachHang] < THU_TU_HANG[voucher.hangToiThieu]
+    ) {
       return { ok: false, lyDo: "Hạng hội viên chưa đủ điều kiện áp dụng voucher." };
     }
     if (tongTruocGiam < voucher.donToiThieu) {

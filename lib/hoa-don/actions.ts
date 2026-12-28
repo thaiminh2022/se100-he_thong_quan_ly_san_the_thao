@@ -1,9 +1,24 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { kiemTraVaiTroAction } from "@/lib/auth/session";
+import { kiemTraVaiTroAction, type VaiTroNhanVien } from "@/lib/auth/session";
+import { yeuCauCaDangMoChoLeTan } from "@/lib/ca-lam/guards";
 import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
+
+async function kiemTraQuyenVaCa(
+  cacVaiTro: readonly VaiTroNhanVien[],
+): Promise<KetQuaHoaDon | null> {
+  const auth = await kiemTraVaiTroAction(cacVaiTro);
+  if (!auth.ok) {
+    return { ok: false, maLoi: "KHONG_CO_QUYEN", thongBao: auth.thongBao };
+  }
+  const ca = await yeuCauCaDangMoChoLeTan(auth.nguoiDung.vaiTro);
+  if (!ca.ok) {
+    return { ok: false, maLoi: "CHUA_MO_CA", thongBao: ca.thongBao };
+  }
+  return null;
+}
 
 export type KetQuaHoaDon =
   | {
@@ -45,10 +60,8 @@ export async function thuTienTaiQuayAction(input: {
   readonly idempotencyKey?: string;
   readonly ghiChu?: string;
 }): Promise<KetQuaHoaDon> {
-  const auth = await kiemTraVaiTroAction(["chu_trung_tam", "le_tan"]);
-  if (!auth.ok) {
-    return { ok: false, maLoi: "KHONG_CO_QUYEN", thongBao: auth.thongBao };
-  }
+  const loiQuyen = await kiemTraQuyenVaCa(["chu_trung_tam", "le_tan"]);
+  if (loiQuyen) return loiQuyen;
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("thu_tien_tai_quay", {
@@ -90,10 +103,8 @@ export async function apDungGiamGiaAction(input: {
   readonly maGiamGia?: string;
   readonly ghiChu?: string;
 }): Promise<KetQuaHoaDon> {
-  const auth = await kiemTraVaiTroAction(["chu_trung_tam", "le_tan"]);
-  if (!auth.ok) {
-    return { ok: false, maLoi: "KHONG_CO_QUYEN", thongBao: auth.thongBao };
-  }
+  const loiQuyen = await kiemTraQuyenVaCa(["chu_trung_tam", "le_tan"]);
+  if (loiQuyen) return loiQuyen;
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("ap_dung_giam_gia_hoa_don", {
@@ -129,10 +140,8 @@ export async function banHangGanLuotDatAction(input: {
   readonly soLuong: number;
   readonly ghiChu?: string;
 }): Promise<KetQuaHoaDon> {
-  const auth = await kiemTraVaiTroAction(["chu_trung_tam", "le_tan", "quan_ly_vat_tu"]);
-  if (!auth.ok) {
-    return { ok: false, maLoi: "KHONG_CO_QUYEN", thongBao: auth.thongBao };
-  }
+  const loiQuyen = await kiemTraQuyenVaCa(["chu_trung_tam", "le_tan", "quan_ly_vat_tu"]);
+  if (loiQuyen) return loiQuyen;
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("ban_hang_gan_luot_dat", {
@@ -169,10 +178,8 @@ export async function choThueDungCuAction(input: {
   readonly tienCocDungCu?: number;
   readonly ghiChu?: string;
 }): Promise<KetQuaHoaDon> {
-  const auth = await kiemTraVaiTroAction(["chu_trung_tam", "le_tan", "quan_ly_vat_tu"]);
-  if (!auth.ok) {
-    return { ok: false, maLoi: "KHONG_CO_QUYEN", thongBao: auth.thongBao };
-  }
+  const loiQuyen = await kiemTraQuyenVaCa(["chu_trung_tam", "le_tan", "quan_ly_vat_tu"]);
+  if (loiQuyen) return loiQuyen;
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("cho_thue_dung_cu", {
@@ -209,10 +216,8 @@ export async function nhanTraDungCuAction(input: {
   readonly hoanCoc: boolean;
   readonly ghiChu?: string;
 }): Promise<KetQuaHoaDon> {
-  const auth = await kiemTraVaiTroAction(["chu_trung_tam", "le_tan", "quan_ly_vat_tu"]);
-  if (!auth.ok) {
-    return { ok: false, maLoi: "KHONG_CO_QUYEN", thongBao: auth.thongBao };
-  }
+  const loiQuyen = await kiemTraQuyenVaCa(["chu_trung_tam", "le_tan", "quan_ly_vat_tu"]);
+  if (loiQuyen) return loiQuyen;
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("nhan_tra_dung_cu", {
@@ -245,10 +250,8 @@ export async function dongBoGiaoDichAction(input: {
   readonly maGiaoDich: string;
   readonly maDat: string;
 }): Promise<KetQuaHoaDon> {
-  const auth = await kiemTraVaiTroAction(["chu_trung_tam", "le_tan"]);
-  if (!auth.ok) {
-    return { ok: false, maLoi: "KHONG_CO_QUYEN", thongBao: auth.thongBao };
-  }
+  const loiQuyen = await kiemTraQuyenVaCa(["chu_trung_tam", "le_tan"]);
+  if (loiQuyen) return loiQuyen;
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("dong_bo_giao_dich_treo", {
@@ -280,10 +283,8 @@ export async function apDungVoucherAction(input: {
   readonly maDat: string;
   readonly maVoucher: string;
 }): Promise<KetQuaHoaDon> {
-  const auth = await kiemTraVaiTroAction(["chu_trung_tam", "le_tan"]);
-  if (!auth.ok) {
-    return { ok: false, maLoi: "KHONG_CO_QUYEN", thongBao: auth.thongBao };
-  }
+  const loiQuyen = await kiemTraQuyenVaCa(["chu_trung_tam", "le_tan"]);
+  if (loiQuyen) return loiQuyen;
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("ap_dung_voucher_hoa_don", {
@@ -313,10 +314,8 @@ export async function tichDiemLuotDatAction(input: {
   readonly luotDatId: string;
   readonly maDat: string;
 }): Promise<KetQuaHoaDon> {
-  const auth = await kiemTraVaiTroAction(["chu_trung_tam", "le_tan"]);
-  if (!auth.ok) {
-    return { ok: false, maLoi: "KHONG_CO_QUYEN", thongBao: auth.thongBao };
-  }
+  const loiQuyen = await kiemTraQuyenVaCa(["chu_trung_tam", "le_tan"]);
+  if (loiQuyen) return loiQuyen;
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("tich_diem_tu_luot_dat", {

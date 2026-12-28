@@ -3,7 +3,10 @@
 import { useState, useTransition } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ListSearchBar, khopTuKhoa } from "@/components/ui/list-search-bar";
 import { Panel, PanelHeader } from "@/components/ui/panel";
+import { ToastNotice, type ToastMessage } from "@/components/ui/toast";
 import { dinhDangNgayVN, dinhDangPhut, dinhDangTienVnd } from "@/lib/dat-san/types";
 import {
   huyChuoiLichLapLaiAction,
@@ -59,10 +62,30 @@ export function LichLapLaiPanel({
   const [boQuaTrung, setBoQuaTrung] = useState(false);
   const [ghiChu, setGhiChu] = useState("");
   const [ketQua, setKetQua] = useState<KetQuaLichLapLai | null>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [chuoiCanHuy, setChuoiCanHuy] = useState<ChuoiLichItem | null>(null);
+  const [tuKhoa, setTuKhoa] = useState("");
+  const [locTrangThai, setLocTrangThai] = useState("tat_ca");
   const [isPending, startTransition] = useTransition();
 
   const sanMap = new Map(cacSan.map((s) => [s.id, s]));
   const khachMap = new Map(cacKhach.map((k) => [k.id, k]));
+
+  const danhSachChuoiLoc = danhSachChuoi.filter((chuoi) => {
+    if (locTrangThai !== "tat_ca" && chuoi.trang_thai !== locTrangThai) return false;
+    const san = sanMap.get(chuoi.san_id);
+    const khach = khachMap.get(chuoi.khach_hang_id);
+    return khopTuKhoa(
+      tuKhoa,
+      chuoi.ma_chuoi,
+      chuoi.ghi_chu,
+      san?.ma_san,
+      san?.ten_san,
+      khach?.ho_ten,
+      khach?.ma_khach,
+      khach?.so_dien_thoai,
+    );
+  });
 
   function handleTaoChuoi(e: React.FormEvent) {
     e.preventDefault();
@@ -77,14 +100,22 @@ export function LichLapLaiPanel({
         boQuaTrung,
         ghiChu,
       });
-      setKetQua(res);
+      setKetQua(
+        (res.tuanTrung && res.tuanTrung.length > 0) ||
+          (res.cacTuanDaTao && res.cacTuanDaTao.length > 0)
+          ? res
+          : null,
+      );
+      setToast({ ok: res.ok, msg: res.thongBao });
     });
   }
 
   function handleHuyChuoi(id: string) {
+    setChuoiCanHuy(null);
     startTransition(async () => {
       const res = await huyChuoiLichLapLaiAction(id, "Hủy từ màn hình quản lý lịch lặp lại");
-      setKetQua({ ok: res.ok, thongBao: res.thongBao });
+      setKetQua(null);
+      setToast({ ok: res.ok, msg: res.thongBao });
     });
   }
 
@@ -103,14 +134,22 @@ export function LichLapLaiPanel({
         <div className="p-5">
           {ketQua ? (
             <div
-              role={ketQua.ok ? "status" : "alert"}
               className={`mb-4 rounded-[var(--radius-panel)] border p-4 text-sm ${
                 ketQua.ok
                   ? "border-[var(--emerald-line)] bg-[var(--emerald-tint)] text-[var(--emerald-ink)]"
                   : "border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] text-[var(--status-crimson)]"
               }`}
             >
-              <p className="font-semibold">{ketQua.thongBao}</p>
+              <div className="flex items-start justify-between gap-2">
+                <p className="font-semibold">{ketQua.thongBao}</p>
+                <button
+                  type="button"
+                  onClick={() => setKetQua(null)}
+                  className="shrink-0 text-xs font-semibold underline cursor-pointer"
+                >
+                  Đóng
+                </button>
+              </div>
               {ketQua.tuanTrung && ketQua.tuanTrung.length > 0 ? (
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-xs">
                   {ketQua.tuanTrung.map((t) => (
@@ -303,6 +342,21 @@ export function LichLapLaiPanel({
 
       <Panel className="overflow-hidden">
         <PanelHeader title={`Danh sách chuỗi lịch lặp lại (${danhSachChuoi.length})`} />
+        <ListSearchBar
+          tuKhoa={tuKhoa}
+          onChangeTuKhoa={setTuKhoa}
+          placeholder="Tìm theo mã chuỗi, khách hàng, sân, ghi chú…"
+          ariaLabel="Tìm chuỗi lịch lặp lại"
+          boLoc={locTrangThai}
+          onChangeBoLoc={setLocTrangThai}
+          cacTuyChonLoc={[
+            { value: "tat_ca", label: "Tất cả trạng thái" },
+            { value: "dang_hoat_dong", label: "Đang hoạt động" },
+            { value: "da_huy", label: "Đã hủy" },
+          ]}
+          soKetQua={danhSachChuoiLoc.length}
+          tongSo={danhSachChuoi.length}
+        />
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[var(--border-hairline)] text-left text-sm">
             <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
@@ -328,7 +382,7 @@ export function LichLapLaiPanel({
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-hairline)] bg-[var(--bg-surface)]">
-              {danhSachChuoi.map((chuoi) => {
+              {danhSachChuoiLoc.map((chuoi) => {
                 const san = sanMap.get(chuoi.san_id);
                 const khach = khachMap.get(chuoi.khach_hang_id);
                 return (
@@ -364,7 +418,7 @@ export function LichLapLaiPanel({
                         <button
                           type="button"
                           disabled={isPending}
-                          onClick={() => handleHuyChuoi(chuoi.id)}
+                          onClick={() => setChuoiCanHuy(chuoi)}
                           className={buttonClasses({
                             variant: "secondary",
                             size: "sm",
@@ -392,6 +446,25 @@ export function LichLapLaiPanel({
           </table>
         </div>
       </Panel>
+
+      <ToastNotice thongBao={toast} onClose={() => setToast(null)} />
+
+      <ConfirmDialog
+        open={Boolean(chuoiCanHuy)}
+        title="Hủy chuỗi lịch lặp lại?"
+        description={
+          chuoiCanHuy
+            ? `Toàn bộ các lượt đặt tương lai chưa diễn ra của chuỗi ${chuoiCanHuy.ma_chuoi} sẽ bị hủy và không thể hoàn tác.`
+            : ""
+        }
+        confirmLabel="Xác nhận hủy chuỗi"
+        tone="danger"
+        isPending={isPending}
+        onCancel={() => setChuoiCanHuy(null)}
+        onConfirm={() => {
+          if (chuoiCanHuy) handleHuyChuoi(chuoiCanHuy.id);
+        }}
+      />
     </div>
   );
 }

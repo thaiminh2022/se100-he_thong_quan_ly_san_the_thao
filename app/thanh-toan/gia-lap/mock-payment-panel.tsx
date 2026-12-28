@@ -17,6 +17,7 @@ import {
   batTatLoiCongAction,
   chuyenGiuChoTraQuayAction,
   moPhongThanhToanAction,
+  moPhongThanhToanNhomAction,
   type KetQuaThanhToanGiaLap,
 } from "./actions";
 
@@ -48,6 +49,18 @@ export interface ThongTinThanhToanGiaLap {
   readonly giaoDichGanDay: readonly GiaoDichGanDayItem[];
   readonly congDangLoi: boolean;
   readonly laNhanVienQuay: boolean;
+  readonly nhomThanhToan?: {
+    readonly maNhomDat: string;
+    readonly tongSoLuot: number;
+    readonly soLuotChoCoc: number;
+    readonly tongCocChoThanhToan: number;
+    readonly tongDuKienChoThanhToan: number;
+  } | null;
+  readonly guestInfo?: {
+    readonly token: string;
+    readonly hoTen: string;
+    readonly soDienThoai: string;
+  } | null;
 }
 
 const DINH_DANG_VND = new Intl.NumberFormat("vi-VN");
@@ -61,7 +74,12 @@ function taoMaGiaoDichMoi(maDat: string): string {
 export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaLap }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [mucThanhToan, setMucThanhToan] = useState<"coc" | "toan_bo">("coc");
+  const guestInfo = thongTin.guestInfo ?? null;
+  const laKhachVangLai = Boolean(guestInfo);
+  const [mucThanhToan, setMucThanhToan] = useState<"coc" | "toan_bo">(
+    laKhachVangLai ? "toan_bo" : "coc",
+  );
+  const [moGoiYDangKy, setMoGoiYDangKy] = useState(false);
 
   const giaoDichMoiNhat = thongTin.giaoDichGanDay[0];
   const [maGiaoDichGanNhat, setMaGiaoDichGanNhat] = useState<string>(
@@ -72,18 +90,44 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
   );
   const [phanHoi, setPhanHoi] = useState<KetQuaThanhToanGiaLap | null>(null);
 
-  const choThanhToan = thongTin.trangThai === "cho_coc" || thongTin.laNhanVienQuay;
+  const nhom = thongTin.nhomThanhToan;
+  const laThanhToanNhom = Boolean(nhom && nhom.soLuotChoCoc > 0);
+  const choThanhToan =
+    laThanhToanNhom || thongTin.trangThai === "cho_coc" || thongTin.laNhanVienQuay;
   const badgeDat = nhanTrangThaiLuotDat(thongTin.trangThai);
   const badgeTT = nhanTrangThaiThanhToan(thongTin.trangThaiThanhToan);
 
+  const tienCocHienThi = laThanhToanNhom ? nhom!.tongCocChoThanhToan : thongTin.tienCocYeuCau;
+  const tongDuKienHienThi = laThanhToanNhom ? nhom!.tongDuKienChoThanhToan : thongTin.tongDuKien;
+
   const soTienSeThanhToan =
     mucThanhToan === "toan_bo"
-      ? thongTin.tongDuKien
-      : thongTin.tienCocYeuCau > 0
-        ? thongTin.tienCocYeuCau
-        : thongTin.tongDuKien;
+      ? tongDuKienHienThi
+      : tienCocHienThi > 0
+        ? tienCocHienThi
+        : tongDuKienHienThi;
 
   function guiMoPhong(ketQua: KetQuaGiaoDichWebhook, dungLaiMaCu: boolean) {
+    if (laThanhToanNhom && nhom && !dungLaiMaCu) {
+      startTransition(async () => {
+        const res = await moPhongThanhToanNhomAction({
+          maNhomDat: nhom.maNhomDat,
+          ketQua,
+          mucThanhToan: laKhachVangLai ? "toan_bo" : mucThanhToan,
+          guestToken: guestInfo?.token,
+        });
+        setPhanHoi(res);
+        if (res.ketQuaGiaoDich) {
+          setKetQuaGanNhat(res.ketQuaGiaoDich);
+        }
+        if (res.ok && ketQua === "thanh_cong" && laKhachVangLai) {
+          setMoGoiYDangKy(true);
+        }
+        router.refresh();
+      });
+      return;
+    }
+
     const maGiaoDich =
       dungLaiMaCu && maGiaoDichGanNhat ? maGiaoDichGanNhat : taoMaGiaoDichMoi(thongTin.maDat);
     const ketQuaGui = dungLaiMaCu && maGiaoDichGanNhat ? ketQuaGanNhat : ketQua;
@@ -93,7 +137,8 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
         maDat: thongTin.maDat,
         maGiaoDich,
         ketQua: ketQuaGui,
-        mucThanhToan,
+        mucThanhToan: laKhachVangLai ? "toan_bo" : mucThanhToan,
+        guestToken: guestInfo?.token,
       });
 
       setPhanHoi(res);
@@ -102,6 +147,9 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
       }
       if (res.ketQuaGiaoDich) {
         setKetQuaGanNhat(res.ketQuaGiaoDich);
+      }
+      if (res.ok && ketQuaGui === "thanh_cong" && laKhachVangLai) {
+        setMoGoiYDangKy(true);
       }
       router.refresh();
     });
@@ -120,7 +168,11 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
             </span>
           </div>
           <Link
-            href={`/dat-san/${encodeURIComponent(thongTin.maDat)}`}
+            href={
+              guestInfo
+                ? `/dat-san/${encodeURIComponent(thongTin.maDat)}?token=${encodeURIComponent(guestInfo.token)}`
+                : `/dat-san/${encodeURIComponent(thongTin.maDat)}`
+            }
             className={buttonClasses({ variant: "secondary", size: "sm" })}
           >
             ← Về chi tiết lượt đặt
@@ -129,6 +181,19 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
       </div>
 
       <Panel className="space-y-5 p-6">
+        {nhom ? (
+          <div className="rounded-[var(--radius-control)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] px-4 py-3 text-sm text-[var(--emerald-ink)]">
+            <p className="font-semibold">
+              Thanh toán gộp nhóm <span className="font-ledger">{nhom.maNhomDat}</span> (
+              {nhom.soLuotChoCoc}/{nhom.tongSoLuot} khung giờ đang chờ cọc)
+            </p>
+            <p className="mt-0.5 text-xs">
+              Một lần bấm sẽ xác nhận thanh toán thử nghiệm cho toàn bộ các khung giờ chưa cọc trong
+              nhóm.
+            </p>
+          </div>
+        ) : null}
+
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
@@ -166,7 +231,7 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
           </div>
 
           <div className="min-w-0 border-b border-[var(--border-hairline)] pb-3">
-            <dt className="text-xs font-medium text-[var(--ink-muted)]">Khung giờ chơi (GMT+7)</dt>
+            <dt className="text-xs font-medium text-[var(--ink-muted)]">Giờ chơi</dt>
             <dd className="mt-1 font-ledger font-semibold text-[var(--ink-primary)]">
               {thongTin.batDauFormatted}
             </dd>
@@ -194,16 +259,24 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
           </div>
 
           <div className="min-w-0 border-b border-[var(--border-hairline)] pb-3">
-            <dt className="text-xs font-medium text-[var(--ink-muted)]">Tiền sân (tổng dự kiến)</dt>
+            <dt className="text-xs font-medium text-[var(--ink-muted)]">
+              {laThanhToanNhom ? "Tổng tiền sân cả nhóm" : "Tiền sân (tổng dự kiến)"}
+            </dt>
             <dd className="mt-1 font-ledger text-lg font-bold text-[var(--ink-primary)]">
-              {DINH_DANG_VND.format(thongTin.tongDuKien)} đ
+              {DINH_DANG_VND.format(tongDuKienHienThi)} đ
             </dd>
           </div>
 
           <div className="border-l-2 border-[var(--emerald-line)] bg-[var(--emerald-tint)] p-3.5 sm:col-span-2">
-            <dt className="text-xs font-medium text-[var(--emerald-ink)]">Tiền cọc tối thiểu</dt>
+            <dt className="text-xs font-medium text-[var(--emerald-ink)]">
+              {laKhachVangLai
+                ? "Cần thanh toán 100% (khách vãng lai)"
+                : laThanhToanNhom
+                  ? "Tổng tiền cọc cả nhóm"
+                  : "Tiền cọc tối thiểu"}
+            </dt>
             <dd className="mt-1 font-ledger text-2xl font-bold text-[var(--emerald-ink)]">
-              {DINH_DANG_VND.format(thongTin.tienCocYeuCau)} đ
+              {DINH_DANG_VND.format(laKhachVangLai ? tongDuKienHienThi : tienCocHienThi)} đ
             </dd>
           </div>
         </dl>
@@ -212,42 +285,54 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
           hidden={!choThanhToan}
           className="space-y-3 border-t border-[var(--border-hairline)] pt-4"
         >
-          <p className="text-sm font-semibold text-[var(--ink-primary)]">
-            Chọn số tiền mô phỏng giao dịch
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm sm:min-h-9">
-              <input
-                type="radio"
-                name="muc_thanh_toan"
-                checked={mucThanhToan === "coc"}
-                onChange={() => setMucThanhToan("coc")}
-              />
-              <span>
-                Đặt cọc tối thiểu:{" "}
-                <strong className="font-ledger">
-                  {DINH_DANG_VND.format(thongTin.tienCocYeuCau)} đ
-                </strong>
-              </span>
-            </label>
+          {laKhachVangLai ? (
+            <p className="text-sm font-medium text-[var(--ink-secondary)]">
+              Khách đặt trực tuyến không cần tài khoản thanh toán{" "}
+              <strong className="font-ledger text-[var(--ink-primary)]">
+                100% ({DINH_DANG_VND.format(tongDuKienHienThi)} đ)
+              </strong>
+              .
+            </p>
+          ) : (
+            <>
+              <p className="text-sm font-semibold text-[var(--ink-primary)]">
+                Chọn số tiền mô phỏng giao dịch
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm sm:min-h-9">
+                  <input
+                    type="radio"
+                    name="muc_thanh_toan"
+                    checked={mucThanhToan === "coc"}
+                    onChange={() => setMucThanhToan("coc")}
+                  />
+                  <span>
+                    Đặt cọc tối thiểu:{" "}
+                    <strong className="font-ledger">
+                      {DINH_DANG_VND.format(tienCocHienThi)} đ
+                    </strong>
+                  </span>
+                </label>
 
-            {thongTin.tongDuKien > thongTin.tienCocYeuCau ? (
-              <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm sm:min-h-9">
-                <input
-                  type="radio"
-                  name="muc_thanh_toan"
-                  checked={mucThanhToan === "toan_bo"}
-                  onChange={() => setMucThanhToan("toan_bo")}
-                />
-                <span>
-                  Thanh toán toàn bộ:{" "}
-                  <strong className="font-ledger">
-                    {DINH_DANG_VND.format(thongTin.tongDuKien)} đ
-                  </strong>
-                </span>
-              </label>
-            ) : null}
-          </div>
+                {tongDuKienHienThi > tienCocHienThi ? (
+                  <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-sm sm:min-h-9">
+                    <input
+                      type="radio"
+                      name="muc_thanh_toan"
+                      checked={mucThanhToan === "toan_bo"}
+                      onChange={() => setMucThanhToan("toan_bo")}
+                    />
+                    <span>
+                      Thanh toán toàn bộ:{" "}
+                      <strong className="font-ledger">
+                        {DINH_DANG_VND.format(tongDuKienHienThi)} đ
+                      </strong>
+                    </span>
+                  </label>
+                ) : null}
+              </div>
+            </>
+          )}
 
           <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-secondary)]">
             <p>
@@ -414,7 +499,7 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
             <thead className="bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
               <tr>
                 <th className="px-4 py-3">Mã giao dịch</th>
-                <th className="px-4 py-3">Thời gian (GMT+7)</th>
+                <th className="px-4 py-3">Thời gian</th>
                 <th className="px-4 py-3 text-right">Số tiền</th>
                 <th className="px-4 py-3">Trạng thái</th>
               </tr>
@@ -450,6 +535,52 @@ export function MockPaymentPanel({ thongTin }: { thongTin: ThongTinThanhToanGiaL
           </table>
         </div>
       </Panel>
+
+      {moGoiYDangKy && guestInfo ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[1px]"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setMoGoiYDangKy(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="guest-signup-prompt-title"
+            style={{ boxShadow: "var(--shadow-overlay)" }}
+            className="w-full max-w-md rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6"
+          >
+            <StatusBadge tone="emerald" dot>
+              Thanh toán thành công
+            </StatusBadge>
+            <h2
+              id="guest-signup-prompt-title"
+              className="mt-3 text-lg font-bold text-[var(--ink-primary)]"
+            >
+              Tạo tài khoản Fastfield để lưu lịch sử đơn?
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-[var(--ink-secondary)]">
+              Lượt đặt <strong className="font-ledger">{thongTin.maDat}</strong> đã được xác nhận.
+              Tạo tài khoản để quản lý lịch sử đặt và nhận ưu đãi?
+            </p>
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setMoGoiYDangKy(false)}
+                className={buttonClasses({ variant: "secondary", size: "md" })}
+              >
+                Để sau
+              </button>
+              <Link
+                href={`/dang-ky?hoTen=${encodeURIComponent(guestInfo.hoTen)}&sdt=${encodeURIComponent(guestInfo.soDienThoai)}&claimToken=${encodeURIComponent(guestInfo.token)}&redirectTo=${encodeURIComponent("/lich-su-dat-san")}`}
+                className={buttonClasses({ variant: "forest", size: "md" })}
+              >
+                Tạo tài khoản
+              </Link>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
