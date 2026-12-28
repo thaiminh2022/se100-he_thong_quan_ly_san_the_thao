@@ -8,12 +8,23 @@ import { dangKyAction, type TrangThaiDangKy } from "./actions";
 
 const TRANG_THAI_BAN_DAU: TrangThaiDangKy = {};
 
-export function SignupForm({ redirectTo }: { redirectTo?: string }) {
+export function SignupForm({
+  redirectTo,
+  initialHoTen,
+  initialSoDienThoai,
+  claimToken,
+}: {
+  readonly redirectTo?: string;
+  readonly initialHoTen?: string;
+  readonly initialSoDienThoai?: string;
+  readonly claimToken?: string;
+}) {
   const [state, formAction, isPending] = useActionState(dangKyAction, TRANG_THAI_BAN_DAU);
 
   return (
     <form action={formAction} className="space-y-4">
       {redirectTo ? <input type="hidden" name="redirectTo" value={redirectTo} /> : null}
+      {claimToken ? <input type="hidden" name="claim_token" value={claimToken} /> : null}
 
       {state.error ? (
         <div
@@ -41,6 +52,7 @@ export function SignupForm({ redirectTo }: { redirectTo?: string }) {
           type="text"
           autoComplete="name"
           required
+          defaultValue={initialHoTen}
           placeholder="Nguyễn Văn An"
           className="mt-1"
         />
@@ -54,6 +66,7 @@ export function SignupForm({ redirectTo }: { redirectTo?: string }) {
           type="tel"
           autoComplete="tel"
           required
+          defaultValue={initialSoDienThoai}
           placeholder="0901234567"
           className="mt-1"
         />

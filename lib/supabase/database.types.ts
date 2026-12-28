@@ -894,6 +894,7 @@ export type Database = {
       };
       luot_dat: {
         Row: {
+          access_token: string | null;
           ban_chup_bang_gia: NonNullable<Json>;
           ban_chup_chinh_sach: NonNullable<Json>;
           bat_dau: string;
@@ -927,6 +928,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          access_token?: string | null;
           ban_chup_bang_gia?: NonNullable<Json>;
           ban_chup_chinh_sach?: NonNullable<Json>;
           bat_dau: string;
@@ -959,6 +961,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          access_token?: string | null;
           ban_chup_bang_gia?: NonNullable<Json>;
           ban_chup_chinh_sach?: NonNullable<Json>;
           bat_dau?: string;
@@ -2605,6 +2608,16 @@ export type Database = {
         };
         Returns: Json;
       };
+      dat_san_khach_vang_lai_online: {
+        Args: {
+          p_cac_khung_gio: Json;
+          p_ghi_chu?: string;
+          p_ho_ten: string;
+          p_so_dien_thoai: string;
+          p_xac_nhan_dieu_khoan?: boolean;
+        };
+        Returns: Json;
+      };
       doi_lich_dat_san: {
         Args: {
           p_bat_dau_moi: string;
@@ -2631,6 +2644,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      gan_luot_dat_vang_lai_vao_tai_khoan: { Args: { p_access_token: string }; Returns: Json };
       gia_han_luot_dat: {
         Args: { p_ghi_chu?: string; p_ket_thuc_moi: string; p_luot_dat_id: string };
         Returns: Json;

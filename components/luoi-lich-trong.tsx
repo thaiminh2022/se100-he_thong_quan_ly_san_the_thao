@@ -13,6 +13,7 @@ import {
 import {
   datNhieuKhungGioOnlineAction,
   datNhieuKhungGioTaiQuayAction,
+  datSanKhachVangLaiOnlineAction,
   datSanOnlineAction,
   datSanTaiQuayAction,
 } from "@/lib/dat-san/actions";
@@ -612,13 +613,6 @@ export function LuoiLichTrong({
     setCacGoiY([]);
   };
 
-  const onChangeThoiLuong = (tl: number) => {
-    if (tuPhutChon === null || !sanIdChon) return;
-    datMotKhoang(sanIdChon, tuPhutChon, tuPhutChon + tl);
-    setLoiDatSan(null);
-    setCacGoiY([]);
-  };
-
   const apDungGoiY = (goiY: GoiYDatSan) => {
     const batDauInfo = layThongTinGioVN(goiY.batDau);
     const ketThucInfo = layThongTinGioVN(goiY.ketThuc);
@@ -633,17 +627,6 @@ export function LuoiLichTrong({
     setLoiDatSan(null);
     setCacGoiY([]);
   };
-
-  const cacThoiLuongHopLe = useMemo(() => {
-    if (!gioMoNgay || tuPhutChon === null) return [thamSo.buocThoiGianPhut];
-    const buoc = thamSo.buocThoiGianPhut;
-    const toiDa = Math.min(240, gioMoNgay.gio_dong_phut - tuPhutChon);
-    const ds: number[] = [];
-    for (let tl = buoc; tl <= toiDa; tl += buoc) {
-      ds.push(tl);
-    }
-    return ds.length > 0 ? ds : [buoc];
-  }, [gioMoNgay, thamSo.buocThoiGianPhut, tuPhutChon]);
 
   const xuLyDatSan = (e: FormEvent) => {
     e.preventDefault();
@@ -664,6 +647,31 @@ export function LuoiLichTrong({
     }
 
     startTransition(async () => {
+      if (cheDo === "online" && !nguoiDung) {
+        const cacKhungGio = cacKhoangChon.map((k) => ({
+          sanId: k.sanId,
+          batDauIso: taoMocThoiGianVN(ngay, k.tuPhut).toISOString(),
+          ketThucIso: taoMocThoiGianVN(ngay, k.denPhut).toISOString(),
+        }));
+        const ketQua = await datSanKhachVangLaiOnlineAction({
+          cacKhungGio,
+          hoTen: khachVangLaiHoTen,
+          soDienThoai: khachVangLaiSdt,
+          xacNhanDieuKhoan: dongYDieuKhoan,
+          ghiChu,
+        });
+        if (ketQua.ok) {
+          const nhomParam = ketQua.maNhomDat ? "&nhom=1" : "";
+          router.push(
+            `/thanh-toan/gia-lap?maDat=${encodeURIComponent(ketQua.maDat)}&token=${encodeURIComponent(ketQua.accessToken)}${nhomParam}`,
+          );
+          return;
+        }
+        setLoiDatSan(ketQua.thongBao);
+        void taiLichGiuChoTheoNgay(ngayRef.current);
+        return;
+      }
+
       if (cacKhoangChon.length === 1) {
         const khoang = cacKhoangChon[0]!;
         const batDauIso = taoMocThoiGianVN(ngay, khoang.tuPhut).toISOString();
@@ -975,16 +983,13 @@ export function LuoiLichTrong({
             buocPhut={thamSo.buocThoiGianPhut}
             gioMoNgay={gioMoNgay}
             cacMocPhut={cacMocPhut}
-            cacThoiLuongHopLe={cacThoiLuongHopLe}
             sanLoc={sanLoc}
             sanDangChon={sanDangChon}
             sanIdChon={sanIdChon}
             tuPhutChon={tuPhutChon}
-            denPhutChon={denPhutChon}
             lichTheoSan={lichTheoSan}
             onChangeSan={onChangeSanNhanh}
             onChangeGioBatDau={onChangeGioBatDau}
-            onChangeThoiLuong={onChangeThoiLuong}
             onXoaLuaChon={xoaLuaChon}
           />
         ) : null}

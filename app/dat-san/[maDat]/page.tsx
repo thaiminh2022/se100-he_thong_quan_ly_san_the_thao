@@ -52,10 +52,13 @@ function ChiTietFallback() {
 
 async function ChiTietDatSanNoiDung({
   params,
+  searchParams,
 }: {
   readonly params: Promise<{ readonly maDat: string }>;
+  readonly searchParams: Promise<{ readonly token?: string }>;
 }) {
-  const { maDat } = await params;
+  const [{ maDat }, sp] = await Promise.all([params, searchParams]);
+  const guestToken = typeof sp.token === "string" ? sp.token.trim() : "";
   let decodedMaDat: string;
   try {
     decodedMaDat = decodeURIComponent(maDat);
@@ -64,11 +67,14 @@ async function ChiTietDatSanNoiDung({
   }
   const nguoiDung = await layNguoiDungHienTai();
 
-  if (!nguoiDung) {
+  if (!nguoiDung && !guestToken) {
     redirect(`/dang-nhap?redirectTo=${encodeURIComponent(`/dat-san/${decodedMaDat}`)}`);
   }
 
-  const chiTiet = await layChiTietLuotDat(decodedMaDat);
+  const chiTiet = await layChiTietLuotDat(decodedMaDat, nguoiDung ? undefined : guestToken);
+  const laKhachToken = !nguoiDung && Boolean(guestToken);
+  const tokenQuery = laKhachToken ? `&token=${encodeURIComponent(guestToken)}` : "";
+  const tokenQueryFirst = laKhachToken ? `?token=${encodeURIComponent(guestToken)}` : "";
   const initialNowIso = new Date().toISOString();
   const publicClient = createPublicClient();
   const { data: sanHoatDong } = await publicClient
@@ -102,7 +108,7 @@ async function ChiTietDatSanNoiDung({
   const gioHuyMienPhi = chiTiet.ban_chup_chinh_sach.gio_huy_mien_phi ?? 24;
   const tyLeCoc = chiTiet.ban_chup_chinh_sach.ty_le_coc_toi_thieu ?? 30;
   const laNhanVienQuay =
-    nguoiDung.loai === "nhan_vien" &&
+    nguoiDung?.loai === "nhan_vien" &&
     (nguoiDung.vaiTro === "le_tan" || nguoiDung.vaiTro === "chu_trung_tam");
 
   const trangThaiDat = nhanTrangThaiLuotDat(chiTiet.trang_thai);
@@ -161,13 +167,15 @@ async function ChiTietDatSanNoiDung({
         <div className="flex flex-wrap items-center gap-3 pt-1">
           {chiTiet.trang_thai === "cho_coc" ? (
             <Link
-              href={`/thanh-toan/gia-lap?maDat=${encodeURIComponent(chiTiet.ma_dat)}`}
+              href={`/thanh-toan/gia-lap?maDat=${encodeURIComponent(chiTiet.ma_dat)}${tokenQuery}`}
               className={buttonClasses({
                 variant: "accent",
                 className: "max-w-full whitespace-normal! text-center",
               })}
             >
-              Thanh toán cọc (Thanh toán thử nghiệm) →
+              {laKhachToken
+                ? "Thanh toán 100% (Thanh toán thử nghiệm) →"
+                : "Thanh toán cọc (Thanh toán thử nghiệm) →"}
             </Link>
           ) : null}
 
@@ -187,13 +195,20 @@ async function ChiTietDatSanNoiDung({
                 Lịch hôm nay
               </Link>
             </>
-          ) : (
+          ) : nguoiDung ? (
             <Link href="/lich-su-dat-san" className={buttonClasses({ variant: "secondary" })}>
               Lịch sử đặt sân của tôi
             </Link>
+          ) : (
+            <Link
+              href={`/dang-ky?hoTen=${encodeURIComponent(chiTiet.khach_hang?.ho_ten ?? "")}&sdt=${encodeURIComponent(chiTiet.khach_hang?.so_dien_thoai ?? "")}&claimToken=${encodeURIComponent(guestToken)}&redirectTo=${encodeURIComponent("/lich-su-dat-san")}`}
+              className={buttonClasses({ variant: "forest" })}
+            >
+              Tạo tài khoản &amp; lưu lịch sử đơn
+            </Link>
           )}
 
-          {nguoiDung.loai === "nhan_vien" &&
+          {nguoiDung?.loai === "nhan_vien" &&
           (nguoiDung.vaiTro === "chu_trung_tam" || nguoiDung.vaiTro === "ke_toan") ? (
             <Link
               href={`/quan-ly/nhat-ky?bang=luot_dat&banGhiId=${encodeURIComponent(chiTiet.id)}`}
@@ -218,10 +233,10 @@ async function ChiTietDatSanNoiDung({
             action={
               chiTiet.luot_cung_nhom.some((l) => l.trang_thai === "cho_coc") ? (
                 <Link
-                  href={`/thanh-toan/gia-lap?maDat=${encodeURIComponent(chiTiet.ma_dat)}&nhom=1`}
+                  href={`/thanh-toan/gia-lap?maDat=${encodeURIComponent(chiTiet.ma_dat)}&nhom=1${tokenQuery}`}
                   className={buttonClasses({ variant: "accent", size: "sm" })}
                 >
-                  Thanh toán cọc cả nhóm →
+                  Thanh toán cả nhóm →
                 </Link>
               ) : null
             }
@@ -239,7 +254,7 @@ async function ChiTietDatSanNoiDung({
                 >
                   <div className="min-w-0">
                     <Link
-                      href={`/dat-san/${encodeURIComponent(item.ma_dat)}`}
+                      href={`/dat-san/${encodeURIComponent(item.ma_dat)}${tokenQueryFirst}`}
                       className="font-ledger font-bold text-[var(--forest-primary)] hover:underline"
                     >
                       {item.ma_dat}
@@ -274,7 +289,7 @@ async function ChiTietDatSanNoiDung({
         </Panel>
       ) : null}
 
-      {chiTiet.san ? (
+      {chiTiet.san && nguoiDung ? (
         <BookingActionsPanel
           luotDatId={chiTiet.id}
           maDat={chiTiet.ma_dat}
@@ -369,10 +384,7 @@ async function ChiTietDatSanNoiDung({
             </dl>
 
             <div className="space-y-1 border-l-2 border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5 text-xs leading-5 text-[var(--ink-secondary)]">
-              <p className="font-semibold text-[var(--ink-primary)]">
-                Chính sách hủy lưu kèm đơn (
-                <span className="font-ledger">{chiTiet.phien_ban_dieu_khoan}</span>):
-              </p>
+              <p className="font-semibold text-[var(--ink-primary)]">Chính sách hủy lưu kèm đơn:</p>
               <p>
                 • Hủy trước ≥ <strong>{gioHuyMienPhi} giờ</strong>: hoàn 100% tiền cọc đã thu (phí
                 hủy 0 đ).
@@ -458,7 +470,13 @@ async function ChiTietDatSanNoiDung({
   );
 }
 
-export default function ChiTietDatSanPage({ params }: PageProps<"/dat-san/[maDat]">) {
+export default function ChiTietDatSanPage({
+  params,
+  searchParams,
+}: {
+  readonly params: Promise<{ readonly maDat: string }>;
+  readonly searchParams: Promise<{ readonly token?: string }>;
+}) {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       <Suspense fallback={<HeaderFallback />}>
@@ -467,7 +485,7 @@ export default function ChiTietDatSanPage({ params }: PageProps<"/dat-san/[maDat
 
       <main id="main-content" className="w-full flex-1 px-4 py-8 sm:px-6 lg:px-8">
         <Suspense fallback={<ChiTietFallback />}>
-          <ChiTietDatSanNoiDung params={params} />
+          <ChiTietDatSanNoiDung params={params} searchParams={searchParams} />
         </Suspense>
       </main>
 

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { kiemTraVaiTroAction, layNguoiDungHienTai } from "@/lib/auth/session";
 import { yeuCauCaDangMoChoLeTan } from "@/lib/ca-lam/guards";
 import { chuanHoaLoiCSDL } from "@/lib/supabase/errors";
+import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import {
   type GoiYDatSan,
@@ -434,6 +435,103 @@ export async function datNhieuKhungGioTaiQuayAction(input: {
     revalidatePath("/san");
   }
   return ketQua;
+}
+
+export type KetQuaDatSanKhachVangLai =
+  | {
+      readonly ok: true;
+      readonly maDat: string;
+      readonly accessToken: string;
+      readonly maNhomDat: string | null;
+      readonly tongTienSan: number;
+    }
+  | {
+      readonly ok: false;
+      readonly maLoi: string;
+      readonly thongBao: string;
+    };
+
+export async function datSanKhachVangLaiOnlineAction(input: {
+  readonly cacKhungGio: readonly KhungGioDatInput[];
+  readonly hoTen: string;
+  readonly soDienThoai: string;
+  readonly xacNhanDieuKhoan: boolean;
+  readonly ghiChu?: string;
+}): Promise<KetQuaDatSanKhachVangLai> {
+  const hoTen = input.hoTen.trim();
+  const soDienThoai = input.soDienThoai.trim();
+
+  if (hoTen.length < 2) {
+    return {
+      ok: false,
+      maLoi: "KHONG_HOP_LE",
+      thongBao: "Vui lòng nhập họ và tên hợp lệ (ít nhất 2 ký tự).",
+    };
+  }
+  if (!/^[0-9+\s()-]{8,15}$/.test(soDienThoai)) {
+    return {
+      ok: false,
+      maLoi: "KHONG_HOP_LE",
+      thongBao: "Vui lòng nhập số điện thoại hợp lệ (8–15 ký tự số).",
+    };
+  }
+  if (!input.xacNhanDieuKhoan) {
+    return {
+      ok: false,
+      maLoi: "CHUA_XAC_NHAN_DIEU_KHOAN",
+      thongBao: "Vui lòng xác nhận điều khoản sử dụng và chính sách hủy trước khi đặt sân.",
+    };
+  }
+
+  const supabase = createPublicClient();
+  const { data, error } = await supabase.rpc("dat_san_khach_vang_lai_online", {
+    p_cac_khung_gio: input.cacKhungGio.map((k) => ({
+      san_id: k.sanId,
+      bat_dau: k.batDauIso,
+      ket_thuc: k.ketThucIso,
+    })),
+    p_ho_ten: hoTen,
+    p_so_dien_thoai: soDienThoai,
+    p_xac_nhan_dieu_khoan: input.xacNhanDieuKhoan,
+    p_ghi_chu: input.ghiChu?.trim() || undefined,
+  });
+
+  if (error) {
+    return {
+      ok: false,
+      maLoi: "LOI_CSDL",
+      thongBao: chuanHoaLoiCSDL(error, "Không thể tạo lượt đặt sân lúc này. Vui lòng thử lại."),
+    };
+  }
+
+  if (!laObjectThuan(data) || data["ok"] !== true) {
+    const obj = laObjectThuan(data) ? data : {};
+    return {
+      ok: false,
+      maLoi: docChuoi(obj, "ma_loi", "LOI_DAT_SAN"),
+      thongBao: docChuoi(obj, "thong_bao", "Không thể đặt sân trực tuyến lúc này."),
+    };
+  }
+
+  const maDat = docChuoi(data, "ma_dat");
+  const accessToken = docChuoi(data, "access_token");
+  if (!maDat || !accessToken) {
+    return {
+      ok: false,
+      maLoi: "PHAN_HOI_KHONG_HOP_LE",
+      thongBao: "Thiếu mã đặt hoặc mã tra cứu từ hệ thống.",
+    };
+  }
+
+  revalidatePath("/lich-trong");
+  revalidatePath("/san");
+  return {
+    ok: true,
+    maDat,
+    accessToken,
+    maNhomDat: typeof data["ma_nhom_dat"] === "string" ? data["ma_nhom_dat"] : null,
+    tongTienSan: docSo(data, "tong_tien_san"),
+  };
 }
 
 export type KetQuaThaoTacLuotDat =

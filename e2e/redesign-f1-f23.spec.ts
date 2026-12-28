@@ -129,8 +129,8 @@ test.describe("Hồi quy Thiết kế lại UI & F1–F23", () => {
       .click();
     await expect(page).toHaveURL(/mon=pickleball/);
 
-    // Chuyển qua đăng nhập nếu có nút Đăng nhập để đặt sân
-    const loginCta = page.getByRole("link", { name: /Đăng nhập để đặt sân/i });
+    // Chuyển qua đăng nhập nếu có nút Đăng nhập trong bảng xác nhận
+    const loginCta = page.locator('#bang-xac-nhan-dat-san a[href^="/dang-nhap"]');
     if (await loginCta.isVisible()) {
       const href = await loginCta.getAttribute("href");
       expect(href).toContain("/dang-nhap?redirectTo=");

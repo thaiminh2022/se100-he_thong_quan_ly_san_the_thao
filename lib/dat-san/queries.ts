@@ -1,4 +1,5 @@
 import "server-only";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -206,18 +207,32 @@ function docBanChupChinhSach(raw: unknown): ChiTietLuotDat["ban_chup_chinh_sach"
   };
 }
 
-export async function layChiTietLuotDat(maDat: string): Promise<ChiTietLuotDat | null> {
+export async function layChiTietLuotDat(
+  maDat: string,
+  guestToken?: string,
+): Promise<ChiTietLuotDat | null> {
   const maDatChuan = maDat.trim();
   if (!maDatChuan) return null;
 
-  const supabase = await createClient();
-  const { data: ld, error } = await supabase
+  const tokenHopLe =
+    typeof guestToken === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(guestToken.trim())
+      ? guestToken.trim()
+      : null;
+
+  const supabase = tokenHopLe ? createAdminClient() : await createClient();
+  let query = supabase
     .from("luot_dat")
     .select(
       "id, ma_dat, ma_nhom_dat, khach_hang_id, san_id, kenh_dat, bat_dau, ket_thuc, tien_san, tien_coc_yeu_cau, tong_du_kien, het_han_giu_cho, trang_thai, trang_thai_thanh_toan, ban_chup_bang_gia, ban_chup_chinh_sach, phien_ban_dieu_khoan, thoi_diem_xac_nhan_dieu_khoan, ghi_chu, created_at",
     )
-    .eq("ma_dat", maDatChuan)
-    .maybeSingle();
+    .eq("ma_dat", maDatChuan);
+
+  if (tokenHopLe) {
+    query = query.eq("access_token", tokenHopLe);
+  }
+
+  const { data: ld, error } = await query.maybeSingle();
 
   if (error || !ld) {
     return null;

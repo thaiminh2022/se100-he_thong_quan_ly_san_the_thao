@@ -11,16 +11,27 @@ export const metadata: Metadata = {
   title: "Đăng ký tài khoản | Fastfield",
 };
 
-async function DangKyNoiDung({ searchParams }: { searchParams: Promise<{ redirectTo?: string }> }) {
+async function DangKyNoiDung({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirectTo?: string; hoTen?: string; sdt?: string; claimToken?: string }>;
+}) {
   const params = await searchParams;
   const redirectTo = chuanHoaDuongDanAnToan(params.redirectTo);
-  return <SignupForm redirectTo={redirectTo} />;
+  return (
+    <SignupForm
+      redirectTo={redirectTo}
+      initialHoTen={typeof params.hoTen === "string" ? params.hoTen : undefined}
+      initialSoDienThoai={typeof params.sdt === "string" ? params.sdt : undefined}
+      claimToken={typeof params.claimToken === "string" ? params.claimToken : undefined}
+    />
+  );
 }
 
 export default function DangKyPage({
   searchParams,
 }: {
-  searchParams: Promise<{ redirectTo?: string }>;
+  searchParams: Promise<{ redirectTo?: string; hoTen?: string; sdt?: string; claimToken?: string }>;
 }) {
   return (
     <main
