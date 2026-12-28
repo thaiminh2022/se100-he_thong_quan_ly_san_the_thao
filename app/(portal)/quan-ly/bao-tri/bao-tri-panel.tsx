@@ -3,8 +3,10 @@
 import { useState, useTransition } from "react";
 import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FieldLabel, Input, Select } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
+import { ToastNotice, type ToastMessage } from "@/components/ui/toast";
 import {
   capNhatTrangThaiBaoTriAction,
   taoLichBaoTriAction,
@@ -64,6 +66,11 @@ export function BaoTriPanel({
   const [soTuanLap, setSoTuanLap] = useState(1);
   const [chiPhi, setChiPhi] = useState(0);
   const [ketQua, setKetQua] = useState<KetQuaBaoTri | null>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [xacNhan, setXacNhan] = useState<{
+    item: LichBaoTriItem;
+    trangThai: "hoan_thanh" | "da_huy";
+  } | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const sanMap = new Map(cacSan.map((s) => [s.id, s]));
@@ -84,7 +91,8 @@ export function BaoTriPanel({
         soTuanLap,
         chiPhi,
       });
-      setKetQua(res);
+      setKetQua(res.luotAnhHuong && res.luotAnhHuong.length > 0 ? res : null);
+      setToast({ ok: res.ok, msg: res.thongBao });
       if (res.ok) {
         setMoTa("");
       }
@@ -95,9 +103,11 @@ export function BaoTriPanel({
     id: string,
     trangThai: "len_lich" | "dang_thuc_hien" | "hoan_thanh" | "da_huy",
   ) {
+    setXacNhan(null);
     startTransition(async () => {
       const res = await capNhatTrangThaiBaoTriAction(id, trangThai);
-      setKetQua(res);
+      setKetQua(null);
+      setToast({ ok: res.ok, msg: res.thongBao });
     });
   }
 
@@ -111,14 +121,22 @@ export function BaoTriPanel({
         <div className="p-5">
           {ketQua ? (
             <div
-              role={ketQua.ok ? "status" : "alert"}
               className={`mb-4 rounded-[var(--radius-control)] border p-4 text-sm ${
                 ketQua.ok
                   ? "border-[var(--emerald-line)] bg-[var(--emerald-tint)] text-[var(--emerald-ink)]"
                   : "border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] text-[var(--status-crimson)]"
               }`}
             >
-              <p className="font-semibold">{ketQua.thongBao}</p>
+              <div className="flex items-start justify-between gap-2">
+                <p className="font-semibold">{ketQua.thongBao}</p>
+                <button
+                  type="button"
+                  onClick={() => setKetQua(null)}
+                  className="shrink-0 text-xs font-semibold underline cursor-pointer"
+                >
+                  Đóng
+                </button>
+              </div>
               {ketQua.luotAnhHuong && ketQua.luotAnhHuong.length > 0 ? (
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-xs">
                   {ketQua.luotAnhHuong.map((item) => (
@@ -344,7 +362,7 @@ export function BaoTriPanel({
                           <button
                             type="button"
                             disabled={isPending}
-                            onClick={() => handleCapNhat(item.id, "hoan_thanh")}
+                            onClick={() => setXacNhan({ item, trangThai: "hoan_thanh" })}
                             className={buttonClasses({ variant: "accent", size: "sm" })}
                           >
                             Hoàn thành
@@ -352,7 +370,7 @@ export function BaoTriPanel({
                           <button
                             type="button"
                             disabled={isPending}
-                            onClick={() => handleCapNhat(item.id, "da_huy")}
+                            onClick={() => setXacNhan({ item, trangThai: "da_huy" })}
                             className={buttonClasses({
                               variant: "secondary",
                               size: "sm",
@@ -381,6 +399,29 @@ export function BaoTriPanel({
           </table>
         </div>
       </Panel>
+
+      <ToastNotice thongBao={toast} onClose={() => setToast(null)} />
+
+      <ConfirmDialog
+        open={Boolean(xacNhan)}
+        title={
+          xacNhan?.trangThai === "da_huy" ? "Hủy lịch bảo trì?" : "Xác nhận hoàn thành bảo trì?"
+        }
+        description={
+          xacNhan
+            ? xacNhan.trangThai === "da_huy"
+              ? `Hủy lịch bảo trì ${xacNhan.item.ma_bao_tri} (${xacNhan.item.mo_ta})? Khung giờ sân sẽ được mở lại cho đặt mới.`
+              : `Đánh dấu lịch bảo trì ${xacNhan.item.ma_bao_tri} đã hoàn thành và mở lại khung giờ sân?`
+            : ""
+        }
+        confirmLabel={xacNhan?.trangThai === "da_huy" ? "Xác nhận hủy" : "Xác nhận hoàn thành"}
+        tone={xacNhan?.trangThai === "da_huy" ? "danger" : "primary"}
+        isPending={isPending}
+        onCancel={() => setXacNhan(null)}
+        onConfirm={() => {
+          if (xacNhan) handleCapNhat(xacNhan.item.id, xacNhan.trangThai);
+        }}
+      />
     </div>
   );
 }

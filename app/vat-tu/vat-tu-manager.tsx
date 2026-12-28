@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ToastNotice, type ToastMessage } from "@/components/ui/toast";
 import type { MucDoHuHong } from "@/domain/den-bu-dung-cu";
 import { nhanTraDungCuAction } from "@/lib/hoa-don/actions";
 import {
@@ -48,9 +50,10 @@ export function VatTuManager({
 }: VatTuManagerProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [loi, setLoi] = useState<string | null>(null);
-  const [thongBao, setThongBao] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
   const [huHongTarget, setHuHongTarget] = useState<PhieuThueDangMoRow | null>(null);
+  const [xacNhanTra, setXacNhanTra] = useState<{ phieuThueId: string; maDat: string } | null>(null);
+  const [xacNhanDuyetId, setXacNhanDuyetId] = useState<string | null>(null);
 
   function handleLapPhieu(
     payload: {
@@ -62,23 +65,20 @@ export function VatTuManager({
     },
     onSuccess: () => void,
   ) {
-    setLoi(null);
-    setThongBao(null);
     startTransition(async () => {
       const kq = await lapPhieuKhoAction(payload);
       if (!kq.ok) {
-        setLoi(kq.thongBao);
+        setToast({ ok: false, msg: kq.thongBao });
         return;
       }
-      setThongBao(`Đã lập phiếu ${kq.maPhieu} thành công.`);
+      setToast({ ok: true, msg: `Đã lập phiếu ${kq.maPhieu} thành công.` });
       onSuccess();
       router.refresh();
     });
   }
 
-  function handleNhanTra(phieuThueId: string, maDat: string) {
-    setLoi(null);
-    setThongBao(null);
+  function thucHienNhanTra(phieuThueId: string, maDat: string) {
+    setXacNhanTra(null);
     startTransition(async () => {
       const kq = await nhanTraDungCuAction({
         phieuThueId,
@@ -86,10 +86,10 @@ export function VatTuManager({
         hoanCoc: true,
       });
       if (!kq.ok) {
-        setLoi(kq.thongBao);
+        setToast({ ok: false, msg: kq.thongBao });
         return;
       }
-      setThongBao("Đã cập nhật trạng thái trả dụng cụ.");
+      setToast({ ok: true, msg: "Đã cập nhật trạng thái trả dụng cụ." });
       router.refresh();
     });
   }
@@ -103,15 +103,13 @@ export function VatTuManager({
     readonly lyDo: string;
     readonly bangChung: string;
   }) {
-    setLoi(null);
-    setThongBao(null);
     startTransition(async () => {
       const res = await xuLyHuHongDungCuAction(payload);
       if (!res.ok) {
-        setLoi(res.thongBao);
+        setToast({ ok: false, msg: res.thongBao });
         return;
       }
-      setThongBao(res.thongBao);
+      setToast({ ok: true, msg: res.thongBao });
       setHuHongTarget(null);
       router.refresh();
     });
@@ -125,50 +123,32 @@ export function VatTuManager({
     },
     onSuccess: () => void,
   ) {
-    setLoi(null);
-    setThongBao(null);
     startTransition(async () => {
       const res = await taoYeuCauBoSungKhoAction(payload);
       if (!res.ok) {
-        setLoi(res.thongBao);
+        setToast({ ok: false, msg: res.thongBao });
         return;
       }
-      setThongBao(res.thongBao);
+      setToast({ ok: true, msg: res.thongBao });
       onSuccess();
       router.refresh();
     });
   }
 
-  function handleDuyetYeuCau(yeuCauId: string) {
-    setLoi(null);
-    setThongBao(null);
+  function thucHienDuyetYeuCau(yeuCauId: string) {
+    setXacNhanDuyetId(null);
     startTransition(async () => {
       const res = await capNhatYeuCauBoSungAction({
         yeuCauId,
         trangThai: "da_duyet",
       });
-      if (res.ok) setThongBao(res.thongBao);
-      else setLoi(res.thongBao);
+      setToast({ ok: res.ok, msg: res.thongBao });
       router.refresh();
     });
   }
 
   return (
     <div className="space-y-6">
-      {loi ? (
-        <div
-          role="alert"
-          className="rounded-[var(--radius-panel)] border border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] px-4 py-3 text-sm text-[var(--status-crimson)]"
-        >
-          {loi}
-        </div>
-      ) : null}
-      {thongBao ? (
-        <div className="rounded-[var(--radius-panel)] border border-[var(--emerald-line)] bg-[var(--emerald-tint)] px-4 py-3 text-sm text-[var(--emerald-ink)]">
-          {thongBao}
-        </div>
-      ) : null}
-
       <PhieuKhoForm matHang={matHang} isPending={isPending} onSubmit={handleLapPhieu} />
 
       <TonKhoTable matHang={matHang} />
@@ -188,7 +168,7 @@ export function VatTuManager({
         yeuCauBoSung={yeuCauBoSung}
         isPending={isPending}
         onCreate={handleTaoYeuCauBoSung}
-        onApprove={handleDuyetYeuCau}
+        onApprove={(id) => setXacNhanDuyetId(id)}
       />
 
       <BangPhuVatTu
@@ -196,8 +176,40 @@ export function VatTuManager({
         dangThue={dangThue}
         lichSuPhieu={lichSuPhieu}
         isPending={isPending}
-        onNhanTra={handleNhanTra}
+        onNhanTra={(phieuThueId, maDat) => setXacNhanTra({ phieuThueId, maDat })}
         onOpenHuHong={setHuHongTarget}
+      />
+
+      <ToastNotice thongBao={toast} onClose={() => setToast(null)} />
+
+      <ConfirmDialog
+        open={Boolean(xacNhanTra)}
+        title="Xác nhận nhận trả dụng cụ?"
+        description={
+          xacNhanTra
+            ? `Xác nhận khách của lượt đặt ${xacNhanTra.maDat} đã trả đủ dụng cụ nguyên vẹn và hoàn cọc dụng cụ?`
+            : ""
+        }
+        confirmLabel="Xác nhận nhận trả"
+        tone="primary"
+        isPending={isPending}
+        onCancel={() => setXacNhanTra(null)}
+        onConfirm={() => {
+          if (xacNhanTra) thucHienNhanTra(xacNhanTra.phieuThueId, xacNhanTra.maDat);
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(xacNhanDuyetId)}
+        title="Duyệt yêu cầu bổ sung kho?"
+        description="Xác nhận phê duyệt đề xuất nhập bổ sung vật tư này?"
+        confirmLabel="Xác nhận duyệt"
+        tone="primary"
+        isPending={isPending}
+        onCancel={() => setXacNhanDuyetId(null)}
+        onConfirm={() => {
+          if (xacNhanDuyetId) thucHienDuyetYeuCau(xacNhanDuyetId);
+        }}
       />
     </div>
   );

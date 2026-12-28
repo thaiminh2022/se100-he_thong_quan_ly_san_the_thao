@@ -133,8 +133,9 @@ test.describe("Milestone 3 — Luồng nghiệp vụ tích hợp trên Supabase 
     await page.getByRole("button", { name: "Lên lịch bảo trì" }).click();
     await expect(page.locator('[role="alert"]:not(#__next-route-announcer__)')).toBeVisible();
 
-    // Dọn dẹp lịch bảo trì vừa tạo
+    // Dọn dẹp lịch bảo trì vừa tạo (qua popup xác nhận)
     await dongBaoTri.getByRole("button", { name: "Hủy" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Xác nhận hủy" }).click();
     await expect(dongBaoTri).toContainText("Đã hủy");
 
     await page.goto("/quan-ly/khuyen-mai");

@@ -248,9 +248,11 @@ test.describe("Nghiệm thu Đặc tả P0 (T2, T4, T5, T6, T8, T10, T11, T13, T
       const dongYc = ownerPage.locator("tr", { hasText: maDatSom }).first();
       await expect(dongYc).toBeVisible();
       await dongYc.getByRole("button", { name: "Duyệt" }).click();
+      await ownerPage.getByRole("dialog").getByRole("button", { name: "Xác nhận duyệt" }).click();
       await expect(dongYc).toContainText("Đã duyệt");
       await dongYc.getByPlaceholder("Mã chứng từ / UNC").fill(`UNC-T6-${isMobile ? "M" : "D"}`);
       await dongYc.getByRole("button", { name: "Xác nhận Đã hoàn" }).click();
+      await ownerPage.getByRole("dialog").getByRole("button", { name: "Xác nhận đã hoàn" }).click();
       await expect(dongYc).toContainText("Đã hoàn");
 
       await page.reload();

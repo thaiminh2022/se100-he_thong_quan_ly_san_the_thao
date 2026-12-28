@@ -3,8 +3,10 @@
 import { useState, useTransition } from "react";
 import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FieldLabel, Input, Select } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
+import { ToastNotice, type ToastMessage } from "@/components/ui/toast";
 import { NHAN_HANG_HOI_VIEN, type HangHoiVien } from "@/domain/hoi-vien";
 import { dinhDangNgayVN, dinhDangTienVnd } from "@/lib/dat-san/types";
 import { duyetVoucherAction, taoVoucherAction } from "@/lib/khuyen-mai/actions";
@@ -51,7 +53,11 @@ export function KhuyenMaiPanel({
   const [soLuotToiDa, setSoLuotToiDa] = useState<string>("100");
   const [hieuLucTu, setHieuLucTu] = useState(ngayMacDinh);
   const [hetHanTu, setHetHanTu] = useState("");
-  const [thongBao, setThongBao] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [thongBao, setThongBao] = useState<ToastMessage | null>(null);
+  const [xacNhanVoucher, setXacNhanVoucher] = useState<{
+    voucher: VoucherItem;
+    trangThai: "da_duyet" | "tam_dung";
+  } | null>(null);
   const [isPending, startTransition] = useTransition();
 
   function handleTao(e: React.FormEvent) {
@@ -78,6 +84,7 @@ export function KhuyenMaiPanel({
   }
 
   function handleDuyet(id: string, trangThai: "da_duyet" | "tam_dung" | "het_han") {
+    setXacNhanVoucher(null);
     startTransition(async () => {
       const res = await duyetVoucherAction(id, trangThai);
       setThongBao({ ok: res.ok, msg: res.thongBao });
@@ -89,19 +96,6 @@ export function KhuyenMaiPanel({
       <Panel className="overflow-hidden">
         <PanelHeader title="Tạo voucher / khuyến mãi mới" />
         <div className="p-5">
-          {thongBao ? (
-            <div
-              role={thongBao.ok ? "status" : "alert"}
-              className={`mb-4 rounded-[var(--radius-control)] border px-4 py-2.5 text-sm ${
-                thongBao.ok
-                  ? "border-[var(--emerald-line)] bg-[var(--emerald-tint)] text-[var(--emerald-ink)]"
-                  : "border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] text-[var(--status-crimson)]"
-              }`}
-            >
-              {thongBao.msg}
-            </div>
-          ) : null}
-
           <form onSubmit={handleTao} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <FieldLabel htmlFor="vc-ma" className="sm:text-xs">
@@ -339,7 +333,7 @@ export function KhuyenMaiPanel({
                           <button
                             type="button"
                             disabled={isPending}
-                            onClick={() => handleDuyet(v.id, "da_duyet")}
+                            onClick={() => setXacNhanVoucher({ voucher: v, trangThai: "da_duyet" })}
                             className={buttonClasses({ variant: "accent", size: "sm" })}
                           >
                             Duyệt
@@ -349,7 +343,7 @@ export function KhuyenMaiPanel({
                           <button
                             type="button"
                             disabled={isPending}
-                            onClick={() => handleDuyet(v.id, "tam_dung")}
+                            onClick={() => setXacNhanVoucher({ voucher: v, trangThai: "tam_dung" })}
                             className={buttonClasses({ variant: "secondary", size: "sm" })}
                           >
                             Tạm dừng
@@ -374,6 +368,31 @@ export function KhuyenMaiPanel({
           </table>
         </div>
       </Panel>
+
+      <ToastNotice thongBao={thongBao} onClose={() => setThongBao(null)} />
+
+      <ConfirmDialog
+        open={Boolean(xacNhanVoucher)}
+        title={
+          xacNhanVoucher?.trangThai === "tam_dung" ? "Tạm dừng voucher?" : "Phê duyệt voucher?"
+        }
+        description={
+          xacNhanVoucher
+            ? xacNhanVoucher.trangThai === "tam_dung"
+              ? `Tạm dừng áp dụng mã ${xacNhanVoucher.voucher.ma_voucher}? Khách hàng sẽ không thể sử dụng mã này cho đến khi kích hoạt lại.`
+              : `Kích hoạt mã ${xacNhanVoucher.voucher.ma_voucher} (${xacNhanVoucher.voucher.ten_chuong_trinh}) để áp dụng cho hóa đơn?`
+            : ""
+        }
+        confirmLabel={
+          xacNhanVoucher?.trangThai === "tam_dung" ? "Xác nhận tạm dừng" : "Xác nhận duyệt"
+        }
+        tone={xacNhanVoucher?.trangThai === "tam_dung" ? "danger" : "primary"}
+        isPending={isPending}
+        onCancel={() => setXacNhanVoucher(null)}
+        onConfirm={() => {
+          if (xacNhanVoucher) handleDuyet(xacNhanVoucher.voucher.id, xacNhanVoucher.trangThai);
+        }}
+      />
     </div>
   );
 }

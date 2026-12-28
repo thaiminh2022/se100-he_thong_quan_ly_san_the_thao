@@ -12,6 +12,7 @@ export interface DashboardMetric {
   readonly value: string;
   readonly detail?: string;
   readonly accent?: "default" | "emerald" | "cobalt" | "crimson" | "amber";
+  readonly href?: string;
 }
 
 export interface DashboardActionItem {
@@ -145,24 +146,28 @@ export async function layDuLieuDashboardTheoVaiTro(
           value: dinhDangTienVnd(doanhThuHomNay),
           detail: "Tổng thu trừ hoàn trong ngày",
           accent: "emerald",
+          href: "/ke-toan",
         },
         {
           label: "Tình trạng mặt sân",
           value: sanStats.tongSan > 0 ? `${sanStats.sanTrong}/${sanStats.tongSan} trống` : "—",
           detail: `${sanStats.sanDangDung} đang dùng · ${sanStats.sanBaoTri} bảo trì`,
           accent: "cobalt",
+          href: "/quan-ly/san",
         },
         {
           label: "Chờ hoàn tiền",
           value: String(choHoanRes.count ?? 0),
           detail: "Yêu cầu cần duyệt hoàn cọc",
           accent: (choHoanRes.count ?? 0) > 0 ? "amber" : "default",
+          href: "/quan-ly/hoan-tien",
         },
         {
           label: "Sự cố đang mở",
           value: String(soSuCoDangMo),
           detail: "Ticket chờ kỹ thuật / đóng sân",
           accent: soSuCoDangMo > 0 ? "crimson" : "default",
+          href: "/su-co",
         },
       ],
       nhiemVuUuTien: nhiemVu,
@@ -242,24 +247,28 @@ export async function layDuLieuDashboardTheoVaiTro(
             ? `Mở lúc ${dinhDangGioVN(caDangMo.thoi_diem_mo)}`
             : "Cần mở ca trước khi thu tiền",
           accent: caDangMo ? "emerald" : "amber",
+          href: "/le-tan/ca-lam",
         },
         {
           label: "Lượt đặt đang chờ",
           value: String(tongLuotCho),
           detail: `${sanStats.sanTrong}/${sanStats.tongSan} sân đang trống`,
           accent: "cobalt",
+          href: "/le-tan/hom-nay",
         },
         {
           label: "Chờ thu tiền / cọc",
           value: String(choThanhToan),
           detail: "Lượt chưa thu đủ hôm nay",
           accent: choThanhToan > 0 ? "amber" : "default",
+          href: "/le-tan/hom-nay",
         },
         {
           label: "Thông báo chưa đọc",
           value: String(tbRes.count ?? 0),
           detail: "Cảnh báo đặt mới & sự cố",
           accent: (tbRes.count ?? 0) > 0 ? "crimson" : "default",
+          href: "/su-co",
         },
       ],
       nhiemVuUuTien: luotHomNay.slice(0, 6).map((ld) => {
@@ -348,24 +357,28 @@ export async function layDuLieuDashboardTheoVaiTro(
           value: dinhDangTienVnd(thuHomNay),
           detail: "Giao dịch thành công trong ngày",
           accent: "emerald",
+          href: "/ke-toan?tab=so-cai",
         },
         {
           label: "Công nợ khách cố định",
           value: dinhDangTienVnd(tongCongNo),
           detail: `${soLuotNo} lượt chưa tất toán`,
           accent: tongCongNo > 0 ? "amber" : "default",
+          href: "/ke-toan?tab=cong-no-ca",
         },
         {
           label: "Chờ hoàn tiền",
           value: String(choHoanRes.count ?? 0),
           detail: "Yêu cầu chờ giải ngân",
           accent: (choHoanRes.count ?? 0) > 0 ? "crimson" : "default",
+          href: "/quan-ly/hoan-tien",
         },
         {
           label: "Ca đã chốt",
           value: String(caChoDoiSoatRes.count ?? 0),
           detail: "Sẵn sàng kiểm tra đối soát",
           accent: "cobalt",
+          href: "/ke-toan?tab=cong-no-ca",
         },
       ],
       nhiemVuUuTien: gdList.slice(0, 6).map((g) => ({
@@ -419,24 +432,28 @@ export async function layDuLieuDashboardTheoVaiTro(
           value: String(sapHet.length),
           detail: `Trên tổng ${hangHoa.length} mặt hàng kho`,
           accent: sapHet.length > 0 ? "crimson" : "emerald",
+          href: "/vat-tu",
         },
         {
           label: "Đang cho thuê",
           value: String(thueRes.count ?? 0),
           detail: "Phiếu thuê dụng cụ chưa trả",
           accent: "cobalt",
+          href: "/vat-tu",
         },
         {
           label: "Đề xuất nhập kho",
           value: String(soYeuCauCho),
           detail: "Phiếu bổ sung đang chờ duyệt",
           accent: soYeuCauCho > 0 ? "amber" : "default",
+          href: "/vat-tu",
         },
         {
           label: "Tổng danh mục kho",
           value: String(hangHoa.length),
           detail: "Đồ uống F&B & dụng cụ cho thuê",
           accent: "default",
+          href: "/vat-tu",
         },
       ],
       nhiemVuUuTien: sapHet.slice(0, 6).map((h) => ({
@@ -496,23 +513,27 @@ export async function layDuLieuDashboardTheoVaiTro(
         value: String(soNhiemVuCho),
         detail: "Chưa làm hoặc đang thực hiện",
         accent: soNhiemVuCho > 0 ? "amber" : "emerald",
+        href: "/ve-sinh",
       },
       {
         label: "Sân sẵn sàng",
         value: sanStats.tongSan > 0 ? `${sanStats.sanTrong}/${sanStats.tongSan}` : "—",
         detail: `${sanStats.sanDangDung} sân đang sử dụng`,
         accent: "emerald",
+        href: "/ve-sinh",
       },
       {
         label: "Sân đang bảo trì",
         value: String(sanStats.sanBaoTri),
         accent: sanStats.sanBaoTri > 0 ? "crimson" : "default",
+        href: "/ve-sinh",
       },
       {
         label: "Tổng số sân",
         value: String(sanStats.tongSan),
         detail: "Cầu lông · Pickleball · Tennis",
         accent: "default",
+        href: "/ve-sinh",
       },
     ],
     nhiemVuUuTien: nhiemVuList.map((nv) => {
