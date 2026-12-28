@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FieldLabel, Input } from "@/components/ui/field";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { NHAN_HANG_HOI_VIEN, type HangHoiVien } from "@/domain/hoi-vien";
@@ -51,6 +52,7 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
   const [dongYQuangBa, setDongYQuangBa] = useState(khachHang.dong_y_quang_ba);
   const [dongYNhacLich, setDongYNhacLich] = useState(khachHang.dong_y_nhac_lich);
   const [lyDoXoa, setLyDoXoa] = useState("");
+  const [moXacNhanXoa, setMoXacNhanXoa] = useState(false);
   const [thongBao, setThongBao] = useState<{ ok: boolean; msg: string } | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -73,6 +75,7 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
         loaiYeuCau,
         lyDo: lyDoXoa,
       });
+      setMoXacNhanXoa(false);
       setThongBao({ ok: res.ok, msg: res.thongBao });
       if (res.ok) setLyDoXoa("");
     });
@@ -214,7 +217,7 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
             <button
               type="button"
               disabled={isPending}
-              onClick={() => handleGuiYeuCau("xoa_du_lieu")}
+              onClick={() => setMoXacNhanXoa(true)}
               className={buttonClasses({
                 variant: "secondary",
                 className:
@@ -274,6 +277,18 @@ export function TaiKhoanPanel({ khachHang, soCaiDiem, yeuCauDuLieu }: HoSoKhachH
           )}
         </div>
       </Panel>
+
+      <ConfirmDialog
+        open={moXacNhanXoa}
+        title="Xác nhận gửi yêu cầu xóa dữ liệu cá nhân"
+        description="Khi Chủ trung tâm phê duyệt, thông tin định danh cá nhân của bạn sẽ được ẩn danh vĩnh viễn (giao dịch thanh toán và nhật ký kiểm toán vẫn được lưu theo quy định kế toán). Bạn chắc chắn muốn gửi yêu cầu?"
+        confirmLabel="Gửi yêu cầu xóa"
+        cancelLabel="Hủy"
+        tone="danger"
+        isPending={isPending}
+        onConfirm={() => handleGuiYeuCau("xoa_du_lieu")}
+        onCancel={() => setMoXacNhanXoa(false)}
+      />
     </div>
   );
 }

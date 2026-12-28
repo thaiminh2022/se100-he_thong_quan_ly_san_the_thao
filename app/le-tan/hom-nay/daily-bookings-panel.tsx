@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ListSearchBar, khopTuKhoa } from "@/components/ui/list-search-bar";
 import { Panel } from "@/components/ui/panel";
 import { ThongBaoCoLink } from "@/components/ui/toast";
@@ -63,6 +64,7 @@ export function DailyBookingsPanel({
   const [thongBao, setThongBao] = useState<string | null>(null);
   const [tuKhoa, setTuKhoa] = useState("");
   const [locTrangThai, setLocTrangThai] = useState("tat_ca");
+  const [itemChoCheckOut, setItemChoCheckOut] = useState<LuotDatTrongNgayItem | null>(null);
 
   const danhSachLoc = danhSach.filter((item) => {
     if (locTrangThai !== "tat_ca" && item.trang_thai !== locTrangThai) return false;
@@ -96,6 +98,7 @@ export function DailyBookingsPanel({
     setThongBao(null);
     startTransition(async () => {
       const kq = await checkOutLuotDatAction(item.id, item.ma_dat);
+      setItemChoCheckOut(null);
       if (!kq.ok) {
         setLoi(kq.thongBao);
         return;
@@ -257,7 +260,7 @@ export function DailyBookingsPanel({
                           <button
                             type="button"
                             disabled={isPending}
-                            onClick={() => handleCheckOut(item)}
+                            onClick={() => setItemChoCheckOut(item)}
                             className={buttonClasses({ variant: "forest", size: "sm" })}
                           >
                             Check-out &amp; Chốt
@@ -291,6 +294,20 @@ export function DailyBookingsPanel({
           </table>
         </div>
       </Panel>
+
+      <ConfirmDialog
+        open={Boolean(itemChoCheckOut)}
+        title="Xác nhận Check-out & Chốt hóa đơn"
+        description={`Bạn chắc chắn muốn check-out lượt ${itemChoCheckOut?.ma_dat ?? ""} (${itemChoCheckOut?.san?.ma_san ?? "Sân"}) và chuyển sang màn hình chốt hóa đơn?`}
+        confirmLabel="Xác nhận Check-out"
+        cancelLabel="Quay lại"
+        tone="primary"
+        isPending={isPending}
+        onConfirm={() => {
+          if (itemChoCheckOut) handleCheckOut(itemChoCheckOut);
+        }}
+        onCancel={() => setItemChoCheckOut(null)}
+      />
     </div>
   );
 }
