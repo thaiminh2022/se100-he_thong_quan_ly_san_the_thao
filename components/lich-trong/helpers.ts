@@ -6,22 +6,22 @@ export const MAU_SLOT: Record<
   { readonly bg: string; readonly nhan: string; readonly ngan: string }
 > = {
   trong: {
-    bg: "border-[var(--emerald-line)] bg-[var(--emerald-tint)] text-[var(--emerald-ink)] hover:bg-[var(--emerald-line)]",
+    bg: "border-[var(--emerald-line)] bg-[var(--emerald-tint)]/80 hover:border-[var(--emerald-accent)] hover:bg-[var(--emerald-line)]/70",
     nhan: "Trống",
     ngan: "Trống",
   },
   dang_giu_cho: {
-    bg: "border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] text-[var(--status-amber)]",
+    bg: "border-[var(--status-amber-line)] bg-[var(--status-amber-tint)]",
     nhan: "Đang giữ chỗ",
     ngan: "Giữ chỗ",
   },
   da_dat: {
-    bg: "border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)] text-[var(--status-crimson)]",
+    bg: "border-[var(--status-crimson-line)] bg-[var(--status-crimson-tint)]",
     nhan: "Đã đặt",
     ngan: "Đã đặt",
   },
   bao_tri: {
-    bg: "border-[var(--border-control)] bg-[var(--bg-subtle)] text-[var(--ink-muted)]",
+    bg: "border-[var(--border-control)] bg-[var(--bg-subtle)] [background-image:repeating-linear-gradient(-45deg,transparent,transparent_4px,rgba(93,107,99,0.18)_4px,rgba(93,107,99,0.18)_8px)]",
     nhan: "Bảo trì",
     ngan: "Bảo trì",
   },

@@ -261,7 +261,7 @@ export function SlotMatrixTable({
                   if (cu) cu.tabIndex = -1;
                   nut.tabIndex = 0;
                 }}
-                aria-label={`Lịch sân ${dinhDangNgayVN(ngay)} (giờ Việt Nam)`}
+                aria-label={`Lịch sân ${dinhDangNgayVN(ngay)}`}
                 className="min-w-full border-separate border-spacing-0 text-xs [&_td]:border-b [&_th]:border-b"
               >
                 <caption id="huong-dan-ban-phim" className="sr-only">
@@ -299,12 +299,12 @@ export function SlotMatrixTable({
           </div>
         )}
         {!loiTaiLich && coLichMoCua && cacMocPhut.length > 0 && sanLoc.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 px-3 py-2.5 text-xs font-medium text-[var(--ink-secondary)] sm:hidden">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 px-4 py-3 text-xs font-medium text-[var(--ink-secondary)] sm:px-5">
             {(["trong", "dang_giu_cho", "da_dat", "bao_tri"] as const).map((tt) => (
               <span key={tt} className="inline-flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className={`inline-block h-3.5 w-3.5 rounded-[var(--radius-slot)] border ${MAU_SLOT[tt].bg}`}
+                  className={`inline-block h-4 w-4 rounded-[var(--radius-slot)] border ${MAU_SLOT[tt].bg}`}
                 />
                 {MAU_SLOT[tt].nhan}
               </span>
@@ -312,14 +312,24 @@ export function SlotMatrixTable({
             <span className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className="inline-block h-3.5 w-3.5 rounded-[var(--radius-slot)] border border-[var(--forest-deep)] bg-[var(--forest-primary)]"
-              />
+                className="inline-flex h-4 w-4 items-center justify-center rounded-[var(--radius-slot)] border border-[var(--forest-deep)] bg-[var(--forest-primary)] text-[var(--bg-surface)]"
+              >
+                <svg width="10" height="10" viewBox="0 0 16 16" fill="none">
+                  <path
+                    d="M3.5 8.5 6.5 11.5 12.5 4.5"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
               Đang chọn
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className="inline-block h-3.5 w-3.5 rounded-[var(--radius-slot)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
+                className="inline-block h-4 w-4 rounded-[var(--radius-slot)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/65 opacity-60"
               />
               Đã qua giờ
             </span>

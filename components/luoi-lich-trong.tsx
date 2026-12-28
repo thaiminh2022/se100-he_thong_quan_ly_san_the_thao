@@ -408,11 +408,33 @@ export function LuoiLichTrong({
       const buoc = thamSo.buocThoiGianPhut;
       const lichCuaSan = lichTheoSan.get(san.id) ?? [];
 
+      // Nhấn lại vào ô đang được chọn -> bỏ chọn hoặc thu gọn khoảng chọn
       if (
         sanIdChon === san.id &&
         tuPhutChon !== null &&
         denPhutChon !== null &&
-        phut > tuPhutChon
+        phut >= tuPhutChon &&
+        phut < denPhutChon
+      ) {
+        if (phut === tuPhutChon || denPhutChon - tuPhutChon <= buoc) {
+          setSanIdChon("");
+          setTuPhutChon(null);
+          setDenPhutChon(null);
+          return;
+        }
+        if (phut === denPhutChon - buoc) {
+          setDenPhutChon(phut);
+          return;
+        }
+        setDenPhutChon(phut + buoc);
+        return;
+      }
+
+      if (
+        sanIdChon === san.id &&
+        tuPhutChon !== null &&
+        denPhutChon !== null &&
+        phut >= denPhutChon
       ) {
         const denMoi = phut + buoc;
         if (
@@ -702,15 +724,31 @@ export function LuoiLichTrong({
                         data-testid={`slot-${san.ma_san}-${dinhDangPhut(phut)}`}
                         data-trang-thai={trangThai}
                         aria-pressed={dangDuocChon}
-                        aria-label={`${san.ma_san} ${nhanGio} ${mau.nhan}`}
-                        title={`${san.ma_san} (${nhanGio}): ${mau.nhan}`}
-                        className={`min-h-11 sm:min-h-0 scroll-mb-28 xl:scroll-mb-0 w-full cursor-pointer rounded-[var(--radius-slot)] border px-1 py-2 text-xs font-semibold transition-colors ${
+                        aria-label={`${san.ma_san} ${nhanGio} ${dangDuocChon ? "Đang chọn" : mau.nhan}`}
+                        title={`${san.ma_san} (${nhanGio}): ${dangDuocChon ? "Đang chọn – nhấn để bỏ chọn" : mau.nhan}`}
+                        className={`flex h-11 sm:h-8 scroll-mb-28 xl:scroll-mb-0 w-full cursor-pointer items-center justify-center rounded-[var(--radius-slot)] border transition-colors ${
                           dangDuocChon
                             ? "border-[var(--forest-deep)] bg-[var(--forest-primary)] text-[var(--bg-surface)] ring-2 ring-[var(--emerald-bright)]/60"
                             : mau.bg
                         }`}
                       >
-                        {dangDuocChon ? "Chọn" : mau.ngan}
+                        {dangDuocChon ? (
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M3.5 8.5 6.5 11.5 12.5 4.5"
+                              stroke="currentColor"
+                              strokeWidth="2.2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        ) : null}
                       </button>
                     ) : (
                       <span
@@ -722,14 +760,12 @@ export function LuoiLichTrong({
                         title={`${san.ma_san} (${nhanGio}): ${
                           daQuaGio && trangThai === "trong" ? "Đã qua giờ" : mau.nhan
                         }`}
-                        className={`block w-full rounded-[var(--radius-slot)] border px-1 py-2 text-xs font-medium ${
+                        className={`block h-11 sm:h-8 w-full rounded-[var(--radius-slot)] border ${
                           daQuaGio && trangThai === "trong"
-                            ? "border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--ink-secondary)]"
+                            ? "border-[var(--border-hairline)] bg-[var(--bg-subtle)]/65 opacity-60"
                             : mau.bg
                         }`}
-                      >
-                        {daQuaGio && trangThai === "trong" ? "Qua" : mau.ngan}
-                      </span>
+                      />
                     )}
                   </td>
                 );
