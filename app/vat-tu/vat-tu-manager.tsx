@@ -222,7 +222,7 @@ export function VatTuManager({
           xacNhanYeuCau?.trangThai === "tu_choi"
             ? "Từ chối đề xuất nhập bổ sung vật tư này? Thao tác không thể hoàn tác."
             : xacNhanYeuCau?.trangThai === "da_nhap_kho"
-              ? "Đánh dấu đề xuất bổ sung này đã hoàn tất nhập hàng vào kho?"
+              ? "Đánh dấu đề xuất bổ sung này đã hoàn tất, tự động lập phiếu nhập kho và cộng số lượng vào tồn kho?"
               : "Xác nhận phê duyệt đề xuất nhập bổ sung vật tư này?"
         }
         confirmLabel={
