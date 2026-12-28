@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { StatusBadge } from "@/components/ui/badge";
@@ -123,7 +124,7 @@ function OpeningHoursFallback() {
 export default function GioiThieuPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
-      <header className="max-w-xl space-y-3">
+      <header className="max-w-2xl space-y-3">
         <p className="text-sm font-semibold text-[var(--emerald-ink)]">Về trung tâm</p>
         <h1 className="text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
           Trung tâm Thể thao Đa sân Fastfield
@@ -135,8 +136,35 @@ export default function GioiThieuPage() {
         </p>
       </header>
 
+      <Panel className="overflow-hidden">
+        <div className="relative aspect-[16/9] max-h-[420px] w-full bg-[var(--forest-primary)]">
+          <Image
+            src="/images/khong-gian-san.webp"
+            alt="Toàn cảnh không gian cụm sân thể thao Fastfield"
+            fill
+            priority
+            sizes="(min-width: 1280px) 1216px, 100vw"
+            className="object-cover"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+          <p className="absolute bottom-4 left-5 right-5 text-sm font-semibold text-white">
+            Khu liên hợp thể thao đa môn — Sân Cầu lông trong nhà, Pickleball có mái che &amp;
+            Tennis ngoài trời
+          </p>
+        </div>
+      </Panel>
+
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <Panel className="overflow-hidden">
+          <div className="relative aspect-[3/2] max-h-56 w-full bg-[var(--bg-subtle)]">
+            <Image
+              src="/images/tien-ich-quay.webp"
+              alt="Quầy lễ tân và dịch vụ hỗ trợ tại Fastfield"
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+            />
+          </div>
           <PanelHeader title="Thông tin địa chỉ & Liên hệ" />
 
           <div className="space-y-6 p-6">
