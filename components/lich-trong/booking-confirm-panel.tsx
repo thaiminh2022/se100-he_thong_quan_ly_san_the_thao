@@ -387,8 +387,7 @@ export function BookingConfirmPanel({
                         target="_blank"
                         className="font-semibold text-[var(--forest-primary)] underline hover:text-[var(--emerald-accent)]"
                       >
-                        Điều khoản sử dụng{" "}
-                        <span className="whitespace-nowrap">({thamSo.phienBanDieuKhoan})</span>
+                        Điều khoản sử dụng
                       </Link>
                       .
                     </span>

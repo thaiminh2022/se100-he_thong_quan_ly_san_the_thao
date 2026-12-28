@@ -223,7 +223,7 @@ export default function QuyDinhPage() {
           href="/dieu-khoan"
           className="inline-flex min-h-11 items-center text-[var(--emerald-ink)] hover:underline sm:min-h-9"
         >
-          Xem Điều khoản sử dụng (v1.0-2026-12-01) →
+          Xem Điều khoản sử dụng →
         </Link>
         <Link
           href="/chinh-sach-bao-mat"
