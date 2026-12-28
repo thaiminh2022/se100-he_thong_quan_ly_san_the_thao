@@ -48,6 +48,7 @@ export interface PhieuBaoHongRow {
   readonly muc_den_de_xuat: number;
   readonly muc_den_xac_nhan: number;
   readonly ly_do: string;
+  readonly trang_thai: string;
   readonly anh_dinh_kem?: readonly string[];
   readonly created_at: string;
   readonly ten_hang: string;

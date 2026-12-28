@@ -1,3 +1,4 @@
+import { StatusBadge, type BadgeTone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { ImageAttachmentGallery } from "@/components/ui/image-attachment-picker";
 import { Panel, PanelHeader } from "@/components/ui/panel";
@@ -18,6 +19,15 @@ const NHAN_MUC_DO_BAO_HONG: Record<string, string> = {
   nhe: "Nhẹ",
   nang: "Nặng",
   mat: "Mất",
+};
+
+const NHAN_TRANG_THAI_BAO_HONG: Record<
+  string,
+  { readonly label: string; readonly tone: BadgeTone }
+> = {
+  cho_xac_nhan: { label: "Chờ xác nhận", tone: "amber" },
+  da_xac_nhan: { label: "Đã xác nhận đền", tone: "cobalt" },
+  da_dong: { label: "Đã đóng", tone: "emerald" },
 };
 
 interface BangPhuVatTuProps {
@@ -62,36 +72,55 @@ export function BangPhuVatTu({
                     Xác nhận đền
                   </th>
                   <th scope="col" className="px-4 py-2.5">
+                    Trạng thái
+                  </th>
+                  <th scope="col" className="px-4 py-2.5">
                     Lý do
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-hairline)]">
-                {phieuBaoHong.map((bh) => (
-                  <tr key={bh.id}>
-                    <td className="px-4 py-2.5 font-ledger font-semibold text-[var(--ink-primary)]">
-                      {bh.ma_phieu}
-                    </td>
-                    <td className="px-4 py-2.5">
-                      {bh.ten_hang} × <span className="font-ledger">{bh.so_luong}</span> (
-                      <span className="font-ledger">{bh.ma_dat}</span>)
-                    </td>
-                    <td className="px-4 py-2.5 text-[var(--ink-secondary)]">
-                      {NHAN_TINH_TRANG_BAO_HONG[bh.tinh_trang] ?? bh.tinh_trang} (
-                      {NHAN_MUC_DO_BAO_HONG[bh.muc_do_hu_hong] ?? bh.muc_do_hu_hong})
-                    </td>
-                    <td className="px-4 py-2.5 text-right font-ledger">
-                      {dinhDangTienVnd(bh.muc_den_de_xuat)}
-                    </td>
-                    <td className="px-4 py-2.5 text-right font-ledger font-semibold text-[var(--status-crimson)]">
-                      {dinhDangTienVnd(bh.muc_den_xac_nhan)}
-                    </td>
-                    <td className="px-4 py-2.5 text-[var(--ink-secondary)]">
-                      <p>{bh.ly_do}</p>
-                      <ImageAttachmentGallery urls={bh.anh_dinh_kem} />
-                    </td>
-                  </tr>
-                ))}
+                {phieuBaoHong.map((bh) => {
+                  const ttBh = NHAN_TRANG_THAI_BAO_HONG[bh.trang_thai] ?? {
+                    label: bh.trang_thai,
+                    tone: "neutral" as BadgeTone,
+                  };
+                  return (
+                    <tr key={bh.id}>
+                      <td className="px-4 py-2.5">
+                        <p className="font-ledger font-semibold text-[var(--ink-primary)]">
+                          {bh.ma_phieu}
+                        </p>
+                        <p className="font-ledger text-[11px] text-[var(--ink-muted)]">
+                          {dinhDangNgayGioVN(bh.created_at)}
+                        </p>
+                      </td>
+                      <td className="px-4 py-2.5">
+                        {bh.ten_hang} × <span className="font-ledger">{bh.so_luong}</span> (
+                        <span className="font-ledger">{bh.ma_dat}</span>)
+                      </td>
+                      <td className="px-4 py-2.5 text-[var(--ink-secondary)]">
+                        {NHAN_TINH_TRANG_BAO_HONG[bh.tinh_trang] ?? bh.tinh_trang} (
+                        {NHAN_MUC_DO_BAO_HONG[bh.muc_do_hu_hong] ?? bh.muc_do_hu_hong})
+                      </td>
+                      <td className="px-4 py-2.5 text-right font-ledger">
+                        {dinhDangTienVnd(bh.muc_den_de_xuat)}
+                      </td>
+                      <td className="px-4 py-2.5 text-right font-ledger font-semibold text-[var(--status-crimson)]">
+                        {dinhDangTienVnd(bh.muc_den_xac_nhan)}
+                      </td>
+                      <td className="px-4 py-2.5 whitespace-nowrap">
+                        <StatusBadge tone={ttBh.tone} dot>
+                          {ttBh.label}
+                        </StatusBadge>
+                      </td>
+                      <td className="px-4 py-2.5 text-[var(--ink-secondary)]">
+                        <p>{bh.ly_do}</p>
+                        <ImageAttachmentGallery urls={bh.anh_dinh_kem} />
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
