@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 async function GiaiDauNoiDung() {
   const [nguoiDung, supabase] = await Promise.all([layNguoiDungHienTai(), createClient()]);
 
-  const [{ data: giaiRows }, { data: dkRows }] = await Promise.all([
+  const [{ data: giaiRows }, { data: dkRows }, { data: khRow }] = await Promise.all([
     supabase
       .from("giai_dau")
       .select(
@@ -33,6 +33,13 @@ async function GiaiDauNoiDung() {
           .select("id, giai_dau_id, ten_doi_hoac_vdv, trang_thai_thanh_toan, so_tien_da_thu")
           .eq("khach_hang_id", nguoiDung.khachHangId)
       : Promise.resolve({ data: [] }),
+    nguoiDung?.loai === "khach_hang" && nguoiDung.khachHangId
+      ? supabase
+          .from("khach_hang")
+          .select("so_dien_thoai")
+          .eq("id", nguoiDung.khachHangId)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
 
   return (
@@ -40,6 +47,9 @@ async function GiaiDauNoiDung() {
       danhSachGiai={(giaiRows ?? []) as unknown as readonly GiaiDauPublicItem[]}
       dangKyCuaToi={(dkRows ?? []) as unknown as readonly DangKyCuaToiItem[]}
       laKhachHang={nguoiDung?.loai === "khach_hang"}
+      daDangNhap={Boolean(nguoiDung)}
+      hoTenMacDinh={nguoiDung?.loai === "khach_hang" ? nguoiDung.hoTen : ""}
+      soDienThoaiMacDinh={typeof khRow?.so_dien_thoai === "string" ? khRow.so_dien_thoai : ""}
     />
   );
 }
@@ -81,8 +91,7 @@ export default function GiaiDauPage() {
                 Giải đấu thể thao &amp; Đăng ký tham gia
               </h1>
               <p className="text-sm text-[var(--forest-text)]">
-                Đăng ký tham gia giải đấu trực tuyến và thanh toán lệ phí thử nghiệm. Lịch thi đấu
-                giải dùng chung cơ chế khóa sân chống trùng với lịch đặt sân thường.
+                Đăng ký tham gia giải đấu trực tuyến và thanh toán lệ phí thử nghiệm.
               </p>
             </div>
           </div>

@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { Select } from "@/components/ui/field";
 import { NHAN_MON, dinhDangNgayVN, dinhDangTienVnd, type LoaiMon } from "@/lib/dat-san/types";
 import { dangKyGiaiDauAction, thuLePhiGiaiDauGiaLapAction } from "@/lib/giai-dau/actions";
 
@@ -28,16 +30,31 @@ export interface DangKyCuaToiItem {
   readonly so_tien_da_thu: number;
 }
 
+function lamSachMoTaGiai(moTa: string | null): string {
+  if (!moTa) return "";
+  return moTa
+    .replace(/,?\s*dữ liệu mẫu\.?/gi, "")
+    .trim()
+    .replace(/,\s*$/, "");
+}
+
 export function GiaiDauPublicPanel({
   danhSachGiai,
   dangKyCuaToi,
   laKhachHang,
+  daDangNhap,
+  hoTenMacDinh,
+  soDienThoaiMacDinh,
 }: {
   readonly danhSachGiai: readonly GiaiDauPublicItem[];
   readonly dangKyCuaToi: readonly DangKyCuaToiItem[];
   readonly laKhachHang: boolean;
+  readonly daDangNhap: boolean;
+  readonly hoTenMacDinh: string;
+  readonly soDienThoaiMacDinh: string;
 }) {
   const router = useRouter();
+  const [loaiDangKyMap, setLoaiDangKyMap] = useState<Record<string, "ca_nhan" | "doi">>({});
   const [tenDoiMap, setTenDoiMap] = useState<Record<string, string>>({});
   const [sdtMap, setSdtMap] = useState<Record<string, string>>({});
   const [thongBao, setThongBao] = useState<{ ok: boolean; msg: string } | null>(null);
@@ -47,6 +64,29 @@ export function GiaiDauPublicPanel({
 
   return (
     <div className="space-y-6">
+      {!daDangNhap ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-panel)] border border-[var(--status-amber-line)] bg-[var(--status-amber-tint)] px-4 py-3 text-sm text-[var(--status-amber)]">
+          <p>
+            Cần đăng nhập tài khoản khách hàng để đăng ký tham gia giải đấu và theo dõi trạng thái
+            lệ phí.
+          </p>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/dang-nhap?redirectTo=%2Fgiai-dau"
+              className={buttonClasses({ variant: "forest", size: "sm" })}
+            >
+              Đăng nhập
+            </Link>
+            <Link
+              href="/dang-ky?redirectTo=%2Fgiai-dau"
+              className={buttonClasses({ variant: "secondary", size: "sm" })}
+            >
+              Đăng ký
+            </Link>
+          </div>
+        </div>
+      ) : null}
+
       {thongBao ? (
         <div
           role={thongBao.ok ? "status" : "alert"}
@@ -68,20 +108,19 @@ export function GiaiDauPublicPanel({
         <div className="grid gap-6 md:grid-cols-2">
           {danhSachGiai.map((g) => {
             const dk = dkTheoGiai.get(g.id);
+            const moTaSach = lamSachMoTaGiai(g.mo_ta);
+            const loaiDangKy = loaiDangKyMap[g.id] ?? "ca_nhan";
+            const tenDangKy =
+              loaiDangKy === "ca_nhan" ? hoTenMacDinh : (tenDoiMap[g.id] ?? "").trim();
+            const sdtHienTai = sdtMap[g.id] ?? soDienThoaiMacDinh;
+
             return (
               <article
                 key={g.id}
                 className="space-y-4 rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-ledger text-xs font-bold text-[var(--emerald-ink)]">
-                      {g.ma_giai}
-                    </p>
-                    <h2 className="mt-1 text-lg font-bold text-[var(--ink-primary)]">
-                      {g.ten_giai}
-                    </h2>
-                  </div>
+                  <h2 className="text-lg font-bold text-[var(--ink-primary)]">{g.ten_giai}</h2>
                   <StatusBadge tone="emerald">{NHAN_MON[g.loai_mon] ?? g.loai_mon}</StatusBadge>
                 </div>
                 <div className="space-y-1 text-xs text-[var(--ink-secondary)]">
@@ -96,7 +135,7 @@ export function GiaiDauPublicPanel({
                     Giới hạn: <strong className="font-ledger">{g.so_luong_toi_da}</strong> suất đăng
                     ký
                   </p>
-                  {g.mo_ta ? <p className="text-[var(--ink-muted)]">{g.mo_ta}</p> : null}
+                  {moTaSach ? <p className="text-[var(--ink-muted)]">{moTaSach}</p> : null}
                 </div>
 
                 {dk ? (
@@ -123,34 +162,67 @@ export function GiaiDauPublicPanel({
                     ) : null}
                   </div>
                 ) : laKhachHang && g.trang_thai === "mo_dang_ky" ? (
-                  <div className="space-y-2 border-t border-[var(--border-hairline)] pt-3">
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      <input
-                        type="text"
-                        value={tenDoiMap[g.id] ?? ""}
-                        onChange={(e) =>
-                          setTenDoiMap((prev) => ({ ...prev, [g.id]: e.target.value }))
-                        }
-                        placeholder="Tên đội hoặc vận động viên"
-                        className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--ink-primary)]"
-                      />
-                      <input
-                        type="text"
-                        value={sdtMap[g.id] ?? ""}
-                        onChange={(e) => setSdtMap((prev) => ({ ...prev, [g.id]: e.target.value }))}
-                        placeholder="Số điện thoại"
-                        className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--ink-primary)]"
-                      />
-                    </div>
+                  <div className="space-y-2.5 border-t border-[var(--border-hairline)] pt-3">
+                    <Select
+                      aria-label="Hình thức đăng ký giải đấu"
+                      value={loaiDangKy}
+                      onChange={(e) =>
+                        setLoaiDangKyMap((prev) => ({
+                          ...prev,
+                          [g.id]: e.target.value as "ca_nhan" | "doi",
+                        }))
+                      }
+                      className="text-xs"
+                    >
+                      <option value="ca_nhan">
+                        Đăng ký cá nhân ({hoTenMacDinh || "Tên tài khoản"})
+                      </option>
+                      <option value="doi">Đăng ký theo đội (nhập tên đội)</option>
+                    </Select>
+
+                    {loaiDangKy === "doi" ? (
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <input
+                          type="text"
+                          value={tenDoiMap[g.id] ?? ""}
+                          onChange={(e) =>
+                            setTenDoiMap((prev) => ({ ...prev, [g.id]: e.target.value }))
+                          }
+                          placeholder="Nhập tên đội"
+                          className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--ink-primary)]"
+                        />
+                        <input
+                          type="text"
+                          value={sdtHienTai}
+                          onChange={(e) =>
+                            setSdtMap((prev) => ({ ...prev, [g.id]: e.target.value }))
+                          }
+                          placeholder="Số điện thoại liên hệ"
+                          className="rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--ink-primary)]"
+                        />
+                      </div>
+                    ) : (
+                      <p className="text-xs text-[var(--ink-muted)]">
+                        Vận động viên:{" "}
+                        <strong className="text-[var(--ink-primary)]">{hoTenMacDinh}</strong>
+                        {sdtHienTai ? (
+                          <>
+                            {" "}
+                            · SĐT: <span className="font-ledger">{sdtHienTai}</span>
+                          </>
+                        ) : null}
+                      </p>
+                    )}
+
                     <button
                       type="button"
-                      disabled={isPending || !(tenDoiMap[g.id] ?? "").trim()}
+                      disabled={isPending || !tenDangKy}
                       onClick={() => {
                         startTransition(async () => {
                           const res = await dangKyGiaiDauAction({
                             giaiDauId: g.id,
-                            tenDoiHoacVdv: tenDoiMap[g.id] ?? "",
-                            soDienThoai: sdtMap[g.id],
+                            tenDoiHoacVdv: tenDangKy,
+                            soDienThoai: sdtHienTai || undefined,
                           });
                           setThongBao({ ok: res.ok, msg: res.thongBao });
                           router.refresh();
@@ -160,6 +232,15 @@ export function GiaiDauPublicPanel({
                     >
                       Đăng ký tham gia
                     </button>
+                  </div>
+                ) : !daDangNhap && g.trang_thai === "mo_dang_ky" ? (
+                  <div className="border-t border-[var(--border-hairline)] pt-3">
+                    <Link
+                      href="/dang-nhap?redirectTo=%2Fgiai-dau"
+                      className={buttonClasses({ variant: "secondary", size: "sm" })}
+                    >
+                      Đăng nhập để đăng ký tham gia →
+                    </Link>
                   </div>
                 ) : null}
               </article>
