@@ -48,9 +48,6 @@ export default function DangNhapPage({
               <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
                 Đăng nhập
               </h1>
-              <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                Đăng nhập bằng tài khoản khách hàng hoặc tài khoản nhân viên trung tâm.
-              </p>
             </div>
 
             <Suspense
