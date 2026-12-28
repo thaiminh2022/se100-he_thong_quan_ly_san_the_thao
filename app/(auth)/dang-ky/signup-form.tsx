@@ -99,16 +99,6 @@ export function SignupForm({
         />
       </div>
 
-      <div className="border-l-2 border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3 text-xs text-[var(--ink-secondary)]">
-        <p className="font-semibold text-[var(--ink-primary)]">
-          Thông báo thu thập dữ liệu tối thiểu
-        </p>
-        <p className="mt-1 leading-5">
-          Trung tâm chỉ thu thập họ tên, số điện thoại và email để xác nhận đặt sân và liên hệ khi
-          lịch sân thay đổi. Mật khẩu được lưu dạng băm an toàn.
-        </p>
-      </div>
-
       <label className="flex items-start gap-2.5 text-sm text-[var(--ink-secondary)] cursor-pointer">
         <input
           id="dong_y_dieu_khoan"

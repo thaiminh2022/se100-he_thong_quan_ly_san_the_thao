@@ -328,11 +328,6 @@ const MENU_THEO_VAI_TRO: Record<VaiTroNhanVien, readonly MucMenu[]> = {
       nhan: "Sự cố & Đóng sân",
       moTa: "Báo cáo sự cố và xử lý lượt đặt bị ảnh hưởng",
     },
-    {
-      href: "/lich-trong",
-      nhan: "Lịch trống trực quan",
-      moTa: "Xem trạng thái các sân theo ngày và khung giờ",
-    },
   ],
   ke_toan: [
     {
