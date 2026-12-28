@@ -21,7 +21,7 @@ export interface PromoSlide {
 
 export function HeroPromoCarousel({
   slides,
-  intervalMs = 5000,
+  intervalMs = 6500,
 }: {
   readonly slides: readonly PromoSlide[];
   readonly intervalMs?: number;
@@ -47,8 +47,6 @@ export function HeroPromoCarousel({
 
   if (tongSo === 0) return null;
 
-  const slide = slides[chiSoHopLe]!;
-
   function chuyenTruoc() {
     setChiSo((prev) => (prev - 1 + tongSo) % tongSo);
   }
@@ -68,53 +66,64 @@ export function HeroPromoCarousel({
       onBlur={() => setTamDung(false)}
     >
       <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-[var(--forest-deep)] shadow-xl">
-        <div className="relative aspect-[16/10] w-full sm:aspect-[16/9] lg:aspect-[16/10]">
-          <Image
-            key={slide.id}
-            src={slide.imageSrc}
-            alt={slide.imageAlt}
-            fill
-            priority
-            sizes="(min-width: 1024px) 46vw, 100vw"
-            className="object-cover object-center transition-opacity duration-500"
-          />
+        <div
+          className="flex transition-transform duration-1000 ease-in-out will-change-transform"
+          style={{ transform: `translateX(-${chiSoHopLe * 100}%)` }}
+        >
+          {slides.map((slide, idx) => (
+            <div
+              key={slide.id}
+              aria-hidden={idx !== chiSoHopLe}
+              className="relative aspect-[16/10] w-full shrink-0 sm:aspect-[16/9] lg:aspect-[16/10]"
+            >
+              <Image
+                src={slide.imageSrc}
+                alt={slide.imageAlt}
+                fill
+                priority={idx === 0}
+                sizes="(min-width: 1024px) 46vw, 100vw"
+                className="object-cover object-center"
+              />
 
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 ${slide.gradientClass}`}
-          />
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-0 ${slide.gradientClass}`}
+              />
 
-          <div className="relative flex h-full flex-col justify-between px-12 py-5 sm:px-14 sm:py-6">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300 drop-shadow-sm">
-                {slide.eyebrow}
-              </span>
+              <div className="relative flex h-full flex-col justify-between px-12 py-5 sm:px-14 sm:py-6">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300 drop-shadow-sm">
+                    {slide.eyebrow}
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  <h2 className="text-xl font-extrabold tracking-tight text-white drop-shadow-sm sm:text-2xl lg:text-[26px] lg:leading-tight">
+                    {slide.title}
+                  </h2>
+                  <p className="line-clamp-2 text-xs leading-5 text-white/90 sm:text-sm">
+                    {slide.subtitle}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <span
+                    className={`font-ledger inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold tracking-wide shadow-sm ${slide.badgeClass}`}
+                  >
+                    {slide.badge}
+                  </span>
+                  <Link
+                    href={slide.href}
+                    tabIndex={idx === chiSoHopLe ? 0 : -1}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-black/35 px-3.5 py-1 text-xs font-semibold text-white backdrop-blur-[2px] transition-colors hover:bg-white hover:text-[var(--forest-primary)]"
+                  >
+                    <span>{slide.ctaLabel}</span>
+                    <IconArrowRight size={13} />
+                  </Link>
+                </div>
+              </div>
             </div>
-
-            <div className="space-y-2">
-              <h2 className="text-xl font-extrabold tracking-tight text-white drop-shadow-sm sm:text-2xl lg:text-[26px] lg:leading-tight">
-                {slide.title}
-              </h2>
-              <p className="line-clamp-2 text-xs leading-5 text-white/90 sm:text-sm">
-                {slide.subtitle}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <span
-                className={`font-ledger inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold tracking-wide shadow-sm ${slide.badgeClass}`}
-              >
-                {slide.badge}
-              </span>
-              <Link
-                href={slide.href}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-black/35 px-3.5 py-1 text-xs font-semibold text-white backdrop-blur-[2px] transition-colors hover:bg-white hover:text-[var(--forest-primary)]"
-              >
-                <span>{slide.ctaLabel}</span>
-                <IconArrowRight size={13} />
-              </Link>
-            </div>
-          </div>
+          ))}
         </div>
 
         {tongSo > 1 ? (
